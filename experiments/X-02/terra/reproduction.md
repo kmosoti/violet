@@ -24,3 +24,5 @@ out=$(mktemp -d)
 ```
 
 The implementation tests cover the fixed latch semantics and rejection of cross-split equivalent programs. The independent checker reconstructs the evaluator and candidate outputs, checks repeat bytes, and validates imported answer facts, cited prerequisite paths and retrieval budgets. See the scope and historical run identities in the [latch verification](verification.md) and [retrieval verification](../../X-14/validation/sealed/verification.md).
+
+This command passed from a clean detached checkout of `16f317bd76dbeaf5a35aebef3a66b0ee7d5572cc`. The four generated corpus files matched their committed hashes, and the strict v2 score matched apart from timings. [Clean replay worker receipt](../runs/latch-v1/clean-replay-worker.json)
