@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -17,8 +18,10 @@ def prepare_probe(toolkit, cache, cpu):
     inputs = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "kernel.cu",
               *(path.relative_to(gpu.PROBE).as_posix() for path in sorted((gpu.PROBE / "src").glob("*.rs")))]
     nvcc = toolkit / "bin/nvcc"
-    compiler = subprocess.check_output(
-        ["rustc", "+1.100.0", "-vV"], cwd=gpu.PROBE, text=True, timeout=10)
+    cargo_home = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo"))
+    rustup = shutil.which("rustup") or cargo_home / "bin/rustup"
+    rust = [rustup, "run", "1.100.0"]
+    compiler = subprocess.check_output([*rust, "rustc", "-vV"], cwd=gpu.PROBE, text=True, timeout=10)
     fingerprint = sha256(json.dumps(
         [compiler, gpu.digest(nvcc), *(gpu.digest(gpu.PROBE / path) for path in inputs)]
     ).encode()).hexdigest()
@@ -31,7 +34,7 @@ def prepare_probe(toolkit, cache, cpu):
 
     with TemporaryDirectory(dir=cache) as directory:
         output = Path(directory) / "sm86.cubin"
-        subprocess.run([cpu, "--", "cargo", "+1.100.0", "build", "--locked", "--offline",
+        subprocess.run([cpu, "--", *rust, "cargo", "build", "--locked", "--offline",
                         "--manifest-path", gpu.PROBE / "Cargo.toml", "--target-dir", gpu.PROBE / "target"],
                        stdout=sys.stderr, check=True)
         subprocess.run([cpu, "--", nvcc, "-arch=sm_86", "--cubin", gpu.PROBE / "kernel.cu", "-o", output],
