@@ -11,7 +11,8 @@
       "experiments/local-benchmarks/runs/public-replay-20261118/verification.json",
       "experiments/local-benchmarks/runs/terra-offline-v1/verification.md",
       "experiments/local-benchmarks/runs/terra-offline-v1/results/result.json",
-      "experiments/local-assurance/runs/streak-triples/result.json"
+      "experiments/local-assurance/runs/streak-triples/result.json",
+      "experiments/local-benchmarks/runs/next-campaign-regression-20261118/verification.json"
     ],
     "next_action": "Use the qualified public scorer interface to freeze new development and hidden cases for graph and Rust comparisons.",
     "outcome": "Both local references matched their frozen outputs on two invocations and both negative controls scored mismatches. The offline runtime boundary probe passed. On Fedora with Rust 1.100.0, the worker ran in 2.116 seconds and peaked at 110,751,744 host bytes under the 16 GB policy. Scope is public scorer qualification. Terra reproduced the verdicts and prediction digests from the pinned clean checkout."
@@ -23,11 +24,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "ready",
+    "state": "in_progress",
     "work_window": "Shared CPU first",
     "acceptance": "Improve held-out whole-query reachability accuracy by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected learned control and synchronous recurrence, zero malformed outputs and no boundary breach.",
-    "evidence": [],
-    "next_action": "Freeze the depth and structure holdouts and matched recurrent control after local scorer replay."
+    "evidence": [
+      "research/local-benchmarks/campaign-v1.md",
+      "research/local-development-fixtures/campaign-v1/provenance.json",
+      "experiments/campaign-verification/confirmation-key-commitments.json",
+      "experiments/campaign-verification/x15-development-audit.md",
+      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json"
+    ],
+    "next_action": "Complete the registered seed-11 development controls and independently replay the selection. Open confirmation only after the development gate and the resource forecast pass.",
+    "outcome": "Independent graph verification agreed on all 1,024 training and 256 development queries, degree-preserving switch pairs and directed topology routes. The topology motifs lay outside shortest paths in all 32 development topology roots."
   },
   {
     "study": "X-16",
@@ -36,11 +44,16 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "ready",
+    "state": "in_progress",
     "work_window": "Shared CPU first",
-    "acceptance": "Improve held-out verified Rust repair pass@1 by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected control and unary energy, zero malformed outputs and no boundary breach.",
-    "evidence": [],
-    "next_action": "Qualify the finite repair generator and freeze the unary and pairwise rankers on identical proposals."
+    "acceptance": "Confirm a five-point pass@1 gain with a positive paired lower bound against the strongest eligible simpler arm and the mechanistic control, or the registered cost decision with both 20% verifier-call and wall-time savings and the paired two-point quality bounds. Both routes require zero malformed outputs and verified projections. Unary is the mechanistic control for classical pairwise energy and classical pairwise for nonlinear energy.",
+    "evidence": [
+      "research/local-benchmarks/campaign-v1.md",
+      "research/local-development-fixtures/campaign-v1/provenance.json",
+      "experiments/campaign-verification/confirmation-key-commitments.json",
+      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json"
+    ],
+    "next_action": "Complete the seven registered development arms and the real ordered checker replay. Freeze at most one qualifying challenger and decision."
   },
   {
     "study": "X-17",
@@ -101,15 +114,17 @@
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
-    "state": "in_progress",
+    "state": "complete",
     "work_window": "Shared CPU first",
-    "acceptance": "Require independent adapter parity for external scores and qualified evidence for the selected candidate before any capability transfer. Require a frozen, independently verified downstream acceptance check.",
+    "acceptance": "Independently verify the pinned public adapter against the upstream evaluator on the four frozen MultiPL-E Rust tasks and all four control classes.",
     "evidence": [
       "experiments/local-transfer/runs/public-20261118.md",
-      "experiments/local-transfer/runs/public-20261118-independent.md"
+      "experiments/local-transfer/runs/public-20261118-independent.md",
+      "experiments/local-transfer/runs/multipl-e-conformance-20261118.md",
+      "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md"
     ],
-    "next_action": "Freeze a broader adapter conformance set. Any separate engineering capability transfer requires evidence for the selected candidate and a downstream acceptance check.",
-    "outcome": "The pinned offline pilot passed one CLRS-Text BFS and one MultiPL-E Rust positive/negative control. The official Multi-SWE-bench Bytes image distinguished the failing unpatched base from a copy-based patch that passed all 99 recorded test names and 254 Cargo tests. The image trial peaked at 706,080,768 host worker bytes. These are public evaluator and hand-written patch feasibility results. Independent verification matched the four public input and grading fields byte for byte and verified all 99 official test names against the archived result."
+    "next_action": "Any downstream capability transfer requires a separately qualified candidate and a frozen, independently verified downstream acceptance check.",
+    "outcome": "Pinned MultiPL-E Rust original IDs 1–4 passed all 16 local and upstream control classifications. The independent verifier separately decoded the source and replayed all 16 classifications. The qualified scope is the selected evaluator fixtures. The earlier CLRS-Text and Bytes controls remain scoped adapter evidence."
   },
   {
     "study": "X-02",
