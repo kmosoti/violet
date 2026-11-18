@@ -1,8 +1,6 @@
 # Violet knowledge base
 
-X-02 supplies the exact evaluator needed by 11 of the 14 imported studies through direct or transitive prerequisites. Its first pilot reproduced every transition across 156 short traces in one world family. X-14 used a different dataset, the frozen research index, to compare two ways of finding evidence. A strict scorer accepted 8/10 answers from typed traversal and 4/10 from BM25. The larger benchmark release, harness adaptation and GPU worker qualification remain open. [Latch-world scope](../experiments/X-02/README.md) · [Retrieval validation](../experiments/X-14/validation/protocol.md) · [GPU readback](../experiments/X-00/runs/20261118-policy-v1/limit.json)
-
-**Open the index** in any SQLite client with FTS5. It includes the graph, claim assessments, complete experiment cards, source caveats, current study queue, and a dated evidence review. On this Fedora host, from the Violet directory, use `python3 -m sqlite3 knowledge/violet.sqlite3`. [SQLite database](violet.sqlite3)
+X-02 supplies the exact evaluator needed by 11 of the 14 imported studies. Its three-mechanism audit replayed 4,672 traces, with a public capacity and partition correlation that limits transfer claims. X-14 synthetic qualification scored 24/24 in both retrieval arms, and its exploratory model comparison reached 2/2 in each arm at unequal realized token costs. The latest GPU admission refused the loaded R615 driver before CUDA. X-01 native build evidence is available while GPU parity remains pending. [Current ledger](../workflow/ledger.json) · [Dated findings and receipts](review.json)
 
 ## What the evidence supports
 

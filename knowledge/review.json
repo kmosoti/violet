@@ -126,6 +126,60 @@
       "year": 2026,
       "scope": "Checks on source identity, held-out keys, graph facts, citation budgets and returned paths.",
       "caveat": "The independent checker does not reproduce every strict scoring rule. The v2 study followed an exposed diagnostic."
+    },
+    {
+      "id": "V-R615-REFUSAL",
+      "title": "X-00 R615 early admission refusal",
+      "url": "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
+      "kind": "local_observation",
+      "scope": "First 512 MiB synchronous candidate under policy v2.",
+      "caveat": "The worker refused before allocating GPU memory.",
+      "year": 2026
+    },
+    {
+      "id": "V-BURN-V2",
+      "title": "Burn/CubeCL v2 native build worker",
+      "url": "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json",
+      "kind": "local_observation",
+      "scope": "CUDA 13.5 build under the shared CPU policy.",
+      "caveat": "No CUDA candidate was launched.",
+      "year": 2026
+    },
+    {
+      "id": "V-CANDLE-V2",
+      "title": "Candle v2 native build worker",
+      "url": "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json",
+      "kind": "local_observation",
+      "scope": "CUDA 13.5 build under the shared CPU policy.",
+      "caveat": "No CUDA candidate was launched.",
+      "year": 2026
+    },
+    {
+      "id": "V-FAMILIES",
+      "title": "Finite-world family audit",
+      "url": "experiments/X-02/families/runs/families-v1/audit.json",
+      "kind": "local_observation",
+      "scope": "Frozen reservoir, escrow and rotor traces and split audit.",
+      "caveat": "Public capacities distinguish families and correlate with partitions.",
+      "year": 2026
+    },
+    {
+      "id": "V-QUAL-SYN",
+      "title": "Synthetic qualification retrieval comparison",
+      "url": "experiments/X-14/qualification/runs/qualification-v1/score.json",
+      "kind": "local_observation",
+      "scope": "Frozen synthetic positive, negative and missing receipts.",
+      "caveat": "Structured queries and complete catalogue assumption.",
+      "year": 2026
+    },
+    {
+      "id": "V-GUIDANCE",
+      "title": "Exploratory fixed and adaptive guidance comparison",
+      "url": "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json",
+      "kind": "local_observation",
+      "scope": "Twelve reported Luna turns including development.",
+      "caveat": "Two held-out cases and unequal realized token use.",
+      "year": 2026
     }
   ],
   "experiment": {
@@ -515,6 +569,73 @@
       ],
       "statement": "Both retrieval arms gave correct null conclusions on the two missing-qualification questions. Neither obtained evidence credit under the frozen strict witness rule.",
       "limitation": "The shared answerer always abstains on qualification queries and this pilot contained no positive run receipt. Its ability to recognize a genuine pass remains untested."
+    },
+    {
+      "id": "F-26",
+      "as_of": "2026-11-18",
+      "basis": "local admission observation",
+      "sources": [
+        "V-R615-REFUSAL"
+      ],
+      "subjects": [
+        "X-00",
+        "HW-ENFORCE"
+      ],
+      "statement": "The 512 MiB synchronous qualification worker returned service status 125 before CUDA because the loaded 615.78.08 driver differed from required 620.70.06.",
+      "limitation": "No allocation or GPU cap was tested on this attempt. Signed maintenance is staged and host activation remains pending."
+    },
+    {
+      "id": "F-27",
+      "as_of": "2026-11-18",
+      "basis": "local build measurement",
+      "sources": [
+        "V-BURN-V2",
+        "V-CANDLE-V2"
+      ],
+      "subjects": [
+        "X-01"
+      ],
+      "statement": "Locked X-01 v2 CUDA 13.5 Burn/CubeCL and Candle binaries linked under the CPU policy, peaking at 3,406,725,120 and 2,087,038,976 host bytes with zero recorded memory limit or OOM events.",
+      "limitation": "Host compilation measurements only. Device execution, numerical parity and 13.4.3 fallback remain unmeasured."
+    },
+    {
+      "id": "F-28",
+      "as_of": "2026-11-18",
+      "basis": "local structural audit",
+      "sources": [
+        "V-FAMILIES"
+      ],
+      "subjects": [
+        "X-02"
+      ],
+      "statement": "The reservoir, escrow and rotor audit replayed 4,672 generated traces comprising 13,376 steps. Eighteen semantic families and 844 canonical candidate groups stayed disjoint.",
+      "limitation": "Public capacities identify semantic families and correlate with split assignment. The audit establishes structural coverage and replay, while distribution-matched transfer and full release remain open."
+    },
+    {
+      "id": "F-29",
+      "as_of": "2026-11-18",
+      "basis": "local synthetic comparison",
+      "sources": [
+        "V-QUAL-SYN"
+      ],
+      "subjects": [
+        "X-14"
+      ],
+      "statement": "Typed and BM25 retrieval each supported all 24 held-out answers on the synthetic qualification audit, returning 42 and 192 records respectively under the same eight-record cap.",
+      "limitation": "Scope and inventory completeness were given. Model interpretation and genuine hardware qualification were outside this test."
+    },
+    {
+      "id": "F-30",
+      "as_of": "2026-11-18",
+      "basis": "local exploratory paired comparison",
+      "sources": [
+        "V-GUIDANCE"
+      ],
+      "subjects": [
+        "X-14"
+      ],
+      "statement": "Twelve frozen-model exploratory turns returned 2/2 supported held-out answers in each of four arms. Adaptive versus fixed realized gross-token differences were 0.089% for BM25 and 2.87% for typed.",
+      "limitation": "The two held-out cases reached the accuracy ceiling. The typed contrast exceeded the 2% matching envelope. These outcomes do not support a confirmatory gain, matched billed cost or equivalent model compute."
     }
   ],
   "pinned_receipts": {
@@ -524,6 +645,12 @@
     "experiments/X-02/runs/latch-v1/run.log": "8f385d6af1ee3560959b8915c3761febac4974d9ad91b30102fad97a2c9371e9",
     "experiments/X-02/runs/latch-v1/clean-replay-worker.json": "3ed8d30e4be020dd309f567e9af6e4b5b68405e688f1d2f3cdefc9ca3f2ef954",
     "experiments/X-14/validation/sealed/verification.md": "7459510741d5c717a22f0fad2299e37b8077c06e69adda0fc24827183c52b544",
-    "experiments/X-14/runs/validation-v2-report-schema-2/score.json": "545b45fe9fc452f6853cea9eebbcb1218b5e82fde4215e2b7386a281e7eea6aa"
+    "experiments/X-14/runs/validation-v2-report-schema-2/score.json": "545b45fe9fc452f6853cea9eebbcb1218b5e82fde4215e2b7386a281e7eea6aa",
+    "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json": "4d749f5e881ace3283e51605b09ce2e40dc3fc4076a5e70cd03b5db14d10c4ae",
+    "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json": "9193ff449ece953f37c0484e91b704a0d9e32b47287fae119b72f8e1b9fb1179",
+    "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json": "b706cbbb5ecd94d10fde71f016f77727c0834e6e41db3ff5ae905b89aa27c6f6",
+    "experiments/X-02/families/runs/families-v1/audit.json": "4f11c67e186284784e034dd619e88c904646315f7cee496f910ea2d92432f21a",
+    "experiments/X-14/qualification/runs/qualification-v1/score.json": "62c5ee14d493b7801c9e25476c63dd98d2675c42b06667721f92c0b9cce4a6dc",
+    "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json": "67032abd52b08ed3adf78df105a3e046152d13e7384570a573fb7e9aa599683e"
   }
 }

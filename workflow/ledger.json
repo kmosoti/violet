@@ -12,10 +12,12 @@
       "experiments/X-02/runs/latch-v1/inputs.sha256",
       "experiments/X-02/runs/latch-v1/generated.sha256",
       "experiments/X-02/terra/verification.md",
-      "experiments/X-02/runs/latch-v1/clean-replay-worker.json"
+      "experiments/X-02/runs/latch-v1/clean-replay-worker.json",
+      "experiments/X-02/families/runs/families-v1/audit.json",
+      "experiments/X-02/families/runs/families-v1/worker.json"
     ],
-    "next_action": "Freeze distinct world families, their equivalence rule and IID, compositional, novel-object, longer-horizon and shifted-world holdouts before generating the graded release.",
-    "outcome": "Terra independently reconstructed 156 traces and 408 transitions in one latch grammar. All 16 behavioral groups stayed disjoint and repeat exports matched."
+    "next_action": "Release a graded corpus only after separating capacity and split cues and independently testing distribution-matched and shifted conditions.",
+    "outcome": "After the 156-trace latch pilot, the three-mechanism audit replayed 4,672 traces and 13,376 steps. Eighteen semantic families and 844 canonical candidate groups stayed disjoint. Visible capacities correlate with partition identity."
   },
   {
     "study": "X-14",
@@ -32,10 +34,12 @@
       "experiments/X-14/runs/validation-v2-report-schema-2/worker.json",
       "experiments/X-14/runs/validation-v2/score.json",
       "experiments/X-14/runs/validation-v2/worker.json",
-      "experiments/X-14/validation/sealed/verification.md"
+      "experiments/X-14/validation/sealed/verification.md",
+      "experiments/X-14/qualification/runs/qualification-v1/score.json",
+      "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json"
     ],
-    "next_action": "Add paired positive and missing qualification receipts and a separate natural-language test. Preregister a useful gain and total inference budget before the frozen/adaptive by BM25/typed comparison.",
-    "outcome": "Fresh locked v2, ten structured questions in eight subject families: typed traversal 8/10 and BM25 4/10 jointly correct with sufficient citations. No model inference in evaluation."
+    "next_action": "Revisit confirmatory matched-envelope research on harder held-out questions with room for gain and controlled realized inference usage.",
+    "outcome": "Both deterministic methods scored 24/24 on synthetic qualifications, with 42 typed and 192 BM25 records. Twelve exploratory model calls gave 2/2 supported held-out answers per arm. Adaptive versus fixed gross token differences were 0.089% for BM25 and 2.87% for typed. The two cases were at ceiling."
   },
   {
     "study": "X-00",
@@ -49,16 +53,17 @@
       "knowledge/workstation.json",
       "experiments/X-00/runs/20261118-policy-v1/limit.json",
       "experiments/X-00/runs/20261118-policy-v1/worker.json",
-      "experiments/X-00/runs/20261118-policy-v1/verification.md"
+      "experiments/X-00/runs/20261118-policy-v1/verification.md",
+      "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json"
     ],
-    "next_action": "Qualify an attributable worker-scoped limiter with a low-limit rehearsal and bounded overshoot in a quiet window. Keep CPU studies available.",
+    "next_action": "Resolve local maintenance authorization and the downloaded DNF plan, install and boot the approved R620 stack, then run and verify both allocation paths across the cap matrix.",
     "active_card": {
       "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's aggregate 2 GB VRAM ceiling?",
       "baseline": "Read-only inventory and worker limit readback.",
       "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
       "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
     },
-    "outcome": "Policy-v1 CPU controls read back correctly. The GPU namespace query again returned Not Supported with exit zero. Zero allocation trials."
+    "outcome": "The qualification launcher reached the 512 MiB synchronous trial admission and refused before CUDA because loaded driver 615.78.08 differed from required 620.70.06. No allocation trial ran."
   },
   {
     "study": "X-09",
@@ -122,11 +127,16 @@
     "state": "waiting",
     "work_window": "Qualified GPU",
     "acceptance": "Forward outputs, gradients and an optimizer step meet frozen CPU-reference tolerances without exceeding either memory ceiling.",
-    "evidence": [],
-    "next_action": "After worker qualification, compare identical small operations in Burn/CubeCL and Candle before comparing speed.",
+    "evidence": [
+      "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json",
+      "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json",
+      "experiments/X-01/runs/cuda-13.5-build-v2/reference-worker.json"
+    ],
+    "next_action": "After X-00 passes, compare forward values, gradients, SGD and warmed timings using the v2 binaries. Use verified CUDA 13.4.3 for both arms only on a real 13.5 compatibility failure.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
-    }
+    },
+    "outcome": "CPU-only v2 Burn/CubeCL and Candle CUDA 13.5 builds linked with peak host RAM of 3.407 GB and 2.087 GB respectively. CPU reference and matched-schedule tests passed."
   },
   {
     "study": "X-03",

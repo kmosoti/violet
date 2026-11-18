@@ -58,7 +58,9 @@ def populate(db):
     policy = json.loads((ROOT / POLICY).read_text())
     db.executescript((KB / "schema.sql").read_text())
     local_sources = {s["url"] for s in review["sources"] if not s["url"].startswith("https://")}
-    docs = {PLAN, CARD, LEDGER, POLICY, "research/workstation.md", "experiments/X-00/README.md", "experiments/X-02/README.md",
+    docs = {PLAN, CARD, LEDGER, POLICY, "research/workstation.md", "experiments/X-00/README.md", "experiments/X-01/README.md", "experiments/X-02/README.md",
+            "experiments/X-02/families/README.md", "experiments/X-14/qualification/README.md",
+            "experiments/X-14/qualification/exploratory/README.md", "workflow/README.md",
             "source/" + NAMES["post-ar-experiment-plan.md"], *local_sources}
     evidence = {p for t in tasks for p in t["evidence"]}
     require(all((ROOT / p).resolve().is_relative_to(ROOT) for p in evidence), "Evidence path outside Violet")

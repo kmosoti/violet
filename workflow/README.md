@@ -27,4 +27,15 @@ From the project root, this checks the knowledge base under the aggregate RAM ce
 
 The exact clean-checkout replay of the first two pilots is recorded with their [independent verification](../experiments/X-02/terra/reproduction.md).
 
-Press Ctrl+C in the launching terminal or run `systemctl --user stop violet-research.service` to stop the worker and its children. The [worker regression test](test_worker.py) checks interrupt handling, concurrent launch refusal and receipt preservation. Run it with `python3 -B workflow/test_worker.py` while the worker slot is free. The service accepts CPU-only workloads. GPU qualification has a separate entry gate. [Workstation limits and measurements](../research/workstation.md)
+Press Ctrl+C in the launching terminal or run `systemctl --user stop violet-research.service` to stop the worker and its children. The [worker regression test](test_worker.py) checks interrupt handling, concurrent launch refusal and receipt preservation. Run it with `python3 -B workflow/test_worker.py` while the worker slot is free. Use `run-cpu` for CPU-only workloads. The GPU launcher uses the same manually launched user service by default. [Workstation limits and measurements](../research/workstation.md)
+
+## GPU qualification and parity
+
+Use the [signed Fedora maintenance procedure](fedora/README.md) to resolve the local DNF queue decision and activate the approved R620 driver and CUDA 13.5. Verify the loaded driver after reboot. In a quiet window, run the qualification matrix with a fresh ID, then pass its gate to X-01.
+
+```sh
+./workflow/qualify-gpu X-00 <fresh-id> --toolkit /usr/local/cuda-13.5
+./workflow/qualify-gpu X-01 <fresh-parity-id> --gate experiments/X-00/runs/<fresh-id>/gate.json
+```
+
+The native CUDA 13.5 toolkit and X-01 v2 build receipts are the defaults. Use the preregistered CUDA 13.4.3 fallback for both X-01 backends only after a demonstrated 13.5 toolkit compatibility failure. [X-01 component and build evidence](../experiments/X-01/README.md)

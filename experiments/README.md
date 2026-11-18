@@ -1,8 +1,6 @@
 # Violet experiment plan
 
-**The first CPU pilots have been reproduced.** X-02 verified a one-family latch oracle. X-14 compared typed traversal and text retrieval on fresh structured questions after the first question set overlapped published worked examples. The next CPU studies need a wider benchmark and evidence for positive as well as missing qualifications. Both can be prepared while GPU qualification is open. [Latch results](X-02/README.md) · [Retrieval results](X-14/README.md) · [Independent replay](X-02/terra/reproduction.md)
-
-**GPU qualification is open.** On 18 November 2026, the policy-v1 worker on this Fedora workstation received CPU and host-RAM controls, but its NVIDIA namespace query returned `Not Supported`. The actual worker has yet to demonstrate a hard 2,000,000,000-byte aggregate VRAM ceiling. Reserve X-00 allocation testing for a quiet window with a credible enforcement mechanism. The next GPU experiment after a pass is backend numerical parity. [Worker observations](X-00/runs/20261118-policy-v1/limit.json) · [Workstation limits and stop procedure](../research/workstation.md)
+The latest CPU audits expanded X-02 to 4,672 traces across three mechanisms and X-14 to a synthetic qualification test with 24/24 supported answers in each retrieval arm. Public capacity correlates with world partition, and the two exploratory model cases reached the accuracy ceiling with unequal realized costs. X-01 v2 passed CPU tests and native CUDA 13.5 builds. X-00 remains blocked at driver admission pending the approved host activation. [Current results and gates](../workflow/ledger.json)
 
 ## Study sequence
 
@@ -15,9 +13,9 @@ The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries
 
 ## Next experiments
 
-1. **X-02.** Freeze the next world families and their semantic equivalence rule before generating the graded corpus. Reserve entire families together with their equivalent encodings. Audit each intended condition separately, including novel objects, compositional variation, longer horizons and changed dynamics. The latch pilot can already check the evaluator interface. A full release requires independent oracle and split checks across those new conditions.
-2. **X-14.** Build a new question family around known pass, fail and missing receipts. Test whether the system can support the conclusion it gives in each case. Separate natural-language interpretation from retrieval quality. Before frozen-model trials, preregister the worthwhile improvement and total inference budget for the fixed/adaptive × text/graph comparison. Preserve the fresh validation set as a finished measurement. [Validation protocol](X-14/validation/protocol.md)
-3. **X-00.** The read-only preflight has run under the current policy. A concrete worker-level limit, scoped accounting, quiet window and bounded allocation trial are still required for GPU admission. On a pass, compare the same small forward, gradient and optimizer operations under Burn/CubeCL and Candle in X-01. [Qualification protocol](X-00/README.md)
+1. **X-02.** Separate public capacity from split identity before releasing the graded corpus. Maintain independent oracle and split checks across the intended conditions. [Family audit](X-02/families/README.md)
+2. **X-14.** Retain the synthetic qualification and exploratory results. Use harder held-out cases and enforce the realized matching envelope for a confirmatory comparison. [Exploratory results](X-14/qualification/exploratory/README.md)
+3. **X-00 and X-01.** Resolve signed Fedora maintenance and qualify the active worker before running the v2 parity pair. X-03 and X-04 require both passes and the full X-02 release. [Qualification protocol](X-00/README.md) · [Backend builds](X-01/README.md)
 
 ## Measurement on a shared machine
 
