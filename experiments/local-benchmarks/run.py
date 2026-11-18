@@ -48,19 +48,20 @@ def safe_read(path, limit):
     return data
 
 
-def limits(compiling):
+def limits(compiling, *, limit_cpu=True):
     resource.setrlimit(resource.RLIMIT_FSIZE, (PROGRAM_LIMIT, PROGRAM_LIMIT))
     resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    cpu_seconds = 25 if compiling else 4
-    resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
+    if limit_cpu:
+        cpu_seconds = 25 if compiling else 4
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
 
 
 def readonly(paths):
     return [arg for source, target in paths for arg in ("--ro-bind", str(source), target)]
 
 
-def sandbox(command, paths, stdin=None, toolchain=None, build_output=None):
+def sandbox_argv(command, paths, toolchain=None, build_output=None, *, environment=None, dev_null=False):
     libs = BUILD_LIBS if toolchain else RUNTIME_LIBS
     mounts = [(Path("/usr/lib64") / lib, "/lib64/" + lib) for lib in libs]
     if toolchain:
@@ -74,17 +75,27 @@ def sandbox(command, paths, stdin=None, toolchain=None, build_output=None):
             "--setenv", "TMPDIR", "/out"]
     if toolchain:
         argv += ["--setenv", "LD_LIBRARY_PATH", "/rust/lib"]
+    for name, value in (environment or {}).items():
+        argv += ["--setenv", name, value]
+    if dev_null:
+        argv += ["--dev-bind", "/dev/null", "/dev/null"]
     argv += readonly(mounts + paths)
     if build_output is None:
         argv += ["--size", str(PROGRAM_LIMIT), "--tmpfs", "/out"]
     else:
         argv += ["--bind", str(build_output), "/out"]
-    argv += ["--remount-ro", "/", "--chdir", "/out", "--", *command]
+    return argv + ["--remount-ro", "/", "--chdir", "/out", "--", *command]
+
+
+def sandbox(command, paths, stdin=None, toolchain=None, build_output=None, timeout=None):
+    argv = sandbox_argv(command, paths, toolchain, build_output)
+    if timeout is None:
+        timeout = 30 if toolchain else 5
 
     with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
         result = subprocess.run(argv, input=stdin or b"", stdout=stdout, stderr=stderr,
                                 env={}, preexec_fn=partial(limits, toolchain is not None),
-                                timeout=30 if toolchain else 5)
+                                timeout=timeout)
         stdout.seek(0)
         stderr.seek(0)
         output = stdout.read(PREDICTION_LIMIT + 1)
@@ -117,7 +128,7 @@ def rustc_version(root):
     return version[0]
 
 
-def compile_rust(root, scratch, name, main_source, answer=None):
+def compile_rust(root, scratch, name, main_source, answer=None, timeout=None):
     # Link directly with the pinned toolchain's lld using only the glibc startup objects
     # and libraries it needs. The sandbox never receives host gcc, a shell or an SDK.
     linker = f"/rust/lib/rustlib/{TARGET}/bin/rust-lld"
@@ -131,7 +142,8 @@ def compile_rust(root, scratch, name, main_source, answer=None):
         mounts.append((answer, "/candidate/answer.rs"))
 
     with tempfile.TemporaryDirectory(dir=scratch) as raw:
-        status, _, errors = sandbox(command, mounts, toolchain=root, build_output=Path(raw))
+        status, _, errors = sandbox(command, mounts, toolchain=root, build_output=Path(raw),
+                                    timeout=timeout)
         if status != 0:
             raise ValueError(f"{name} compilation failed ({status}): {errors}")
         program = safe_read(Path(raw) / "program", PROGRAM_LIMIT)
@@ -141,9 +153,9 @@ def compile_rust(root, scratch, name, main_source, answer=None):
     return executable
 
 
-def run_candidate(program, input_bytes):
+def run_candidate(program, input_bytes, timeout=None):
     status, output, errors = sandbox(["/candidate/program"], [(program, "/candidate/program")],
-                                     stdin=input_bytes)
+                                     stdin=input_bytes, timeout=timeout)
     if status != 0:
         raise ValueError(f"candidate execution failed ({status}): {errors}")
     return output
