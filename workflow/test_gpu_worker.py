@@ -60,6 +60,40 @@ class AdmissionTest(unittest.TestCase):
             gpu.verify_gate(record, str(target))
             self.assertEqual(recheck.call_args.args[0][-1], "--check-existing")
 
+    def test_model_candidate_binds_committed_campaign_config(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            campaign = root / "experiments/model-comparisons/runs/pilot"
+            build = campaign / "build"
+            build.mkdir(parents=True)
+            config = campaign / "configs/frozen.json"
+            config.parent.mkdir()
+            config.write_text('{"seed":1}\n')
+            binary = root / "violet-model-study"
+            binary.write_bytes(b"candidate")
+            toolkit = root / "cuda"
+            component = toolkit / "lib64/libnvrtc.so"
+            component.parent.mkdir(parents=True)
+            component.write_bytes(b"runtime")
+            manifest = build / "binary.sha256"
+            manifest.write_text(f"{gpu.digest(binary)}  {binary.name}\n")
+            components = build / "toolkit-components.sha256"
+            components.write_text(f"{gpu.digest(component)}  lib64/libnvrtc.so\n")
+            tracked = {f"HEAD:{p.relative_to(root)}": p.read_bytes() for p in (manifest, components, config)}
+            record = dict(build_receipt=manifest, command=[binary, config], toolkit=toolkit,
+                          gpu={"toolkit_version": "13.5"})
+            with patch.object(gpu, "ROOT", root), patch.object(
+                    gpu.subprocess, "check_output", side_effect=lambda argv, **_: tracked[argv[-1]]):
+                gpu.admit_candidate(record)
+                self.assertEqual(record["gpu"]["config_sha256"], gpu.digest(config))
+                record["command"] = [binary, config, "--extra"]
+                with self.assertRaisesRegex(ValueError, "matching invocation"):
+                    gpu.admit_candidate(record)
+                record["command"] = [binary, config]
+                config.write_text('{"seed":2}\n')
+                with self.assertRaisesRegex(ValueError, "differs from the committed version"):
+                    gpu.admit_candidate(record)
+
 
 if __name__ == "__main__":
     unittest.main()

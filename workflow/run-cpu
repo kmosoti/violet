@@ -179,7 +179,7 @@ def main():
         mode.add_argument("--qualify", type=int, choices=(512, 768, 1792), metavar="MiB")
         mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
         parser.add_argument("--allocator", choices=("sync", "pool"))
-        parser.add_argument("--build-receipt", type=Path, help="X-01 candidate binary.sha256")
+        parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate binary.sha256")
         parser.add_argument("--match-bytes", type=int)
         parser.add_argument("--toolkit", type=Path, default=Path("/usr/local/cuda-13.5"))
     parser.add_argument("command", nargs=argparse.REMAINDER)
@@ -193,7 +193,7 @@ def main():
             parser.error("only the 768 MiB control requires the exact --match-bytes from its 512 MiB trial")
         command = [str(gpu.BINARY), args.allocator, str(gpu.CUBIN)]
     elif gpu_mode and (args.allocator or args.match_bytes is not None or not args.build_receipt or not args.receipt):
-        parser.error("X-01 requires --gate, --build-receipt, --receipt and a candidate executable")
+        parser.error("GPU studies require --gate, --build-receipt, --receipt and a reviewed executable")
     if not command:
         parser.error("supply the executable after --")
     try:

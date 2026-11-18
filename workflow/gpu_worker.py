@@ -149,30 +149,55 @@ def observe(record, scratch):
         command(["systemctl", "--user", "stop", OBSERVER])
 
 
+def reviewed_bytes(path):
+    revision_path = "HEAD:" + path.relative_to(ROOT).as_posix()
+    try:
+        tracked = subprocess.check_output(["git", "-C", ROOT, "show", revision_path], stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"GPU input is not committed: {path.name}") from error
+    if path.read_bytes() != tracked:
+        raise ValueError(f"GPU input differs from the committed version: {path.name}")
+    return tracked
+
+
 def admit_candidate(record):
     manifest = Path(record["build_receipt"]).resolve(strict=True)
-    archive = ROOT / "experiments/X-01/runs"
     args = record["command"]
-    if (archive not in manifest.parents or manifest.name != "binary.sha256"
-            or manifest.parent.name not in ("burn", "candle") or len(args) != 1):
-        raise ValueError("X-01 requires one candidate binary and its committed build receipt")
-    tracked = subprocess.check_output(["git", "-C", ROOT, "show", "HEAD:" + str(manifest.relative_to(ROOT))])
+    parity = ROOT / "experiments/X-01/runs"
+    models = ROOT / "experiments/model-comparisons/runs"
+    gpu = record["gpu"]
+    if (parity in manifest.parents and manifest.parent.name in ("burn", "candle")
+            and len(args) == 1
+            and manifest.parent.parent.name.startswith("cuda-" + gpu["toolkit_version"] + "-build-")):
+        binary_name = "violet-x01-" + manifest.parent.name
+    elif manifest.parent.parent.parent == models and manifest.parent.name == "build" and len(args) == 2:
+        binary_name = "violet-model-study"
+        config_arg = Path(args[1])
+        config = config_arg.resolve(strict=True)
+        if (not config_arg.is_absolute() or config.parent != manifest.parent.parent / "configs"
+                or config.suffix != ".json"):
+            raise ValueError("model study requires exactly one committed campaign configuration")
+        gpu["config_sha256"] = sha256(reviewed_bytes(config)).hexdigest()
+    else:
+        raise ValueError("GPU execution requires a reviewed Violet binary and its matching invocation")
+    if manifest.name != "binary.sha256":
+        raise ValueError("GPU execution requires a binary.sha256 build receipt")
     binary = Path(args[0]).resolve(strict=True)
-    if (tracked != manifest.read_bytes() or not re.fullmatch(r"[0-9a-f]{64}", tracked.split()[0].decode())
-            or binary.name != "violet-x01-" + manifest.parent.name or digest(binary) != tracked.split()[0].decode()
-            or not manifest.parent.parent.name.startswith("cuda-" + record["gpu"]["toolkit_version"] + "-build-")):
-        raise ValueError("candidate differs from reviewed build for the selected toolkit")
+    fields = reviewed_bytes(manifest).split(maxsplit=1)
+    checksum = digest(binary)
+    if not fields or fields[0] != checksum.encode() or binary.name != binary_name:
+        raise ValueError("candidate differs from the committed build")
     components = manifest.with_name("toolkit-components.sha256")
-    reference = subprocess.check_output(["git", "-C", ROOT, "show", "HEAD:" + str(components.relative_to(ROOT))])
-    if components.read_bytes() != reference or not reference.strip():
-        raise ValueError("CUDA component manifest differs from the reviewed build")
+    reference = reviewed_bytes(components)
+    if not reference.strip():
+        raise ValueError("CUDA component manifest is empty")
     for line in reference.decode().splitlines():
         fingerprint, rel = line.split()
         if (not re.fullmatch(r"(bin/nvcc|lib64/lib[A-Za-z0-9._-]+)", rel)
                 or digest(Path(record["toolkit"]) / rel) != fingerprint):
             raise ValueError(f"runtime toolkit does not match the build component {rel}")
-    record["gpu"].update(candidate_sha256=digest(binary), build_receipt=str(manifest.relative_to(ROOT)),
-                         components_sha256=digest(components))
+    gpu.update(candidate_sha256=checksum, build_receipt=str(manifest.relative_to(ROOT)),
+               components_sha256=sha256(reference).hexdigest())
 
 
 def execute(record, leaf, receipt, cancel, run_command):
