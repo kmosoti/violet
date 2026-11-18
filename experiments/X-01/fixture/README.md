@@ -1,0 +1,5 @@
+# X-01 analytic fixture v1
+
+Frozen tensors are row-major. With batch size 2, feature width 3 and output width 2, compute `P = XW`, then mean-squared error across its four elements. Backpropagate into W and apply one SGD step with learning rate 0.125, zero momentum and zero weight decay. Values are FP32 binary fractions. There are no random inputs. Compare every forward element, loss, weight-gradient element and updated weight using `abs(actual-reference) <= 1e-6 + 1e-6*abs(reference)`; reject shape mismatch and nonfinite values. This fixture establishes a correctness check before performance measurements.
+
+The first two GPT-6 Luna responses disagreed with independent hand arithmetic. The third run performed a self-contained Python rational cross-check from just the prompt. Its numerical output agrees exactly with Terra’s preceding hand derivation. Its response has a stray minus sign in the prose loss expansion; the rational tool result and JSON target both give 35/32. The chosen fixture copies numeric fields from that response and separately freezes the tolerances. Preserve the raw responses and the verified tool trace for provenance.
