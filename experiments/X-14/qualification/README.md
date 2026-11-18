@@ -6,7 +6,7 @@ Both deterministic methods gave 8/8 supported answers on the two development fam
 
 These cases qualify fixture behavior only. None of their records describes actual Violet hardware or experiment runs. The catalogue design enables decisive absence proofs. Inferences from open or incomplete catalogues and transfer to natural-language questions remain open.
 
-The [matched frozen-model preregistration](fixtures/harness-preregistration.md) defines the factorial study, paired margin, budget and decision rule. The read-only Codex CLI route used for independent fixtures exposes no completion output cap and supplies its own hidden agent harness. A backend offering the required request controls is still needed to run the factorial as specified. Harness adaptation and natural-language inference remain unmeasured.
+The [matched frozen-model preregistration](fixtures/harness-preregistration.md) defines the factorial study, paired margin, budget and decision rule. The read-only Codex CLI route used for independent fixtures exposes no completion output cap and supplies its own hidden agent harness. A backend offering the required request controls is still needed to run the factorial as specified. The separate 12-turn exploration measures development-guidance adaptation on two synthetic held-out questions, with reported per-arm model usage. Confirmatory adaptation effects and unconstrained natural-language scope parsing remain open. [Exploratory results](exploratory/README.md)
 
 From the repository root, replay with the original worker policy and an empty output directory.
 
