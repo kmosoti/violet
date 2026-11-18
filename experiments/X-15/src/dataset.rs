@@ -51,6 +51,13 @@ struct RootPlan {
     blocks: Vec<Block>,
     fork_join_modules: Vec<[usize; 4]>,
     cycle: Vec<usize>,
+    topology_witness: Option<TopologyWitness>,
+}
+
+#[derive(Serialize)]
+struct TopologyWitness {
+    branch_routes: [Vec<usize>; 2],
+    modules_on_shortest_route: [bool; 2],
 }
 
 #[derive(Default, Serialize)]
@@ -86,6 +93,7 @@ struct BuiltRoot {
     blocks: Vec<Block>,
     fork_join_modules: Vec<[usize; 4]>,
     cycle: Vec<usize>,
+    topology_witness: Option<TopologyWitness>,
 }
 
 fn strata_table() -> Vec<(usize, usize)> {
@@ -121,7 +129,8 @@ fn attach_module(
         edges.extend([[entry, left], [entry, right], [left, join], [right, join]]);
     }
     let cycle = vec![start + 6, start + 7, start + 8];
-    edges.extend([[cycle[0], cycle[1]], [cycle[1], cycle[2]], [cycle[2], cycle[0]]]);
+    edges.extend([[cycle[0], cycle[1]], [cycle[1], cycle[2]], [cycle[2], cycle[0]],
+                  [cycle[2], spine_node + 1]]);
     (modules, cycle)
 }
 
@@ -144,8 +153,12 @@ fn build_root(stratum: Stratum, n: usize, density: usize, distance: usize, rng: 
     let mut edges: BTreeSet<_> = (0..distance).map(|u| [u, u + 1]).collect();
     edges.extend([[c, d], [d, a]]);
     let mut next_vertex = d + 1;
+    let mut topology_anchor = None;
     let (fork_join_modules, cycle) = if stratum == Stratum::Topology {
-        attach_module(&mut next_vertex, rng.below(distance + 1), &mut blocks, &mut layers, &mut edges)
+        let choice = rng.below(distance - 1);
+        let anchor = if choice < a { choice } else { choice + 1 };
+        topology_anchor = Some(anchor);
+        attach_module(&mut next_vertex, anchor, &mut blocks, &mut layers, &mut edges)
     } else {
         (Vec::new(), Vec::new())
     };
@@ -197,22 +210,31 @@ fn build_root(stratum: Stratum, n: usize, density: usize, distance: usize, rng: 
         target: distance,
     };
 
-    Some(BuiltRoot { positive, negative, removed, inserted, layers, blocks, fork_join_modules, cycle })
+    let topology_witness = if let Some(anchor) = topology_anchor {
+        Some(topology_witness(&positive, anchor, &fork_join_modules, &cycle)?)
+    } else {
+        None
+    };
+    Some(BuiltRoot {
+        positive, negative, removed, inserted, layers, blocks, fork_join_modules, cycle, topology_witness,
+    })
 }
 
-fn shortest_path(graph: &Graph) -> Option<usize> {
+fn distances(graph: &Graph, reversed: bool) -> Vec<Option<usize>> {
     let mut outgoing = vec![Vec::new(); graph.vertices];
     for &[u, v] in &graph.edges {
-        outgoing[u].push(v);
-    }
-    let mut distances = vec![None; graph.vertices];
-    let mut queue = VecDeque::from([graph.source]);
-    distances[graph.source] = Some(0);
-    while let Some(u) = queue.pop_front() {
-        let distance = distances[u]?;
-        if u == graph.target {
-            return Some(distance);
+        if reversed {
+            outgoing[v].push(u);
+        } else {
+            outgoing[u].push(v);
         }
+    }
+    let start = if reversed { graph.target } else { graph.source };
+    let mut distances = vec![None; graph.vertices];
+    let mut queue = VecDeque::from([start]);
+    distances[start] = Some(0);
+    while let Some(u) = queue.pop_front() {
+        let distance = distances[u].expect("queued vertex has a distance");
         for &v in &outgoing[u] {
             if distances[v].is_none() {
                 distances[v] = Some(distance + 1);
@@ -220,7 +242,44 @@ fn shortest_path(graph: &Graph) -> Option<usize> {
             }
         }
     }
-    None
+    distances
+}
+
+fn shortest_path(graph: &Graph) -> Option<usize> {
+    distances(graph, false)[graph.target]
+}
+
+fn is_source_target_route(graph: &Graph, route: &[usize]) -> bool {
+    route.first() == Some(&graph.source) && route.last() == Some(&graph.target)
+        && route.iter().collect::<BTreeSet<_>>().len() == route.len()
+        && route.windows(2).all(|step| graph.edges.contains(&[step[0], step[1]]))
+}
+
+fn topology_witness(
+    graph: &Graph, anchor: usize, modules: &[[usize; 4]], cycle: &[usize],
+) -> Option<TopologyWitness> {
+    let [first, second] = modules else { return None };
+    let [cycle_start, cycle_next, cycle_last] = *cycle else { return None };
+    if first[3] != second[0] || second[3] != cycle_start
+        || !graph.edges.contains(&[cycle_last, cycle_start]) {
+        return None;
+    }
+
+    let branch_routes = [1, 2].map(|branch| {
+        (0..=anchor).chain([first[0], first[branch], first[3], second[branch], second[3], cycle_next, cycle_last])
+            .chain(anchor + 1..=graph.target).collect::<Vec<_>>()
+    });
+    if !branch_routes.iter().all(|route| is_source_target_route(graph, route)) {
+        return None;
+    }
+
+    let from_source = distances(graph, false);
+    let to_target = distances(graph, true);
+    let shortest = from_source[graph.target]?;
+    let modules_on_shortest_route = [first, second].map(|&[entry, _, _, join]| {
+        matches!((from_source[entry], to_target[join]), (Some(a), Some(b)) if a + 2 + b == shortest)
+    });
+    Some(TopologyWitness { branch_routes, modules_on_shortest_route })
 }
 
 fn degree_profile(graph: &Graph) -> Vec<(usize, usize)> {
@@ -404,7 +463,7 @@ fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: 
                 root_id, stratum, positive_distance: distance, density_bin: density,
                 queries: Vec::from(root_queries), removed: root.removed, inserted: root.inserted,
                 layers: root.layers, blocks: root.blocks, fork_join_modules: root.fork_join_modules,
-                cycle: root.cycle,
+                cycle: root.cycle, topology_witness: root.topology_witness,
             });
             if stratum == Stratum::Train {
                 training.push(labeled);
@@ -413,7 +472,6 @@ fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: 
             *summary.vertex_density_counts.entry(format!("{vertices}:{density}")).or_default() += 1;
             *summary.positive_distance_counts.entry(distance).or_default() += 1;
         }
-        summary.roots = count;
         plan.summaries.insert(format!("{stratum:?}").to_lowercase(), summary);
     }
 
@@ -432,13 +490,12 @@ fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: 
 }
 
 fn confirmation_seed(key: &[u8]) -> Result<u64> {
-    let key = std::str::from_utf8(key)?.trim();
-    if key.len() != 64 || !key.bytes().all(|c| c.is_ascii_hexdigit()) {
-        return Err("confirmation key must be 64 hexadecimal digits".into());
+    if key.len() != 32 {
+        return Err("confirmation key file must contain exactly 32 raw bytes".into());
     }
-    let mut seed: u64 = 0x5841_3500_434f_4e31;
-    for chunk in key.as_bytes().chunks_exact(16) {
-        let word = u64::from_str_radix(std::str::from_utf8(chunk)?, 16)?;
+    let mut seed = 0x5841_3500_434f_4e31;
+    for chunk in key.chunks_exact(8) {
+        let word = u64::from_le_bytes(chunk.try_into().expect("eight-byte chunk"));
         seed = Rng::new(seed ^ word).next_u64();
     }
     Ok(seed)
@@ -446,7 +503,7 @@ fn confirmation_seed(key: &[u8]) -> Result<u64> {
 
 pub fn run(args: Vec<OsString>) -> Result<()> {
     let Some(command) = args.first().and_then(|arg| arg.to_str()) else {
-        return Err("usage: x15-data development OUTPUT | confirmation KEY DEV_INDEX OUTPUT".into());
+        return Err("usage: x15-data development OUTPUT | confirmation KEY_FILE DEV_INDEX OUTPUT".into());
     };
     match (command, &args[1..]) {
         ("development", [out]) => {
@@ -470,7 +527,7 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
                   seed, out, &mut index)?;
             write_json(out.join("split-index.json"), &index)?;
         }
-        _ => return Err("usage: x15-data development OUTPUT | confirmation KEY DEV_INDEX OUTPUT".into()),
+        _ => return Err("usage: x15-data development OUTPUT | confirmation KEY_FILE DEV_INDEX OUTPUT".into()),
     }
     Ok(())
 }
@@ -488,6 +545,21 @@ mod tests {
         }
         let reversed = Graph { source: graph.target, target: graph.source, ..graph.clone() };
         assert_ne!(canonical_key(&graph), canonical_key(&reversed));
+    }
+
+    #[test]
+    fn topology_rejects_a_detached_motif() {
+        let root = build_root(Stratum::Topology, 16, 0, 4, &mut Rng::new(14)).unwrap();
+        let mut graph = root.positive;
+        let modules = root.fork_join_modules;
+        let cycle = root.cycle;
+        let witness = root.topology_witness.unwrap();
+        let start = modules[0][0];
+        let anchor = witness.branch_routes[0].iter().position(|&v| v == start).unwrap() - 1;
+        assert!(topology_witness(&graph, anchor, &modules, &cycle).is_some());
+        graph.edges.retain(|&[u, v]| u < start || v >= start);
+        assert_eq!(shortest_path(&graph), Some(4));
+        assert!(topology_witness(&graph, anchor, &modules, &cycle).is_none());
     }
 
     #[test]
