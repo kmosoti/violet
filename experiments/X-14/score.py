@@ -17,7 +17,7 @@ def canonical(value):
     return value
 
 
-def edges_match(connection, query, citation_ids):
+def edges_match(connection, query, citation_ids, strict=False):
     """Independently check the citation set using the SQL graph."""
     if not citation_ids:
         return False
@@ -29,6 +29,8 @@ def edges_match(connection, query, citation_ids):
         )
         return set(citation_ids) == {edge_id for (edge_id,) in required}
     if query["scope"] == "direct":
+        if strict and len(citation_ids) != 1:
+            return False
         return connection.execute(
             f"SELECT EXISTS(SELECT 1 FROM edges WHERE predicate='requires' AND source=? "
             f"AND target=? AND id IN ({placeholders}))",
@@ -44,19 +46,39 @@ def edges_match(connection, query, citation_ids):
             WHERE e.predicate = 'requires' AND e.id IN ({placeholders})
               AND instr(path.visited, ',' || e.target || ',') = 0
         )
-        SELECT EXISTS(SELECT 1 FROM path WHERE node = ? AND hops >= ?)
+        SELECT EXISTS(SELECT 1 FROM path WHERE node = ? AND hops >= ? AND (? IS NULL OR hops = ?))
         """,
-        (source, source, *citation_ids, query["target"], query.get("min_hops", 1)),
+        (
+            source, source, *citation_ids, query["target"], query.get("min_hops", 1),
+            len(citation_ids) if strict else None, len(citation_ids),
+        ),
     ).fetchone()[0] == 1
 
 
-def evidence_valid(connection, question, response, key):
+def evidence_valid(connection, question, response, key, strict=False):
     citation_ids = response["evidence_ids"]
     query = question["query"]
     subject = query["subject"]
+    if strict:
+        allowed = key.get("allowed_evidence_sets")
+        if allowed is not None and set(citation_ids) not in [set(witness) for witness in allowed]:
+            return False
+        if allowed is None and query["type"] in {"claim", "source_attribution", "qualification"}:
+            raise ValueError(f"strict key does not declare admissible evidence for {question['id']}")
     match query["type"]:
-        case "prerequisite" | "direct_prerequisites":
-            return edges_match(connection, query, citation_ids)
+        case "prerequisite":
+            return (not strict or response["answer"] is True) and edges_match(
+                connection, query, citation_ids, strict,
+            )
+        case "direct_prerequisites":
+            if strict:
+                targets = connection.execute(
+                    "SELECT DISTINCT target FROM edges WHERE predicate = 'requires' AND source = ? ORDER BY target",
+                    (subject,),
+                )
+                if canonical(response["answer"]) != [target for (target,) in targets]:
+                    return False
+            return edges_match(connection, query, citation_ids, strict)
         case "claim":
             stored = connection.execute("SELECT verdict FROM claims WHERE id = ?", (subject,)).fetchone()
             return subject in citation_ids and stored is not None and response["answer"] == stored[0]
@@ -88,7 +110,7 @@ def index(rows):
     return indexed
 
 
-def score(connection, questions, key, receipt, question_sha256, corpus_sha256):
+def score(connection, questions, key, receipt, question_sha256, corpus_sha256, strict):
     if receipt["questions_sha256"] != question_sha256 or receipt["corpus_sha256"] != corpus_sha256:
         raise ValueError("candidate output used different source inputs")
     if receipt["record_limit"] != RECORD_LIMIT or receipt["model_calls"] or receipt["model_tokens"]:
@@ -112,7 +134,7 @@ def score(connection, questions, key, receipt, question_sha256, corpus_sha256):
             json.dumps(canonical(response["answer"])) == json.dumps(canonical(expected["answer"]))
             and response["verdict"] == expected["verdict"]
         )
-        evidence_supported = evidence_valid(connection, question, response, expected)
+        evidence_supported = evidence_valid(connection, question, response, expected, strict)
         rows[identity] = {
             "answer_correct": answer_correct,
             "evidence_supported": evidence_supported,
@@ -138,7 +160,7 @@ def score(connection, questions, key, receipt, question_sha256, corpus_sha256):
     return summary, rows
 
 
-def run(corpus, questions_path, key_path, typed_path, bm25_path, output):
+def run(corpus, questions_path, key_path, typed_path, bm25_path, output, strict):
     questions = index(read_jsonl(questions_path))
     key = index(read_jsonl(key_path))
     question_sha256 = hashlib.sha256(questions_path.read_bytes()).hexdigest()
@@ -149,7 +171,9 @@ def run(corpus, questions_path, key_path, typed_path, bm25_path, output):
             receipt = json.loads(path.read_text())
             if receipt["arm"] != arm:
                 raise ValueError(f"wrong candidate arm in {path}")
-            summaries[arm], scores[arm] = score(connection, questions, key, receipt, question_sha256, corpus_sha256)
+            summaries[arm], scores[arm] = score(
+                connection, questions, key, receipt, question_sha256, corpus_sha256, strict
+            )
     family = defaultdict(lambda: dict(cases=0, both=0, typed_only=0, bm25_only=0, neither=0))
     for identity, question in questions.items():
         left, right = (scores[arm][identity]["joint_correct"] for arm in ("typed", "bm25"))
@@ -161,6 +185,7 @@ def run(corpus, questions_path, key_path, typed_path, bm25_path, output):
         "corpus_sha256": corpus_sha256,
         "questions_sha256": question_sha256,
         "key_sha256": hashlib.sha256(key_path.read_bytes()).hexdigest(),
+        "evidence_policy": "exact_witness" if strict else "v1_diagnostic",
         "scores": summaries,
         "paired_by_family": dict(sorted(family.items())),
         "by_item": scores,
@@ -176,5 +201,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("corpus", "questions", "key", "typed", "bm25", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    run(args.corpus, args.questions, args.key, args.typed, args.bm25, args.output)
+    run(args.corpus, args.questions, args.key, args.typed, args.bm25, args.output, args.strict)
