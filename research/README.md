@@ -25,11 +25,11 @@ Track interfaces are versioned research artifacts. Keep each track’s internal 
 
 | Decision | Status | Evidence needed |
 | --- | --- | --- |
-| Shared-host operation | Daytime CPU and host-RAM limits read back in a transient worker | Confirm foreground responsiveness under representative co-use before increasing the proposed budgets |
-| Hard GPU enforcement | User-service namespace readback returned `Not Supported` | X-00 demonstrates an enforceable 4,096 MiB limit for the actual worker |
+| Shared-host operation | One low-priority worker, 4 GB aggregate host RAM, zero swap and unlimited CPU bandwidth | Record actual controls with each run and yield to foreground work |
+| Hard GPU enforcement | User-service namespace readback returned `Not Supported` | X-00 demonstrates an enforceable 2 GB aggregate ceiling for the actual worker and its attributable overhead |
 | Training backend | Burn/CubeCL and Candle remain candidates | X-01 records CPU parity and resource behavior under the qualified limit |
-| Benchmark readiness | Initial world and split protocol in design | X-02 demonstrates exact replay and split disjointness on the frozen audit corpus |
+| Benchmark readiness | The latch pilot exhaustively replayed 156 short traces in one family | X-02 demonstrates exact replay and split disjointness on the frozen audit corpus |
 | Model architecture | JEPA and masked editing remain independent candidates | X-03 and X-04 establish their results before X-07 evaluates a hybrid |
-| Harness refinement and symbolic retrieval | X-14 is qualified for a bounded pilot | Independent questions, matched-budget ablations and supported answers determine which method to retain |
+| Harness refinement and symbolic retrieval | X-14 strict validation found 8/10 supported answers for typed traversal and 4/10 for BM25 on structured queries | Independent questions, matched-budget ablations and supported answers determine which method to retain |
 
 The [knowledge base](../knowledge/README.md) links each reviewed finding to its source and scope. The [active plan](../experiments/README.md) applies those findings to the shared workstation.

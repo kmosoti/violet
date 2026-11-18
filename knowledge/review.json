@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-17",
+  "as_of": "2026-11-18",
   "sources": [
     {
       "id": "V-HOST",
@@ -12,11 +12,11 @@
     },
     {
       "id": "V-USE",
-      "title": "Shared-workstation requirement and proposed budgets",
+      "title": "Running Violet alongside daily workstation use",
       "url": "research/workstation.md",
       "kind": "owner_direction_and_proposal",
       "scope": "Daily work and other coding harnesses take priority.",
-      "caveat": "Resource thresholds are proposed starting limits. The user specified the priority.",
+      "caveat": "The historical reserve proposal is dated. Use V-POLICY for the approved aggregate ceilings.",
       "year": 2026
     },
     {
@@ -63,6 +63,69 @@
       "scope": "CPU, host-memory, task and I/O controls for transient units.",
       "caveat": "Resource priorities and host memory ceilings do not bound GPU allocations.",
       "year": 2026
+    },
+    {
+      "id": "V-POLICY",
+      "title": "Violet shared-Fedora policy v1",
+      "url": "workflow/policy.json",
+      "kind": "owner_direction",
+      "year": 2026,
+      "scope": "Aggregate 2 GB VRAM and 4 GB RAM ceilings and unrestricted CPU time, using decimal units.",
+      "caveat": "User direction sets the envelope. Device enforcement requires a separate measurement."
+    },
+    {
+      "id": "V-CPU-V1",
+      "title": "Shared-Fedora v1 CPU worker readback",
+      "url": "experiments/X-00/runs/20261118-policy-v1/worker.json",
+      "kind": "local_observation",
+      "year": 2026,
+      "scope": "Per-job cgroup values, ancestor CPU bandwidth, sampled memory peak and command outcome.",
+      "caveat": "A read-only inventory was run. Desktop latency and GPU allocations were unmeasured."
+    },
+    {
+      "id": "V-GPU-V1",
+      "title": "Shared-Fedora v1 GPU namespace readback",
+      "url": "experiments/X-00/runs/20261118-policy-v1/limit.json",
+      "kind": "local_negative_observation",
+      "year": 2026,
+      "scope": "Limit query, driver, cgroup scope and controller files for the resource-policy v1 worker.",
+      "caveat": "A point observation on this path with zero allocation trials."
+    },
+    {
+      "id": "V-LATCH",
+      "title": "X-02 latch pilot output",
+      "url": "experiments/X-02/runs/latch-v1/run.log",
+      "kind": "local_measurement",
+      "year": 2026,
+      "scope": "Exhaustive finite replay, counts by partition, and matching emissions.",
+      "caveat": "One grammar with four initial states and one to three actions per generated program."
+    },
+    {
+      "id": "V-LATCH-REPLAY",
+      "title": "Independent clean-checkout replay of the Violet pilots",
+      "url": "experiments/X-02/runs/latch-v1/clean-replay-worker.json",
+      "kind": "local_verification",
+      "year": 2026,
+      "scope": "A pinned clean checkout regenerated both exports and ran the independent finite checker and retrieval checks.",
+      "caveat": "The resource receipt covers one execution under the workstation profile."
+    },
+    {
+      "id": "V-RETRIEVAL2",
+      "title": "X-14 strict validation score",
+      "url": "experiments/X-14/runs/validation-v2-report-schema-2/score.json",
+      "kind": "local_measurement",
+      "year": 2026,
+      "scope": "Per-item and per-family strict scores on a fresh ten-case validation set. Reporting schema 2 separates null-conclusion correctness from evidence support.",
+      "caveat": "Inputs include structured queries. No model generation or adaptation ran."
+    },
+    {
+      "id": "V-RETRIEVAL2-REVIEW",
+      "title": "Independent review of X-14 validation v2",
+      "url": "experiments/X-14/validation/sealed/verification.md",
+      "kind": "local_verification",
+      "year": 2026,
+      "scope": "Checks on source identity, held-out keys, graph facts, citation budgets and returned paths.",
+      "caveat": "The independent checker does not reproduce every strict scoring rule. The v2 study followed an exposed diagnostic."
     }
   ],
   "experiment": {
@@ -361,9 +424,106 @@
       "statement": "The Fedora workstation must remain usable for email, work and concurrent coding harnesses.",
       "limitation": "The proposed numeric reserves are adjustable operating assumptions.",
       "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-20",
+      "as_of": "2026-11-18",
+      "basis": "owner requirement",
+      "sources": [
+        "V-POLICY"
+      ],
+      "subjects": [
+        "LAB",
+        "X-00",
+        "X-02",
+        "X-14"
+      ],
+      "statement": "The effective workstation envelope allows one Violet worker, 4,000,000,000 bytes host RAM, 2,000,000,000 bytes VRAM and no CPU quota.",
+      "limitation": "Memory amounts use decimal GB. The shared-use operating procedure adds zero swap and low scheduling priority."
+    },
+    {
+      "id": "F-21",
+      "as_of": "2026-11-18",
+      "basis": "local control readback",
+      "sources": [
+        "V-CPU-V1",
+        "V-POLICY"
+      ],
+      "subjects": [
+        "R-CPU-REF",
+        "X-00",
+        "X-02",
+        "X-14"
+      ],
+      "statement": "The v1 worker reported memory.max of 3,999,997,952 bytes, zero swap, nice 10 and cpu.max of max at the worker and every visible non-root ancestor.",
+      "limitation": "The observation covers the recorded service lifetime on this Fedora host. It does not measure interactive latency under sustained load."
+    },
+    {
+      "id": "F-22",
+      "as_of": "2026-11-18",
+      "basis": "local negative observation",
+      "sources": [
+        "V-GPU-V1",
+        "V-CPU-V1"
+      ],
+      "subjects": [
+        "HW-ENFORCE",
+        "X-00",
+        "X-01"
+      ],
+      "statement": "The v1 worker again reported Not Supported when querying its GPU namespace limit. The command exited zero, and neither dmem.max nor misc.max was present in that leaf.",
+      "limitation": "No allocation trial was performed. A different worker or per-client mechanism requires its own attribution and enforcement evidence."
+    },
+    {
+      "id": "F-23",
+      "as_of": "2026-11-18",
+      "basis": "local measurement and independent replay",
+      "sources": [
+        "V-LATCH",
+        "V-LATCH-REPLAY"
+      ],
+      "subjects": [
+        "X-02"
+      ],
+      "statement": "The latch-world audit matched all 408 transitions across 156 traces, with 16 disjoint behavioral groups among 39 programs. Repeated exports matched byte for byte.",
+      "limitation": "One grammar and horizons one through three. Distinct world-family generalization, graded difficulty and downstream model performance remain open."
+    },
+    {
+      "id": "F-24",
+      "as_of": "2026-11-18",
+      "basis": "local paired descriptive pilot",
+      "sources": [
+        "V-RETRIEVAL2",
+        "V-RETRIEVAL2-REVIEW"
+      ],
+      "subjects": [
+        "X-14"
+      ],
+      "statement": "Across ten fresh structured queries in eight subject families, typed traversal gave 8/10 correct conclusions with sufficient cited evidence and BM25 gave 4/10. Both used the same frozen records and eight-record cap.",
+      "limitation": "One small correlated set, an explicit structured query, and zero model calls. The earlier question set overlapped worked examples. The new result establishes neither a general ranking nor a Harness² effect."
+    },
+    {
+      "id": "F-25",
+      "as_of": "2026-11-18",
+      "basis": "local scoring observation",
+      "sources": [
+        "V-RETRIEVAL2",
+        "V-RETRIEVAL2-REVIEW"
+      ],
+      "subjects": [
+        "X-14"
+      ],
+      "statement": "Both retrieval arms gave correct null conclusions on the two missing-qualification questions. Neither obtained evidence credit under the frozen strict witness rule.",
+      "limitation": "The shared answerer always abstains on qualification queries and this pilot contained no positive run receipt. Its ability to recognize a genuine pass remains untested."
     }
   ],
   "pinned_receipts": {
-    "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e"
+    "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e",
+    "experiments/X-00/runs/20261118-policy-v1/worker.json": "50976ef45ba567acf6b39e5ef57843c44104400bd41d96cc5effa73d1f4e7b66",
+    "experiments/X-00/runs/20261118-policy-v1/limit.json": "80012d7d4e76ac859627f1f219ff6f094af43ad931b04210bba520deebce7186",
+    "experiments/X-02/runs/latch-v1/run.log": "8f385d6af1ee3560959b8915c3761febac4974d9ad91b30102fad97a2c9371e9",
+    "experiments/X-02/runs/latch-v1/clean-replay-worker.json": "3ed8d30e4be020dd309f567e9af6e4b5b68405e688f1d2f3cdefc9ca3f2ef954",
+    "experiments/X-14/validation/sealed/verification.md": "7459510741d5c717a22f0fad2299e37b8077c06e69adda0fc24827183c52b544",
+    "experiments/X-14/runs/validation-v2-report-schema-2/score.json": "545b45fe9fc452f6853cea9eebbcb1218b5e82fde4215e2b7386a281e7eea6aa"
   }
 }

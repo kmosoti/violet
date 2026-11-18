@@ -4,7 +4,6 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import re
 import sqlite3
 from tempfile import TemporaryDirectory
 
@@ -17,6 +16,8 @@ IMPORT = "source/" + NAMES["post-ar-kb.json"]
 REVIEW = "knowledge/review.json"
 PLAN = "experiments/README.md"
 CARD = "experiments/X-14/README.md"
+LEDGER = "workflow/ledger.json"
+POLICY = "workflow/policy.json"
 
 
 def insert(db, table, rows):
@@ -27,32 +28,41 @@ def insert(db, table, rows):
         db.executemany(f"INSERT INTO {table} ({columns}) VALUES ({params})", rows)
 
 
-def load_queue(db, experiments):
-    rows = []
-    for line in (ROOT / PLAN).read_text().splitlines():
-        if not line.startswith("| "):
-            continue
-        fields = [f.strip() for f in line.strip("|").split("|")]
-        match = re.fullmatch(r"(X-\d+)|\[(X-\d+)\]\([^)]+\)", fields[0])
-        if not match:
-            continue
-        key = match[1] or match[2]
-        _, prerequisite_text, window, current, decision = fields
-        listed = [] if prerequisite_text == "None" else prerequisite_text.split(", ")
-        require(listed == references(experiments[key]["dependencies"]), f"Revised prerequisites for {key}")
-        rows.append((len(rows) + 1, key, window, current, decision))
-    require({r[1] for r in rows} == experiments.keys(), "Run order does not cover all studies")
-    db.executemany("INSERT INTO queue VALUES (?,?,?,?,?)", rows)
+def load_workflow(db, experiments, tasks, policy):
+    fields = ("revision", "effective_date", "ram_bytes", "vram_bytes", "swap_bytes",
+              "cpu_quota", "max_workers", "gpu_qualification")
+    insert(db, "resource_policy", [{k: policy[k] for k in fields}])
+    require({t["study"] for t in tasks} == experiments.keys(), "Ledger does not cover all studies")
+    states = {"ready", "in_progress", "waiting", "blocked", "pilot_verified", "complete", "inconclusive"}
+    for position, task in enumerate(tasks, 1):
+        key = task["study"]
+        require(task["prerequisites"] == references(experiments[key]["dependencies"]), f"Prerequisites of {key}")
+        require(task["state"] in states, f"Unknown state for {key}")
+        require(all(task[k].strip() for k in ("owner", "model", "acceptance", "next_action", "work_window")),
+                f"Incomplete handoff for {key}")
+        if task["state"] in {"pilot_verified", "complete", "inconclusive"}:
+            require(task["evidence"] and task.get("outcome"), f"Missing result or evidence for {key}")
+        card = task.get("active_card", {})
+        db.execute("INSERT INTO queue VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (position, key, task["work_window"], task["state"], task["next_action"], task["owner"],
+                    task["model"], task["acceptance"],
+                    *(card.get(k) for k in ("question", "baseline", "metrics", "falsifier", "device")),
+                    task.get("outcome")))
+        db.executemany("INSERT INTO study_evidence VALUES (?,?)", [(key, p) for p in task["evidence"]])
 
 
 def populate(db):
     graph = reconcile()
     review = json.loads((ROOT / REVIEW).read_text())
+    tasks = json.loads((ROOT / LEDGER).read_text())
+    policy = json.loads((ROOT / POLICY).read_text())
     db.executescript((KB / "schema.sql").read_text())
     local_sources = {s["url"] for s in review["sources"] if not s["url"].startswith("https://")}
-    docs = {PLAN, CARD, "experiments/X-00/README.md", "experiments/X-02/README.md",
+    docs = {PLAN, CARD, LEDGER, POLICY, "research/workstation.md", "experiments/X-00/README.md", "experiments/X-02/README.md",
             "source/" + NAMES["post-ar-experiment-plan.md"], *local_sources}
-    inputs = {ROOT / path for path in [*docs, REVIEW]} | {SOURCE / n for n in [*NAMES.values(), "Post-AR Manifest.json"]}
+    evidence = {p for t in tasks for p in t["evidence"]}
+    require(all((ROOT / p).resolve().is_relative_to(ROOT) for p in evidence), "Evidence path outside Violet")
+    inputs = {ROOT / path for path in [*docs, REVIEW, *evidence]} | {SOURCE / n for n in [*NAMES.values(), "Post-AR Manifest.json"]}
     for path in sorted(inputs):
         data = path.read_bytes()
         relative = path.relative_to(ROOT).as_posix()
@@ -88,7 +98,7 @@ def populate(db):
     insert(db, "sources", graph["source_registry"] + extra_sources)
     experiments = {r["id"]: r for r in [*graph["experiments"], extra_study]}
     insert(db, "experiments", list(experiments.values()))
-    load_queue(db, experiments)
+    load_workflow(db, experiments, tasks, policy)
 
     citations = set()
     for row in [*nodes, *graph["edges"], *graph["claims"], *graph["hardware"]]:
@@ -103,17 +113,25 @@ def populate(db):
     db.executemany("INSERT INTO citations VALUES (?,?)", sorted(citations))
     db.executescript("""
         INSERT INTO search
-            SELECT n.id, n.type, printf('%s [%s] %s %s. %s. %s', n.id, n.epistemic, n.status,
+            SELECT n.id, n.type, printf('%s [%s; %s] %s %s. %s. %s', n.id,
+                                        CASE WHEN r.origin LIKE 'source/%' THEN 'Drive snapshot' ELSE 'Local registry' END,
+                                        n.epistemic, n.status,
                                         n.title, n.summary, n.source_ids)
-            FROM nodes n WHERE n.type != 'Claim';
+            FROM nodes n JOIN records r ON r.id=n.id WHERE n.type NOT IN ('Claim','Experiment');
+        INSERT INTO search
+            SELECT id, 'Active study', printf('%s [%s] %s. %s. Result: %s. Gate: %s. Next: %s. '
+                || 'Policy %s: %d RAM bytes, %d VRAM bytes. CPU quota: %s.',
+                id, current_position, question, work_window, coalesce(outcome,'No result recorded'),
+                decision_gate, next_decision,
+                policy_revision, ram_bytes, vram_bytes, coalesce(cpu_quota,'none')) FROM study_plan;
         INSERT INTO search
             SELECT id, 'Claim assessment', 'Imported verdict: ' || verdict || '. ' || assessment ||
                ' Implication: ' || implication || ' Proposition assessed: ' || statement FROM claims;
         INSERT INTO search
-            SELECT id, 'Relationship', printf('%s [%s] %s %s %s. %s. %s',
+            SELECT id, 'Relationship', printf('%s [Drive snapshot; %s] %s %s %s. %s. %s',
                 id, epistemic, source, predicate, target, rationale, source_ids) FROM edges;
         INSERT INTO search
-            SELECT id, 'Finding', basis || ' — ' || statement || ' Scope: ' || limitation FROM findings;
+            SELECT id, 'Finding', as_of || ' ' || basis || ' — ' || statement || ' Scope: ' || limitation FROM findings;
         INSERT INTO search(search) VALUES('integrity-check');
     """)
     check_integrity(db)

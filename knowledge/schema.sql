@@ -52,7 +52,18 @@ CREATE TABLE finding_subjects (
 );
 CREATE TABLE queue (
     position INTEGER PRIMARY KEY, study TEXT UNIQUE NOT NULL REFERENCES experiments,
-    work_window TEXT NOT NULL, current_position TEXT NOT NULL, next_decision TEXT NOT NULL
+    work_window TEXT NOT NULL, current_position TEXT NOT NULL, next_decision TEXT NOT NULL,
+    owner TEXT NOT NULL, model TEXT NOT NULL, acceptance TEXT NOT NULL,
+    question TEXT, baseline TEXT, metrics TEXT, falsifier TEXT, device TEXT, outcome TEXT
+);
+CREATE TABLE resource_policy (
+    revision TEXT PRIMARY KEY, effective_date TEXT NOT NULL, ram_bytes INTEGER NOT NULL,
+    vram_bytes INTEGER NOT NULL, swap_bytes INTEGER NOT NULL, cpu_quota TEXT,
+    max_workers INTEGER NOT NULL, gpu_qualification TEXT NOT NULL
+);
+CREATE TABLE study_evidence (
+    study TEXT REFERENCES queue(study), path TEXT REFERENCES files(path),
+    PRIMARY KEY(study, path)
 );
 CREATE TABLE documents (path TEXT PRIMARY KEY REFERENCES files, content TEXT NOT NULL);
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -74,7 +85,12 @@ CREATE VIEW claim_register AS
            source_ids, statement AS proposition_assessed
     FROM claims;
 CREATE VIEW study_plan AS
-    SELECT q.position, x.id, x.question, q.work_window, q.current_position, x.dependencies,
-           q.next_decision, x.baseline, x.metrics, x.decision_gate, x.falsifier,
-           r.origin AS card_origin, 'experiments/README.md' AS queue_origin
-    FROM queue q JOIN experiments x ON x.id = q.study JOIN records r ON r.id = x.id;
+    SELECT q.position, x.id, coalesce(q.question,x.question) AS question,
+           q.work_window, q.current_position, x.dependencies, q.outcome, q.next_decision,
+           coalesce(q.baseline,x.baseline) AS baseline, coalesce(q.metrics,x.metrics) AS metrics,
+           q.acceptance AS decision_gate, coalesce(q.falsifier,x.falsifier) AS falsifier,
+           coalesce(q.device,x.device) AS device, q.owner, q.model, p.revision AS policy_revision, p.ram_bytes, p.vram_bytes,
+           p.swap_bytes, p.cpu_quota, p.max_workers, p.gpu_qualification,
+           r.origin AS card_origin, 'workflow/ledger.json' AS queue_origin
+    FROM queue q JOIN experiments x ON x.id=q.study JOIN records r ON r.id=x.id
+    CROSS JOIN resource_policy p;
