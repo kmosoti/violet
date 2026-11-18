@@ -1,16 +1,32 @@
 # X-02 · Exact transition worlds
 
-**Status:** Protocol design. The grammar, generator, and audit corpus are open.
+**Status.** The CPU latch pilot passed deterministic replay and split checks. The full benchmark release remains open.
 
-The question is whether small, exact transition worlds can yield reproducible, nonleaky traces with graded difficulty. Freeze the action alphabet, transition semantics, generator revision, seeds, difficulty rules, and split identity before candidate training.
+The question is whether small, exact transition worlds can yield reproducible, nonleaky traces with graded difficulty. The binary world has a visible state bit and a hidden latch. `arm` sets the latch, `clear` clears it, and `pulse` flips visibility only when latched, then clears the latch. Each candidate observation is the visible bit. With visible 0, the armed and unarmed worlds present the same initial observation and diverge after one pulse.
 
-- Start with hand-authored cases whose expected transitions can be checked independently. Cover conditional actions, ordered effects, and at least one case where identical visible observations conceal different underlying states.
-- Define the candidate observation separately from evaluator-only truth. Audit candidate-visible artifacts for fields or encodings that disclose hidden state or held-out membership.
-- Specify the grouping key that prevents equivalent worlds from straddling splits, then test disjointness on the frozen audit corpus. Record IID, compositional, novel-object, long-horizon, and shifted-environment splits as distinct evaluation conditions.
-- Require exact deterministic replay and split uniqueness throughout the frozen audit corpus. Report coverage and any replay or leakage failure before dependent studies use the data.
+The [frozen protocol](fixtures/protocol.md) specifies the full alphabet, exhaustive generator, equivalence rule, and split assignment. Its inputs include Luna’s [12 hand-derived transitions](fixtures/transitions.tsv) and two separately worked replays. The generator exhausts every program of one to three actions from all four states.
 
-See the [source evaluation discipline and experiment cards](../../source/Post-AR%20Experiment%20Plan.md#5-data-generating-process-and-evaluation-discipline).
+The [pilot run](runs/latch-v1/run.log) replayed all 156 traces and all 408 transitions exactly against the frozen fixture table. Two emissions were byte-identical. The audit found 16 equivalence groups across 39 programs and zero cross-split overlaps among groups or candidate payloads. The test suite also deliberately assigned two equivalent programs to different splits and verified rejection.
 
-## First increment on Fedora
+| Split | Evaluator traces | Distinct candidate payloads |
+| --- | ---: | ---: |
+| Train | 136 | 94 |
+| Development | 8 | 4 |
+| Test | 12 | 6 |
 
-Use the daily CPU profile for the hand-derived fixtures, deterministic replay and split audit. Keep hidden-state annotations with the evaluator. Freeze the equivalence key before split assignment and test both exact duplicates and semantically equivalent traces. The first receipt should name the grammar revision, fixture and split hashes, replay failures, leakage findings, and the conditions under which dependent studies may use the corpus. [Shared-workstation plan](../../research/workstation.md)
+The evaluator export includes both state bits and split metadata. Candidate payloads contain the action sequence and visible observations, sorted and deduplicated. A candidate interface should deliver individually selected payloads from the evaluator’s partition. The one-family pilot can serve as an oracle and interface smoke test for dependent studies. Release for dependent experiments requires a larger audit corpus and explicit IID, compositional, novel-object, long-horizon and shifted-environment conditions. [Source evaluation discipline](../../source/Post-AR%20Experiment%20Plan.md#5-data-generating-process-and-evaluation-discipline)
+
+From the repository root, run the pilot under the CPU worker and verify the generated artifacts against the saved manifest.
+
+```bash
+root=$PWD
+out=$(mktemp -d)
+cd "$root/experiments/X-02"
+"$root/workflow/run-cpu" --receipt "$out/worker.json" -- bash -eu -c '
+    cargo test --locked --offline
+    cargo run --locked --offline -- "$1/corpus"
+' bash "$out"
+(cd "$out/corpus" && sha256sum -c "$root/experiments/X-02/runs/latch-v1/generated.sha256")
+```
+
+The [worker receipt](runs/latch-v1/worker.json) and [input hashes](runs/latch-v1/inputs.sha256) bind the run to the source and CPU policy. Terra independently reconstructed every trace, checked both exports and compared the repeated output bytes. [Independent verification](terra/verification.md) It used Rust and Cargo 1.100.0 with edition 2024. [Reproduce the independent audit](terra/reproduction.md)

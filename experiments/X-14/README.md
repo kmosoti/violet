@@ -23,3 +23,49 @@ The snapshot has 151 nodes and 179 edges. Reading the outgoing `requires` edges 
 ## Shared-workstation sequence
 
 Start with the two CPU retrieval baselines over a frozen projection of the same imported records. Include claim verdicts and citation IDs in both representations. Exclude local worked answers and grading material from candidate retrieval. Partition questions before adapting a harness. The new host receipt resolves hardware identity and reports an unavailable namespace readback. A passed GPU hard-cap test still lacks run evidence. Pin the corpus date when asking either question. Local GPU-backed model arms wait for X-00 and a reserved window. [Violet knowledge base](../../knowledge/README.md) · [Run order](../README.md)
+
+## Deterministic CPU retrieval diagnostic
+
+The [protocol](protocol.md) compares typed traversal and SQLite FTS5 BM25 over the same 357 imported records from `dc24b62` and caps both arms at eight returned records per question. A shared deterministic answerer consumes the returned records and the public structured query. Only the scorer receives the independently derived key. The development set had four cases. The v1 diagnostic had 15 cases in 11 subject families, including paraphrases. Review found worked-example overlap in the earlier baseline documentation, including the X-12 path and C-002 families. Q13 also suggests direct-versus-indirect detail beyond its Boolean key. These scores are retained as a diagnostic. Both arms used zero model calls and zero model tokens.
+
+| V1 diagnostic measure | Typed | BM25 |
+| --- | ---: | ---: |
+| Correct conclusions | 15/15 | 11/15 |
+| Correct conclusion with supporting evidence | 15/15 | 9/15 |
+| Supported abstentions | 3 | 1 |
+| Incorrect or unsupported abstentions | 0 | 6 |
+| Unsupported non-abstaining answers | 0 | 0 |
+| Total retrieved records | 28 | 117 |
+
+The development score for correct conclusions with supporting evidence was 4/4 for typed retrieval and 3/4 for BM25. In v1, BM25 missed complete edge chains in four multi-hop items, two of which were paraphrases of the same question. It also produced two X-02 qualification abstentions without evidence admitted by the shared answerer. One of those searches returned the contextual G-115 prerequisite edge. The answerer required a scoped experiment node or linked limitation for an evidence-backed qualification abstention, so the edge did not suffice.
+
+The estimate is descriptive for this frozen snapshot and structured query interface. Subject groups share a corpus and can share prerequisite records, and paraphrases remain correlated. These runs leave natural-language query parsing, answer generation, broader experiment-family transfer and harness adaptation unmeasured. [Development score](runs/retrieval-v1/development/score.json) · [Held-out score](runs/retrieval-v1/held-out/score.json)
+
+From the repository root, reproduce development and diagnostic runs in series.
+
+```bash
+root=$PWD
+out=$(mktemp -d)
+"$root/workflow/run-cpu" --receipt "$out/dev-worker.json" -- \
+    "$root/experiments/X-14/run-pilot" development "$out/development"
+"$root/workflow/run-cpu" --receipt "$out/held-worker.json" -- \
+    "$root/experiments/X-14/run-pilot" held-out "$out/held-out"
+```
+
+The [run artifacts](runs/retrieval-v1) include worker receipts, input hashes, per-case retrieved evidence IDs, timings and family-level paired scores. The measured [development](runs/retrieval-v1/development/worker.json) and [held-out](runs/retrieval-v1/held-out/worker.json) worker runs took about 0.21 seconds each on this workstation, including both retrieval arms and scoring.
+
+## Fresh locked validation
+
+The [v2 follow-up](validation/protocol.md) uses ten fresh cases from eight primary-subject families and the byte-identical retrieval implementation. The reviewer excluded worked examples and earlier primary subjects, grouped paraphrases, and froze the new questions and key before any v2 candidate execution. The stronger scorer checks complete direct lists, complete simple paths, and exact approved claim or attribution citations. Four regression tests exercised valid alternatives, wrong and padded citations, and context-only abstentions.
+
+| V2 measure | Typed | BM25 |
+| --- | ---: | ---: |
+| Correct conclusions | 10/10 | 6/10 |
+| Correct conclusion with supporting evidence | 8/10 | 4/10 |
+| Correct null qualification conclusions | 2/2 | 2/2 |
+| Unsupported non-abstaining answers | 0 | 1 |
+| Total retrieved records | 21 | 80 |
+
+BM25 missed three complete paths, including two paraphrases of one question, and returned one incomplete direct prerequisite list. Both methods correctly abstained on the two qualification questions. Those abstentions lack an exhaustive search witness, so the strict scorer withheld evidence credit. The fixed answerer always abstains on qualification queries, and this snapshot provides no positive pass receipt to challenge that behavior. The shared structured query leaves natural-language interpretation outside the measurement. These small descriptive results do not establish a general retrieval advantage or justify advancing the adaptive harness. [V2 score](runs/validation-v2/score.json) · [Independent verification](validation/sealed/verification.md)
+
+Run `experiments/X-14/run-pilot validation NEW_OUTPUT_DIR` through the CPU wrapper to reproduce the v2 result. The [independent replay](../X-02/terra/reproduction.md) regenerates the corpus, diagnostic and validation outputs and checks them against the independent audit.
