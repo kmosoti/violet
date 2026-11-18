@@ -44,26 +44,60 @@ copy_verified() {
     done < "$manifest"
 }
 
+offline_checksums() (
+    cd "$1" || exit 1
+    shift
+    sha256sum offline-transaction-state.toml transaction.json "$@"
+)
+
+create_offline_snapshot() (
+    local snapshot="$1" transaction="$2" pending file
+    shift 2
+    pending="$(mktemp -d "$backup/.prior-offline.XXXXXXXX")" || exit 1
+    trap 'rm -rf -- "$pending"' EXIT
+    install -d "$pending/packages" || exit 1
+    install -m 0600 "$offline" "$transaction" "$pending/" || exit 1
+    for file in "$@"; do
+        cp --reflink=auto -- "/var/lib/dnf/offline/$file" "$pending/$file" || exit 1
+    done
+    offline_checksums "$pending" "$@" > "$pending/SHA256SUMS" || exit 1
+    cmp -s "$offline" "$pending/offline-transaction-state.toml" &&
+        cmp -s "$transaction" "$pending/transaction.json" || exit 1
+    mv -T -- "$pending" "$snapshot" || exit 1
+    trap - EXIT
+)
+
 check_offline() {
     if [[ -e /system-update || -L /system-update ]]; then
         fail "A system update is armed for reboot. Resolve it before maintenance."
     fi
-    local snapshot file package_paths
+    local snapshot transaction file package_paths checksums
+    local -a packages=()
     if [[ -r "$offline" ]] && grep -Eq '^status = "(download-complete|ready|reboot-triggered)"' "$offline"; then
         if [[ ${3:-} != --accept-offline-invalidation ]]; then
             fail "DNF has a pending offline transaction. Its owner must authorize invalidation before maintenance."
         fi
         snapshot="$backup/prior-offline"
-        [[ ! -e "$snapshot" ]] || fail "An offline snapshot already exists. Inspect its state."
-        install -d "$snapshot/packages"
-        install -m 0600 "$offline" "${offline%/*}/transaction.json" "$snapshot/"
-        package_paths="$(jq -er '[.rpms[].package_path // empty] | unique | .[]' "$snapshot/transaction.json")"
+        transaction="${offline%/*}/transaction.json"
+        package_paths="$(jq -er '[.rpms[].package_path // empty] | unique | .[]' "$transaction")" ||
+            fail "Unable to read the pending offline RPM paths."
         while IFS= read -r file; do
-            [[ $file == /var/lib/dnf/offline/packages/* && ${file##*/} =~ ^[A-Za-z0-9._+^~-]+\.rpm$ ]] ||
+            [[ $file =~ ^/var/lib/dnf/offline/packages/[A-Za-z0-9._+^~-]+\.rpm$ ]] ||
                 fail "Unexpected offline RPM path: $file"
-            cp --reflink=auto -- "$file" "$snapshot/packages/${file##*/}"
+            packages+=("packages/${file##*/}")
         done <<<"$package_paths"
-        (cd "$snapshot"; sha256sum offline-transaction-state.toml transaction.json packages/*.rpm > SHA256SUMS)
+        if [[ -e "$snapshot" || -L "$snapshot" ]]; then
+            [[ -d "$snapshot" && ! -L "$snapshot" ]] &&
+                cmp -s "$offline" "$snapshot/offline-transaction-state.toml" &&
+                cmp -s "$transaction" "$snapshot/transaction.json" ||
+                fail "The pending offline plan differs from the saved snapshot. Inspect it before maintenance."
+            checksums="$(offline_checksums "$snapshot" "${packages[@]}")" &&
+                printf '%s\n' "$checksums" | cmp -s - "$snapshot/SHA256SUMS" ||
+                fail "The saved offline RPMs or checksums failed verification."
+        else
+            create_offline_snapshot "$snapshot" "$transaction" "${packages[@]}" ||
+                fail "Unable to archive the pending offline plan."
+        fi
     fi
 }
 
