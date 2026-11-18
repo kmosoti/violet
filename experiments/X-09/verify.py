@@ -91,7 +91,7 @@ def expected_report(evaluator):
 
 
 def validate(report, expected):
-    if report != expected:
+    if json.dumps(report, sort_keys=True, separators=(',', ':')) != json.dumps(expected, sort_keys=True, separators=(',', ':')):
         raise ValueError('report differs from independently recomputed scoped results')
 
 
@@ -109,6 +109,14 @@ def main(evaluator, report_path):
         else:
             raise ValueError('false promotion was accepted')
     forged = copy.deepcopy(report)
+    forged['claims'][0]['scope']['shifted'][0] = 0
+    try:
+        validate(forged, expected)
+    except ValueError:
+        pass
+    else:
+        raise ValueError('boolean-to-integer substitution was accepted')
+    forged = copy.deepcopy(report)
     forged['claims'][1]['evidence']['after'][0] += 1
     try:
         validate(forged, expected)
@@ -116,7 +124,7 @@ def main(evaluator, report_path):
         pass
     else:
         raise ValueError('forged witness was accepted')
-    print('PASS: published input digest, 216 closure transitions, replayed counterexample, sampled rotor traces, absent capacity, and three negative controls')
+    print('PASS: published input digest, 216 closure transitions, replayed counterexample, sampled rotor traces, absent capacity, and four negative controls')
 
 
 if __name__ == '__main__':
