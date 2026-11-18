@@ -4,7 +4,7 @@ from contextlib import closing
 import sqlite3
 import unittest
 
-from score import evidence_valid
+from score import abstention_counts, evidence_valid
 
 
 class ExactWitnessTest(unittest.TestCase):
@@ -86,6 +86,23 @@ class ExactWitnessTest(unittest.TestCase):
         response = {"evidence_ids": ["study"], "answer": None, "reason": "missing_run_evidence"}
         with closing(sqlite3.connect(":memory:")) as database:
             self.assertFalse(evidence_valid(database, question, response, key, strict=True))
+
+
+class AbstentionReportingTest(unittest.TestCase):
+    def test_conclusion_correctness_and_evidence_support_are_independent(self):
+        for abstained, correct, supported, expected in (
+            (True, True, False, (1, 0, 0, 1)),
+            (True, False, False, (0, 1, 0, 1)),
+            (True, True, True, (1, 0, 1, 0)),
+            (False, False, False, (0, 0, 0, 0)),
+        ):
+            with self.subTest(abstained=abstained, correct=correct, supported=supported):
+                row = {"abstained": abstained, "answer_correct": correct, "evidence_supported": supported}
+                self.assertEqual(abstention_counts([row]), dict(zip(
+                    ("correct_abstention_conclusions", "incorrect_abstention_conclusions",
+                     "evidence_backed_abstentions", "unsupported_abstentions"),
+                    expected,
+                )))
 
 
 if __name__ == "__main__":

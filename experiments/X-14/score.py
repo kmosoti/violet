@@ -110,6 +110,16 @@ def index(rows):
     return indexed
 
 
+def abstention_counts(rows):
+    abstentions = [row for row in rows if row["abstained"]]
+    return {
+        "correct_abstention_conclusions": sum(row["answer_correct"] for row in abstentions),
+        "incorrect_abstention_conclusions": sum(not row["answer_correct"] for row in abstentions),
+        "evidence_backed_abstentions": sum(row["evidence_supported"] for row in abstentions),
+        "unsupported_abstentions": sum(not row["evidence_supported"] for row in abstentions),
+    }
+
+
 def score(connection, questions, key, receipt, question_sha256, corpus_sha256, strict):
     if receipt["questions_sha256"] != question_sha256 or receipt["corpus_sha256"] != corpus_sha256:
         raise ValueError("candidate output used different source inputs")
@@ -149,8 +159,7 @@ def score(connection, questions, key, receipt, question_sha256, corpus_sha256, s
         "joint_correct": sum(row["joint_correct"] for row in rows.values()),
         "unsupported_claims": sum(not row["abstained"] and not row["evidence_supported"] for row in rows.values()),
         "incorrect_nonabstentions": sum(not row["abstained"] and not row["answer_correct"] for row in rows.values()),
-        "correct_abstentions": sum(row["abstained"] and row["joint_correct"] for row in rows.values()),
-        "incorrect_abstentions": sum(row["abstained"] and not row["joint_correct"] for row in rows.values()),
+        **abstention_counts(rows.values()),
         "records": sum(row["records"] for row in rows.values()),
         "setup_seconds": receipt["setup_seconds"],
         "question_seconds": sum(row["elapsed_seconds"] for row in responses.values()),
@@ -182,6 +191,7 @@ def run(corpus, questions_path, key_path, typed_path, bm25_path, output, strict)
         counts = {(True, True): "both", (True, False): "typed_only", (False, True): "bm25_only", (False, False): "neither"}
         profile[counts[left, right]] += 1
     result = {
+        "report_schema": 2,
         "corpus_sha256": corpus_sha256,
         "questions_sha256": question_sha256,
         "key_sha256": hashlib.sha256(key_path.read_bytes()).hexdigest(),
