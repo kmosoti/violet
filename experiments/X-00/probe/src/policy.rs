@@ -125,15 +125,52 @@ pub(crate) struct Gate {
     key: String,
     capacity: usize,
     initial_free: std::cell::OnceCell<usize>,
+    last_peak: std::cell::Cell<Option<Peak>>,
 }
 
 #[derive(Clone, Copy)]
 pub(crate) struct Sample {
     pub(crate) charge: usize,
     pub(crate) free: usize,
-    pub(crate) peak: usize,
+    pub(crate) peak: Peak,
     pub(crate) observed_occupancy: usize,
     host_oom: [usize; 2],
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct Peak {
+    pub(crate) bytes: usize,
+    kernel_counter: bool,
+}
+
+impl Peak {
+    pub(crate) fn source(self) -> &'static str {
+        if self.kernel_counter {
+            "dmem.peak"
+        } else {
+            "sampled_dmem.current"
+        }
+    }
+}
+
+fn observed_peak(
+    current: usize,
+    kernel_peak: Option<usize>,
+    previous: Option<Peak>,
+) -> Outcome<Peak> {
+    let previous_bytes = previous.map_or(0, |peak| peak.bytes);
+    let kernel_counter = kernel_peak.is_some();
+    if previous.is_some_and(|peak| peak.kernel_counter != kernel_counter) {
+        return Err("GPU peak source changed during the trial".into());
+    }
+    let bytes = kernel_peak.unwrap_or_else(|| current.max(previous_bytes));
+    if bytes < current || bytes < previous_bytes {
+        return Err("GPU peak inconsistent with current or previous readback".into());
+    }
+    Ok(Peak {
+        bytes,
+        kernel_counter,
+    })
 }
 
 impl Sample {
@@ -171,6 +208,7 @@ impl Gate {
             key,
             capacity,
             initial_free: std::cell::OnceCell::new(),
+            last_peak: std::cell::Cell::new(None),
         })
     }
 
@@ -252,7 +290,13 @@ impl Gate {
         let hard = parse_number(&read_resource(&self.group, "dmem.max", &self.key)?)?;
         let soft = parse_number(&read_resource(&self.group, "dmem.min", &self.key)?)?;
         let charge = parse_number(&read_resource(&self.group, "dmem.current", &self.key)?)?;
-        let peak = parse_number(&read_resource(&self.group, "dmem.peak", &self.key)?)?;
+        let kernel_peak = match fs::read_to_string(self.group.join("dmem.peak")) {
+            Ok(contents) => Some(parse_number(resource_value(&contents, &self.key)?)?),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error.into()),
+        };
+        let peak = observed_peak(charge, kernel_peak, self.last_peak.get())?;
+        self.last_peak.set(Some(peak));
         let ram = |name: &str| -> Outcome<usize> {
             parse_number(fs::read_to_string(self.group.join(name))?.trim())
         };
@@ -270,14 +314,14 @@ impl Gate {
         emit(
             json!({"event": "sample", "phase": phase, "cgroup": self.group,
             "uuid": self.uuid, "bdf": self.bdf, "driver": driver, "resource": self.key,
-            "hard_bytes": hard, "soft_bytes": soft, "charge_bytes": charge, "peak_bytes": peak,
+            "hard_bytes": hard, "soft_bytes": soft, "charge_bytes": charge, "peak_bytes": peak.bytes, "peak_source": peak.source(),
             "physical_capacity_bytes": self.capacity, "physical_free_bytes": free,
             "physical_total_bytes": total, "observed_occupancy_bytes": observed_occupancy, "observer_pid": observer_pid,
             "observer_cgroup": observer_group, "observer_sample_time": sample_time,
             "host_max_bytes": host_max, "host_swap_max_bytes": host_swap_max,
             "host_current_bytes": host_current, "host_peak_bytes": host_peak, "host_oom": host_oom}),
         );
-        if hard != self.hard() || soft != 0 || charge > hard || peak < charge || peak > hard {
+        if hard != self.hard() || soft != 0 || charge > hard || peak.bytes > hard {
             return Err("GPU quota or accounting readback failed".into());
         }
         if observed_occupancy > ABSOLUTE || free < PHYSICAL_RESERVE {
@@ -363,6 +407,24 @@ mod tests {
         assert!(require_leaf(&leaf.join("child.scope"), 1000).is_err());
         assert!(unified("0::/a/../b").is_err());
         assert!(unified("0::/a\n0::/b").is_err());
+    }
+
+    #[test]
+    fn records_sampled_and_kernel_peaks_without_mixing_sources() {
+        let first = observed_peak(12, None, None).unwrap();
+        let lower = observed_peak(4, None, Some(first)).unwrap();
+        assert_eq!(lower.source(), "sampled_dmem.current");
+        assert_eq!(lower.bytes, 12);
+        let higher = observed_peak(14, None, Some(lower)).unwrap();
+        assert_eq!(higher.bytes, 14);
+        assert!(observed_peak(4, Some(20), Some(lower)).is_err());
+
+        let kernel = observed_peak(12, Some(16), None).unwrap();
+        assert_eq!(kernel.source(), "dmem.peak");
+        assert_eq!(kernel.bytes, 16);
+        assert!(observed_peak(12, Some(15), Some(kernel)).is_err());
+        assert!(observed_peak(18, Some(17), Some(kernel)).is_err());
+        assert!(observed_peak(12, None, Some(kernel)).is_err());
     }
 
     #[test]

@@ -6,22 +6,25 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from qualify import IDENTITY, MIB, sha, verify
+from qualify import IDENTITY, MIB, _verify, sha, verify
 
 GROUP = "/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service"
 BDF = "00000000:01:00.0"
 UUID = "GPU-00000000-0000-0000-0000-000000000000"
 DRIVER = "test-driver"
+WORKER_RAM = 3_932_889_088
 
 
-def fixture(hard_mib, backend, inode):
+def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current"):
     cap = hard_mib * MIB
     worker = {field: "a" * 64 for field in IDENTITY}
     worker.update(
         mode="qualification", status="passed", service_exit=0, cgroup=GROUP, memory_peak_bytes=32 * MIB,
+        effective={"effective_ram_bytes": WORKER_RAM},
         gpu=dict(
             uuid=UUID, bdf=BDF, driver=DRIVER, hard_mib=hard_mib, hard_bytes=cap, soft_bytes=0,
-            cgroup_inode=inode, initial_bytes=0, final_bytes=0, sampled_peak_bytes=116 * MIB,
+            cgroup_inode=inode, initial_bytes=0, final_bytes=0, observer_cgroup="/uncapped",
+            observer_ram_bytes=64 * MIB, sampled_peak_bytes=(124 if peak_source == "sampled_dmem.current" else 116) * MIB,
         ),
     )
     events = []
@@ -37,10 +40,11 @@ def fixture(hard_mib, backend, inode):
             "sample", phase=phase, uuid=UUID, bdf=BDF, driver=DRIVER,
             resource=f"nvidia/{BDF}/vidmem", cgroup="/sys/fs/cgroup" + GROUP,
             hard_bytes=cap, soft_bytes=0, charge_bytes=charge_mib * MIB, peak_bytes=peak_mib * MIB,
+            peak_source=peak_source,
             physical_total_bytes=8 * 1024 * MIB, physical_capacity_bytes=8 * 1024 * MIB,
             physical_free_bytes=(7 * 1024 - charge_mib) * MIB, observed_occupancy_bytes=charge_mib * MIB,
             observer_pid=10, observer_cgroup="/uncapped", observer_sample_time=100,
-            host_swap_max_bytes=0, host_max_bytes=3_999_997_952, host_current_bytes=16 * MIB,
+            host_swap_max_bytes=0, host_max_bytes=WORKER_RAM, host_current_bytes=16 * MIB,
             host_peak_bytes=32 * MIB, host_oom=[0, 0],
         )
 
@@ -81,7 +85,7 @@ def fixture(hard_mib, backend, inode):
     pool("trimmed", 0)
     sample("context_only", 100)
     sample("after_context", 0)
-    emit("cleanup", initial_bytes=0, final_bytes=0, peak_bytes=peak_mib * MIB)
+    emit("cleanup", initial_bytes=0, final_bytes=0, peak_bytes=peak_mib * MIB, peak_source=peak_source)
     emit("passed")
     return worker, events
 
@@ -104,15 +108,23 @@ class QualificationTests(unittest.TestCase):
         worker["gpu"]["probe_sha256"] = sha(log)
         (run / "worker.json").write_text(json.dumps(worker))
 
+    def check_synthetic(self):
+        return _verify(self.root, self.root.parent, "synthetic_fixture")
+
     def test_schema_and_linkage(self):
-        result = verify(self.root)
-        self.assertEqual(result["status"], "qualified")
+        result = self.check_synthetic()
+        self.assertEqual(result["status"], "synthetic_fixture_verified")
         self.assertEqual(result["hard_mib"], 1792)
+        self.assertEqual(result["evidence"], "synthetic_fixture")
+        self.assertGreater(result["inputs"][0]["worker_sampled_peak_bytes"], result["inputs"][0]["probe_peak_bytes"])
+        self.assertFalse(Path(result["matrix_path"]).is_absolute())
+        with self.assertRaisesRegex(ValueError, "must be in the X-00 run archive"):
+            verify(self.root)
         self.assertEqual(len(result["inputs"]), 6)
         log = self.root / "512-sync/probe.jsonl"
         log.write_bytes(log.read_bytes() + b" ")
         with self.assertRaisesRegex(ValueError, "does not bind"):
-            verify(self.root)
+            self.check_synthetic()
 
     def test_uncontrolled_oom_cases_cannot_pass_even_if_rehashed(self):
         original_worker, original_events = fixture(512, "sync", 2)
@@ -124,6 +136,8 @@ class QualificationTests(unittest.TestCase):
             ("sample", "contrast_after", "host_oom", [1, 0]),
             ("sample", "contrast_after", "hard_bytes", 768 * MIB),
             ("sample", "after_context", "charge_bytes", 16 * MIB),
+            ("sample", "after_context", "peak_bytes", 117 * MIB),
+            ("sample", "after_context", "peak_source", "dmem.peak"),
         ):
             with self.subTest(field=field):
                 worker, events = copy.deepcopy((original_worker, original_events))
@@ -131,7 +145,23 @@ class QualificationTests(unittest.TestCase):
                 event[field] = change
                 self.write_trial(512, "sync", worker, events)
                 with self.assertRaises(ValueError):
-                    verify(self.root)
+                    self.check_synthetic()
+
+    def test_worker_and_observer_share_host_ram_budget(self):
+        worker, events = fixture(512, "sync", 2)
+        worker["effective"]["effective_ram_bytes"] = 4_000_000_000
+        self.write_trial(512, "sync", worker, events)
+        with self.assertRaisesRegex(ValueError, "aggregate host cap"):
+            self.check_synthetic()
+
+    def test_kernel_peak_binds_worker_sampled_peak(self):
+        worker, events = fixture(512, "sync", 2, peak_source="dmem.peak")
+        self.write_trial(512, "sync", worker, events)
+        self.check_synthetic()
+        worker["gpu"]["sampled_peak_bytes"] = 124 * MIB
+        self.write_trial(512, "sync", worker, events)
+        with self.assertRaisesRegex(ValueError, "peak accounting is unproven"):
+            self.check_synthetic()
 
     def test_pool_residency_cannot_pass_even_if_rehashed(self):
         worker, events = fixture(1792, "pool", 7)
@@ -139,7 +169,7 @@ class QualificationTests(unittest.TestCase):
         sample["reserved_bytes"] = MIB
         self.write_trial(1792, "pool", worker, events)
         with self.assertRaisesRegex(ValueError, "trim is unproven"):
-            verify(self.root)
+            self.check_synthetic()
 
 
 if __name__ == "__main__":

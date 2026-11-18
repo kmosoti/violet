@@ -41,8 +41,13 @@ receive `VIOLET_GPU_MATCH_BYTES` from its own 512 MiB JSONL
 | 1792 MiB | Hold the warm workload and a touched bulk allocation near 1760 MiB | With both buffers live, request enough to reach 1800 MiB of projected charge, expect CUDA code 2 |
 
 Before CUDA is loaded, the probe reads cgroup v2 membership and the device's
-root `dmem.capacity`, leaf `dmem.max`, `dmem.min`, `dmem.current` and
-`dmem.peak`. A missing controller, nonnumeric readback, wrong device, charge
+root `dmem.capacity`, and leaf `dmem.max`, `dmem.min` and
+`dmem.current`. Linux v7.2 emits explicit region rows, including zero
+current/minimum and an unlimited maximum for an unconfigured region.
+The probe uses `dmem.peak` when exposed. Otherwise it reports the maximum
+sampled `dmem.current` as a lower bound on the true peak, alongside the
+separate worker-sampled peak. A missing required controller file or region
+row, nonnumeric readback, wrong device, charge
 above the expected hard limit, or soft limit other than zero causes refusal.
 The probe compares live observer credentials and cgroup ancestry with the
 worker's and cross-checks the observer's physical total against the root
@@ -61,23 +66,26 @@ OOM counters. The probe synchronizes, trims the pool, releases the context
 and checks that cgroup charge returns to zero. The worker performs the final
 check after probe exit.
 
-A six-run matrix puts each `worker.json` and `probe.jsonl` under its
+Archive each six-run matrix under `experiments/X-00/runs/`. Put each `worker.json` and `probe.jsonl` under its
 `<cap>-<backend>` directory. The worker binds probe output and executable
 inputs by SHA-256. The checker requires matching workstation identity, paired
 replay, synchronized kernel read-back, attributable allocation-time refusal,
 operating evidence and release on both paths.
 
 ```sh
-../../../workflow/run-cpu -- python3 -B qualify.py MATRIX_DIR gate.json
-../../../workflow/run-cpu -- python3 -B qualify.py MATRIX_DIR gate.json --check-existing
+../../../workflow/run-cpu -- python3 -B qualify.py "$matrix" "$matrix/gate.json"
+../../../workflow/run-cpu -- python3 -B qualify.py "$matrix" "$matrix/gate.json" --check-existing
 ```
 
-The Python tests use synthetic trials confined to temporary directories. A
-qualification record requires genuine worker evidence in the run archive.
+Set `matrix` to the absolute archive directory for these commands.
+Its proof uses repository-relative paths so another checkout can verify the
+archived bytes. Python tests run synthetic trials in temporary directories
+through a separate test path with an explicit synthetic evidence label.
 The checker recomputes integrity links and verdicts. These hashes detect
 receipt drift and do not authenticate against a party able to replace the
 entire evidence tree. The launcher must also compare the proof to its live
 GPU, boot and input identity.
 
-[Linux cgroup v2 documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html#dmem)
+[Linux v7.2 dmem controller](https://github.com/torvalds/linux/blob/v7.2/kernel/cgroup/dmem.c#L746-L839)
+· [Linux cgroup v2 documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html#dmem)
 · [NVIDIA memory partitioning and reported memory](https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html)

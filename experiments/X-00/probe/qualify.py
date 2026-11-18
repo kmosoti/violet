@@ -10,7 +10,10 @@ MIB = 1 << 20
 ABSOLUTE = 2_000_000_000
 RESERVE = 2048 * MIB
 ROUNDING = 16 * MIB
+HOST_CAP = 4_000_000_000
+OBSERVER_RAM = 64 * MIB
 HASH = re.compile(r"[0-9a-f]{64}")
+REPO_ROOT = Path(__file__).resolve().parents[3]
 IDENTITY = (
     "source_revision", "driver", "uuid", "bdf", "kernel", "boot_id", "cgroup",
     "policy_sha256", "runner_sha256", "helper_sha256", "observer_sha256",
@@ -41,6 +44,11 @@ def entries(events, kind, phases):
 def probe_checks(events, worker, hard_mib, backend):
     gpu = worker["gpu"]
     hard = hard_mib * MIB
+    worker_ram = number(worker["effective"]["effective_ram_bytes"])
+    observer_ram = number(gpu["observer_ram_bytes"])
+    demand(observer_ram == OBSERVER_RAM and 0 < worker_ram <= HOST_CAP - observer_ram
+           and number(gpu.get("observer_peak_bytes", 0)) <= observer_ram,
+           "worker and observer RAM limits violate the aggregate host cap")
     allowed = {"start", "sample", "cuda_identity", "allocation_plan",
                "allocation_result", "allocation_commit", "kernel_smoke", "pool", "cleanup", "passed"}
     demand(len(events) >= 2 and all(event["event"] in allowed for event in events), "unexpected probe event")
@@ -71,6 +79,8 @@ def probe_checks(events, worker, hard_mib, backend):
     samples = entries(events, "sample", sample_phases)
     base = samples["before_cuda"]
     peak_previous = 0
+    peak_source = base["peak_source"]
+    demand(peak_source in {"dmem.peak", "sampled_dmem.current"}, "invalid GPU peak source")
     for sample in samples.values():
         charge = number(sample["charge_bytes"])
         peak = number(sample["peak_bytes"])
@@ -87,13 +97,13 @@ def probe_checks(events, worker, hard_mib, backend):
                and abs(total - number(sample["physical_capacity_bytes"])) <= 256 * MIB
                and sample["observer_pid"] == base["observer_pid"] != start["pid"]
                and number(sample["observer_pid"]) > 1
-               and sample["observer_cgroup"] == base["observer_cgroup"]
+               and sample["observer_cgroup"] == base["observer_cgroup"] == gpu["observer_cgroup"]
                and sample["observer_cgroup"] != worker["cgroup"]
                and not sample["observer_cgroup"].startswith(worker["cgroup"] + "/")
                and number(sample["observer_sample_time"]) >= base["observer_sample_time"],
                "physical headroom observer is inconsistent")
         demand(sample["host_swap_max_bytes"] == 0
-               and 0 < number(sample["host_max_bytes"]) <= 4_000_000_000
+               and worker_ram <= number(sample["host_max_bytes"]) <= HOST_CAP - observer_ram
                and number(sample["host_current_bytes"]) <= number(sample["host_peak_bytes"])
                and sample["host_max_bytes"] - sample["host_current_bytes"] >= 512 * MIB
                and sample["host_oom"] == base["host_oom"] == [0, 0],
@@ -101,6 +111,9 @@ def probe_checks(events, worker, hard_mib, backend):
         demand(sample["observed_occupancy_bytes"] == max(charge, base["physical_free_bytes"] - free)
                and sample["observed_occupancy_bytes"] <= ABSOLUTE and free >= RESERVE,
                "observed physical loss violates absolute occupancy or desktop reserve")
+        demand(sample["peak_source"] == peak_source
+               and (peak_source == "dmem.peak" or peak == max(peak_previous, charge)),
+               "inconsistent sampled or kernel GPU peak")
         peak_previous = peak
     demand(base["charge_bytes"] == base["peak_bytes"] == 0
            and base["physical_free_bytes"] >= ABSOLUTE + RESERVE, "invalid idle baseline")
@@ -164,15 +177,29 @@ def probe_checks(events, worker, hard_mib, backend):
     demand(after["charge_bytes"] == cleanup["initial_bytes"] == cleanup["final_bytes"] == 0
            and gpu["initial_bytes"] == gpu["final_bytes"] == 0
            and after["peak_bytes"] == cleanup["peak_bytes"]
-           and number(gpu["sampled_peak_bytes"]) <= after["peak_bytes"]
+           and cleanup["peak_source"] == peak_source
+           and number(gpu["sampled_peak_bytes"]) <= hard
+           and (peak_source != "dmem.peak" or gpu["sampled_peak_bytes"] <= after["peak_bytes"])
            and number(worker["memory_peak_bytes"]) >= after["host_peak_bytes"],
            "cleanup or peak accounting is unproven")
-    return plans["contrast"]["request_bytes"]
+    return plans["contrast"]["request_bytes"], {
+        "probe_peak_bytes": after["peak_bytes"], "probe_peak_source": peak_source,
+        "worker_sampled_peak_bytes": gpu["sampled_peak_bytes"],
+    }
 
 
 def verify(matrix_path):
-    """Return the qualification record after validating linked receipts."""
-    root = Path(matrix_path).resolve(strict=True)
+    """Validate public evidence under the repository's X-00 run archive."""
+    root = (REPO_ROOT / matrix_path).resolve(strict=True)
+    archive = REPO_ROOT / "experiments/X-00/runs"
+    demand(archive in root.parents, "qualification matrix must be in the X-00 run archive")
+    return _verify(root, REPO_ROOT, "workstation_qualification")
+
+
+def _verify(root, path_base, evidence):
+    """Validate receipt contents and bind them to an explicitly scoped evidence source."""
+    def published(path):
+        return path.relative_to(path_base).as_posix()
     inputs = []
     identity = None
     seen_worker = set()
@@ -209,17 +236,19 @@ def verify(matrix_path):
                 identity = current
             demand(identity == current, "workstation, code, driver, policy or artifact identity changed")
             events = [json.loads(line) for line in probe_data.splitlines()]
-            request = probe_checks(events, worker, hard_mib, backend)
+            request, peaks = probe_checks(events, worker, hard_mib, backend)
             if hard_mib == 512:
                 requests[backend] = request
             if hard_mib == 768:
                 demand(request == requests[backend], f"{backend} control did not replay the same request")
             inputs.append({
                 "hard_mib": hard_mib, "backend": backend,
-                "worker": str(worker_path), "worker_sha256": sha(worker_data),
-                "probe": str(probe_path), "probe_sha256": sha(probe_data),
+                "worker": published(worker_path), "worker_sha256": sha(worker_data),
+                "probe": published(probe_path), "probe_sha256": sha(probe_data), **peaks,
             })
-    return {"status": "qualified", "schema": 1, "hard_mib": 1792, "matrix_path": str(root),
+    status = "qualified" if evidence == "workstation_qualification" else "synthetic_fixture_verified"
+    return {"status": status, "schema": 2, "evidence": evidence, "hard_mib": 1792,
+            "matrix_path": published(root),
             **identity, "inputs": inputs}
 
 
@@ -231,6 +260,8 @@ def main():
     args = parser.parse_args()
     try:
         proof = verify(args.matrix)
+        demand(args.output.resolve().parent == REPO_ROOT / proof["matrix_path"],
+               "gate JSON must be directly in the matrix directory")
         if args.check_existing:
             demand(json.loads(args.output.read_text()) == proof, "stored proof differs from recomputation")
         else:

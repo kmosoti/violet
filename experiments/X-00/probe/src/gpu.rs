@@ -362,7 +362,7 @@ pub(crate) fn run(
 ) -> Outcome<()> {
     let baseline = gate.sample("before_cuda")?;
     if baseline.charge != 0
-        || baseline.peak != 0
+        || baseline.peak.bytes != 0
         || !request_is_safe(0, ABSOLUTE - 16 * MIB, baseline.free)
     {
         return Err("GPU leaf must be idle with physical headroom for the absolute ceiling".into());
@@ -410,7 +410,7 @@ pub(crate) fn run(
     }
     emit(
         json!({"event": "cleanup", "initial_bytes": baseline.charge, "final_bytes": after.charge,
-        "peak_bytes": after.peak}),
+        "peak_bytes": after.peak.bytes, "peak_source": after.peak.source()}),
     );
     outcome
 }
