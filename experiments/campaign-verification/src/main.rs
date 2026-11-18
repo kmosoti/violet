@@ -1,11 +1,16 @@
 //! Independent aggregate-only replay of private Rust repair rows.
 use serde_json::Value;
 use std::{env, fs, process};
+use sha2::{Digest, Sha256};
 use violet_campaign_verification::{domain, evaluate};
+mod graph_check;
 
 fn verify(path: &str) -> Result<(), String> {
     let data = fs::read_to_string(path).map_err(|_| "cannot read input")?;
-    let rows: Vec<Value> = serde_json::from_str(&data).map_err(|_| "invalid JSON array")?;
+    let rows: Vec<Value> = match serde_json::from_str::<Vec<Value>>(&data) {
+        Ok(rows) => rows,
+        Err(_) => data.lines().map(|line| serde_json::from_str(line).map_err(|_| "invalid JSONL".to_string())).collect::<Result<_,_>>()?,
+    };
     let mut bad = 0usize;
     let mut ambiguous = 0usize;
     let mut assignments = 0usize;
@@ -45,8 +50,36 @@ fn check_row(row: &Value) -> Result<(bool, usize), String> {
     }
     Ok((computed.len() > 1, 1usize << n))
 }
+fn golden(public_path: &str, checks_path: &str) -> Result<(), String> {
+    let parse = |p: &str| -> Result<Vec<Value>,String> {
+        fs::read_to_string(p).map_err(|_| "cannot read golden")?.lines()
+            .map(|l|serde_json::from_str(l).map_err(|_| "bad golden JSONL".to_string())).collect()
+    };
+    let public=parse(public_path)?; let checks=parse(checks_path)?;
+    let mut cases=std::collections::HashMap::new();
+    for row in public { let id=row.get("id").and_then(Value::as_str).ok_or("missing golden id")?.to_string();
+        if cases.insert(id,row.get("case").ok_or("missing golden case")?.clone()).is_some(){return Err("duplicate golden id".into())} }
+    let mut seen=std::collections::HashSet::new();
+    for row in &checks {
+        let id=row.get("id").and_then(Value::as_str).ok_or("missing check id")?;
+        let bits=row.get("bits").and_then(Value::as_str).ok_or("missing check bits")?;
+        if !seen.insert((id.to_string(),bits.to_string())) {return Err("duplicate golden check".into())}
+        let case=cases.get(id).ok_or("unknown golden id")?;
+        let values=domain(case,bits)?;
+        let mut hash=Sha256::new();
+        for v in values {hash.update(format!("{v}\n").as_bytes());}
+        let actual=format!("{:x}",hash.finalize());
+        if row.get("actual_sha256").and_then(Value::as_str)!=Some(actual.as_str()){return Err("golden compiler digest mismatch".into())}
+    }
+    if cases.len()!=3 || checks.len()!=24 || cases.values().any(|c|c.get("choices").and_then(Value::as_array).is_none_or(|v|v.len()!=3)) {return Err("incomplete golden checks".into())}
+    println!("{{\"golden_cases\":{},\"golden_assignment_digests_matched\":{}}}",cases.len(),checks.len());
+    Ok(())
+}
 fn main() {
     let args: Vec<String> = env::args().collect();
-    if args.len() != 3 || args[1] != "repair" { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY"); process::exit(2); }
-    if let Err(e) = verify(&args[2]) { eprintln!("{e}"); process::exit(1); }
+    let outcome = if args.len() == 3 && args[1] == "repair" { verify(&args[2]) }
+        else if args.len() == 4 && args[1] == "golden" { golden(&args[2],&args[3]) }
+        else if args.len() == 6 && args[1] == "graph" { graph_check::run(&args[2],&args[3],&args[4],&args[5]) }
+        else { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY | graph TRAIN_PLAN TRAIN_PUBLIC DEV_PLAN DEV_PUBLIC"); process::exit(2); };
+    if let Err(e) = outcome { eprintln!("{e}"); process::exit(1); }
 }
