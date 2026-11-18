@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import signal
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -29,7 +30,25 @@ def save(path, record):
     os.replace(tmp.name, path)
 
 
-def worker(path):
+def run_command(command, cancel):
+    if cancel.exists():
+        return None, int(cancel.read_text())
+    with subprocess.Popen(command) as child:
+        while True:
+            try:
+                return child.wait(timeout=0.2), None
+            except subprocess.TimeoutExpired:
+                if cancel.exists():
+                    child.terminate()
+                    try:
+                        child.wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                        child.wait()
+                    return child.returncode, int(cancel.read_text())
+
+
+def worker(path, cancel):
     record = json.loads(path.read_text())
     try:
         group = next(line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
@@ -39,13 +58,19 @@ def worker(path):
             raise ValueError("wrong service cgroup")
         limits = {name: (leaf / name).read_text().strip() for name in
                   ("memory.max", "memory.swap.max", "cpu.max", "cpu.weight", "io.weight")}
-        cpu_chain = {}
+        cpu_chain, ram_bounds = {}, []
         for parent in (leaf, *leaf.parents):
             if parent == CGROOT:
                 break
             if (parent / "cpu.max").is_file():
                 cpu_chain[str(parent.relative_to(CGROOT))] = (parent / "cpu.max").read_text().strip()
-        limits.update(cpu_hierarchy=cpu_chain, nice=os.nice(0), cuda_visible=os.getenv("CUDA_VISIBLE_DEVICES"))
+            if (parent / "memory.max").is_file():
+                memory = (parent / "memory.max").read_text().strip()
+                if memory != "max":
+                    ram_bounds.append(int(memory))
+        limits.update(cpu_hierarchy=cpu_chain, effective_ram_bytes=min(ram_bounds),
+                      available_cpus=len(os.sched_getaffinity(0)), nice=os.nice(0),
+                      cuda_visible=os.getenv("CUDA_VISIBLE_DEVICES"))
         record.update(cgroup=group, effective=limits)
         policy = record["policy"]
         if (not 0 < int(limits["memory.max"]) <= policy["ram_bytes"]
@@ -56,11 +81,12 @@ def worker(path):
         record.update(status="running", worker_started_at=timestamp())
         save(path, record)
         start = time.monotonic()
-        code = subprocess.run(record["command"]).returncode
-        record.update(worker_exit=code, elapsed_seconds=round(time.monotonic() - start, 6),
+        command_exit, cancelled = run_command(record["command"], cancel)
+        code = 128 + cancelled if cancelled else command_exit
+        record.update(worker_exit=command_exit, elapsed_seconds=round(time.monotonic() - start, 6),
                       memory_peak_bytes=int((leaf / "memory.peak").read_text()),
                       memory_events=(leaf / "memory.events").read_text().splitlines(),
-                      status="passed" if code == 0 else "failed")
+                      status="interrupted" if cancelled else ("passed" if code == 0 else "failed"))
     except (OSError, ValueError, StopIteration) as exc:
         record.update(status="error", error=str(exc))
         code = 125
@@ -68,7 +94,7 @@ def worker(path):
     return 128 - code if code < 0 else code
 
 
-def launch(path, command):
+def launch(path, command, cancel):
     policy = json.loads(POLICY.read_text())
     page = os.sysconf("SC_PAGE_SIZE")
     limit = (policy["ram_bytes"] // page) * page
@@ -88,13 +114,23 @@ def launch(path, command):
     invocation = ["systemd-run", "--user", f"--unit={UNIT}", "--collect", "--wait", "--pipe",
                   "--quiet", "--same-dir", "-E", "CUDA_VISIBLE_DEVICES=", "-E", "PATH=" + os.environ["PATH"]]
     invocation.extend("--property=" + setting for setting in settings)
-    invocation.extend([sys.executable, str(HERE / "run-cpu"), "--worker", str(path)])
+    invocation.extend([sys.executable, str(HERE / "run-cpu"), "--worker", str(path), str(cancel)])
+    # Signal only this launch. A late interrupt must never stop a different job.
+    def request_stop(signum, frame):
+        save(cancel, signum)
+
+    handlers = {s: signal.signal(s, request_stop) for s in (signal.SIGINT, signal.SIGTERM)}
     try:
-        code = subprocess.run(invocation).returncode
+        code = subprocess.run(invocation, start_new_session=True).returncode
     except OSError as exc:
         print(exc, file=sys.stderr)
         code = 125
+    finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
     record = json.loads(path.read_text())
+    if cancel.exists():
+        record["interrupt_requested"] = int(cancel.read_text())
     if record["status"] in ("starting", "running"):
         record.update(status="launch_failed" if record["status"] == "starting" else "interrupted",
                       finished_at=timestamp())
@@ -107,8 +143,8 @@ def launch(path, command):
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--worker":
-        return worker(Path(sys.argv[2]))
+    if len(sys.argv) == 4 and sys.argv[1] == "--worker":
+        return worker(Path(sys.argv[2]), Path(sys.argv[3]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, help="new JSON file for this attempt")
     parser.add_argument("command", nargs=argparse.REMAINDER)
@@ -117,10 +153,10 @@ def main():
     if not command:
         parser.error("supply a CPU-only command after --")
     try:
-        if args.receipt:
-            return launch(args.receipt.resolve(), command)
         with TemporaryDirectory() as tmp:
-            return launch(Path(tmp) / "receipt.json", command)
+            scratch = Path(tmp)
+            path = args.receipt.resolve() if args.receipt else scratch / "receipt.json"
+            return launch(path, command, scratch / "cancel")
     except FileExistsError:
         parser.error("receipt already exists; choose a fresh run ID")
 

@@ -1,0 +1,55 @@
+"""Exercise the real Fedora user service with a short, CPU-only foreground job."""
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import time
+import unittest
+
+RUNNER = Path(__file__).resolve().with_name("run-cpu")
+
+
+class WorkerTest(unittest.TestCase):
+    def test_interrupt_releases_singleton_and_preserves_receipts(self):
+        with TemporaryDirectory() as work:
+            directory = Path(work)
+            receipt, marker = directory / "first.json", directory / "started"
+            command = [sys.executable, "-c",
+                       "import pathlib, sys, time; pathlib.Path(sys.argv[1]).touch(); time.sleep(6)",
+                       str(marker)]
+            with subprocess.Popen([RUNNER, "--receipt", receipt, "--", *command],
+                                  start_new_session=True) as first:
+                deadline = time.monotonic() + 4
+                while not marker.exists() and first.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                self.assertTrue(marker.exists(), "test worker could not acquire the unit")
+                collision = subprocess.run([RUNNER, "--receipt", directory / "busy.json", "--",
+                                            "touch", directory / "overlap"], capture_output=True)
+                self.assertNotEqual(collision.returncode, 0)
+                self.assertFalse((directory / "overlap").exists())
+                os.killpg(first.pid, signal.SIGINT)
+                self.assertEqual(first.wait(timeout=5), 130)
+
+            result = json.loads(receipt.read_text())
+            self.assertEqual(result["status"], "interrupted")
+            self.assertEqual(result["interrupt_requested"], signal.SIGINT)
+            self.assertGreater(result["effective"]["effective_ram_bytes"], 0)
+            self.assertLessEqual(result["effective"]["effective_ram_bytes"], 4_000_000_000)
+            self.assertTrue(all(v.split()[0] == "max" for v in result["effective"]["cpu_hierarchy"].values()))
+            self.assertEqual(result["effective"]["memory.swap.max"], "0")
+            self.assertEqual(result["effective"]["cuda_visible"], "")
+            failed = subprocess.run([RUNNER, "--receipt", directory / "failed.json", "--",
+                                     sys.executable, "-c", "raise SystemExit(17)"])
+            self.assertEqual(failed.returncode, 17)
+            reused = subprocess.run([RUNNER, "--receipt", receipt, "--", "touch", directory / "reused"],
+                                    capture_output=True)
+            self.assertNotEqual(reused.returncode, 0)
+            self.assertFalse((directory / "reused").exists())
+            self.assertEqual(json.loads(receipt.read_text()), result)
+
+
+if __name__ == "__main__":
+    unittest.main()

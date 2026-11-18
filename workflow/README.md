@@ -1,6 +1,6 @@
 # Run and resume Violet research
 
-Use the ordered [study ledger](ledger.json) to choose the next decision. Each row names the scientific prerequisites, accountable model, current state, acceptance criterion, evidence on disk, and next action. An empty evidence list means that the study has no recorded result. The directory for new receipts is `experiments/<study>/runs/<run-id>/`. The Git revision pins the plan and input hashes identify the dataset. [Workstation policy](policy.json) · [Experiment design](../experiments/README.md)
+Use the ordered [study ledger](ledger.json) to choose the next decision. Each row names the scientific prerequisites, accountable model, current state, acceptance criterion, evidence on disk, scoped outcome when measured, and next action. An empty evidence list means that the study has no recorded result. The directory for new receipts is `experiments/<study>/runs/<run-id>/`. The Git revision pins the plan and input hashes identify the dataset. [Workstation policy](policy.json) · [Experiment design](../experiments/README.md)
 
 ## Handoff
 
@@ -23,7 +23,8 @@ From the project root, this checks the knowledge base under the aggregate RAM ce
 
 ```sh
 ./workflow/run-cpu -- python3 -B knowledge/build.py --check
-systemctl --user stop violet-research.service
 ```
 
-The second command is the stop procedure for an active worker. The service accepts CPU-only workloads. GPU qualification has a separate entry gate. [Workstation limits and measurements](../research/workstation.md)
+The exact clean-checkout replay of the first two pilots is recorded with their [independent verification](../experiments/X-02/terra/reproduction.md).
+
+Press Ctrl+C in the launching terminal or run `systemctl --user stop violet-research.service` to stop the worker and its children. The [worker regression test](test_worker.py) checks interrupt handling, concurrent launch refusal and receipt preservation. Run it with `python3 -B workflow/test_worker.py` while the worker slot is free. The service accepts CPU-only workloads. GPU qualification has a separate entry gate. [Workstation limits and measurements](../research/workstation.md)
