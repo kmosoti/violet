@@ -68,3 +68,25 @@ and comparable workstation conditions. The editing deadline combines the model's
 proposal and independent behavioral validation. The held-out scorer requires a strictly
 positive deadline-success difference in every seed for an editing advance. It does not
 represent amortized training cost. A one-seed pilot establishes execution feasibility.
+
+## Findings on the capacity-matched worlds
+
+The selected Candle backend completed 30 development runs and 30 held-out runs. The
+holdout includes 697 planning cases and 123 editing cases over five seeds. Both
+workloads used the same wrapper and gate. The largest sampled worker device charge was
+176,074,208 bytes, and the largest worker RAM peak was 348,340,224 bytes. [Development
+score](runs/capacity-matched-development-v2/score.json) · [Held-out
+score](runs/capacity-matched-heldout-v1/score.json)
+
+| Study | Frozen control | Candidate | Control | Paired difference |
+| --- | --- | ---: | ---: | ---: |
+| Planning goal success | Empirical table | 16.98% | 30.04% | −13.05 percentage points (95% paired interval −14.84 to −11.26) |
+| Editing behavioral success | Grammar repairer | 31.56% | 44.00% | −12.43 percentage points (95% paired interval −13.40 to −11.26) |
+| Editing success within 1 ms | Grammar repairer | 30.65% | 44.00% | −13.34 percentage points |
+
+Neither candidate met its advancement criterion. Both preserved the tested action and
+edit constraints. These outcomes apply to this finite corpus, the fixed program-search
+budget, the model sizes, and the selected workstation backend. Latent planning and
+editing extensions remain contingent on evidence of improvement. The archive includes
+case-independent manifests, artifact digests, launch receipts, and measured validation
+latency. Raw predictions and the evaluator keys live in the private campaign directories.
