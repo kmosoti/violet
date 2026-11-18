@@ -64,7 +64,7 @@ fn choose(f: &selection::Minibatch, device: &Device) -> Result<selection::Trial>
         let gradient = trainable
             .grad(&gradients)
             .ok_or("Burn weight gradient missing")?;
-        weights = trainable.detach() - gradient * RATE;
+        weights = (trainable.set_require_grad(false) - gradient * RATE).detach();
         final_loss = Some(loss);
     }
     device.sync().map_err(|error| format!("{error:?}"))?;
