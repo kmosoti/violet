@@ -51,11 +51,20 @@ Press Ctrl+C in the launching terminal or run `systemctl --user stop violet-rese
 
 ## GPU qualification and parity
 
-The [signed Fedora maintenance procedure](fedora/README.md) covers driver, toolkit and one-time helper installation. GPU runs use the helper without a password prompt. In a quiet window, run the qualification matrix with a fresh ID, then pass its gate and the same CUDA 13.5 SDK path to X-01.
+The [Fedora maintenance procedure](fedora/README.md) provisions the driver, CUDA SDK and scoped root-owned helper. Once installed, the helper runs without prompts from the Violet user service. The computer must expose the NVIDIA device-memory controller. A user manager configured to linger can run Violet without a graphical login.
+
+A scheduled GPU job can omit `--gate`. The launcher verifies the cached qualification for the current boot, driver, CUDA SDK and worker. If the configuration changed or the proof cannot be validated, it prepares the probe with the pinned, offline toolchain and runs all six X-00 trials before starting the job. The same path is available for an explicit readiness check.
 
 ```sh
-./workflow/qualify-gpu X-00 <fresh-id> --toolkit "$toolkit"
-./workflow/qualify-gpu X-01 <fresh-parity-id> --gate experiments/X-00/runs/<fresh-id>/gate.json --toolkit "$toolkit"
+./workflow/qualify-gpu X-00 --ensure
+./workflow/run-gpu --receipt "$receipt" --build-receipt "$build" -- "$candidate"
 ```
 
-Set `toolkit` to the verified CUDA SDK root printed by the Fedora stage command or `/usr/local/cuda-13.5` for a system installation. The X-01 v2 build receipts are the default. Use the preregistered CUDA 13.4.3 fallback for both X-01 backends only after a demonstrated 13.5 toolkit compatibility failure. [X-01 component and build evidence](../experiments/X-01/README.md)
+Set `VIOLET_CUDA_HOME` or pass `--toolkit` to select a verified SDK explicitly. Otherwise the launcher uses `~/.cache/violet/cuda-13.5` when it exists, then `/usr/local/cuda-13.5`. Automatic matrices and incomplete attempts stay in the local X-00 `.auto` directory. Use a fresh named matrix to archive a qualification for review, and pass its gate and the same toolkit to X-01.
+
+```sh
+./workflow/qualify-gpu X-00 <fresh-id>
+./workflow/qualify-gpu X-01 <fresh-parity-id> --gate experiments/X-00/runs/<fresh-id>/gate.json
+```
+
+The X-01 v2 build receipts are the default. Use the preregistered CUDA 13.4.3 fallback for both X-01 backends after a demonstrated 13.5 compatibility failure. A busy worker, insufficient desktop headroom, a missing SDK or a failed check leaves the GPU workload pending for a subsequent launch. [X-01 component and build evidence](../experiments/X-01/README.md)

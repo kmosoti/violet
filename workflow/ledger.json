@@ -163,7 +163,7 @@
     "prerequisites": [],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "blocked",
+    "state": "complete",
     "work_window": "Reserved GPU",
     "acceptance": "Under the current Fedora policy, read back the attributable hard limit within 4 GB total VRAM, demonstrate in-budget success and cap-specific failure on synchronous and pooled CUDA allocation, and verify release.",
     "evidence": [
@@ -174,16 +174,18 @@
       "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
       "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md",
       "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json",
-      "experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json"
+      "experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json",
+      "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json",
+      "experiments/X-00/runs/unattended-v3-20261118.json"
     ],
-    "next_action": "Obtain Fedora administrator approval to install the scoped v3 helper, then measure the 3,584 MiB current-boot CUDA operating cap before admitting an active GPU study.",
+    "next_action": "Launch eligible GPU jobs through run-gpu. Regenerate qualification automatically after a supported configuration change and keep runs within the desktop reserve.",
     "active_card": {
       "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's current aggregate 4 GB VRAM ceiling?",
       "baseline": "Read-only inventory and worker limit readback.",
       "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
       "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
     },
-    "outcome": "Historical v2, 2 GB VRAM / 4 GB RAM profile. Six live CUDA 13.5 trials passed on Fedora kernel 7.3.4 and R620. The 1,792 MiB worker ceiling was enforced for synchronous and pooled allocation, with matched 512/768 MiB controls, a maximum kernel peak of 1,858,055,648 bytes, and zero residual charge. The six trials were repeated after adding committed model configurations and private worker receipts. The v3 GPU ceiling awaits host helper activation and its own current-boot qualification."
+    "outcome": "The installed Fedora helper and six CUDA 13.5 trials enforce the current 3,584 MiB operating limit. The automatic matrix peaked at 3,737,103,840 kernel device-memory bytes and every trial released its device charge. Headless Candle and Burn passed CPU parity using automatic qualification and cached reuse."
   },
   {
     "study": "X-09",

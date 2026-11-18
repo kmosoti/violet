@@ -378,6 +378,15 @@
       "year": 2026,
       "scope": "Independent Parquet byte comparisons on four CLRS-Text and MultiPL-E fields, validation of 99 official Multi-SWE-bench test names and archive digests.",
       "caveat": "The check reviewed the archived runs and did not rerun the grading container or exercise blind proposal generation."
+    },
+    {
+      "id": "V-FEDORA-UNATTENDED-GPU",
+      "title": "Fedora unattended GPU qualification and CPU parity",
+      "url": "experiments/X-00/runs/unattended-v3-20261118.json",
+      "kind": "verification",
+      "year": 2026,
+      "scope": "Automatic six-trial CUDA allocation matrix at the current 3,584 MiB limit and two headless GPU launches with CPU parity.",
+      "caveat": "Measured with CUDA 13.5 and the pinned workstation GPU. A new boot or changed platform identity requires a new matrix."
     }
   ],
   "findings": [
@@ -983,7 +992,8 @@
     "experiments/local-benchmarks/runs/terra-offline-v1/verification.md": "440e7988c993c1abd3e109b4600cb091bd41ff39951c11c1e7f49b32260944f4",
     "experiments/local-assurance/runs/streak-triples/result.json": "af73f3058c241d307610bbb8bbc9f78945d80990aaa97fae8e2f9d262fcb6010",
     "experiments/local-transfer/runs/public-20261118.md": "e71851663a24c0bf0cd70c8dc783f75c5991420c1e72bcb161b6b302621588bf",
-    "experiments/local-transfer/runs/public-20261118-independent.md": "4db69158797fda6068720d9f25cd7485e42327078a33a40c0248e5fcfe1d732c"
+    "experiments/local-transfer/runs/public-20261118-independent.md": "4db69158797fda6068720d9f25cd7485e42327078a33a40c0248e5fcfe1d732c",
+    "experiments/X-00/runs/unattended-v3-20261118.json": "84e77fb8b6fb741c675cb95aaa3945021f7bc3ff954db1bf2651e380cb810f72"
   },
   "experiments": [
     {

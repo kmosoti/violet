@@ -10,6 +10,8 @@ Use the verified CUDA 13.5 SDK path and a fresh run ID after a boot or configura
 
 The command runs synchronous and pool allocation trials at 512, 768 and 3,584 MiB, then independently verifies the matrix and emits a current-boot gate on success. The reserved external observer uses 64 MiB of the 16 GB host budget. [Operating limits](../../research/workstation.md) · [Follow-on parity command](../../workflow/README.md#gpu-qualification-and-parity)
 
+The 3,584 MiB matrix passed on the active Fedora setup. Headless Candle and Burn runs exercised new qualification and cached reuse through the ordinary worker. [Live matrix](runs/fedora-r620-v3-ready-20261118/gate.json) · [Automation evidence](runs/unattended-v3-20261118.json)
+
 ## Evidence required for a pass
 
 1. In a reserved window, identify the GPU, driver, worker, allocation APIs and accounting owner. Read back the actual cap for the worker that will execute the backend. For a per-client limiter, verify the client is attached, count context and server overhead attributable to Violet, and restrict the trial to the qualified client topology. A job with multiple independent allowances needs an aggregate bound.
