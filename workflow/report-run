@@ -10,6 +10,7 @@ from math import isfinite
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
@@ -21,6 +22,7 @@ PRODUCER = "violet-research"
 FORMAT = "violet.run.v1"
 TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
 SUMMARY_LIMIT = 1000
+PROJECTION_WINDOW = 70
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
@@ -138,6 +140,60 @@ def send_adapter(socket, timestamp_ns, fields):
     return {"method": "spindle_receipt", "receipt": receipt}
 
 
+def socket_ready(socket):
+    try:
+        return stat.S_ISSOCK(socket.stat().st_mode)
+    except FileNotFoundError:
+        return False
+
+
+def spindle_request(socket, action, *arguments, timeout=0.75):
+    command = ["spindle", action, str(socket), *map(str, arguments)]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=True)
+    return json.loads(result.stdout)
+
+
+def spindle_frontier(socket):
+    try:
+        reply = spindle_request(socket, "status")
+        status = reply["status"]
+        if reply["result"] == "status" and isinstance(status["origin"], str):
+            return [status["origin"], unsigned(status["highest_record_id"])]
+    except (KeyError, OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def recover_spindle(socket, frontier, timestamp_ns, fields):
+    current = spindle_frontier(socket) if frontier is not None else None
+    if current is None or current[0] != frontier[0]:
+        return None
+    origin, cursor = frontier
+    deadline = time.monotonic() + 3
+    for _ in range(32):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or cursor >= current[1]:
+            break
+        try:
+            reply = spindle_request(socket, "read", cursor, timeout=min(0.75, remaining))
+            if reply["result"] != "records" or len(reply["records"]) != 1:
+                break
+            record_id, envelope = reply["records"][0]
+            if not cursor < unsigned(record_id) <= current[1]:
+                break
+            cursor = record_id
+            if (envelope["version"] != 3 or envelope["identity"]["producer"] != PRODUCER
+                    or envelope["context"]["run_id"] != fields["run_id"]):
+                continue
+        except (KeyError, OSError, ValueError, subprocess.SubprocessError):
+            break
+        if (envelope["timestamp_ns"] != timestamp_ns
+                or envelope["data"] != {"kind": "json_log", "fields": fields}):
+            raise ValueError("Spindle has conflicting evidence for this run ID")
+        return {"method": "spindle_read", "origin": origin, "record_id": record_id}
+    return None
+
+
 def query(since, limit, message=None, timeout=5):
     command = ["fabric", "query", "logs", "--since", since, "--where", f"source={PRODUCER}",
                "--limit", str(limit), "--json"]
@@ -177,6 +233,43 @@ def readback(fields, timestamp_ns, timeout):
         time.sleep(min(1, remaining))
 
 
+def deliver(args, path, state, timestamp_ns, fields):
+    projection_seen = False
+    pending = state.get("delivery_unknown")
+    if pending is None and state.get("attempted"):
+        # Treat an older journal without a cursor as a possible delivery.
+        pending = {"retry_after": path.stat().st_mtime + PROJECTION_WINDOW, "frontier": None}
+    if pending is not None:
+        evidence = (recover_spindle(args.socket, pending["frontier"], timestamp_ns, fields)
+                    if socket_ready(args.socket) else None)
+        if evidence is not None:
+            state["custody"] = evidence
+        else:
+            wait = max(0, pending["retry_after"] - time.time())
+            if readback(fields, timestamp_ns, min(wait, args.query_timeout)):
+                state["custody"] = {"method": "fabric_projection"}
+                projection_seen = True
+            elif time.time() < pending["retry_after"]:
+                return False
+    if "custody" not in state:
+        if not socket_ready(args.socket):
+            if not path.exists():
+                save(path, state)
+            return False
+        frontier = spindle_frontier(args.socket)
+        state["delivery_unknown"] = {"retry_after": time.time() + PROJECTION_WINDOW,
+                                     "frontier": frontier}
+        save(path, state)
+        try:
+            state["custody"] = send_adapter(args.socket, timestamp_ns, fields)
+        except (OSError, KeyError, ValueError, subprocess.SubprocessError):
+            return False
+    state.pop("delivery_unknown", None)
+    state.pop("attempted", None)
+    save(path, state)
+    return projection_seen
+
+
 def publish(args, timestamp_ns, fields):
     args.state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory = args.state_dir.stat()
@@ -192,32 +285,18 @@ def publish(args, timestamp_ns, fields):
                 raise ValueError("run ID is already bound to a different receipt or metadata")
         else:
             state = {"fields": fields, "timestamp_ns": timestamp_ns}
-        visible = False
-        if "custody" not in state:
-            if state.get("attempted"):
-                visible = readback(fields, timestamp_ns, 0)
-            if visible:
-                # Query projection can confirm a prior successful delivery after a crash
-                # between Spindle's durable commit and writing our receipt.
-                state["custody"] = {"method": "fabric_projection"}
-                save(path, state)
-            else:
-                state["attempted"] = True
-                save(path, state)
-                try:
-                    state["custody"] = send_adapter(args.socket, timestamp_ns, fields)
-                except (OSError, KeyError, ValueError, subprocess.SubprocessError):
-                    pass
-                else:
-                    save(path, state)
-        if "custody" in state and not visible:
-            visible = readback(fields, timestamp_ns, args.query_timeout)
-        custody = "custody" in state
+        projection_seen = "custody" not in state and deliver(args, path, state, timestamp_ns, fields)
+        evidence = state.get("custody", {}).get("method")
+        custody = evidence in {"spindle_receipt", "spindle_read"}
+        visible = projection_seen or (
+            evidence is not None and readback(fields, timestamp_ns, args.query_timeout)
+        )
         return {
-            "status": "reported" if visible else "pending_query" if custody else "pending_custody",
+            "status": "reported" if visible else "pending_query" if evidence else "pending_custody",
             "run_id": run_id,
             "receipt_sha256": fields["receipt_sha256"],
             "local_custody": custody,
+            "custody_evidence": evidence,
             "query_visible": visible,
         }
 
@@ -245,7 +324,7 @@ def main():
     parser.add_argument("--evaluator-sha256")
     parser.add_argument("--socket", type=Path, default=runtime / "spindle/spindle.sock")
     parser.add_argument("--state-dir", type=Path, default=state_home / "violet/fabrico11y")
-    parser.add_argument("--query-timeout", type=int, default=70, choices=range(121), metavar="0..120",
+    parser.add_argument("--query-timeout", type=int, default=PROJECTION_WINDOW, choices=range(121), metavar="0..120",
                         help="seconds to wait for Fabric projection (default: 70)")
     parser.add_argument("--summary", action="store_true", help="query distinct published runs")
     parser.add_argument("--since", default="7d", help="lookback window for summary")

@@ -42,6 +42,10 @@ class ReportingTest(unittest.TestCase):
         self.raw = self.args.receipt.read_bytes()
         self.timestamp, self.fields = report_run.project(self.args)
         self.state = self.args.state_dir / (self.fields["run_id"] + ".json")
+        for name, value in (("socket_ready", True), ("spindle_frontier", None)):
+            mock = patch.object(report_run, name, return_value=value)
+            mock.start()
+            self.addCleanup(mock.stop)
 
     def test_projection_uses_only_selected_fields_and_stable_exhibit_id(self):
         result = json.dumps(self.fields)
@@ -75,14 +79,17 @@ class ReportingTest(unittest.TestCase):
 
     def test_unavailable_collector_preserves_retryable_original_evidence(self):
         with patch.object(report_run, "send_adapter") as send, patch.object(report_run, "readback") as read:
-            send.side_effect = [ConnectionRefusedError(), {"method": "spindle_receipt"}]
-            read.side_effect = [False, True]
+            report_run.socket_ready.side_effect = [False, True]
+            send.return_value = {"method": "spindle_receipt"}
+            read.return_value = True
             pending = report_run.publish(self.args, self.timestamp, self.fields)
             self.assertEqual(pending["status"], "pending_custody")
+            self.assertIsNone(pending["custody_evidence"])
             self.assertEqual(json.loads(self.state.read_text())["fields"], self.fields)
+            send.assert_not_called()
             recovered = report_run.publish(self.args, self.timestamp, self.fields)
             self.assertEqual(recovered["status"], "reported")
-            self.assertEqual(send.call_args_list[0], send.call_args_list[1])
+            send.assert_called_once()
         self.assertEqual(self.args.receipt.read_bytes(), self.raw)
         with self.assertRaisesRegex(ValueError, "different receipt"):
             report_run.publish(self.args, self.timestamp, {**self.fields, "receipt_sha256": "f" * 64})
@@ -91,11 +98,34 @@ class ReportingTest(unittest.TestCase):
         with patch.object(report_run, "send_adapter") as send, patch.object(report_run, "readback") as read:
             send.side_effect = TimeoutError()
             report_run.publish(self.args, self.timestamp, self.fields)
+            read.return_value = False
+            pending = report_run.publish(self.args, self.timestamp, self.fields)
+            self.assertEqual(pending["status"], "pending_custody")
             read.return_value = True
             recovered = report_run.publish(self.args, self.timestamp, self.fields)
             self.assertTrue(recovered["query_visible"])
+            self.assertFalse(recovered["local_custody"])
+            self.assertEqual(recovered["custody_evidence"], "fabric_projection")
             send.assert_called_once()
         self.assertEqual(json.loads(self.state.read_text())["custody"]["method"], "fabric_projection")
+
+    def test_lost_adapter_reply_is_recovered_from_exact_durable_spindle_record(self):
+        envelope = {
+            "version": 3, "identity": {"producer": report_run.PRODUCER},
+            "context": {"run_id": self.fields["run_id"]}, "timestamp_ns": self.timestamp,
+            "data": {"kind": "json_log", "fields": self.fields},
+        }
+        report_run.spindle_frontier.side_effect = [["origin", 10], ["origin", 11]]
+        with (patch.object(report_run, "send_adapter", side_effect=TimeoutError()) as send,
+              patch.object(report_run, "spindle_request") as request,
+              patch.object(report_run, "readback", return_value=True)):
+            report_run.publish(self.args, self.timestamp, self.fields)
+            request.return_value = {"result": "records", "records": [[11, envelope]]}
+            result = report_run.publish(self.args, self.timestamp, self.fields)
+            self.assertTrue(result["local_custody"])
+            self.assertEqual(result["custody_evidence"], "spindle_read")
+            send.assert_called_once()
+        self.assertEqual(json.loads(self.state.read_text())["custody"]["record_id"], 11)
 
     def test_adapter_confirms_the_admitted_identity(self):
         ack = {"id": 4, "identity": {"producer": "violet-research", "sequence": 1}}
