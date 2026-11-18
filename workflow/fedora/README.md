@@ -56,7 +56,17 @@ nvidia-smi --query-gpu=name,driver_version --format=csv
 
 Live compute acceptance comes from Violet's CUDA experiments. If CUDA 13.5 produces a reproduced compatibility failure for the workload, stage and verify a separate toolkit-only closure rooted at `cuda-toolkit-13-4-13.4.3-1.x86_64`. Select its versioned compiler path explicitly and repeat the same probe and workload. [CUDA 13.4.3 release notes](https://docs.nvidia.com/cuda/archive/13.4.3/cuda-toolkit-release-notes/)
 
-## Roll back
+## Install the GPU worker helper
+
+The GPU worker needs its root-owned cgroup helper as well as the driver and toolkit. From the Violet directory, install the helper for the desktop account before running X-00.
+
+```sh
+sudo ./workflow/gpu-host/install "$(id -u)"
+```
+
+The helper accepts only three cap values from the designated service. It enables the device-memory controller on the ancestors of that service and logs each addition to the system journal. Other services receive the controller's default limits. Ancestor controller flags can outlive the job until the next boot. Only Violet's leaf gets the numeric hard limit and it reserves zero GPU memory. To stop runs, use the worker's [stop procedure](../README.md). To retire the helper, remove the Violet-specific sudoers entry `/etc/sudoers.d/violet-gpu-limit` and installed file `/usr/local/libexec/violet-gpu-limit` during maintenance.
+
+## Restore the previous driver
 
 Run `sudo ./workflow/fedora/maintain rollback-driver` from the repository root. This downgrades the 12 RPM Fusion packages, reinstalls the checksum-pinned host-produced R615 kmod RPM if either supported kernel needs it, checks module identity, and restores the original initramfs images. If graphical access is unavailable, select the retained kernel from the boot menu and use a text console for rollback. Verify the loaded driver and desktop after the next authorized boot.
 
