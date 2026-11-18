@@ -9,11 +9,11 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
-from fixtures import digest, evaluate, pool_manifest, read_rows, write_json, write_rows
 from replay import (
     ACCEPTED, DEADLINE_NS, Checker, SCORER_DIR, data_hash, expected_bytes, failure,
     load_boundary, manifest, search, top_one,
 )
+from wire import digest, pool_manifest, read_rows, write_json, write_rows
 
 ARMS = ("fixed", "examples", "frequency", "lookup", "unary", "pairwise", "nonlinear")
 ENERGIES = frozenset(ARMS[4:])
@@ -32,9 +32,22 @@ def configs():
     return [(arm, ridge) for arm in ARMS for ridge in GRID[arm]]
 
 
-def rank_parity(cases, pools, predictions, arm):
-    for row, frozen, ranked in zip(read_rows(cases), read_rows(pools), read_rows(predictions), strict=True):
-        if row["id"] != frozen["id"] or row["id"] != ranked["id"] or pool_manifest(row) != frozen:
+def public_checks(cases, pools, inspected):
+    checks = read_rows(inspected)
+    for row, frozen, checked in zip(read_rows(cases), read_rows(pools), checks, strict=True):
+        if (row["id"] != frozen["id"] or row["id"] != checked["id"] or pool_manifest(row) != frozen
+                or checked["projection_sha256"] != frozen["projection_sha256"]):
+            raise ValueError("Rust inspection and public proposal manifest disagree")
+        failures = checked["mismatches"]
+        if set(failures) != set(frozen["pool"]) or any(type(count) is not int or not 0 <= count <= 4
+                                                     for count in failures.values()):
+            raise ValueError("Rust inspection must cover all assignments and four public examples")
+    return checks
+
+
+def rank_parity(pools, checks, predictions, arm):
+    for frozen, checked, ranked in zip(pools, checks, read_rows(predictions), strict=True):
+        if frozen["id"] != ranked["id"]:
             raise ValueError("ranking and public proposal manifest disagree")
         if ranked["status"] != ACCEPTED:
             continue
@@ -45,12 +58,7 @@ def rank_parity(cases, pools, predictions, arm):
             if order != frozen["tie_order"]:
                 raise ValueError("fixed arm differs from frozen digest order")
             continue
-        case = row["case"]
-        errors = [
-            sum(evaluate(case["ast"], case["choices"], bits, example["x"], example["y"]) != example["value"]
-                for example in case["public_examples"])
-            for bits in order
-        ]
+        errors = [checked["mismatches"][bits] for bits in order]
         if errors != sorted(errors):
             raise ValueError(f"{arm} violated the first key of public-example mismatch count")
         if arm == "examples":
@@ -59,10 +67,11 @@ def rank_parity(cases, pools, predictions, arm):
                 raise ValueError("example arm differs from the common digest tie-break")
 
 
-def fit_rank(boundary, runner, data, binary, output):
+def fit_rank(boundary, runner, data, binary, inspected, output):
     import candidate_build
 
-    assert Path(candidate_build.__file__).parent == boundary.resolve()
+    if Path(candidate_build.__file__).parent != boundary.resolve():
+        raise ValueError("isolated builder differs from the approved boundary")
     output.mkdir(mode=0o700)
     cases = data / "dev-public.jsonl"
     pools = data / "dev-pools.jsonl"
@@ -71,6 +80,15 @@ def fit_rank(boundary, runner, data, binary, output):
     if any(data_hash(data / file) != release["artifact_sha256"][file] for file in required):
         raise ValueError("fitting or ranking input differs from the frozen release")
     manifest(cases, pools)
+    checks = public_checks(cases, pools, inspected)
+    frozen_checks = output / "public-checks.jsonl"
+    write_rows(frozen_checks, checks)
+    write_json(output / "inputs.json", {
+        "public_sha256": data_hash(cases), "pools_sha256": data_hash(pools),
+        "public_checks_sha256": data_hash(frozen_checks), "release_sha256": data_hash(data / "release.json"),
+        "binary_sha256": data_hash(binary),
+    })
+    pool_rows = read_rows(pools)
     order = json.loads((data / "train-fit-order.json").read_bytes())
     if digest(order["orders"]) != order["orders_sha256"]:
         raise ValueError("training order matrix digest differs")
@@ -99,7 +117,7 @@ def fit_rank(boundary, runner, data, binary, output):
         rank_start = monotonic_ns()
         runner.evaluate("repair", binary, model_path, cases, project / "rank")
         rank_elapsed = monotonic_ns() - rank_start
-        rank_parity(cases, pools, project / "rank/predictions.jsonl", arm)
+        rank_parity(pool_rows, checks, project / "rank/predictions.jsonl", arm)
         fit = json.loads((project / "fit/identity.json").read_bytes())
         write_json(project / "config.json", {
             "arm": arm, "ridge": ridge, "fit_ns": fit["elapsed_ns"], "rank_ns": rank_elapsed,
@@ -292,7 +310,7 @@ def choose(metrics):
     return "none", None, contrasts
 
 
-def diagnostics(top, ranked, truth):
+def diagnostics(top, ranked, truth, verified_public):
     public_consistent, hidden_failures = 0, 0
     valid_counts, best_valid_ranks = [], []
     outcomes = {row["id"]: row["check"] for row in top}
@@ -303,10 +321,8 @@ def diagnostics(top, ranked, truth):
         if row["status"] != ACCEPTED:
             continue
         ordered = row["prediction"]
-        case = oracle["case"]
         best_valid_ranks.append(next(rank for rank, bits in enumerate(ordered, 1) if bits in valid))
-        consistent = all(evaluate(case["ast"], case["choices"], ordered[0], ex["x"], ex["y"]) == ex["value"]
-                         for ex in case["public_examples"])
+        consistent = verified_public[row["id"]][ordered[0]] == 0
         if consistent:
             public_consistent += 1
             hidden_failures += outcomes[row["id"]]["status"] == "mismatch"
@@ -326,6 +342,13 @@ def selection(data, ranks, top_dirs, search_dirs):
     if release["artifact_sha256"][oracle.name] != data_hash(oracle):
         raise ValueError("diagnostic oracle differs from the frozen release")
     truth = {row["id"]: row for row in read_rows(oracle)}
+    checked = ranks / "public-checks.jsonl"
+    fit_inputs = json.loads((ranks / "inputs.json").read_bytes())
+    if fit_inputs["public_checks_sha256"] != data_hash(checked):
+        raise ValueError("public inspection changed after ranking")
+    verified_public = {row["id"]: row["mismatches"] for row in public_checks(
+        data / "dev-public.jsonl", data / "dev-pools.jsonl", checked,
+    )}
     arms = {}
     contrasts_data = {}
     invalid = 0
@@ -353,7 +376,7 @@ def selection(data, ranks, top_dirs, search_dirs):
             "rank_p50_ns": latencies[(len(latencies) - 1) // 2] if latencies else None,
             "rank_p95_ns": latencies[(len(latencies) * 95 + 99) // 100 - 1] if latencies else None,
             "standalone_compile_successes": sum(row["check"] is not None and row["check"]["compiled"] for row in top),
-            "diagnostics": diagnostics(top, rank_rows, truth),
+            "diagnostics": diagnostics(top, rank_rows, truth, verified_public),
             "strata": {stratum: {
                 "roots": sum(row["stratum"] == stratum for row in top),
                 "pass_at_1": sum(row["pass_at_1"] for row in top if row["stratum"] == stratum) / 64,
@@ -376,6 +399,7 @@ def main():
     fit = commands.add_parser("fit-rank")
     for key in ("data", "binary", "output"):
         fit.add_argument(key, type=Path)
+    fit.add_argument("--public-checks", required=True, type=Path)
     for mode in ("top", "search"):
         stage = commands.add_parser(mode)
         for key in ("data", "ranks", "binary", "output"):
@@ -395,7 +419,7 @@ def main():
         return
     runner, offline = load_boundary(args.boundary)
     if args.mode == "fit-rank":
-        fit_rank(args.boundary, runner, args.data, args.binary, args.output)
+        fit_rank(args.boundary, runner, args.data, args.binary, args.public_checks, args.output)
         return
     if args.mode == "top":
         grid = configs()

@@ -18,15 +18,20 @@ Run every command through [the bounded worker](../../workflow/README.md). Place 
 
 ```sh
 workflow/run-cpu --receipt "$archive/release-worker.json" -- \
-  python3 -B experiments/X-16/fixtures.py development \
+  cargo +1.100.0 run --offline --locked --release \
+  --manifest-path experiments/X-16/Cargo.toml --bin x16-data -- development \
   research/local-development-fixtures/campaign-v1/expected.json "$archive/data"
+workflow/run-cpu --receipt "$archive/public-inspection-worker.json" -- \
+  cargo +1.100.0 run --offline --locked --release \
+  --manifest-path experiments/X-16/Cargo.toml --bin x16-data -- inspect-public \
+  "$archive/data/dev-public.jsonl" "$archive/dev-public-checks.jsonl"
 workflow/run-cpu --receipt "$archive/golden-worker.json" -- \
   python3 -B experiments/X-16/replay.py qualify "$archive/data/golden-public.jsonl" \
   "$archive/data/golden-pools.jsonl" "$archive/data/golden-oracle.jsonl" \
   "$archive/golden-checks.jsonl"
 ```
 
-Stage only the Rust manifest, lockfile and `src` tree for the isolated build. Stage the locked Cargo dependencies separately. Build `violet-repair-ranker` using `candidate_build.py build`, then run `develop.py fit-rank` with the isolated executable and the pinned development release. The fixed and public-example arms receive an empty training artifact. Fitted arms receive only the training projections and their passing assignment sets.
+Stage the Rust manifest, lockfile and the candidate's `src/{main,case,features,model}.rs` files for the isolated build. Stage the locked Cargo dependencies separately. Build `violet-repair-ranker` using `candidate_build.py build`, then run `develop.py fit-rank` with the isolated executable, the pinned development release and `--public-checks "$archive/dev-public-checks.jsonl"`. The fixed and public-example arms receive an empty training artifact. Fitted arms receive only the training projections and their passing assignment sets. The wrapper checks their order against Rust's inspection of the four public examples.
 
 Use `develop.py top` for the balanced 16-root prefix and the remaining 112 roots. It grades the first frozen patch with a five-second compile/test deadline and selects ridge by full development pass@1, breaking ties toward 0.01. Use `develop.py search` on the same partitions and selected fits. Each search submits a fresh request to a model-only sandbox, checks parity with the frozen ranking, then closes the ranker before calling the checker. Its five-second deadline starts at delivery and covers up to eight freshly compiled and tested patches. The receipt records observed work, stopping reason and right-censoring. An unsolved case contributes eight calls and five seconds to the capped means.
 
