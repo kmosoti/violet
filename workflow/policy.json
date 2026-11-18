@@ -1,5 +1,5 @@
 {
-  "revision": "fedora-shared-v1",
+  "revision": "fedora-shared-v2",
   "effective_date": "2026-11-18",
   "ram_bytes": 4000000000,
   "vram_bytes": 2000000000,
@@ -9,6 +9,8 @@
   "cpu_weight": 10,
   "io_weight": 10,
   "nice": 10,
-  "gpu_qualification": "open",
+  "gpu_qualification": "current-boot X-00 receipt required",
+  "gpu_operating_mib": 1792,
+  "gpu_driver": "620.70.06",
   "qualification_evidence": "knowledge/workstation.json"
 }

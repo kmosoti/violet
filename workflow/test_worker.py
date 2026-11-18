@@ -10,6 +10,7 @@ import time
 import unittest
 
 RUNNER = Path(__file__).resolve().with_name("run-cpu")
+GPU = RUNNER.with_name("run-gpu")
 
 
 class WorkerTest(unittest.TestCase):
@@ -30,6 +31,12 @@ class WorkerTest(unittest.TestCase):
                                             "touch", directory / "overlap"], capture_output=True)
                 self.assertNotEqual(collision.returncode, 0)
                 self.assertFalse((directory / "overlap").exists())
+                gpu_busy = directory / "gpu-busy.json"
+                gpu = subprocess.run([GPU, "--qualify", "512", "--allocator", "sync",
+                                      "--receipt", gpu_busy], capture_output=True)
+                self.assertNotEqual(gpu.returncode, 0)
+                self.assertEqual(json.loads(gpu_busy.read_text())["status"], "launch_failed")
+                self.assertFalse((directory / "probe.jsonl").exists())
                 os.killpg(first.pid, signal.SIGINT)
                 self.assertEqual(first.wait(timeout=5), 130)
 

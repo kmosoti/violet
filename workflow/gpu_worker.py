@@ -1,0 +1,218 @@
+"""GPU admission, observation and evidence for the shared Violet service."""
+from contextlib import contextmanager
+from hashlib import file_digest, sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PROBE = ROOT / "experiments/X-00/probe"
+BINARY = PROBE / "target/debug/violet-gpu-probe"
+CUBIN = PROBE / "sm86.cubin"
+HELPER = Path("/usr/local/libexec/violet-gpu-limit")
+OBSERVER = "violet-gpu-observer.service"
+OBSERVER_RAM = 64 * 1024 * 1024
+BDF = "00000000:01:00.0"
+KEY = f"nvidia/{BDF}/vidmem"
+MIB = 1 << 20
+
+
+def digest(path):
+    with Path(path).open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def runner_digest():
+    # The launcher shares its CPU entry point and delegates admission here.
+    return sha256((digest(HERE / "run-cpu") + digest(__file__)).encode()).hexdigest()
+
+
+def command(args):
+    result = subprocess.run(args, capture_output=True, text=True, timeout=25)
+    if result.returncode:
+        raise ValueError((result.stderr or result.stdout).strip() or f"{args[0]} exited {result.returncode}")
+    return result.stdout.strip()
+
+
+def device():
+    out = command(["/usr/bin/nvidia-smi", "-i", BDF, "--query-gpu=uuid,pci.bus_id,driver_version",
+                   "--format=csv,noheader,nounits"])
+    uuid, bdf, driver = [v.strip() for v in out.split(",")]
+    if bdf.lower() != BDF or not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", uuid):
+        raise ValueError("GPU identity differs from the Violet workstation")
+    return dict(uuid=uuid, bdf=BDF, driver=driver)
+
+
+def charge(leaf, what="dmem.current"):
+    amounts = dict(line.split() for line in (leaf / what).read_text().splitlines())
+    value = amounts.get(KEY)
+    if value is None:
+        raise ValueError(f"{KEY} missing in {what}")
+    return int(value)
+
+
+def numeric_limits(reply, cap):
+    values = {}
+    for field in ("hard", "soft"):
+        match = re.search(rf"^\s*{field}(?: memory)? limit\s*:\s*(\d+)\s*MiB\s*$",
+                          reply, re.IGNORECASE | re.MULTILINE)
+        if not match:
+            raise ValueError(f"NVIDIA did not return a numeric {field} limit: {reply}")
+        values[field] = int(match[1])
+    if values != {"hard": cap, "soft": 0}:
+        raise ValueError(f"NVIDIA returned unexpected limits {values}")
+
+
+def configure(leaf, record):
+    cap = record["hard_mib"]
+    expected = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice/user@{os.getuid()}.service"
+                    "/violet.slice/violet-research.service")
+    if leaf != expected:
+        raise ValueError(f"unexpected GPU worker cgroup {leaf}")
+    info = record["gpu"] = device()
+    if info["driver"] != record["policy"]["gpu_driver"]:
+        raise ValueError(f"running NVIDIA driver {info['driver']}, expected {record['policy']['gpu_driver']}")
+    if not HELPER.is_file() or digest(HELPER) != digest(HERE / "gpu-host/limit"):
+        raise ValueError("install the reviewed Violet GPU limit helper")
+    result = json.loads(command(["/usr/bin/sudo", "-n", str(HELPER), str(cap)]))
+    inode = leaf.stat().st_ino
+    if result != {"cgroup": record["cgroup"], "inode": inode, "bdf": BDF, "hard_mib": cap}:
+        raise ValueError("privileged setter confirmed a different worker")
+    reply = command(["/usr/bin/nvidia-smi", "memory-limits", "--get", "--namespace", str(leaf), "-i", BDF])
+    numeric_limits(reply, cap)
+    hard, soft = charge(leaf, "dmem.max"), charge(leaf, "dmem.min")
+    if hard != cap * MIB or hard > record["policy"]["vram_bytes"] or soft != 0:
+        raise ValueError("kernel GPU limits differ from the policy")
+    initial = charge(leaf)
+    if initial != 0:
+        raise ValueError("fresh worker already owns GPU memory")
+    info.update(hard_mib=cap, hard_bytes=hard, soft_bytes=soft, initial_bytes=initial,
+                cgroup_inode=inode, limit_readback=reply, helper_sha256=digest(HELPER),
+                observer_sha256=digest(PROBE / "observer.py"), probe_binary_sha256=digest(BINARY),
+                cubin_sha256=digest(CUBIN), sampled_peak_bytes=initial)
+
+
+def verify_gate(record, path):
+    if not path or not Path(path).is_file():
+        raise ValueError("a verified X-00 gate is required for GPU research")
+    gate = json.loads(Path(path).read_text())
+    command([sys.executable, "-B", str(PROBE / "qualify.py"), str(Path(path).parent), path, "--check-existing"])
+    expected = {k: record[k] for k in ("boot_id", "kernel", "cgroup", "policy_sha256", "runner_sha256")}
+    expected.update({k: record["gpu"][k] for k in ("uuid", "bdf", "driver", "hard_mib", "helper_sha256",
+                                                  "observer_sha256", "probe_binary_sha256", "cubin_sha256",
+                                                  "toolkit_version", "nvrtc_sha256")})
+    if gate.get("status") != "qualified" or any(gate.get(k) != v for k, v in expected.items()):
+        raise ValueError("gate belongs to a different boot, worker, device or executable")
+    record["gpu"]["gate_sha256"] = digest(path)
+
+
+@contextmanager
+def observe(record, scratch):
+    """Run a separately RAM-bounded physical GPU observer outside the capped leaf."""
+    socket = scratch / "observer.sock"
+    policy, gpu = record["policy"], record["gpu"]
+    command(["systemd-run", "--user", "--quiet", "--collect", f"--unit={OBSERVER}",
+             "--slice=violet.slice", "-p", "BindsTo=violet-research.service",
+             "-p", f"MemoryMax={OBSERVER_RAM}", "-p", "MemorySwapMax=0",
+             "-p", f"CPUWeight={policy['cpu_weight']}", "-p", f"IOWeight={policy['io_weight']}",
+             "-p", f"Nice={policy['nice']}", "-p", "IOSchedulingClass=idle",
+             sys.executable, "-B", str(PROBE / "observer.py"), str(socket), gpu["uuid"], BDF])
+    try:
+        for _ in range(100):
+            if socket.is_socket():
+                break
+            time.sleep(0.05)
+        else:
+            raise ValueError("physical GPU observer did not start")
+        group = command(["systemctl", "--user", "show", OBSERVER, "--value", "-p", "ControlGroup"])
+        origin = Path("/sys/fs/cgroup") / group.lstrip("/")
+        if (not group or origin != Path("/sys/fs/cgroup" + record["cgroup"]).with_name(OBSERVER)
+                or not 0 < int((origin / "memory.max").read_text()) <= OBSERVER_RAM
+                or int((origin / "memory.swap.max").read_text()) != 0):
+            raise ValueError("observer did not inherit the reserved host memory budget")
+        gpu.update(observer_cgroup=group, observer_ram_bytes=OBSERVER_RAM)
+        try:
+            yield str(socket)
+        finally:
+            gpu["observer_peak_bytes"] = int((origin / "memory.peak").read_text())
+    finally:
+        command(["systemctl", "--user", "stop", OBSERVER])
+
+
+def admit_candidate(record):
+    manifest = Path(record["build_receipt"]).resolve(strict=True)
+    archive = ROOT / "experiments/X-01/runs"
+    args = record["command"]
+    if (archive not in manifest.parents or manifest.name != "binary.sha256"
+            or manifest.parent.name not in ("burn", "candle") or len(args) != 1):
+        raise ValueError("X-01 requires one candidate binary and its committed build receipt")
+    tracked = subprocess.check_output(["git", "-C", ROOT, "show", "HEAD:" + str(manifest.relative_to(ROOT))])
+    binary = Path(args[0]).resolve(strict=True)
+    if (tracked != manifest.read_bytes() or not re.fullmatch(r"[0-9a-f]{64}", tracked.split()[0].decode())
+            or binary.name != "violet-x01-" + manifest.parent.name or digest(binary) != tracked.split()[0].decode()
+            or not manifest.parent.parent.name.startswith("cuda-" + record["gpu"]["toolkit_version"] + "-build-")):
+        raise ValueError("candidate differs from reviewed build for the selected toolkit")
+    components = manifest.with_name("toolkit-components.sha256")
+    reference = subprocess.check_output(["git", "-C", ROOT, "show", "HEAD:" + str(components.relative_to(ROOT))])
+    if components.read_bytes() != reference or not reference.strip():
+        raise ValueError("CUDA component manifest differs from the reviewed build")
+    for line in reference.decode().splitlines():
+        fingerprint, rel = line.split()
+        if (not re.fullmatch(r"(bin/nvcc|lib64/lib[A-Za-z0-9._-]+)", rel)
+                or digest(Path(record["toolkit"]) / rel) != fingerprint):
+            raise ValueError(f"runtime toolkit does not match the build component {rel}")
+    record["gpu"].update(candidate_sha256=digest(binary), build_receipt=str(manifest.relative_to(ROOT)),
+                         components_sha256=digest(components))
+
+
+def execute(record, leaf, receipt, cancel, run_command):
+    configure(leaf, record)
+    gpu = record["gpu"]
+    cap = record["hard_mib"]
+    env = os.environ.copy()
+    env.update(CUDA_VISIBLE_DEVICES=gpu["uuid"], VIOLET_GPU_UUID=gpu["uuid"],
+               VIOLET_GPU_BDF=BDF, VIOLET_GPU_HARD_MIB=str(cap))
+    # Use the real driver plus version-selected toolkit libraries. Never search its stubs directory.
+    toolkit = Path(record["toolkit"])
+    if not (toolkit / "bin/nvcc").is_file() or not (toolkit / "lib64/libnvrtc.so").is_file():
+        raise ValueError(f"missing versioned CUDA toolkit at {toolkit}")
+    version = json.loads((toolkit / "version.json").read_text())["cuda"]["version"]
+    label = {"13.5.0": "13.5", "13.4.3": "13.4.3"}.get(version)
+    if label is None:
+        raise ValueError("CUDA toolkit manifest version does not match either selected release")
+    gpu.update(toolkit_version=label, nvrtc_sha256=digest(toolkit / "lib64/libnvrtc.so"))
+    env.update(PATH=f"{toolkit}/bin:" + env["PATH"], LD_LIBRARY_PATH=str(toolkit / "lib64"),
+               CUDA_HOME=str(toolkit), CUDARC_CUDA_VERSION="13040", VIOLET_X01_TOOLKIT=label)
+    def sample():
+        usage = charge(leaf)
+        gpu["sampled_peak_bytes"] = max(gpu["sampled_peak_bytes"], usage)
+        return usage
+    record["effective"]["cuda_visible"] = gpu["uuid"]
+    try:
+        if record["mode"] == "qualification":
+            trace = receipt.with_name("probe.jsonl")
+            if record.get("match_bytes") is not None:
+                env["VIOLET_GPU_MATCH_BYTES"] = str(record["match_bytes"])
+            with observe(record, cancel.parent) as socket, trace.open("xb") as stream:
+                env["VIOLET_GPU_OBSERVER"] = socket
+                try:
+                    return run_command(record["command"], cancel, env=env, stdout=stream, sample=sample)
+                finally:
+                    stream.flush()
+                    gpu["probe_sha256"] = digest(trace)
+        verify_gate(record, record["gate"])
+        admit_candidate(record)
+        return run_command(record["command"], cancel, env=env, sample=sample)
+    finally:
+        for _ in range(60):
+            gpu["final_bytes"] = sample()
+            if gpu["final_bytes"] <= gpu["initial_bytes"]:
+                break
+            time.sleep(0.05)
+        else:
+            raise ValueError("worker retained device memory after command exit")

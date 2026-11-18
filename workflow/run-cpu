@@ -30,13 +30,19 @@ def save(path, record):
     os.replace(tmp.name, path)
 
 
-def run_command(command, cancel):
+def run_command(command, cancel, *, env=None, stdout=None, sample=None):
     if cancel.exists():
         return None, int(cancel.read_text())
-    with subprocess.Popen(command) as child:
+    with subprocess.Popen(command, env=env, stdout=stdout) as child:
         while True:
             try:
+                if sample is not None:
+                    sample()
                 return child.wait(timeout=0.2), None
+            except (OSError, ValueError):
+                child.kill()
+                child.wait()
+                raise
             except subprocess.TimeoutExpired:
                 if cancel.exists():
                     child.terminate()
@@ -81,28 +87,45 @@ def worker(path, cancel):
         record.update(status="running", worker_started_at=timestamp())
         save(path, record)
         start = time.monotonic()
-        command_exit, cancelled = run_command(record["command"], cancel)
+        if record.get("mode", "cpu") == "cpu":
+            command_exit, cancelled = run_command(record["command"], cancel)
+        else:
+            import gpu_worker
+            command_exit, cancelled = gpu_worker.execute(record, leaf, path, cancel, run_command)
         code = 128 + cancelled if cancelled else command_exit
         record.update(worker_exit=command_exit, elapsed_seconds=round(time.monotonic() - start, 6),
                       memory_peak_bytes=int((leaf / "memory.peak").read_text()),
                       memory_events=(leaf / "memory.events").read_text().splitlines(),
                       status="interrupted" if cancelled else ("passed" if code == 0 else "failed"))
-    except (OSError, ValueError, StopIteration) as exc:
+    except (OSError, ValueError, KeyError, StopIteration, subprocess.SubprocessError) as exc:
         record.update(status="error", error=str(exc))
         code = 125
     save(path, {**record, "finished_at": timestamp()})
     return 128 - code if code < 0 else code
 
 
-def launch(path, command, cancel):
+def launch(path, command, cancel, gpu_args=None):
     policy = json.loads(POLICY.read_text())
     page = os.sysconf("SC_PAGE_SIZE")
-    limit = (policy["ram_bytes"] // page) * page
+    ram = policy["ram_bytes"]
     revision = subprocess.check_output(["git", "-C", HERE, "rev-parse", "HEAD"], text=True).strip()
     record = dict(status="starting", started_at=timestamp(), source_revision=revision,
                   command=command, cwd=str(Path.cwd()), policy=policy, kernel=platform.release(),
                   policy_sha256=sha256(POLICY.read_bytes()).hexdigest(),
                   runner_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
+    if gpu_args is not None:
+        import gpu_worker as gpu
+        qualification = gpu_args.qualify is not None
+        if qualification:
+            ram -= gpu.OBSERVER_RAM
+        record.update(mode="qualification" if qualification else "gpu",
+                      hard_mib=gpu_args.qualify or policy["gpu_operating_mib"],
+                      gate=str(gpu_args.gate.resolve()) if gpu_args.gate else None,
+                      build_receipt=str(gpu_args.build_receipt.resolve()) if gpu_args.build_receipt else None,
+                      match_bytes=gpu_args.match_bytes, runner_sha256=gpu.runner_digest(),
+                      boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                      toolkit=str(gpu_args.toolkit.resolve()))
+    limit = (ram // page) * page
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x") as f:
         json.dump(record, f, indent=2)
@@ -113,6 +136,8 @@ def launch(path, command, cancel):
                 "TimeoutStopSec=5s", "KillMode=control-group"]
     invocation = ["systemd-run", "--user", f"--unit={UNIT}", "--collect", "--wait", "--pipe",
                   "--quiet", "--same-dir", "-E", "CUDA_VISIBLE_DEVICES=", "-E", "PATH=" + os.environ["PATH"]]
+    if gpu_args is not None:
+        invocation.append("--slice=violet.slice")
     invocation.extend("--property=" + setting for setting in settings)
     invocation.extend([sys.executable, str(HERE / "run-cpu"), "--worker", str(path), str(cancel)])
     # Signal only this launch. A late interrupt must never stop a different job.
@@ -145,18 +170,37 @@ def launch(path, command, cancel):
 def main():
     if len(sys.argv) == 4 and sys.argv[1] == "--worker":
         return worker(Path(sys.argv[2]), Path(sys.argv[3]))
-    parser = argparse.ArgumentParser(description=__doc__)
+    gpu_mode = Path(sys.argv[0]).name == "run-gpu"
+    parser = argparse.ArgumentParser(description="Run the Violet GPU worker." if gpu_mode else __doc__)
     parser.add_argument("--receipt", type=Path, help="new JSON file for this attempt")
+    if gpu_mode:
+        import gpu_worker as gpu
+        mode = parser.add_mutually_exclusive_group(required=True)
+        mode.add_argument("--qualify", type=int, choices=(512, 768, 1792), metavar="MiB")
+        mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
+        parser.add_argument("--allocator", choices=("sync", "pool"))
+        parser.add_argument("--build-receipt", type=Path, help="X-01 candidate binary.sha256")
+        parser.add_argument("--match-bytes", type=int)
+        parser.add_argument("--toolkit", type=Path, default=Path("/usr/local/cuda-13.5"))
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if gpu_mode and args.qualify is not None:
+        if not args.receipt or not args.allocator or command or args.build_receipt:
+            parser.error("qualification requires --receipt and --allocator and runs the X-00 probe")
+        if ((args.qualify == 768) != (args.match_bytes is not None)
+                or (args.match_bytes is not None and not 0 < args.match_bytes < 768 * gpu.MIB)):
+            parser.error("only the 768 MiB control requires the exact --match-bytes from its 512 MiB trial")
+        command = [str(gpu.BINARY), args.allocator, str(gpu.CUBIN)]
+    elif gpu_mode and (args.allocator or args.match_bytes is not None or not args.build_receipt or not args.receipt):
+        parser.error("X-01 requires --gate, --build-receipt, --receipt and a candidate executable")
     if not command:
-        parser.error("supply a CPU-only command after --")
+        parser.error("supply the executable after --")
     try:
         with TemporaryDirectory() as tmp:
             scratch = Path(tmp)
             path = args.receipt.resolve() if args.receipt else scratch / "receipt.json"
-            return launch(path, command, scratch / "cancel")
+            return launch(path, command, scratch / "cancel", args if gpu_mode else None)
     except FileExistsError:
         parser.error("receipt already exists; choose a fresh run ID")
 
