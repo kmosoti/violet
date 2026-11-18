@@ -24,7 +24,7 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
+    "state": "not_promoted",
     "work_window": "Shared CPU first",
     "acceptance": "Improve held-out whole-query reachability accuracy by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected learned control and synchronous recurrence, zero malformed outputs and no boundary breach.",
     "evidence": [
@@ -32,10 +32,12 @@
       "research/local-development-fixtures/campaign-v1/provenance.json",
       "experiments/campaign-verification/confirmation-key-commitments.json",
       "experiments/campaign-verification/x15-development-audit.md",
-      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json"
+      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
+      "experiments/X-15/runs/campaign-v1/development.json",
+      "experiments/campaign-verification/x15-development-score-replay.md"
     ],
-    "next_action": "Complete the registered seed-11 development controls and independently replay the selection. Open confirmation only after the development gate and the resource forecast pass.",
-    "outcome": "Independent graph verification agreed on all 1,024 training and 256 development queries, degree-preserving switch pairs and directed topology routes. The topology motifs lay outside shortest paths in all 32 development topology roots."
+    "next_action": "Retain exact BFS and synchronous recurrence as controls. The development gate did not admit confirmation.",
+    "outcome": "The full seed-11 development screen selected width 16 and learning rate 0.003. Alternating recurrence scored 236/256 (92.1875%) against 237/256 (92.578125%) for synchronous recurrence, the strongest learned control. The registered five-point admission threshold was missed by this development comparison. Independent scoring reproduced the selection and all 5,120 accepted predictions and deadlines. Exact BFS scored 256/256. The confirmation cohort remained ungenerated."
   },
   {
     "study": "X-16",
@@ -51,9 +53,11 @@
       "research/local-benchmarks/campaign-v1.md",
       "research/local-development-fixtures/campaign-v1/provenance.json",
       "experiments/campaign-verification/confirmation-key-commitments.json",
-      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json"
+      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
+      "experiments/campaign-verification/x16-v1-1-key-commitment.json"
     ],
-    "next_action": "Complete the seven registered development arms and the real ordered checker replay. Freeze at most one qualifying challenger and decision."
+    "next_action": "Qualify the prospective Rust-native v1.1 release and replay its registered development ranks, compiled pass@1 and timed ordered search. Freeze at most one qualifying challenger and decision.",
+    "outcome": "The independently verified public fixture suite reproduced all 24 compiled patch verdicts. The original development prototype is superseded by the prospective Rust-native v1.1 release. One synthetic development key row entered the independent verifier context during prototype preparation. Its contents did not enter candidate fitting, ranking or confirmation. The v1.1 stream excludes all superseded roots by frozen identities and uses a fresh private confirmation-key commitment."
   },
   {
     "study": "X-17",
