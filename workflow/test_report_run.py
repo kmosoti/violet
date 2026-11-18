@@ -29,6 +29,7 @@ class ReportingTest(unittest.TestCase):
         self.args = SimpleNamespace(
             receipt=root / "worker.json", study="Transition benchmark", run_id="benchmark-10",
             arm="control", seed=0, dataset_sha256="d" * 64, evaluator_sha256="e" * 64,
+            result_sha256="b" * 64,
             state_dir=root / "outbox", socket=root / "spindle.sock", query_timeout=0,
         )
         record = {
@@ -52,11 +53,17 @@ class ReportingTest(unittest.TestCase):
         for private in ("opaque exercise", "/private", "private diagnostic", "private device"):
             self.assertNotIn(private, result)
         self.assertEqual(self.fields["receipt_sha256"], sha256(self.raw).hexdigest())
+        self.assertEqual(self.fields["result_sha256"], "b" * 64)
         self.assertEqual(self.fields["outcome"], "interrupted")
         self.assertEqual(self.fields["host_worker_peak_bytes"], 12345)
         self.assertEqual(self.fields["host_observer_peak_bytes"], 55)
         self.assertEqual(self.fields["device_sampled_peak_bytes"], 111)
         self.assertEqual(report_run.project(self.args), (self.timestamp, self.fields))
+        self.args.result_sha256 = "/private/raw-result.json"
+        with self.assertRaisesRegex(ValueError, "hexadecimal digest"):
+            report_run.project(self.args)
+        self.args.result_sha256 = None
+        self.assertNotIn("result_sha256", report_run.project(self.args)[1])
         incomplete = json.loads(self.raw)
         del incomplete["service_exit"]
         self.args.receipt.write_text(json.dumps(incomplete))

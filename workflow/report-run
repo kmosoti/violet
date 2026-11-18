@@ -73,7 +73,7 @@ def project(args):
         "finished_at": finished.astimezone(timezone.utc).isoformat(),
         "outcome": receipt["status"],
     }
-    for key in ("dataset_sha256", "evaluator_sha256"):
+    for key in ("dataset_sha256", "evaluator_sha256", "result_sha256"):
         if (value := getattr(args, key)) is not None:
             fields[key] = digest(value)
     if args.arm is not None:
@@ -322,6 +322,7 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--dataset-sha256")
     parser.add_argument("--evaluator-sha256")
+    parser.add_argument("--result-sha256", help="digest of the local scientific result or verification artifact")
     parser.add_argument("--socket", type=Path, default=runtime / "spindle/spindle.sock")
     parser.add_argument("--state-dir", type=Path, default=state_home / "violet/fabrico11y")
     parser.add_argument("--query-timeout", type=int, default=PROJECTION_WINDOW, choices=range(121), metavar="0..120",
@@ -331,7 +332,8 @@ def main():
     args = parser.parse_args()
     if args.summary:
         if any(value is not None for value in (args.receipt, args.study, args.run_id, args.arm,
-                                               args.seed, args.dataset_sha256, args.evaluator_sha256)):
+                                               args.seed, args.dataset_sha256, args.evaluator_sha256,
+                                               args.result_sha256)):
             parser.error("--summary and receipt metadata are mutually exclusive")
     elif not (args.receipt and args.study and args.run_id):
         parser.error("a receipt, --study and --run-id are required")
