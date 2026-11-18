@@ -34,7 +34,8 @@
       "experiments/campaign-verification/x15-development-audit.md",
       "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
       "experiments/X-15/runs/campaign-v1/development.json",
-      "experiments/campaign-verification/x15-development-score-replay.md"
+      "experiments/campaign-verification/x15-development-score-replay.md",
+      "experiments/local-benchmarks/runs/campaign-v1-operations.json"
     ],
     "next_action": "Retain exact BFS and synchronous recurrence as controls. The development gate did not admit confirmation.",
     "outcome": "The full seed-11 development screen selected width 16 and learning rate 0.003. Alternating recurrence scored 236/256 (92.1875%) against 237/256 (92.578125%) for synchronous recurrence, the strongest learned control. The registered five-point admission threshold was missed by this development comparison. Independent scoring reproduced the selection and all 5,120 accepted predictions and deadlines. Exact BFS scored 256/256. The confirmation cohort remained ungenerated."
@@ -46,7 +47,7 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
+    "state": "not_promoted",
     "work_window": "Shared CPU first",
     "acceptance": "Confirm a five-point pass@1 gain with a positive paired lower bound against the strongest eligible simpler arm and the mechanistic control, or the registered cost decision with both 20% verifier-call and wall-time savings and the paired two-point quality bounds. Both routes require zero malformed outputs and verified projections. Unary is the mechanistic control for classical pairwise energy and classical pairwise for nonlinear energy.",
     "evidence": [
@@ -54,10 +55,16 @@
       "research/local-development-fixtures/campaign-v1/provenance.json",
       "experiments/campaign-verification/confirmation-key-commitments.json",
       "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
-      "experiments/campaign-verification/x16-v1-1-key-commitment.json"
+      "experiments/campaign-verification/x16-v1-1-key-commitment.json",
+      "experiments/campaign-verification/x16-historical-exclusions.md",
+      "experiments/campaign-verification/x16-v1-1-development-audit.md",
+      "experiments/X-16/runs/campaign-v1.1/development.json",
+      "experiments/campaign-verification/x16-v11-search-replay.md",
+      "experiments/campaign-verification/x16-v11-fit-lock-replay.md",
+      "experiments/local-benchmarks/runs/campaign-v1-operations.json"
     ],
-    "next_action": "Qualify the prospective Rust-native v1.1 release and replay its registered development ranks, compiled pass@1 and timed ordered search. Freeze at most one qualifying challenger and decision.",
-    "outcome": "The independently verified public fixture suite reproduced all 24 compiled patch verdicts. The original development prototype is superseded by the prospective Rust-native v1.1 release. One synthetic development key row entered the independent verifier context during prototype preparation. Its contents did not enter candidate fitting, ranking or confirmation. The v1.1 stream excludes all superseded roots by frozen identities and uses a fresh private confirmation-key commitment."
+    "next_action": "Retain unary and eligible simpler rankers as reference controls. The development accuracy and real-checker cost gates did not admit confirmation.",
+    "outcome": "The audited Rust-native v1.1 release excluded all superseded training and development identities. Unary passed 103/128 standalone checks, classical pairwise 102/128 and nonlinear 99/128. Neither challenger met the accuracy or joint cost gate. Capped checker calls and wall times were 1.5078125 and 120.268 ms for unary, 1.578125 and 159.809 ms for pairwise, and 1.625 and 129.607 ms for nonlinear. Independent verification replayed all 1,280 standalone checks, 896 timed requests and 10 fit locks. One synthetic prototype development row entered the independent verifier context without reaching candidate fitting or ranking. The contaminated prototype was superseded, its decisions were excluded, and both private confirmation keys remained sealed."
   },
   {
     "study": "X-17",
