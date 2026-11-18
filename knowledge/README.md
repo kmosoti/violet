@@ -1,6 +1,6 @@
 # Violet knowledge base
 
-The transition-world benchmark supplies the exact evaluator needed by 11 of the 14 imported studies. Its current release replayed 6,548 traces with balanced public capacities across training, tuning and matched holdout. Harness² and symbolic GraphRAG synthetic qualification scored 24/24 in both retrieval arms. Its exploratory model comparison reached 2/2 in each arm at unequal realized token costs. The Fedora GPU allocation matrix and CPU-reference parity passed with NVIDIA R620 and CUDA 13.5. [Current ledger](../workflow/ledger.json) · [Dated findings and receipts](review.json)
+Independent offline replay matched both references and rejected both negative controls for the public graph and Rust fixtures. The active local registry includes six candidate study cards, the replay milestone and engineering transfer. The transition-world benchmark previously replayed 6,548 traces with balanced public capacities across training, tuning and matched holdout. Harness² and symbolic GraphRAG synthetic qualification scored 24/24 in both retrieval arms. Its exploratory model comparison reached 2/2 in each arm at unequal realized token costs. [Independent replay](../experiments/local-benchmarks/runs/terra-offline-v1/verification.md) · [Local benchmark dossier](../research/local-benchmarks/README.md) · [Current ledger](../workflow/ledger.json)
 
 ## What the evidence supports
 
@@ -11,7 +11,7 @@ The transition-world benchmark supplies the exact evaluator needed by 11 of the 
 | Which decoder earns more compute? | Iterative denoising supports constraint feedback. Discrete flow matching offers a different refinement schedule. Laptop advantage remains an empirical question. | Compare with a deterministic fixer and tiny AR decoder on functional pass and time to a valid edit. Defer the hybrid until its parts earn their place. [S-P06](https://arxiv.org/abs/2605.16829) · [S-P07](https://arxiv.org/abs/2407.15595) |
 | How should evidence change behavior? | Proofs carry properties, assumptions, versions and bounds. Incremental views depend on which events arrived. Replay may help learning under a specific regime. | X-09 keeps proof, test, refutation and unknown distinct. X-10 injects known omissions. X-11 simulates host actions. X-08 requires retention and reversible revisions. [S-P08](https://arxiv.org/abs/2605.03822) · [S-P10](https://arxiv.org/abs/2203.16684) · [S-P04](https://arxiv.org/abs/2609.36952) |
 | When would retrieval or harness adaptation earn its cost? | Typed paths can answer dependency questions exactly. Harness² refines execution guidance around a frozen model. Their interaction on Violet remains open. | Score answers and supporting records together. Compare each mechanism alone and together against equally budgeted controls. [X-14 research card](../experiments/X-14/README.md) |
-| What can the workstation support today? | One worker with 4 GB aggregate host RAM, zero swap and unrestricted CPU bandwidth. The live CUDA 13.5 matrix demonstrated a 1,792 MiB hard device memory cap. | The GPU gate is valid for the measured boot and configuration. [GPU gate](../experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json) |
+| What does the workstation policy permit? | One worker with a configured 16 GB aggregate host RAM ceiling, zero swap and unrestricted CPU bandwidth. The previous CUDA 13.5 matrix demonstrated a 1,792 MiB hard device memory cap. | The 4 GB VRAM profile requires current-boot qualification for its loaded configuration. [Policy](../workflow/policy.json) · [Previous GPU gate](../experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json) |
 
 ## How the data was reconciled
 
@@ -19,7 +19,7 @@ The transition-world benchmark supplies the exact evaluator needed by 11 of the 
 2. **Cross-check representations.** The JSONL node and edge records and GraphML properties agree with the combined JSON by ID. All eight workbook data tabs agree cell by cell with their corresponding fields, after normalizing numeric display and blanks. The Overview counts match. The 414 detail rows across those tabs include 151 nodes, 179 edges, 16 claim assessments, 14 experiments, 11 work packages, eight hardware entries, ten decisions and 25 source records. These are related projections of one import.
 3. **Resolve meaning before retrieval.** Edge endpoints and source IDs resolve. Source nodes use the field named `source_ids` to store their own URL. For other records, the field holds citation IDs. The `citations` table normalizes the latter. For all 16 claims, the node proposition, verdict, assessment and linked sources agree with the claim table. Use `claim_register` to read the verdict and assessment alongside the proposition under review. For example, C-002's proposition claims that better one-step error guarantees better planning. Its imported verdict is **contradicted**.
 4. **Sequence the studies.** Prerequisites in both the experiment and work-package tables agree with the Markdown cards and directed graph. Both dependency graphs are acyclic. `prerequisites` gives one-hop study links. `prerequisite_closure` also includes indirect requirements. Neither view claims a prerequisite passed.
-5. **Add current evidence with provenance.** The working layer adds X-14, dated source records and findings with explicit scope and limitations. It preserves earlier observations as dated records. The literature review includes the primary abstracts of S-P01 through S-P12. Imported repository descriptions retain their snapshot status. Cite a revision and inspect it before making current implementation claims. Of the 179 imported edges, 127 have no attached source ID. All 127 are labeled `proposed`. They can describe a design or prerequisite without establishing an empirical outcome. [Review records](review.json)
+5. **Add current evidence with provenance.** The working layer adds X-14 through X-22, dated source records and findings with explicit scope and limitations. It derives local prerequisite edges from registered cards and checks the complete study graph for unknown prerequisites and cycles. The literature review includes the primary abstracts of S-P01 through S-P12 and source records for the six local mechanisms. Imported repository descriptions retain their snapshot status. Cite a revision and inspect it before making current implementation claims. Of the 179 imported edges, 127 have no attached source ID. All 127 are labeled `proposed`. They can describe a design or prerequisite without establishing an empirical outcome. [Review records](review.json)
 
 ## Queries worth keeping
 
@@ -27,7 +27,7 @@ Run these in the SQLite prompt. IDs remain stable across the original plan, grap
 
 ```sql
 -- What can move forward, in which window, and what would settle it?
-SELECT position, id, work_window, current_position, outcome, next_decision
+SELECT position, id, family, work_window, current_position, outcome, next_decision
 FROM study_plan ORDER BY position;
 
 -- What are the effective limits, and what evidence supports the current decision?
@@ -58,7 +58,7 @@ The X-12 dependency query returns X-02 and X-09. For X-00, the sources distingui
 
 ## Updating the index
 
-Full-text findings carry their observation date, and imported graph entries identify the Drive snapshot. The active `study_plan` and study search records expose the current 2 GB VRAM and 4 GB RAM policy. SQL NULL in `cpu_quota` means unlimited CPU bandwidth. For the original Drive assumptions, including its 4,096 MiB proposal, query `experiments` and `hardware`. For current run evidence, join `study_evidence.path` to `files.path` to obtain the file hash.
+Full-text findings carry their observation date, and imported graph entries identify the Drive snapshot. The active `study_plan` and study search records expose configured ceilings of 4 GB VRAM and 16 GB RAM. SQL NULL in `cpu_quota` means unlimited CPU bandwidth. For the original Drive assumptions, including its 4,096 MiB proposal, query `experiments` and `hardware`. For run evidence, join `study_evidence.path` to `files.path` to obtain the file hash and consult the receipt for the effective limits and qualification scope.
 
 The index combines the seven-file snapshot with the [task ledger](../workflow/ledger.json), [policy revision](../workflow/policy.json), dated [review records](review.json), [host observation](workstation.json), study cards and the current plan. Preserve the imported snapshot as a versioned unit. The review also pins the digest of the local host receipt. Add later observations with their date, source, scope, subject and limitation. Update the current decision when the evidence changes. The database is a derived artifact. From the project directory:
 

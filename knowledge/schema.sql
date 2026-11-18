@@ -91,6 +91,6 @@ CREATE VIEW study_plan AS
            q.acceptance AS decision_gate, coalesce(q.falsifier,x.falsifier) AS falsifier,
            coalesce(q.device,x.device) AS device, q.owner, q.model, p.revision AS policy_revision, p.ram_bytes, p.vram_bytes,
            p.swap_bytes, p.cpu_quota, p.max_workers, p.gpu_qualification,
-           r.origin AS card_origin, 'workflow/ledger.json' AS queue_origin
+           r.origin AS card_origin, 'workflow/ledger.json' AS queue_origin, x.family
     FROM queue q JOIN experiments x ON x.id=q.study JOIN records r ON r.id=x.id
     CROSS JOIN resource_policy p;

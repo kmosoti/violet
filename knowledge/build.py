@@ -1,5 +1,6 @@
 """Reconcile Violet's local evidence and build or verify the offline SQLite index."""
 import argparse
+from graphlib import TopologicalSorter
 from hashlib import sha256
 import json
 import os
@@ -7,7 +8,7 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
-from snapshot import NAMES, SOURCE, reconcile, references, require
+from snapshot import NAMES, SOURCE, by_id, reconcile, references, require
 
 ROOT = SOURCE.parent
 KB = ROOT / "knowledge"
@@ -15,7 +16,6 @@ OUTPUT = KB / "violet.sqlite3"
 IMPORT = "source/" + NAMES["post-ar-kb.json"]
 REVIEW = "knowledge/review.json"
 PLAN = "experiments/README.md"
-CARD = "experiments/X-14/README.md"
 LEDGER = "workflow/ledger.json"
 POLICY = "workflow/policy.json"
 
@@ -57,15 +57,24 @@ def populate(db):
     tasks = json.loads((ROOT / LEDGER).read_text())
     policy = json.loads((ROOT / POLICY).read_text())
     db.executescript((KB / "schema.sql").read_text())
+    local_cards = review["experiments"]
+    experiments = by_id([*graph["experiments"], *(card["experiment"] for card in local_cards)])
+    dependencies = {key: references(card["dependencies"]) for key, card in experiments.items()}
+    for key, required in dependencies.items():
+        require(len(set(required)) == len(required) and set(required) <= experiments.keys(),
+                f"Invalid prerequisites for {key}")
+    list(TopologicalSorter(dependencies).static_order())
     local_sources = {s["url"] for s in review["sources"] if not s["url"].startswith("https://")}
-    docs = {PLAN, CARD, LEDGER, POLICY, "research/workstation.md", "experiments/X-00/README.md", "experiments/X-01/README.md", "experiments/X-02/README.md",
+    docs = {PLAN, LEDGER, POLICY, "research/workstation.md", "experiments/X-00/README.md", "experiments/X-01/README.md", "experiments/X-02/README.md",
             "experiments/X-02/families/README.md", "experiments/X-14/qualification/README.md",
             "experiments/X-09/README.md", "experiments/X-10/README.md", "experiments/X-11/README.md",
             "experiments/model-comparisons/README.md",
             "experiments/X-14/qualification/exploratory/README.md", "workflow/README.md",
-            "source/" + NAMES["post-ar-experiment-plan.md"], *local_sources}
+            "source/" + NAMES["post-ar-experiment-plan.md"], *local_sources,
+            *(card["origin"] for card in local_cards)}
     evidence = {p for t in tasks for p in t["evidence"]}
     require(all((ROOT / p).resolve().is_relative_to(ROOT) for p in evidence), "Evidence path outside Violet")
+    require(all((ROOT / p).resolve().is_relative_to(ROOT) for p in docs), "Document path outside Violet")
     inputs = {ROOT / path for path in [*docs, REVIEW, *evidence]} | {SOURCE / n for n in [*NAMES.values(), "Post-AR Manifest.json"]}
     for path in sorted(inputs):
         data = path.read_bytes()
@@ -81,31 +90,40 @@ def populate(db):
     require(review["pinned_receipts"].keys() <= local_sources, "Reviewed observation missing from source registry")
 
     extra_sources = review["sources"]
-    extra_study = review["experiment"]
-    study_sources = "V-H2;V-H2-CODE;V-GRAG"
     nodes = list(graph["nodes"])
     for source in extra_sources:
         nodes.append(dict(id=source["id"], type="Source", title=source["title"], domain="Sources",
                           epistemic=source["kind"], summary=source["scope"], source_ids=source["url"],
                           priority=None, status="indexed"))
-    nodes.append(dict(id=extra_study["id"], type="Experiment", title=extra_study["question"], domain="Research",
-                      epistemic="proposed", summary=extra_study["treatment"], source_ids=study_sources,
-                      priority=extra_study["priority"], status=extra_study["status"]))
-    origins = {s["id"]: REVIEW for s in extra_sources} | {extra_study["id"]: CARD}
-    for kind, rows in (("node", nodes), ("edge", graph["edges"]), ("finding", review["findings"])):
+    edges = list(graph["edges"])
+    origins = {s["id"]: REVIEW for s in extra_sources}
+    for card in local_cards:
+        study = card["experiment"]
+        key = study["id"]
+        origins[key] = card["origin"]
+        nodes.append(dict(id=key, type="Experiment", title=study["question"], domain="Research",
+                          epistemic="proposed", summary=study["treatment"], source_ids=";".join(card["sources"]),
+                          priority=study["priority"], status=study["status"]))
+        for prerequisite in dependencies[key]:
+            edge_id = f"V-REQ-{key}-{prerequisite}"
+            origins[edge_id] = REVIEW
+            edges.append(dict(id=edge_id, source=key, predicate="requires", target=prerequisite,
+                              rationale="Prerequisite in the local study registry.", source_ids="",
+                              epistemic="proposed"))
+    for kind, rows in (("node", nodes), ("edge", edges), ("finding", review["findings"])):
         for row in rows:
             origin = REVIEW if kind == "finding" else origins.get(row["id"], IMPORT)
             db.execute("INSERT INTO records VALUES (?,?,?)", (row["id"], kind, origin))
     insert(db, "nodes", nodes)
-    for table in ("edges", "claims", "decisions", "roadmap", "hardware"):
+    insert(db, "edges", edges)
+    for table in ("claims", "decisions", "roadmap", "hardware"):
         insert(db, table, graph[table])
     insert(db, "sources", graph["source_registry"] + extra_sources)
-    experiments = {r["id"]: r for r in [*graph["experiments"], extra_study]}
     insert(db, "experiments", list(experiments.values()))
     load_workflow(db, experiments, tasks, policy)
 
     citations = set()
-    for row in [*nodes, *graph["edges"], *graph["claims"], *graph["hardware"]]:
+    for row in [*nodes, *edges, *graph["claims"], *graph["hardware"]]:
         if row.get("type") != "Source":
             citations.update((row["id"], s) for s in references(row["source_ids"]))
     for finding in review["findings"]:
@@ -123,17 +141,19 @@ def populate(db):
                                         n.title, n.summary, n.source_ids)
             FROM nodes n JOIN records r ON r.id=n.id WHERE n.type NOT IN ('Claim','Experiment');
         INSERT INTO search
-            SELECT id, 'Active study', printf('%s [%s] %s. %s. Result: %s. Gate: %s. Next: %s. '
+            SELECT id, 'Active study', printf('%s [%s] %s. %s. %s. Result: %s. Gate: %s. Next: %s. '
                 || 'Policy %s: %d RAM bytes, %d VRAM bytes. CPU quota: %s.',
-                id, current_position, question, work_window, coalesce(outcome,'No result recorded'),
+                id, current_position, family, question, work_window, coalesce(outcome,'No result recorded'),
                 decision_gate, next_decision,
                 policy_revision, ram_bytes, vram_bytes, coalesce(cpu_quota,'none')) FROM study_plan;
         INSERT INTO search
             SELECT id, 'Claim assessment', 'Imported verdict: ' || verdict || '. ' || assessment ||
                ' Implication: ' || implication || ' Proposition assessed: ' || statement FROM claims;
         INSERT INTO search
-            SELECT id, 'Relationship', printf('%s [Drive snapshot; %s] %s %s %s. %s. %s',
-                id, epistemic, source, predicate, target, rationale, source_ids) FROM edges;
+            SELECT e.id, 'Relationship', printf('%s [%s; %s] %s %s %s. %s. %s',
+                e.id, CASE WHEN r.origin LIKE 'source/%' THEN 'Drive snapshot' ELSE 'Local registry' END,
+                e.epistemic, e.source, e.predicate, e.target, e.rationale, e.source_ids)
+            FROM edges e JOIN records r ON r.id=e.id;
         INSERT INTO search
             SELECT id, 'Finding', as_of || ' ' || basis || ' — ' || statement || ' Scope: ' || limitation FROM findings;
         INSERT INTO search(search) VALUES('integrity-check');
@@ -165,7 +185,7 @@ def compare(existing, expected):
         wanted = set(expected.execute(query))
         require(actual == wanted and existing.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0] == len(wanted),
                 f"Database differs from inputs in {table}")
-    for term in ("planning", "allocation", "supported"):
+    for term in ("planning", "allocation", "supported", "benchmark"):
         query = "SELECT id FROM search WHERE search MATCH ? ORDER BY id"
         require(existing.execute(query, (term,)).fetchall() == expected.execute(query, (term,)).fetchall(),
                 f"Search differs for {term}")

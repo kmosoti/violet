@@ -180,24 +180,197 @@
       "scope": "Twelve reported Luna turns including development.",
       "caveat": "Two held-out cases and unequal realized token use.",
       "year": 2026
+    },
+    {
+      "id": "V-LOCAL-BENCH",
+      "title": "Violet local benchmark research dossier",
+      "url": "research/local-benchmarks/README.md",
+      "kind": "local_protocol",
+      "year": 2026,
+      "scope": "Local study questions, candidate families and execution boundaries.",
+      "caveat": "Prospective design records establish no measured result."
+    },
+    {
+      "id": "V-LOCAL-FIRST",
+      "title": "Violet first local benchmark comparisons",
+      "url": "research/local-benchmarks/first-comparisons.md",
+      "kind": "local_protocol",
+      "year": 2026,
+      "scope": "Initial graph reasoning and compile-checked Rust comparison designs.",
+      "caveat": "Use bounded replay receipts for claims about the actual scorer."
+    },
+    {
+      "id": "V-LOCAL-TRANSFER",
+      "title": "Violet external evaluation and engineering transfer",
+      "url": "research/local-benchmarks/external-evaluation.md",
+      "kind": "local_protocol",
+      "year": 2026,
+      "scope": "Public evaluation adapters, scoped held-out evaluation and downstream transfer conditions.",
+      "caveat": "External reproducibility, license fit and integration outcomes require their own evidence."
+    },
+    {
+      "id": "V-TRM",
+      "title": "Less is More: Recursive Reasoning with Tiny Networks",
+      "url": "https://arxiv.org/abs/2510.04871",
+      "kind": "paper",
+      "year": 2025,
+      "scope": "Reports a shared small network for recurrent answer and latent updates on reasoning puzzles.",
+      "caveat": "Puzzle results do not establish graph reachability performance."
+    },
+    {
+      "id": "V-HRM",
+      "title": "Hierarchical Reasoning Model",
+      "url": "https://arxiv.org/abs/2506.21734",
+      "kind": "paper",
+      "year": 2025,
+      "scope": "Reports interacting recurrent modules with distinct update rates.",
+      "caveat": "A local two-clock benefit needs a matched single-clock control."
+    },
+    {
+      "id": "V-HOPFIELD",
+      "title": "Neural networks and physical systems with emergent collective computational abilities",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC346238/",
+      "kind": "paper",
+      "year": 1982,
+      "scope": "Provides a classical pairwise energy formulation for collective dynamics.",
+      "caveat": "The original memory system supplies no Rust repair result."
+    },
+    {
+      "id": "V-EBT",
+      "title": "Energy-Based Transformers are Scalable Learners and Thinkers",
+      "url": "https://arxiv.org/abs/2507.02092",
+      "kind": "paper",
+      "year": 2025,
+      "scope": "Learns input-prediction compatibility and uses energy minimization at inference.",
+      "caveat": "The model does not qualify a finite local Rust repair ranker."
+    },
+    {
+      "id": "V-D3PM",
+      "title": "Structured Denoising Diffusion Models in Discrete State-Spaces",
+      "url": "https://arxiv.org/abs/2107.03006",
+      "kind": "paper",
+      "year": 2021,
+      "scope": "Introduces structured discrete corruption kernels, including absorbing states.",
+      "caveat": "Image and text experiments do not establish compilable or functionally correct Rust synthesis."
+    },
+    {
+      "id": "V-COCONUT",
+      "title": "Training Large Language Models to Reason in a Continuous Latent Space",
+      "url": "https://arxiv.org/abs/2412.06769",
+      "kind": "paper",
+      "year": 2024,
+      "scope": "Feeds a hidden reasoning state back as an input embedding.",
+      "caveat": "Held-out local graph accuracy under matched refinement is unmeasured."
+    },
+    {
+      "id": "V-EBR",
+      "title": "Energy-Based Reasoners: Your Recurrent Reasoner Should Be an Energy-Based Model",
+      "url": "https://arxiv.org/html/2611.08977v1",
+      "kind": "paper",
+      "year": 2026,
+      "scope": "Trains recurrent latent energy descent on structured constraint tasks and uses the energy to rank solutions.",
+      "caveat": "Training through descent requires second-order differentiation. Multiple trajectories add cost and yielded no gain on the smaller Maze-Hard setup."
+    },
+    {
+      "id": "V-CRAM",
+      "title": "Classical Energies Learn to Reason 1,000x Faster than Looped Models",
+      "url": "https://arxiv.org/abs/2611.17309",
+      "kind": "paper",
+      "year": 2026,
+      "scope": "Trains a Hopfield-Tank-style energy with constraints for Sudoku and mazes without differentiating through the solver.",
+      "caveat": "Its speed and accuracy results cover puzzle classes with structured energies and cannot establish a general advantage on Rust repairs."
+    },
+    {
+      "id": "V-NCM",
+      "title": "Next-Concept Modeling: Fast, Parallel Coarse-to-Fine Text Generation",
+      "url": "https://arxiv.org/abs/2610.14162",
+      "kind": "paper",
+      "year": 2026,
+      "scope": "A residual VQ-VAE produces hierarchical discrete codes, then a transformer predicts all codes within each level in parallel.",
+      "caveat": "Text and Sudoku outcomes do not establish native Rust decoding quality or local runtime gains."
+    },
+    {
+      "id": "V-LLADA",
+      "title": "Large Language Diffusion Models",
+      "url": "https://arxiv.org/abs/2502.09992",
+      "kind": "paper",
+      "year": 2025,
+      "scope": "Uses forward masking and a reverse masked-token Transformer to train a diffusion language model.",
+      "caveat": "The 8B-scale results do not establish a local small-model advantage for typed Rust edits."
+    },
+    {
+      "id": "V-DREAM-CODER",
+      "title": "Dream-Coder 7B: An Open Diffusion Language Model for Code",
+      "url": "https://arxiv.org/abs/2509.01142",
+      "kind": "paper",
+      "year": 2025,
+      "scope": "Adapts discrete diffusion language modeling to code generation and infilling.",
+      "caveat": "Its coding benchmarks do not compare on the local Rust behavioral scorer or resource profile."
+    },
+    {
+      "id": "V-HUGINN",
+      "title": "Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach",
+      "url": "https://arxiv.org/abs/2502.05171",
+      "kind": "paper",
+      "year": 2025,
+      "scope": "Huginn iterates a recurrent core in continuous state to vary inference work.",
+      "caveat": "A 3.5B language model's test-time scaling does not establish utility under fixed local compute on verified graph cases."
+    },
+    {
+      "id": "V-LOCAL-REPLAY",
+      "title": "Offline graph and Rust public reference replay",
+      "url": "experiments/local-benchmarks/runs/public-replay-20261118/verification.json",
+      "kind": "local_observation",
+      "year": 2026,
+      "scope": "Pinned replay and negative controls for two public Violet fixtures under the bounded CPU worker.",
+      "caveat": "Demonstrates public scorer conformance and the tested runtime isolation cases only."
+    },
+    {
+      "id": "V-LOCAL-REPLAY-TERRA",
+      "title": "Independent offline graph and Rust replay",
+      "url": "experiments/local-benchmarks/runs/terra-offline-v1/verification.md",
+      "kind": "independent_verification",
+      "year": 2026,
+      "scope": "Pinned clean-checkout execution and independent derivation of the two public fixture result sets.",
+      "caveat": "Runtime isolation findings apply only to the reviewed mounts and tested probes."
+    },
+    {
+      "id": "V-BURN-AUTODIFF",
+      "title": "Burn pinned autodiff backend",
+      "url": "https://github.com/tracel-ai/burn/blob/907ab111a02c2dea47bc41633754f095c6b2220e/crates/burn-autodiff/src/backend.rs#L125-L147",
+      "kind": "pinned_code",
+      "year": 2026,
+      "scope": "The gradient retrieval methods return an inner-backend floating primitive.",
+      "caveat": "Source inspection does not qualify the mixed derivative or operator chain required for EBR."
+    },
+    {
+      "id": "V-CANDLE-BACKPROP",
+      "title": "Candle pinned backward pass",
+      "url": "https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e82/candle-core/src/backprop.rs#L165-L182",
+      "kind": "pinned_code",
+      "year": 2026,
+      "scope": "The backward pass detaches a tracked intermediate by default; a thread-local option preserves it.",
+      "caveat": "Source inspection does not qualify the mixed derivative or operator chain required for EBR."
+    },
+    {
+      "id": "V-STREAK-PROOF",
+      "title": "Bounded Kani check for the Rust streak reference",
+      "url": "experiments/local-assurance/runs/streak-triples/result.json",
+      "kind": "local_observation",
+      "year": 2026,
+      "scope": "Equality to the exact longest contiguous streak for slices of lengths 0 through 3, all i64 values and all u64 thresholds.",
+      "caveat": "The checked harness covers the pinned reference and declared finite length bound."
+    },
+    {
+      "id": "V-PUBLIC-TRANSFER-PILOT",
+      "title": "Public benchmark transfer pilot on Fedora",
+      "url": "experiments/local-transfer/runs/public-20261118.md",
+      "kind": "local_observation",
+      "year": 2026,
+      "scope": "Pinned CLRS-Text BFS and MultiPL-E Rust public controls, and a pinned official Multi-SWE-bench Bytes image trial.",
+      "caveat": "The results establish single-instance scorer behavior and functional compatibility for a hand-written Bytes patch."
     }
   ],
-  "experiment": {
-    "id": "X-14",
-    "family": "Research methods",
-    "question": "Does frozen-model harness refinement, symbolic graph retrieval, or their combination improve supported answers about Violet?",
-    "baseline": "Fixed harness with BM25 on the same records. Direct traversal for graph-exact questions.",
-    "treatment": "Cross fixed/adaptive harness with BM25/typed graph retrieval.",
-    "controls": "Frozen corpus, family-held-out questions, independent answer key, fixed model, permissions, context and total inference budget.",
-    "metrics": "Correct supported answers, unsupported claims, abstentions, tokens, calls, and wall time.",
-    "decision_gate": "Preregister worthwhile gain and cost ceiling. Require a paired 95% interval above the margin over the strongest single method, within budget, with no increase in unsupported claims.",
-    "falsifier": "Added calls or graph routing fail to improve supported answers at matched cost.",
-    "device": "Shared CPU for retrieval and evaluation. Local CUDA model inference requires X-00 and a reserved window.",
-    "dependencies": "none",
-    "priority": "Violet addition",
-    "phase": "pilot",
-    "status": "pilot qualified; comparative outcome unknown"
-  },
   "findings": [
     {
       "id": "F-01",
@@ -636,6 +809,150 @@
       ],
       "statement": "Twelve frozen-model exploratory turns returned 2/2 supported held-out answers in each of four arms. Adaptive versus fixed realized gross-token differences were 0.089% for BM25 and 2.87% for typed.",
       "limitation": "The two held-out cases reached the accuracy ceiling. The typed contrast exceeded the 2% matching envelope. These outcomes do not support a confirmatory gain, matched billed cost or equivalent model compute."
+    },
+    {
+      "id": "F-31",
+      "basis": "primary literature",
+      "sources": [
+        "V-TRM",
+        "V-HRM"
+      ],
+      "subjects": [
+        "X-15"
+      ],
+      "statement": "TRM shares a small refinement network. HRM uses interdependent recurrent modules with distinct update rates.",
+      "limitation": "Graph reasoning needs a local comparison at matched updates and supervision, with exact reachability labels.",
+      "as_of": "2026-11-18"
+    },
+    {
+      "id": "F-32",
+      "basis": "primary literature",
+      "sources": [
+        "V-CRAM",
+        "V-EBR",
+        "V-HOPFIELD",
+        "V-EBT"
+      ],
+      "subjects": [
+        "X-16"
+      ],
+      "statement": "CRAM trains a structured classical energy for puzzles. EBR learns recurrent inference through latent energy descent.",
+      "limitation": "CRAM's speedup is puzzle-specific. EBR trains through second-order derivatives and exploratory trajectories can increase cost without improving small datasets. Evaluate pairwise and neural mechanisms separately.",
+      "as_of": "2026-11-18"
+    },
+    {
+      "id": "F-33",
+      "basis": "primary literature",
+      "sources": [
+        "S-P02",
+        "S-P03",
+        "S-P01"
+      ],
+      "subjects": [
+        "X-17"
+      ],
+      "statement": "LeJEPA combines latent prediction with a distribution-shaping regularizer. LLM-JEPA adapts joint-embedding prediction to language training; CWM supplies a rationale for execution supervision.",
+      "limitation": "Local semantic equivalence, near-miss discrimination and persistence across unseen program families require exact execution and independent labels.",
+      "as_of": "2026-11-18"
+    },
+    {
+      "id": "F-34",
+      "basis": "primary literature",
+      "sources": [
+        "V-LLADA",
+        "V-DREAM-CODER",
+        "V-D3PM",
+        "S-P06"
+      ],
+      "subjects": [
+        "X-18"
+      ],
+      "statement": "D3PM defines discrete corruption kernels. LLaDA uses forward masking and reverse masked-token prediction. Dream-Coder extends scaled diffusion to code.",
+      "limitation": "A tiny Rust model needs held-out behavior checks alongside compilation and a matched masked-refinement control. Published model-scale outcomes do not establish a local resource fit.",
+      "as_of": "2026-11-18"
+    },
+    {
+      "id": "F-35",
+      "basis": "primary literature",
+      "sources": [
+        "V-NCM"
+      ],
+      "subjects": [
+        "X-19"
+      ],
+      "statement": "NCM uses residual vector quantization at multiple resolutions and predicts discrete codes coarse-to-fine, with parallel prediction inside each level.",
+      "limitation": "Local Rust viability requires train-only codebooks, reconstruction checks, an equal-budget flat representation and compile-checked behavior.",
+      "as_of": "2026-11-18"
+    },
+    {
+      "id": "F-36",
+      "basis": "primary literature",
+      "sources": [
+        "V-COCONUT",
+        "V-HUGINN"
+      ],
+      "subjects": [
+        "X-20"
+      ],
+      "statement": "Coconut feeds back the model's hidden state. Huginn repeats a latent recurrent core to vary test-time work.",
+      "limitation": "Compare fixed-step continuous, discretized and recurrence-only arms before attributing any local verified gain to continuous feedback.",
+      "as_of": "2026-11-18"
+    },
+    {
+      "id": "F-37",
+      "as_of": "2026-11-18",
+      "basis": "local replay receipt",
+      "sources": [
+        "V-LOCAL-REPLAY",
+        "V-LOCAL-REPLAY-TERRA"
+      ],
+      "subjects": [
+        "X-21"
+      ],
+      "statement": "Graph reachability and Rust streak references reproduced exact outputs on both invocations. Both deliberately incorrect controls completed and scored a mismatch. The sandbox boundary probe passed and the worker peaked at 110,751,744 host bytes. The independent clean checkout repeated both verdicts and prediction digests with a 107,982,848-byte host peak.",
+      "limitation": "The replay covers nine public graph queries and six public Rust cases, and the specific tested boundary probes. Candidate comparisons and hidden tasks require separate evidence."
+    },
+    {
+      "id": "F-38",
+      "as_of": "2026-11-18",
+      "basis": "pinned source inspection",
+      "sources": [
+        "V-BURN-AUTODIFF",
+        "V-CANDLE-BACKPROP",
+        "V-LOCAL-FIRST"
+      ],
+      "subjects": [
+        "X-16",
+        "X-01"
+      ],
+      "statement": "Burn's pinned autodiff backend returns gradients as inner-backend primitives. Candle's pinned backward path detaches tracked intermediates by default and includes an option to retain them.",
+      "limitation": "X-01's affine comparison checked first derivatives. A future energy-descent study needs an independent mixed-derivative fixture on its actual operator path before qualifying training through descent."
+    },
+    {
+      "id": "F-39",
+      "as_of": "2026-11-18",
+      "basis": "bounded proof",
+      "sources": [
+        "V-STREAK-PROOF"
+      ],
+      "subjects": [
+        "X-21"
+      ],
+      "statement": "Kani 0.68.0 and CBMC 6.11.0 passed 113 checks of the pinned Rust streak reference using exact behavior for slice lengths 0 through 3 and all i64 values and u64 thresholds.",
+      "limitation": "Unbounded lengths, compiler equivalence, sandbox behavior and model accuracy remain outside the checked scope."
+    },
+    {
+      "id": "F-40",
+      "as_of": "2026-11-18",
+      "basis": "public transfer pilot",
+      "sources": [
+        "V-PUBLIC-TRANSFER-PILOT"
+      ],
+      "subjects": [
+        "X-22"
+      ],
+      "statement": "The pinned CLRS-Text BFS and MultiPL-E Rust checks each accepted the expected response and rejected a negative control. On the offline official Multi-SWE-bench Bytes image, the unpatched base failed to compile and a copy-based patch passed all 99 recorded test names and 254 Cargo tests. The container inherited the bounded worker and peaked at 706,080,768 worker bytes.",
+      "limitation": "Each public control uses one published input, the Bytes result only covers the selected tests, and allocation reuse and model performance remain unmeasured. ARC-AGI-2 remains reserved."
     }
   ],
   "pinned_receipts": {
@@ -651,6 +968,235 @@
     "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json": "b706cbbb5ecd94d10fde71f016f77727c0834e6e41db3ff5ae905b89aa27c6f6",
     "experiments/X-02/families/runs/families-v1/audit.json": "4f11c67e186284784e034dd619e88c904646315f7cee496f910ea2d92432f21a",
     "experiments/X-14/qualification/runs/qualification-v1/score.json": "62c5ee14d493b7801c9e25476c63dd98d2675c42b06667721f92c0b9cce4a6dc",
-    "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json": "67032abd52b08ed3adf78df105a3e046152d13e7384570a573fb7e9aa599683e"
-  }
+    "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json": "67032abd52b08ed3adf78df105a3e046152d13e7384570a573fb7e9aa599683e",
+    "experiments/local-benchmarks/runs/public-replay-20261118/verification.json": "c1cf1195ee94a9084fc2de818866d19d5adf3187583acd7c36111af8a951c87e",
+    "experiments/local-benchmarks/runs/terra-offline-v1/verification.md": "440e7988c993c1abd3e109b4600cb091bd41ff39951c11c1e7f49b32260944f4",
+    "experiments/local-assurance/runs/streak-triples/result.json": "af73f3058c241d307610bbb8bbc9f78945d80990aaa97fae8e2f9d262fcb6010",
+    "experiments/local-transfer/runs/public-20261118.md": "e71851663a24c0bf0cd70c8dc783f75c5991420c1e72bcb161b6b302621588bf"
+  },
+  "experiments": [
+    {
+      "experiment": {
+        "id": "X-14",
+        "family": "Research methods",
+        "question": "Does frozen-model harness refinement, symbolic graph retrieval, or their combination improve supported answers about Violet?",
+        "baseline": "Fixed harness with BM25 on the same records. Direct traversal for graph-exact questions.",
+        "treatment": "Cross fixed/adaptive harness with BM25/typed graph retrieval.",
+        "controls": "Frozen corpus, family-held-out questions, independent answer key, fixed model, permissions, context and total inference budget.",
+        "metrics": "Correct supported answers, unsupported claims, abstentions, tokens, calls, and wall time.",
+        "decision_gate": "Preregister worthwhile gain and cost ceiling. Require a paired 95% interval above the margin over the strongest single method, within budget, with no increase in unsupported claims.",
+        "falsifier": "Added calls or graph routing fail to improve supported answers at matched cost.",
+        "device": "Shared CPU for retrieval and evaluation. Local CUDA model inference requires X-00 and a reserved window.",
+        "dependencies": "none",
+        "priority": "Violet addition",
+        "phase": "pilot",
+        "status": "pilot qualified; comparative outcome unknown"
+      },
+      "origin": "experiments/X-14/README.md",
+      "sources": [
+        "V-H2",
+        "V-H2-CODE",
+        "V-GRAG"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-21",
+        "family": "Offline benchmark reference replay",
+        "question": "Can the local graph and Rust scorers distinguish valid references and failing controls in reproducible offline runs?",
+        "baseline": "Exact reference solvers and deliberately failing controls.",
+        "treatment": "Compile and replay frozen graph reasoning and Rust synthesis tasks; score program behavior with task-specific checks.",
+        "controls": "Frozen local inputs, independently specified expected behavior, bounded CPU worker, negative controls and receipt hashes.",
+        "metrics": "Reference and control outcomes, compile and execution status, wall time and worker resource readback.",
+        "decision_gate": "Reproduce the scoped reference and negative-control decisions from pinned inputs with auditable worker receipts and independent verification.",
+        "falsifier": "An invalid submission receives credit, a valid reference fails, or replay and receipt identity disagree.",
+        "device": "Shared CPU worker, offline evaluation.",
+        "dependencies": "none",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "public reference replay independently verified"
+      },
+      "origin": "research/local-benchmarks/first-comparisons.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-LOCAL-FIRST"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-15",
+        "family": "Recursive reasoning on graphs",
+        "question": "Does a recursive reasoner improve budgeted graph decisions on held-out graph structures and recursion depths?",
+        "baseline": "Exact BFS as a deployable reference and oracle; synchronous recurrence and public-feature logistic regression as learned controls.",
+        "treatment": "A fixed-depth tied answer-and-latent refiner, with an optional later two-clock comparison.",
+        "controls": "Common graph inputs and exact labels, held-out families and depths, matched compute, supervision and validation.",
+        "metrics": "Whole-query reachability, both answers correct on paired bridge variants, depth bins and decision time.",
+        "decision_gate": "Improve held-out whole-query reachability accuracy by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected learned control and synchronous recurrence, zero malformed outputs and no boundary breach.",
+        "falsifier": "The gain disappears after matching recurrent updates, supervision and allowed information.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/first-comparisons.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-LOCAL-FIRST",
+        "V-TRM",
+        "V-HRM"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-16",
+        "family": "Energy-based reasoning",
+        "question": "Does a learned energy function improve the ranking of correct structured candidates under a fixed search budget?",
+        "baseline": "Public-example ranking, grammar/frequency, indexed lookup and unary energy on the same finite repair proposals.",
+        "treatment": "First compare unary and CRAM-inspired pairwise scores on the same finite repair pool. A later EBR-inspired neural ranker and latent descent need separate controls for scoring and optimization.",
+        "controls": "Identical candidate sets, public example scoring and inference budgets; evaluate on disjoint matched and shifted expression families.",
+        "metrics": "Verified top-ranked repairs, failed behavior, proposal scoring cost and resource peaks.",
+        "decision_gate": "Improve held-out verified Rust repair pass@1 by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected control and unary energy, zero malformed outputs and no boundary breach.",
+        "falsifier": "The gain disappears with matched candidates and compute or introduces invalid accepted answers.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/first-comparisons.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-HOPFIELD",
+        "V-EBT",
+        "V-LOCAL-FIRST",
+        "V-CRAM",
+        "V-EBR"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-17",
+        "family": "JEPA program representations",
+        "question": "Does paired program and execution-trace embedding distinguish semantic equivalence from near misses in held-out program families?",
+        "baseline": "Surface-form or AST features, execution-derived features and a matched token or trace reconstruction encoder.",
+        "treatment": "Predict a paired program or execution-trace embedding and test on equivalent programs with different forms and semantic near misses.",
+        "controls": "Hold out by semantic family; match available execution supervision, encoder capacity, data and fitting budget; audit representation collapse.",
+        "metrics": "Semantic retrieval, near-miss discrimination, exact behavioral equivalence and downstream verified decisions.",
+        "decision_gate": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
+        "falsifier": "Representation similarity follows syntax after behavior changes, or lower embedding loss gives no verified downstream gain.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/README.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "S-P01",
+        "S-P02",
+        "S-P03",
+        "S-P05",
+        "S-P11"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-18",
+        "family": "Discrete diffusion for Rust synthesis",
+        "question": "Does iterative discrete diffusion improve functional Rust synthesis at a common time or compute budget?",
+        "baseline": "Matched masked refinement, a small autoregressive decoder and the grammar fixer.",
+        "treatment": "Discrete denoising or infilling with a fixed schedule and bounded compiler or test feedback.",
+        "controls": "Identical held-out tasks, permitted feedback, compiler and budget; evaluator-owned semantic cases.",
+        "metrics": "Functional pass, compile rate, elapsed time to a valid program, proposal count and resource peaks.",
+        "decision_gate": "Beat the strongest baseline on held-out functional correctness at the frozen resource envelope, or match it with materially lower cost.",
+        "falsifier": "Compilation gains disappear on held-out functional checks or violate the frozen resource envelope.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/first-comparisons.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-LOCAL-FIRST",
+        "S-P06",
+        "V-D3PM",
+        "V-LLADA",
+        "V-DREAM-CODER"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-19",
+        "family": "Next-concept program modeling",
+        "question": "Does coarse-to-fine next-concept prediction improve verified program continuation or repair under a fixed local budget?",
+        "baseline": "Matched token prediction and flat discrete latent codes on the same Rust fragments.",
+        "treatment": "Train hierarchical residual vector-quantized levels on program fragments, predict levels coarse-to-fine and decode to executable Rust.",
+        "controls": "Fit codec and codebooks only on training families; match information, supervision and compute; account for codec fitting, decode and verification.",
+        "metrics": "Verified functional completion, codec reconstruction and coverage, latency, and host/device resource peaks.",
+        "decision_gate": "Improve executable correctness or latency at matched correctness versus the strongest flat control on held-out semantic families.",
+        "falsifier": "Codec errors erase coarse-to-fine efficiency or the gain disappears when charging all prediction and decoding work.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/README.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-NCM"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-20",
+        "family": "Continuous latent reasoning",
+        "question": "Does bounded continuous state refinement improve executable decisions compared with discrete or recurrent reasoning?",
+        "baseline": "Matched recurrent or discretized feedback with the same graph encoder and final head.",
+        "treatment": "Iterative latent state updates followed by discrete answer and witness decoding.",
+        "controls": "Match training and inference resources, hold out task families and ablate feedback at fixed budgets.",
+        "metrics": "Exact reasoning decisions, feedback ablation effect, elapsed time, step counts and resource peaks.",
+        "decision_gate": "Improve a preregistered validated decision endpoint over the strongest matched control without violating safety or resource bounds.",
+        "falsifier": "The gain vanishes after matching realized computation or results depend on unvalidated latent outputs.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/README.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-COCONUT",
+        "V-HUGINN"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-22",
+        "family": "Local benchmark transfer",
+        "question": "Can a qualified local benchmark method or evaluator transfer to an independently checked, useful engineering task?",
+        "baseline": "Existing downstream workflow and public benchmark adapter controls under the same budget.",
+        "treatment": "Qualify selected public adapters on CPU, then transfer only a method or evaluator with relevant reproducible evidence.",
+        "controls": "Pin upstream revisions and licenses; separate public examples from frozen grading; preserve local repeatability and bounded failure.",
+        "metrics": "Adapter parity, baseline comparison, held-out functional result, cost and integration acceptance.",
+        "decision_gate": "Require independent adapter parity for external scores and qualified evidence for the selected candidate before any capability transfer. Require a frozen, independently verified downstream acceptance check.",
+        "falsifier": "The public adapter changes task meaning or the selected candidate fails the engineering boundary under the matched comparison.",
+        "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "research/local-benchmarks/external-evaluation.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-LOCAL-TRANSFER"
+      ]
+    }
+  ]
 }

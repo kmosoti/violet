@@ -1,17 +1,23 @@
 # Violet experiment plan
 
-The transition-world benchmark release independently replayed 6,548 traces with 621 disjoint normalized task groups. Public capacities are balanced across training, tuning and the matched holdout. On this release, the lookup-table planner and grammar fixer led the five-seed held-out comparisons. [Current results and gates](../workflow/ledger.json)
+Violet's offline graph reasoning and compile-checked Rust replay reproduced both references and rejected both negative controls. The public fixtures qualify the local scoring path before candidate comparisons. The earlier transition-world benchmark independently replayed 6,548 traces with 621 disjoint normalized task groups. On that release, the lookup-table planner and grammar fixer led the five-seed held-out comparisons. [Independent replay](local-benchmarks/runs/terra-offline-v1/verification.md) · [Local benchmark dossier](../research/local-benchmarks/README.md) · [Results and gates](../workflow/ledger.json)
 
 ## Study sequence
 
-The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries the acceptance criterion and evidence for each of the 15 studies. The SQLite `study_plan` view exposes the same order together with the effective workstation policy. The 14 imported cards retain their original criteria and hardware assumptions in the `experiments` table. [Query guide](../knowledge/README.md)
+The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries the acceptance criterion and evidence for each of the 23 studies. The SQLite `study_plan` view exposes the same order together with the configured workstation policy. The 14 imported cards retain their original criteria and hardware assumptions in the `experiments` table. [Query guide](../knowledge/README.md)
+
+- **Offline benchmark reference replay (X-21).** Both references matched their frozen outputs twice, and both deliberately incorrect controls scored mismatches. Terra independently repeated both results from the pinned revision. [Independent replay](local-benchmarks/runs/terra-offline-v1/verification.md)
+- **Local comparisons (X-15–X-20).** Study recursive graph reasoning, energy-based reasoning, JEPA program representations, discrete diffusion for Rust synthesis, next-concept program modeling, and continuous latent reasoning. The first prospective comparisons pair tied graph refinement with a recurrent control and pairwise energy with a unary Rust repair ranker. [Local benchmark dossier](../research/local-benchmarks/README.md)
+- **Engineering transfer (X-22).** Qualify each proposed external adapter against its upstream evaluation contract. A capability transfer also needs relevant candidate evidence and an independently checked engineering acceptance criterion. [External evaluation](../research/local-benchmarks/external-evaluation.md)
+
+## Earlier research
 
 - **Transition-world benchmark.** Use the released data and exact evaluator to compare models across matched and shifted conditions. The Harness² and symbolic GraphRAG study separately compares how research agents retrieve and use evidence.
 - **CPU research.** Scoped verification distinguishes proved, tested, refuted and unknown properties. The missing-telemetry and incomplete-observation studies replay known omissions. The simulated intent study uses scoped verification fixtures to compare admission rules.
 - **Model comparisons.** Multi-step planning compares latent prediction with lookup-table and recurrent controls. Structured editing compares masked repair with a grammar fixer and a small left-to-right model. Both require GPU qualification, backend parity, and the benchmark release.
 - **Conditional follow-ups.** A planning result opens trajectory ranking and learning retention. An editing result opens the discrete-flow comparison. A hybrid requires both standalone models to pass. Cross-subsystem integration tests one pairwise interface after its constituent studies pass.
 
-## Next experiments
+### Open decisions from the earlier studies
 
 1. **Planning and editing follow-up.** Retain the lookup-table planner and grammar fixer. Require a distinct development hypothesis before a new comparison. Candle remains the selected backend for this workload. [Model findings](model-comparisons/README.md) · [Backend selection](X-01/README.md)
 2. **Scoped verification and simulated admission.** The verifier produced a bounded proof, a replayable refutation, a tested claim and an unknown. These fixtures are ready for the simulated admission study. The incomplete-observation simulation passed its scoped checks. The telemetry-loss treatment tied the stronger control at matched coverage. [Scoped verification](X-09/README.md) · [Incomplete observations](X-11/README.md) · [Telemetry loss](X-10/README.md)
@@ -21,9 +27,11 @@ The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries
 
 Freeze the workload, source revision, dataset and evaluator hashes, seeds, budget, primary endpoint, decision threshold and negative control before comparisons. Pair candidates on the same cases and seeds. Alternate execution order in small blocks within the same workstation profile. Record cold build time independently of warmed step time. Report compute-matched and elapsed-time-matched comparisons separately.
 
-Save work at bounded checkpoints. Record an interrupted attempt with its reason and expose it in the run counts. Resume from a verified checkpoint with its RNG and split identity, or rerun the **whole paired block** under comparable conditions. Keep timing samples taken during contention in a labeled stratum. Retain correctness failures, OOMs and timeouts. A short pilot can establish feasibility. A promotion claim needs the card's frozen outcome, paired uncertainty interval and seed plan, including five seeds for X-03.
+Save work at bounded checkpoints. Record an interrupted attempt with its reason and expose it in the run counts. Resume from a verified checkpoint with its RNG and split identity, or rerun the **whole paired block** under comparable conditions. Keep timing samples taken during contention in a labeled stratum. Retain correctness failures, OOMs and timeouts. A short pilot can establish feasibility. A promotion claim needs the card's frozen outcome, paired uncertainty interval and seed plan, including five seeds for X-03. The Fedora profile sets ceilings of 4 GB VRAM and 16 GB aggregate host RAM. GPU admission depends on current-boot qualification of the configured allocation path. [Worker policy](../workflow/policy.json) · [Qualification procedure](X-00/README.md)
 
-Store run receipts under `experiments/<study>/runs/<run-id>/`. Include the profile and effective limits, hardware and software versions, inputs, resource peaks, elapsed time, completion status, raw output identity, and the decision the evidence supports. Keep aggregate host-pressure readings sufficient for interpreting results. Email contents, browser sessions, work files, credentials and other harnesses' prompts are outside the research corpus.
+GPT-6.2 Astra at xhigh reasoning is the principal investigator for the local program. GPT-6.2 Sol implements and records measurements, GPT-6 Luna independently specifies expected behavior, and GPT-6.1 Terra verifies the pinned results. [Research workflow](../workflow/README.md)
+
+Store run receipts under `experiments/<study>/runs/<run-id>/`. The local scorer uses `experiments/local-benchmarks/runs/`. Include the profile and effective limits, hardware and software versions, inputs, resource peaks, elapsed time, completion status, raw output identity, and the decision the evidence supports. Keep aggregate host-pressure readings sufficient for interpreting results. Email contents, browser sessions, work files, credentials and other harnesses' prompts are outside the research corpus.
 
 ## Roadmap correspondence
 

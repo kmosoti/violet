@@ -1,5 +1,116 @@
 [
   {
+    "study": "X-21",
+    "prerequisites": [],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Shared CPU",
+    "acceptance": "Reproduce the scoped reference and negative-control decisions from pinned inputs with auditable worker receipts and independent verification.",
+    "evidence": [
+      "experiments/local-benchmarks/runs/public-replay-20261118/verification.json",
+      "experiments/local-benchmarks/runs/terra-offline-v1/verification.md",
+      "experiments/local-benchmarks/runs/terra-offline-v1/results/result.json",
+      "experiments/local-assurance/runs/streak-triples/result.json"
+    ],
+    "next_action": "Use the qualified public scorer interface to freeze new development and hidden cases for graph and Rust comparisons.",
+    "outcome": "Both local references matched their frozen outputs on two invocations and both negative controls scored mismatches. The offline runtime boundary probe passed. On Fedora with Rust 1.100.0, the worker ran in 2.116 seconds and peaked at 110,751,744 host bytes under the 16 GB policy. Scope is public scorer qualification. Terra reproduced the verdicts and prediction digests from the pinned clean checkout."
+  },
+  {
+    "study": "X-15",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "ready",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve held-out whole-query reachability accuracy by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected learned control and synchronous recurrence, zero malformed outputs and no boundary breach.",
+    "evidence": [],
+    "next_action": "Freeze the depth and structure holdouts and matched recurrent control after local scorer replay."
+  },
+  {
+    "study": "X-16",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "ready",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve held-out verified Rust repair pass@1 by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected control and unary energy, zero malformed outputs and no boundary breach.",
+    "evidence": [],
+    "next_action": "Qualify the finite repair generator and freeze the unary and pairwise rankers on identical proposals."
+  },
+  {
+    "study": "X-17",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
+    "evidence": [],
+    "next_action": "Freeze paired program and execution-trace examples, independently checked near misses, and a matched reconstruction control."
+  },
+  {
+    "study": "X-18",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU first",
+    "acceptance": "Beat the strongest baseline on held-out functional correctness at the frozen resource envelope, or match it with materially lower cost.",
+    "evidence": [],
+    "next_action": "Extend the Rust scorer to independent held-out tasks and freeze the maximal feedback budget."
+  },
+  {
+    "study": "X-19",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve executable correctness or latency at matched correctness versus the strongest flat control on held-out semantic families.",
+    "evidence": [],
+    "next_action": "Specify train-only residual codebooks, a flat latent control, and a codec round-trip screen before candidate selection."
+  },
+  {
+    "study": "X-20",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve a preregistered validated decision endpoint over the strongest matched control without violating safety or resource bounds.",
+    "evidence": [],
+    "next_action": "Choose a task with a discriminating shift and freeze the inference accounting and execution validator."
+  },
+  {
+    "study": "X-22",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "in_progress",
+    "work_window": "Shared CPU first",
+    "acceptance": "Require independent adapter parity for external scores and qualified evidence for the selected candidate before any capability transfer. Require a frozen, independently verified downstream acceptance check.",
+    "evidence": [
+      "experiments/local-transfer/runs/public-20261118.md"
+    ],
+    "next_action": "Independently confirm the scoped adapter pilot, then freeze a broader adapter conformance set. Any engineering capability transfer requires evidence for the selected candidate and a separate downstream acceptance check.",
+    "outcome": "The pinned offline pilot passed one CLRS-Text BFS and one MultiPL-E Rust positive/negative control. The official Multi-SWE-bench Bytes image distinguished the failing unpatched base from a copy-based patch that passed all 99 recorded test names and 254 Cargo tests. The image trial peaked at 706,080,768 host worker bytes. These are public evaluator and hand-written patch feasibility results."
+  },
+  {
     "study": "X-02",
     "prerequisites": [],
     "owner": "Sol",
@@ -51,9 +162,9 @@
     "prerequisites": [],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "complete",
+    "state": "blocked",
     "work_window": "Reserved GPU",
-    "acceptance": "Read back a worker-scoped GPU limit within 2 GB total, reproduce an in-budget success and cap-specific failure on the actual backend allocation path, and verify release.",
+    "acceptance": "Under the current Fedora policy, read back the attributable hard limit within 4 GB total VRAM, demonstrate in-budget success and cap-specific failure on synchronous and pooled CUDA allocation, and verify release.",
     "evidence": [
       "knowledge/workstation.json",
       "experiments/X-00/runs/20261118-policy-v1/limit.json",
@@ -64,14 +175,14 @@
       "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json",
       "experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json"
     ],
-    "next_action": "Requalify after boot or changes to the worker, driver, toolkit or allocation configuration.",
+    "next_action": "Obtain Fedora administrator approval to install the scoped v3 helper, then measure the 3,584 MiB current-boot CUDA operating cap before admitting an active GPU study.",
     "active_card": {
-      "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's aggregate 2 GB VRAM ceiling?",
+      "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's current aggregate 4 GB VRAM ceiling?",
       "baseline": "Read-only inventory and worker limit readback.",
       "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
       "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
     },
-    "outcome": "Six live CUDA 13.5 trials passed on Fedora kernel 7.3.4 and R620. The 1,792 MiB worker ceiling was enforced for synchronous and pooled allocation, with matched 512/768 MiB controls, a maximum kernel peak of 1,858,055,648 bytes, and zero residual charge. The six trials were repeated after adding committed model configurations and private worker receipts."
+    "outcome": "Historical v2, 2 GB VRAM / 4 GB RAM profile. Six live CUDA 13.5 trials passed on Fedora kernel 7.3.4 and R620. The 1,792 MiB worker ceiling was enforced for synchronous and pooled allocation, with matched 512/768 MiB controls, a maximum kernel peak of 1,858,055,648 bytes, and zero residual charge. The six trials were repeated after adding committed model configurations and private worker receipts. The v3 GPU ceiling awaits host helper activation and its own current-boot qualification."
   },
   {
     "study": "X-09",
