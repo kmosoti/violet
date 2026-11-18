@@ -31,11 +31,11 @@ Press Ctrl+C in the launching terminal or run `systemctl --user stop violet-rese
 
 ## GPU qualification and parity
 
-Use the [signed Fedora maintenance procedure](fedora/README.md) to resolve the local DNF queue decision and activate the approved R620 driver and CUDA 13.5. Verify the loaded driver after reboot. In a quiet window, run the qualification matrix with a fresh ID, then pass its gate to X-01.
+The [signed Fedora maintenance procedure](fedora/README.md) covers driver, toolkit and one-time helper installation. GPU runs use the helper without a password prompt. In a quiet window, run the qualification matrix with a fresh ID, then pass its gate and the same CUDA 13.5 SDK path to X-01.
 
 ```sh
-./workflow/qualify-gpu X-00 <fresh-id> --toolkit /usr/local/cuda-13.5
-./workflow/qualify-gpu X-01 <fresh-parity-id> --gate experiments/X-00/runs/<fresh-id>/gate.json
+./workflow/qualify-gpu X-00 <fresh-id> --toolkit "$toolkit"
+./workflow/qualify-gpu X-01 <fresh-parity-id> --gate experiments/X-00/runs/<fresh-id>/gate.json --toolkit "$toolkit"
 ```
 
-The native CUDA 13.5 toolkit and X-01 v2 build receipts are the defaults. Use the preregistered CUDA 13.4.3 fallback for both X-01 backends only after a demonstrated 13.5 toolkit compatibility failure. [X-01 component and build evidence](../experiments/X-01/README.md)
+Set `toolkit` to the verified CUDA SDK root printed by the Fedora stage command or `/usr/local/cuda-13.5` for a system installation. The X-01 v2 build receipts are the default. Use the preregistered CUDA 13.4.3 fallback for both X-01 backends only after a demonstrated 13.5 toolkit compatibility failure. [X-01 component and build evidence](../experiments/X-01/README.md)

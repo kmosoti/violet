@@ -1,6 +1,6 @@
 # Violet experiment plan
 
-The latest CPU audits expanded X-02 to 4,672 traces across three mechanisms and X-14 to a synthetic qualification test with 24/24 supported answers in each retrieval arm. Public capacity correlates with world partition, and the two exploratory model cases reached the accuracy ceiling with unequal realized costs. X-01 v2 passed CPU tests and native CUDA 13.5 builds. X-00 remains blocked at driver admission pending the approved host activation. [Current results and gates](../workflow/ledger.json)
+The latest CPU audits expanded X-02 to 4,672 traces across three mechanisms and X-14 to a synthetic qualification test with 24/24 supported answers in each retrieval arm. Public capacity correlates with world partition, and the two exploratory model cases reached the accuracy ceiling with unequal realized costs. X-00 qualified the current Fedora boot at 1,792 MiB. Burn and Candle passed the X-01 CPU-reference comparison with CUDA 13.5. [Current results and gates](../workflow/ledger.json)
 
 ## Study sequence
 
@@ -15,7 +15,7 @@ The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries
 
 1. **X-02.** Separate public capacity from split identity before releasing the graded corpus. Maintain independent oracle and split checks across the intended conditions. [Family audit](X-02/families/README.md)
 2. **X-14.** Retain the synthetic qualification and exploratory results. Use harder held-out cases and enforce the realized matching envelope for a confirmatory comparison. [Exploratory results](X-14/qualification/exploratory/README.md)
-3. **X-00 and X-01.** Resolve signed Fedora maintenance and qualify the active worker before running the v2 parity pair. X-03 and X-04 require both passes and the full X-02 release. [Qualification protocol](X-00/README.md) · [Backend builds](X-01/README.md)
+3. **X-00 and X-01.** The live allocation matrix and v2 parity pair passed on Fedora 7.3.4 with NVIDIA R620. Repeat qualification after a boot or relevant configuration change. X-03 and X-04 also require the full X-02 release. [Qualification protocol](X-00/README.md) · [Backend builds](X-01/README.md)
 
 ## Measurement on a shared machine
 

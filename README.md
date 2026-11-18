@@ -11,4 +11,4 @@ Violet studies whether post-autoregressive models improve exact multi-step behav
 | [Research boundaries](research/README.md) | Ownership across Tesseract, CEGAR, FabricO11y, Nomos and Metron |
 | [Drive snapshot](source/) | The original plan, graph exports, workbook and integrity manifest |
 
-The finite-world audit replayed 4,672 traces across three new mechanisms. The synthetic qualification retrieval audit scored 24/24 in both arms. X-01 v2 CUDA backends linked in the CPU worker. The latest X-00 attempt refused the loaded R615 driver before CUDA allocation. Signed Fedora maintenance is staged and host activation awaits the local update decision. [Current decisions and evidence](workflow/ledger.json)
+The finite-world audit replayed 4,672 traces across three new mechanisms. The synthetic qualification retrieval audit scored 24/24 in both arms. On Fedora kernel 7.3.4 and NVIDIA R620, X-00 passed the six CUDA allocation trials. Both X-01 backends passed numerical parity against the CPU reference. [Current decisions and evidence](workflow/ledger.json)

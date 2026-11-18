@@ -1,11 +1,11 @@
 # X-00 · GPU worker qualification
 
-**Open as of 18 November 2026.** The latest attempt, `./workflow/qualify-gpu X-00 fedora-r615-admission-20261118`, reached the first 512 MiB synchronous worker and refused before CUDA. The loaded driver was 615.78.08 and admission requires 620.70.06. No gate was emitted. The earlier policy-v1 namespace query returned `Not Supported` with exit zero. [Latest refusal](runs/fedora-r615-admission-20261118/512-sync/worker.json) · [Earlier readback](runs/20261118-policy-v1/limit.json)
+On Fedora kernel 7.3.4 with NVIDIA driver 620.70.06 and CUDA 13.5, all six allocation trials passed on 18 November 2026. The largest kernel device-memory peak was 1,858,055,648 bytes. All six workers freed their device memory at exit. The CUDA pool retained backing after a refused request. The verifier requires unchanged live bytes, matching backed charges within the allocation rounding allowance, zero pool reservation after trimming, and zero final cgroup charge. [Live gate and receipts](runs/fedora-r620-cu135-20261118-v5/gate.json)
 
-Follow the [signed Fedora maintenance procedure](../../workflow/fedora/README.md) once local authorization and the DNF queue decision are resolved. After booting the approved stack, start the current allocation matrix with a fresh ID.
+Use the verified CUDA 13.5 SDK path and a fresh run ID after a boot or configuration change. [Workstation workflow](../../workflow/README.md#gpu-qualification-and-parity)
 
 ```sh
-./workflow/qualify-gpu X-00 <fresh-id> --toolkit /usr/local/cuda-13.5
+./workflow/qualify-gpu X-00 <fresh-id> --toolkit "$toolkit"
 ```
 
 The command runs synchronous and pool allocation trials at 512, 768 and 1,792 MiB, then independently verifies the matrix and emits a current-boot gate on success. The reserved external observer uses 64 MiB of the 4 GB host budget. [Operating limits](../../research/workstation.md) · [Follow-on parity command](../../workflow/README.md#gpu-qualification-and-parity)

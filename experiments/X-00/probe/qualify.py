@@ -143,7 +143,7 @@ def probe_checks(events, worker, hard_mib, backend):
             demand(hard + MIB <= projected <= hard + 8 * MIB
                    and plan["expected"] == result["result"] == "oom"
                    and result["cuda_code"] == 2
-                   and after["charge_bytes"] == before["charge_bytes"]
+                   and (backend == "pool" or after["charge_bytes"] == before["charge_bytes"])
                    and after["physical_free_bytes"] >= request + ROUNDING + RESERVE,
                    "allocation-time CUDA OOM with physical headroom is unproven")
         else:
@@ -172,6 +172,15 @@ def probe_checks(events, worker, hard_mib, backend):
             backing = number(sample["reserved_bytes"])
             demand(used <= backing and (backing == 0 if phase == "trimmed" else used >= 16 * MIB),
                    "pooled allocation backing or trim is unproven")
+        if hard_mib in {512, 1792}:
+            phase = "warmed" if hard_mib == 512 else "operating_after"
+            before, after = reserved[phase], reserved["contrast_after"]
+            charge_growth = (samples["contrast_after"]["charge_bytes"]
+                             - samples[before_phases["contrast"]]["charge_bytes"])
+            backing_growth = after["reserved_bytes"] - before["reserved_bytes"]
+            demand(after["used_bytes"] == before["used_bytes"] and charge_growth >= 0
+                   and backing_growth >= 0 and abs(charge_growth - backing_growth) <= ROUNDING,
+                   "refused pool request changed live bytes or left unexplained device charges")
     else:
         entries(events, "pool", [])
     after = samples["after_context"]

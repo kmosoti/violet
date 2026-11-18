@@ -15,7 +15,7 @@ DRIVER = "test-driver"
 WORKER_RAM = 3_932_889_088
 
 
-def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current"):
+def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refused_cache_mib=0):
     cap = hard_mib * MIB
     worker = {field: "a" * 64 for field in IDENTITY}
     worker.update(
@@ -49,9 +49,10 @@ def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current"):
             host_peak_bytes=32 * MIB, host_oom=[0, 0],
         )
 
-    def pool(phase, use_mib):
+    def pool(phase, use_mib, cache_mib=0):
         if backend == "pool":
-            emit("pool", phase=phase, reserved_bytes=use_mib * MIB, used_bytes=use_mib * MIB)
+            emit("pool", phase=phase, reserved_bytes=(use_mib + cache_mib) * MIB,
+                 used_bytes=use_mib * MIB)
 
     def allocate(phase, previous_mib, request_mib, oom=False):
         result = "oom" if oom else "success"
@@ -65,8 +66,9 @@ def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current"):
             emit("allocation_commit", phase=phase, bytes=request_mib * MIB,
                  prefix_readback=0x5A, suffix_readback=0x5A)
         charged = previous_mib + (0 if oom else request_mib)
-        sample(phase + "_after", charged)
-        pool(phase + "_after", charged - 100)
+        cached = refused_cache_mib if oom else 0
+        sample(phase + "_after", charged + cached)
+        pool(phase + "_after", charged - 100, cached)
 
     emit("start", schema=1, backend=backend, hard_mib=hard_mib, pid=20 + inode)
     sample("before_cuda", 0)
@@ -201,6 +203,16 @@ class QualificationTests(unittest.TestCase):
         sample["reserved_bytes"] = MIB
         self.write_trial(1792, "pool", worker, events)
         with self.assertRaisesRegex(ValueError, "trim is unproven"):
+            self.check_synthetic()
+
+    def test_refused_pool_request_can_cache_backing_without_adding_live_bytes(self):
+        worker, events = fixture(512, "pool", 3, refused_cache_mib=4)
+        pool = next(e for e in events if e["event"] == "pool" and e["phase"] == "contrast_after")
+        self.write_trial(512, "pool", worker, events)
+        self.check_synthetic()
+        pool["used_bytes"] += MIB
+        self.write_trial(512, "pool", worker, events)
+        with self.assertRaisesRegex(ValueError, "changed live bytes"):
             self.check_synthetic()
 
 

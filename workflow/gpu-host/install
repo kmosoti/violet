@@ -10,9 +10,10 @@ rule=/etc/sudoers.d/violet-gpu-limit
 tmp=$(mktemp -d)
 trap 'rm -r -- "$tmp"' EXIT
 install -m 0755 -o root -g root "$base/limit" "$tmp/limit"
-for cap in 512 768 1792; do
-    printf '#%s ALL=(root) NOPASSWD: %s %s\n' "$1" "$dst" "$cap"
-done > "$tmp/rule"
+# Fedora's pam_systemd would move this command into a separate root cgroup.
+printf 'Cmnd_Alias VIOLET_GPU_LIMIT = %s 512, %s 768, %s 1792\n' "$dst" "$dst" "$dst" > "$tmp/rule"
+printf 'Defaults!VIOLET_GPU_LIMIT !pam_session\n' >> "$tmp/rule"
+printf '#%s ALL=(root) NOPASSWD: VIOLET_GPU_LIMIT\n' "$1" >> "$tmp/rule"
 chmod 0440 "$tmp/rule"
 /usr/sbin/visudo -cf "$tmp/rule"
 [[ ! -L $dst && ! -L $rule ]] || { echo "unexpected symbolic link at installation target" >&2; exit 1; }

@@ -48,7 +48,7 @@
     "prerequisites": [],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "blocked",
+    "state": "complete",
     "work_window": "Reserved GPU",
     "acceptance": "Read back a worker-scoped GPU limit within 2 GB total, reproduce an in-budget success and cap-specific failure on the actual backend allocation path, and verify release.",
     "evidence": [
@@ -57,16 +57,17 @@
       "experiments/X-00/runs/20261118-policy-v1/worker.json",
       "experiments/X-00/runs/20261118-policy-v1/verification.md",
       "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
-      "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md"
+      "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md",
+      "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json"
     ],
-    "next_action": "Resolve local maintenance authorization and the downloaded DNF plan, install and boot the approved R620 stack, then run and verify both allocation paths across the cap matrix.",
+    "next_action": "Requalify after boot or changes to the worker, driver, toolkit or allocation configuration.",
     "active_card": {
       "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's aggregate 2 GB VRAM ceiling?",
       "baseline": "Read-only inventory and worker limit readback.",
       "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
       "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
     },
-    "outcome": "The qualification launcher reached the 512 MiB synchronous trial admission and refused before CUDA because loaded driver 615.78.08 differed from required 620.70.06. No allocation trial ran."
+    "outcome": "Six live CUDA 13.5 trials passed on Fedora kernel 7.3.4 and R620. The 1,792 MiB worker ceiling was enforced for synchronous and pooled allocation, with matched 512/768 MiB controls, a maximum kernel peak of 1,858,055,648 bytes, and zero residual charge."
   },
   {
     "study": "X-09",
@@ -127,19 +128,20 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "complete",
     "work_window": "Qualified GPU",
     "acceptance": "Forward outputs, gradients and an optimizer step meet frozen CPU-reference tolerances without exceeding either memory ceiling.",
     "evidence": [
       "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json",
       "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json",
-      "experiments/X-01/runs/cuda-13.5-build-v2/reference-worker.json"
+      "experiments/X-01/runs/cuda-13.5-build-v2/reference-worker.json",
+      "experiments/X-01/runs/fedora-r620-cu135-20261118-v1/comparison.json"
     ],
-    "next_action": "After X-00 passes, compare forward values, gradients, SGD and warmed timings using the v2 binaries. Use verified CUDA 13.4.3 for both arms only on a real 13.5 compatibility failure.",
+    "next_action": "Revisit backend selection on the released X-02 workload with a representative timing and resource comparison.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     },
-    "outcome": "CPU-only v2 Burn/CubeCL and Candle CUDA 13.5 builds linked with peak host RAM of 3.407 GB and 2.087 GB respectively. CPU reference and matched-schedule tests passed."
+    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights."
   },
   {
     "study": "X-03",

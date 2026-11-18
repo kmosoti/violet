@@ -26,8 +26,8 @@ Track interfaces are versioned research artifacts. Keep each track’s internal 
 | Decision | Status | Evidence needed |
 | --- | --- | --- |
 | Shared-host operation | One low-priority worker, 4 GB aggregate host RAM, zero swap and unlimited CPU bandwidth | Record actual controls with each run and yield to foreground work |
-| Hard GPU enforcement | R615 admission refused before CUDA. R620 activation is pending. | X-00 demonstrates an enforceable 2 GB aggregate ceiling for the actual worker and its attributable overhead |
-| Training backend | Both v2 CUDA 13.5 builds linked under the CPU policy | X-01 records GPU parity against the CPU reference and resource behavior under the qualified limit |
+| Hard GPU enforcement | X-00 qualified the R620 boot with a 1,792 MiB kernel hard cap. | Repeat the six trials after a boot or material configuration change. |
+| Training backend | Both CUDA 13.5 v2 backends passed FP32 parity. | Compare on a representative released X-02 workload before choosing a backend. |
 | Benchmark readiness | Three new mechanisms replayed 4,672 traces, public capacities correlate with splits | X-02 separates partition identity from capacity before the graded release |
 | Model architecture | JEPA and masked editing remain independent candidates | X-03 and X-04 establish their results before X-07 evaluates a hybrid |
 | Harness refinement and symbolic retrieval | Synthetic qualification scored 24/24 in both arms. Exploratory adaptation reached 2/2 in all arms with unequal realized cost. | Independent questions, matched-budget ablations and supported answers determine which method to retain |

@@ -64,7 +64,7 @@ The GPU worker needs its root-owned cgroup helper as well as the driver and tool
 sudo ./workflow/gpu-host/install "$(id -u)"
 ```
 
-The helper accepts only three cap values from the designated service. It enables the device-memory controller on the ancestors of that service and logs each addition to the system journal. Other services receive the controller's default limits. Ancestor controller flags can outlive the job until the next boot. Only Violet's leaf gets the numeric hard limit and it reserves zero GPU memory. To stop runs, use the worker's [stop procedure](../README.md). To retire the helper, remove the Violet-specific sudoers entry `/etc/sudoers.d/violet-gpu-limit` and installed file `/usr/local/libexec/violet-gpu-limit` during maintenance.
+The helper accepts only three cap values from the designated service. Its sudo rule applies to those exact commands and skips PAM session creation so Fedora keeps the helper in Violet’s cgroup. Pre-existing desktop update queues can be preserved by using the private CUDA SDK printed by the stage command. It enables the device-memory controller on the ancestors of that service and logs each addition to the system journal. Other services receive the controller's default limits. Ancestor controller flags can outlive the job until the next boot. Only Violet's leaf gets the numeric hard limit and it reserves zero GPU memory. To stop runs, use the worker's [stop procedure](../README.md). To retire the helper, remove the Violet-specific sudoers entry `/etc/sudoers.d/violet-gpu-limit` and installed file `/usr/local/libexec/violet-gpu-limit` during maintenance.
 
 ## Restore the previous driver
 

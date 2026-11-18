@@ -32,8 +32,12 @@ def configure(cap):
     if limits.get(KEY, "max") not in ("max", str(int(cap) * 1048576)):
         raise ValueError("existing limit differs on this worker instance")
     device = ["/usr/bin/nvidia-smi", "memory-limits", "-i", BDF, "--namespace", str(leaf)]
-    result = subprocess.run([*device, "--set", "--soft-limit", "0", "--hard-limit", cap],
-                            capture_output=True, text=True, timeout=15, check=True)
+    # This driver selects setter mode from the limit options.
+    result = subprocess.run([*device, "--soft-limit", "0", "--hard-limit", cap],
+                            capture_output=True, text=True, timeout=15)
+    if result.returncode:
+        raise ValueError(f"NVIDIA memory limit setter exited {result.returncode}: "
+                         + (result.stderr or result.stdout).strip())
     limits = dict(line.split() for line in (leaf / "dmem.max").read_text().splitlines())
     if limits.get(KEY) != str(int(cap) * 1048576) or leaf.stat().st_ino != inode:
         raise ValueError("kernel did not confirm the requested hard cap: " + result.stdout.strip())
