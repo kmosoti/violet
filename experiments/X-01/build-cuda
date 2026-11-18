@@ -64,5 +64,6 @@ cd -- "$study/$arm"
     rustc --version
     cargo --version
 } | tee "$output/environment.log"
+(cd -- "$toolkit"; sha256sum bin/nvcc "${libraries[@]/#/lib64/}") > "$output/toolkit-components.sha256"
 cargo build --locked --offline --jobs "$jobs" --timings 2>&1 | tee "$output/build.log"
 sha256sum "$CARGO_TARGET_DIR/debug/violet-x01-$arm" | tee "$output/binary.sha256"

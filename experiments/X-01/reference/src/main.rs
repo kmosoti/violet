@@ -1,6 +1,7 @@
 use std::{collections::BTreeMap, env, fs};
 use violet_x01_reference::{
-    Candidate, Measurement, Result, fixture, measurement, sections, validate_candidate,
+    ABS_TOLERANCE, Candidate, Measurement, REL_TOLERANCE, Result, Step, Values, fixture,
+    measurement, sections, validate_candidate,
 };
 
 fn compare(burn_path: &str, candle_path: &str) -> Result<bool> {
@@ -27,24 +28,46 @@ fn compare(burn_path: &str, candle_path: &str) -> Result<bool> {
     let mut passed = true;
     let mut comparisons = BTreeMap::new();
     for candidate in &candidates {
-        let mut metrics = BTreeMap::<&str, Measurement>::new();
-        for (name, actual, expected) in sections(&candidate.values, &reference) {
-            let measured = measurement(actual, expected, &fixture)?;
-            passed &= measured.passed;
-            metrics.insert(name, measured);
-        }
-        comparisons.insert(candidate.backend.as_str(), metrics);
+        let cold = parity(&candidate.cold, &reference)?;
+        let warmed = candidate
+            .warmed
+            .iter()
+            .map(|step| parity(step, &reference))
+            .collect::<Result<Vec<_>>>()?;
+        let cold_passed = cold.values().all(|row| row.passed);
+        let warmed_passed = warmed
+            .iter()
+            .all(|trial| trial.values().all(|row| row.passed));
+        passed &= cold_passed && warmed_passed;
+        comparisons.insert(
+            candidate.backend.as_str(),
+            serde_json::json!({
+                "cold_passed": cold_passed,
+                "warmed_passed": warmed_passed,
+                "cold": cold,
+                "warmed": warmed,
+            }),
+        );
     }
     println!(
         "{}",
         serde_json::to_string_pretty(&serde_json::json!({
             "fixture": candidates[0].fixture,
             "toolkit": candidates[0].toolkit,
+            "protocol": candidates[0].protocol,
+            "tolerance": {"absolute": ABS_TOLERANCE, "relative": REL_TOLERANCE},
             "passed": passed,
             "against_cpu_reference": comparisons,
         }))?
     );
     Ok(passed)
+}
+
+fn parity(step: &Step, reference: &Values) -> Result<BTreeMap<&'static str, Measurement>> {
+    sections(&step.values, reference)
+        .into_iter()
+        .map(|(name, actual, expected)| Ok((name, measurement(actual, expected)?)))
+        .collect()
 }
 
 fn main() -> Result<()> {

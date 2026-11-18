@@ -1,7 +1,7 @@
 use burn::tensor::{DType, Device, Tensor, TensorData};
 use std::time::Instant;
 use violet_x01_reference::{
-    Candidate, FIXTURE_ID, Result, Values, fixture, require_explicit_cuda_device,
+    Fixture, Result, Step, Values, fixture, require_cuda_environment, run_trials,
 };
 
 fn matrix(tensor: Tensor<2>, dims: [usize; 2]) -> Result<Vec<f32>> {
@@ -14,13 +14,10 @@ fn matrix(tensor: Tensor<2>, dims: [usize; 2]) -> Result<Vec<f32>> {
         .map_err(|error| format!("{error:?}").into())
 }
 
-fn main() -> Result<()> {
-    require_explicit_cuda_device()?;
-    let f = fixture();
-    let device = Device::cuda(0).autodiff();
-    let x = Tensor::<2>::from_data(TensorData::from(f.inputs), &device);
-    let w = Tensor::<2>::from_data(TensorData::from(f.weights), &device).set_require_grad(true);
-    let y = Tensor::<2>::from_data(TensorData::from(f.targets), &device);
+fn step(f: &Fixture, device: &Device) -> Result<Step> {
+    let x = Tensor::<2>::from_data(TensorData::from(f.inputs), device);
+    let w = Tensor::<2>::from_data(TensorData::from(f.weights), device).set_require_grad(true);
+    let y = Tensor::<2>::from_data(TensorData::from(f.targets), device);
     device.sync().map_err(|error| format!("{error:?}"))?;
 
     let start = Instant::now();
@@ -32,11 +29,7 @@ fn main() -> Result<()> {
     device.sync().map_err(|error| format!("{error:?}"))?;
     let synchronized_step_ns = u64::try_from(start.elapsed().as_nanos())?;
 
-    Candidate {
-        fixture: FIXTURE_ID.into(),
-        backend: "burn-cubecl-cuda".into(),
-        toolkit: env!("VIOLET_X01_TOOLKIT").into(),
-        dtype: "f32".into(),
+    Ok(Step {
         synchronized_step_ns,
         values: Values {
             forward: matrix(prediction, [f.batch, f.cols])?,
@@ -44,6 +37,13 @@ fn main() -> Result<()> {
             gradient: matrix(gradient, [f.rows, f.cols])?,
             updated_weights: matrix(updated, [f.rows, f.cols])?,
         },
-    }
-    .write()
+    })
+}
+
+fn main() -> Result<()> {
+    let toolkit = env!("VIOLET_X01_TOOLKIT");
+    require_cuda_environment(toolkit, false)?;
+    let f = fixture();
+    let device = Device::cuda(0).autodiff();
+    run_trials("burn-cubecl-cuda", toolkit, || step(&f, &device))?.write()
 }
