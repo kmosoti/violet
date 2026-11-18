@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 
+pub mod backend_selection;
+
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 pub const FIXTURE_ID: &str = "affine-fp32-v1";
 pub const PROTOCOL: &str = "x01-parity-v2";

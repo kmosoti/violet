@@ -27,6 +27,14 @@ if [[ ${CUDA_VISIBLE_DEVICES-unset} != "" ]]; then
     exit 2
 fi
 
+profile=${VIOLET_X01_BUILD_PROFILE:-parity}
+features=()
+case "$profile" in
+    parity) ;;
+    backend-selection) features=(--features backend-selection) ;;
+    *) echo "unknown build profile: $profile" >&2; exit 2 ;;
+esac
+
 nvcc=$(realpath -e -- "$toolkit/bin/nvcc")
 [[ "$nvcc" == "$toolkit/"* ]] || { echo "nvcc resolves outside toolkit" >&2; exit 2; }
 compiler_version=$("$nvcc" --version)
@@ -51,6 +59,12 @@ export CUDA_TOOLKIT_ROOT_DIR="$toolkit" NVCC="$toolkit/bin/nvcc"
 export PATH="$toolkit/bin:$PATH" LD_LIBRARY_PATH="$lib"
 export CUDA_COMPUTE_CAP=86 CUDARC_CUDA_VERSION=13040 VIOLET_X01_TOOLKIT="$version"
 export CARGO_TARGET_DIR="$output/target"
+if [[ -n ${VIOLET_X01_BUILD_CACHE:-} ]]; then
+    cache=$(realpath -e -- "$VIOLET_X01_BUILD_CACHE")
+    [[ -d "$cache/debug/build" ]] || { echo "invalid Cargo build cache" >&2; exit 2; }
+    mkdir -- "$CARGO_TARGET_DIR"
+    cp -a --reflink=auto -- "$cache/." "$CARGO_TARGET_DIR/"
+fi
 # Compiler parallelism is sized for the existing memory ceiling across Rust and NVCC.
 jobs=${VIOLET_X01_BUILD_JOBS:-2}
 export CUDAFORGE_THREADS="$jobs"
@@ -58,12 +72,12 @@ export CUDAFORGE_THREADS="$jobs"
 cd -- "$study/$arm"
 {
     printf '%s\n' "backend=$arm" "toolkit=$version" "toolkit_root=$toolkit" \
-        "cudarc_binding=$CUDARC_CUDA_VERSION" "compute_capability=$CUDA_COMPUTE_CAP" "build_jobs=$jobs"
+        "cudarc_binding=$CUDARC_CUDA_VERSION" "compute_capability=$CUDA_COMPUTE_CAP" "build_jobs=$jobs" "profile=$profile"
     printf '%s\n' "$compiler_version"
     sha256sum "$nvcc"
     rustc --version
     cargo --version
 } | tee "$output/environment.log"
 (cd -- "$toolkit"; sha256sum bin/nvcc "${libraries[@]/#/lib64/}") > "$output/toolkit-components.sha256"
-cargo build --locked --offline --jobs "$jobs" --timings 2>&1 | tee "$output/build.log"
+cargo build --locked --offline --jobs "$jobs" --timings "${features[@]}" 2>&1 | tee "$output/build.log"
 sha256sum "$CARGO_TARGET_DIR/debug/violet-x01-$arm" | tee "$output/binary.sha256"
