@@ -9,8 +9,11 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
-from fixtures import digest, pool_manifest, read_rows, truth_table, write_json, write_rows
-from replay import ACCEPTED, Checker, SCORER_DIR, data_hash, load_boundary, manifest, search, top_one
+from fixtures import digest, evaluate, pool_manifest, read_rows, write_json, write_rows
+from replay import (
+    ACCEPTED, DEADLINE_NS, Checker, SCORER_DIR, data_hash, expected_bytes, failure,
+    load_boundary, manifest, search, top_one,
+)
 
 ARMS = ("fixed", "examples", "frequency", "lookup", "unary", "pairwise", "nonlinear")
 ENERGIES = frozenset(ARMS[4:])
@@ -43,12 +46,11 @@ def rank_parity(cases, pools, predictions, arm):
                 raise ValueError("fixed arm differs from frozen digest order")
             continue
         case = row["case"]
-        indices = [(example["x"] + 4) * 9 + example["y"] + 4 for example in case["public_examples"]]
-        expected = [example["value"] for example in case["public_examples"]]
-        errors = []
-        for bits in order:
-            output = truth_table(case["ast"], case["choices"], bits)
-            errors.append(sum(output[index] != value for index, value in zip(indices, expected, strict=True)))
+        errors = [
+            sum(evaluate(case["ast"], case["choices"], bits, example["x"], example["y"]) != example["value"]
+                for example in case["public_examples"])
+            for bits in order
+        ]
         if errors != sorted(errors):
             raise ValueError(f"{arm} violated the first key of public-example mismatch count")
         if arm == "examples":
@@ -64,6 +66,10 @@ def fit_rank(boundary, runner, data, binary, output):
     output.mkdir(mode=0o700)
     cases = data / "dev-public.jsonl"
     pools = data / "dev-pools.jsonl"
+    release = json.loads((data / "release.json").read_bytes())
+    required = ("dev-public.jsonl", "dev-pools.jsonl", "empty-train.jsonl", "train-labels.jsonl", "train-fit-order.json")
+    if any(data_hash(data / file) != release["artifact_sha256"][file] for file in required):
+        raise ValueError("fitting or ranking input differs from the frozen release")
     manifest(cases, pools)
     order = json.loads((data / "train-fit-order.json").read_bytes())
     if digest(order["orders"]) != order["orders_sha256"]:
@@ -140,17 +146,34 @@ def grade(mode, checker, runner, data, ranks, binary, output, partition, grid):
     oracle = data / "dev-oracle.jsonl"
     public = data / "dev-public.jsonl"
     pools = data / "dev-pools.jsonl"
+    pinned_paths = {"public": public, "oracle": oracle, "pool": pools, "binary": binary}
+    before = {label: data_hash(path) for label, path in pinned_paths.items()}
+    release = json.loads((data / "release.json").read_bytes())
+    if any(before[label] != release["artifact_sha256"][path.name]
+           for label, path in pinned_paths.items() if label != "binary"):
+        raise ValueError("grading inputs differ from the frozen release")
     manifest(public, pools)
     selected = set(part(read_rows(oracle), partition))
+    warm = read_rows(data / "golden-oracle.jsonl")[0]
+    warm_expected = expected_bytes(warm["expected"])
     receipts = {}
     for arm, ridge in grid:
         name = config_name(arm, ridge)
         project = ranks / name
         output_path = output / f"{name}.jsonl"
         prediction = project / "rank/predictions.jsonl"
+        model = project / "fit/model.json"
         config = json.loads((project / "config.json").read_bytes())
         if config["rank_sha256"] != data_hash(prediction):
             raise ValueError("frozen candidate prediction digest changed before grading")
+        warmed = checker.verify(warm["case"], warm["original_bits"], warm_expected, monotonic_ns() + DEADLINE_NS)
+        if warmed["status"] != "match":
+            raise ValueError("common toolchain warmup failed")
+        trained_model_sha256 = None
+        if "fit_failure" not in config:
+            trained_model_sha256 = json.loads((project / "fit/identity.json").read_bytes())["model_sha256"]
+            if trained_model_sha256 != data_hash(model):
+                raise ValueError("trained model identity changed before replay")
         started = monotonic_ns()
         with TemporaryDirectory(dir=output) as raw:
             scratch = Path(raw)
@@ -160,27 +183,37 @@ def grade(mode, checker, runner, data, ranks, binary, output, partition, grid):
             if mode == "top":
                 top_one(checker, part_cases, part_oracle, part_pred, output_path)
             elif "fit_failure" not in config:
-                search(checker, runner, binary, project / "fit/model.json", part_cases, part_oracle, part_pred, output_path)
+                search(checker, runner, binary, model, part_cases, part_oracle, part_pred, output_path)
             else:
-                from replay import failure
                 write_rows(output_path, (failure({"id": row["id"], "stratum": row["stratum"]},
                                                  config["fit_failure"], None)
                                          for row in read_rows(part_oracle)))
         if config["rank_sha256"] != data_hash(prediction):
             raise ValueError("frozen candidate prediction digest changed during grading")
+        if trained_model_sha256 is not None and trained_model_sha256 != data_hash(model):
+            raise ValueError("trained model identity changed during grading")
         receipts[name] = {
             "elapsed_ns": monotonic_ns() - started, "output_sha256": data_hash(output_path),
-            "rank_sha256": config["rank_sha256"], "roots": len(selected),
+            "rank_sha256": config["rank_sha256"], "roots": len(selected), "warmup_ns": warmed["elapsed_ns"],
+            "model_sha256": trained_model_sha256,
         }
         write_json(output / f"{name}.receipt.json", receipts[name])
+    if before != {label: data_hash(path) for label, path in pinned_paths.items()}:
+        raise ValueError("grading input identity changed during scoring")
     write_json(output / "identity.json", {
         "mode": mode, "part": partition, "rustc": checker.version, "receipts": receipts,
-        "public_sha256": data_hash(public), "oracle_sha256": data_hash(oracle), "pool_sha256": data_hash(pools),
+        "artifact_sha256": before,
     })
 
 
 def pooled(path_prefix, path_rest, name):
-    rows = read_rows(path_prefix / f"{name}.jsonl") + read_rows(path_rest / f"{name}.jsonl")
+    rows = []
+    for directory in (path_prefix, path_rest):
+        path = directory / f"{name}.jsonl"
+        receipt = json.loads((directory / f"{name}.receipt.json").read_bytes())
+        if receipt["output_sha256"] != data_hash(path):
+            raise ValueError("real-checker results differ from frozen receipt")
+        rows.extend(read_rows(path))
     if len(rows) != 128 or len({row["id"] for row in rows}) != 128:
         raise ValueError("scoring partitions are incomplete or overlap")
     if any(sum(row["stratum"] == stratum for row in rows) != 64 for stratum in STRATA):
@@ -259,8 +292,40 @@ def choose(metrics):
     return "none", None, contrasts
 
 
-def selection(ranks, top_dirs, search_dirs):
+def diagnostics(top, ranked, truth):
+    public_consistent, hidden_failures = 0, 0
+    valid_counts, best_valid_ranks = [], []
+    outcomes = {row["id"]: row["check"] for row in top}
+    for row in ranked:
+        oracle = truth[row["id"]]
+        valid = set(oracle["valid_bits"])
+        valid_counts.append(len(valid))
+        if row["status"] != ACCEPTED:
+            continue
+        ordered = row["prediction"]
+        case = oracle["case"]
+        best_valid_ranks.append(next(rank for rank, bits in enumerate(ordered, 1) if bits in valid))
+        consistent = all(evaluate(case["ast"], case["choices"], ordered[0], ex["x"], ex["y"]) == ex["value"]
+                         for ex in case["public_examples"])
+        if consistent:
+            public_consistent += 1
+            hidden_failures += outcomes[row["id"]]["status"] == "mismatch"
+    return {
+        "top_one_public_consistent": public_consistent,
+        "top_one_public_consistent_hidden_mismatch": hidden_failures,
+        "valid_alternatives_mean": sum(valid_counts) / len(valid_counts),
+        "best_valid_rank_mean": sum(best_valid_ranks) / len(best_valid_ranks) if best_valid_ranks else None,
+        "best_valid_rank_denominator": len(best_valid_ranks),
+    }
+
+
+def selection(data, ranks, top_dirs, search_dirs):
     ridge = ridge_selection(*top_dirs)
+    oracle = data / "dev-oracle.jsonl"
+    release = json.loads((data / "release.json").read_bytes())
+    if release["artifact_sha256"][oracle.name] != data_hash(oracle):
+        raise ValueError("diagnostic oracle differs from the frozen release")
+    truth = {row["id"]: row for row in read_rows(oracle)}
     arms = {}
     contrasts_data = {}
     invalid = 0
@@ -288,6 +353,7 @@ def selection(ranks, top_dirs, search_dirs):
             "rank_p50_ns": latencies[(len(latencies) - 1) // 2] if latencies else None,
             "rank_p95_ns": latencies[(len(latencies) * 95 + 99) // 100 - 1] if latencies else None,
             "standalone_compile_successes": sum(row["check"] is not None and row["check"]["compiled"] for row in top),
+            "diagnostics": diagnostics(top, rank_rows, truth),
             "strata": {stratum: {
                 "roots": sum(row["stratum"] == stratum for row in top),
                 "pass_at_1": sum(row["pass_at_1"] for row in top if row["stratum"] == stratum) / 64,
@@ -318,13 +384,14 @@ def main():
         if mode == "search":
             stage.add_argument("top", type=Path, nargs=2)
     select = commands.add_parser("select")
+    select.add_argument("data", type=Path)
     select.add_argument("ranks", type=Path)
     select.add_argument("output", type=Path)
     select.add_argument("--top", type=Path, nargs=2, required=True)
     select.add_argument("--search", type=Path, nargs=2, required=True)
     args = parser.parse_args()
     if args.mode == "select":
-        write_json(args.output, selection(args.ranks, args.top, args.search))
+        write_json(args.output, selection(args.data, args.ranks, args.top, args.search))
         return
     runner, offline = load_boundary(args.boundary)
     if args.mode == "fit-rank":
