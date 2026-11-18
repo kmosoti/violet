@@ -105,10 +105,11 @@
     "work_window": "Shared CPU first",
     "acceptance": "Require independent adapter parity for external scores and qualified evidence for the selected candidate before any capability transfer. Require a frozen, independently verified downstream acceptance check.",
     "evidence": [
-      "experiments/local-transfer/runs/public-20261118.md"
+      "experiments/local-transfer/runs/public-20261118.md",
+      "experiments/local-transfer/runs/public-20261118-independent.md"
     ],
-    "next_action": "Independently confirm the scoped adapter pilot, then freeze a broader adapter conformance set. Any engineering capability transfer requires evidence for the selected candidate and a separate downstream acceptance check.",
-    "outcome": "The pinned offline pilot passed one CLRS-Text BFS and one MultiPL-E Rust positive/negative control. The official Multi-SWE-bench Bytes image distinguished the failing unpatched base from a copy-based patch that passed all 99 recorded test names and 254 Cargo tests. The image trial peaked at 706,080,768 host worker bytes. These are public evaluator and hand-written patch feasibility results."
+    "next_action": "Freeze a broader adapter conformance set. Any separate engineering capability transfer requires evidence for the selected candidate and a downstream acceptance check.",
+    "outcome": "The pinned offline pilot passed one CLRS-Text BFS and one MultiPL-E Rust positive/negative control. The official Multi-SWE-bench Bytes image distinguished the failing unpatched base from a copy-based patch that passed all 99 recorded test names and 254 Cargo tests. The image trial peaked at 706,080,768 host worker bytes. These are public evaluator and hand-written patch feasibility results. Independent verification matched the four public input and grading fields byte for byte and verified all 99 official test names against the archived result."
   },
   {
     "study": "X-02",

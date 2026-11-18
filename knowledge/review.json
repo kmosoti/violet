@@ -369,6 +369,15 @@
       "year": 2026,
       "scope": "Pinned CLRS-Text BFS and MultiPL-E Rust public controls, and a pinned official Multi-SWE-bench Bytes image trial.",
       "caveat": "The results establish single-instance scorer behavior and functional compatibility for a hand-written Bytes patch."
+    },
+    {
+      "id": "V-PUBLIC-TRANSFER-TERRA",
+      "title": "Independent check of the public transfer pilot",
+      "url": "experiments/local-transfer/runs/public-20261118-independent.md",
+      "kind": "independent_verification",
+      "year": 2026,
+      "scope": "Independent Parquet byte comparisons on four CLRS-Text and MultiPL-E fields, validation of 99 official Multi-SWE-bench test names and archive digests.",
+      "caveat": "The check reviewed the archived runs and did not rerun the grading container or exercise blind proposal generation."
     }
   ],
   "findings": [
@@ -946,12 +955,13 @@
       "as_of": "2026-11-18",
       "basis": "public transfer pilot",
       "sources": [
-        "V-PUBLIC-TRANSFER-PILOT"
+        "V-PUBLIC-TRANSFER-PILOT",
+        "V-PUBLIC-TRANSFER-TERRA"
       ],
       "subjects": [
         "X-22"
       ],
-      "statement": "The pinned CLRS-Text BFS and MultiPL-E Rust checks each accepted the expected response and rejected a negative control. On the offline official Multi-SWE-bench Bytes image, the unpatched base failed to compile and a copy-based patch passed all 99 recorded test names and 254 Cargo tests. The container inherited the bounded worker and peaked at 706,080,768 worker bytes.",
+      "statement": "The pinned CLRS-Text BFS and MultiPL-E Rust checks each accepted the expected response and rejected a negative control. On the offline official Multi-SWE-bench Bytes image, the unpatched base failed to compile and a copy-based patch passed all 99 recorded test names and 254 Cargo tests. The container inherited the bounded worker and peaked at 706,080,768 worker bytes. An independent DuckDB decode matched all four public fields byte for byte, and an independent check reconciled all 99 published test names with the candidate log.",
       "limitation": "Each public control uses one published input, the Bytes result only covers the selected tests, and allocation reuse and model performance remain unmeasured. ARC-AGI-2 remains reserved."
     }
   ],
@@ -972,7 +982,8 @@
     "experiments/local-benchmarks/runs/public-replay-20261118/verification.json": "c1cf1195ee94a9084fc2de818866d19d5adf3187583acd7c36111af8a951c87e",
     "experiments/local-benchmarks/runs/terra-offline-v1/verification.md": "440e7988c993c1abd3e109b4600cb091bd41ff39951c11c1e7f49b32260944f4",
     "experiments/local-assurance/runs/streak-triples/result.json": "af73f3058c241d307610bbb8bbc9f78945d80990aaa97fae8e2f9d262fcb6010",
-    "experiments/local-transfer/runs/public-20261118.md": "e71851663a24c0bf0cd70c8dc783f75c5991420c1e72bcb161b6b302621588bf"
+    "experiments/local-transfer/runs/public-20261118.md": "e71851663a24c0bf0cd70c8dc783f75c5991420c1e72bcb161b6b302621588bf",
+    "experiments/local-transfer/runs/public-20261118-independent.md": "4db69158797fda6068720d9f25cd7485e42327078a33a40c0248e5fcfe1d732c"
   },
   "experiments": [
     {

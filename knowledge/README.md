@@ -23,7 +23,7 @@ Independent offline replay matched both references and rejected both negative co
 
 ## Queries worth keeping
 
-Run these in the SQLite prompt. IDs remain stable across the original plan, graph, workbook and database.
+Open the SQLite prompt with `python3 -m sqlite3 knowledge/violet.sqlite3` and run these queries. IDs remain stable across the original plan, graph, workbook and database.
 
 ```sql
 -- What can move forward, in which window, and what would settle it?
