@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ffi::OsString;
 use std::fs;
@@ -411,10 +412,33 @@ fn canonical_key(graph: &Graph) -> Vec<u32> {
     canonical_search(&adjacency, colors, graph.source, graph.target)
 }
 
+fn query_id(graph: &Graph) -> Result<String> {
+    #[derive(Serialize)]
+    struct Projection<'a> {
+        edges: &'a [[usize; 2]],
+        source: usize,
+        target: usize,
+        vertices: usize,
+    }
+    let projection = Projection { edges: &graph.edges, source: graph.source,
+                                  target: graph.target, vertices: graph.vertices };
+    let encoded = serde_json::to_vec(&projection)?;
+    Ok(format!("opaque-{:x}", Sha256::digest(encoded)))
+}
+
+fn root_id(a: &str, b: &str) -> String {
+    let mut cases = [a, b];
+    cases.sort_unstable();
+    let mut hash = Sha256::new();
+    for id in cases {
+        hash.update(id);
+    }
+    format!("opaque-root-{:x}", hash.finalize())
+}
+
 fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: &mut SplitIndex) -> Result<()> {
     let mut structure = Rng::new(seed);
     let mut projection = Rng::new(seed ^ 0x70726f6a65637431);
-    let mut identities = Rng::new(seed ^ 0x6964656e74697479);
     let mut order = Rng::new(seed ^ 0x6f726465722d7631);
     let mut plan = SplitPlan { schema: SCHEMA, roots: Vec::new(), summaries: BTreeMap::new() };
     let mut public = Vec::new();
@@ -452,9 +476,9 @@ fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: 
             let Some((root, positive, negative, pos_map, neg_map, pos_key, neg_key)) = accepted else {
                 return Err(format!("exhausted generator cell {stratum:?} {vertices} {density} {distance}").into());
             };
-            let root_id = identities.opaque_id();
-            let pos_id = identities.opaque_id();
-            let neg_id = identities.opaque_id();
+            let pos_id = query_id(&positive)?;
+            let neg_id = query_id(&negative)?;
+            let root_id = root_id(&pos_id, &neg_id);
             for id in [&root_id, &pos_id, &neg_id] {
                 if !index.opaque_ids.insert(id.clone()) {
                     return Err("opaque generator ID collision".into());
@@ -559,6 +583,13 @@ mod tests {
         }
         let reversed = Graph { source: graph.target, target: graph.source, ..graph.clone() };
         assert_ne!(canonical_key(&graph), canonical_key(&reversed));
+    }
+
+    #[test]
+    fn query_identity_is_only_the_compact_public_projection() {
+        let graph = Graph { vertices: 3, edges: vec![[0, 1], [1, 2]], source: 0, target: 2 };
+        let projection = b"{\"edges\":[[0,1],[1,2]],\"source\":0,\"target\":2,\"vertices\":3}";
+        assert_eq!(query_id(&graph).unwrap(), format!("opaque-{:x}", Sha256::digest(projection)));
     }
 
     #[test]

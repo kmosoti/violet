@@ -97,7 +97,4 @@ impl Rng {
         }
     }
 
-    pub fn opaque_id(&mut self) -> String {
-        format!("opaque-{:016x}{:016x}", self.next_u64(), self.next_u64())
-    }
 }
