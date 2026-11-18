@@ -71,9 +71,11 @@ def main(directory, repeat):
 
     rows = read_jsonl(directory / 'evaluator.jsonl')
     assert rows, 'empty evaluator'
+    assert len(rows) == len({render(row) for row in rows}), 'duplicate evaluator row'
     projections = defaultdict(set)
     assignments, hashes, strata = {}, {}, defaultdict(set)
     surfaces = defaultdict(set)
+    hidden_starts = defaultdict(set)
     coverage = defaultdict(set)
     for n, row in enumerate(rows, 1):
         assert set(row) == {'split', 'canonical_actions', 'family', 'replay', 'group', 'payload'}, n
@@ -121,6 +123,7 @@ def main(directory, repeat):
         assert group == expected_hash, (n, 'incorrect group hash')
         assert hashes.setdefault(group, key) == key, (n, 'group hash collision')
         assert assignments.setdefault(key, (split, group)) == (split, group), (n, 'group crossed split or changed hash')
+        hidden_starts[key].add(replay[0][1])
         surfaces[(key, tuple(payload['observations']))].add((payload['object'], tuple(payload['actions'])))
         strata[(split, kind, limit, template)].add(key)
         coverage[(split, kind, limit)].add(template)
@@ -137,6 +140,26 @@ def main(directory, repeat):
             assert found and found <= set(allowed), (split, kind, limit, found)
         else:
             assert found == set(allowed), (split, kind, limit, found)
+    for key, actual_hidden in hidden_starts.items():
+        kind, limit, actions, initial_visible = key
+        split, _ = assignments[key]
+        expected_hidden = set()
+        for hidden in KINDS[kind]['hidden']:
+            initial = (initial_visible, hidden)
+            if split != 'shifted_environment':
+                expected_hidden.add(hidden)
+                continue
+            traces = []
+            for shifted in (False, True):
+                state = initial
+                visible = [state[0]]
+                for action in actions:
+                    state = step(kind, limit, shifted, state, action)
+                    visible.append(state[0])
+                traces.append(visible)
+            if traces[0] != traces[1]:
+                expected_hidden.add(hidden)
+        assert actual_hidden == expected_hidden, (key, 'incomplete hidden starts', actual_hidden, expected_hidden)
     for (key, _observations), variants in surfaces.items():
         kind, _, actions, _ = key
         split, _ = assignments[key]
