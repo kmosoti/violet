@@ -29,6 +29,18 @@ class DerivedCases(unittest.TestCase):
         for case in public["planning"]:
             self.assertNotEqual(encoded({k: v for k, v in case.items() if k != "id"}), encoded(query))
 
+    def test_long_source_trace_retains_extra_observed_context(self):
+        standard = trace("iid", "a")
+        long = trace("long_horizon", "b")
+        long["canonical_actions"] += ["reverse"] * 6
+        long["replay"] += [[3, 1], [3, 0]] * 3
+        one_step = next(planning_cases(standard))[1]
+        extended = next(planning_cases(long))[1]
+        self.assertEqual(one_step["history"], [1, 2])
+        self.assertEqual(extended["history"], [1, 2, 3])
+        self.assertEqual(set(extended), set(one_step))
+        self.assertNotEqual(encoded(one_step), encoded(extended))
+
     def test_equal_length_edit_that_changes_fixed_token_is_invalid(self):
         config = {"schema": 1, "seed": 11, "data_sha256": "b" * 64,
                   "workload": {"study": "editing", "arm": "grammar",

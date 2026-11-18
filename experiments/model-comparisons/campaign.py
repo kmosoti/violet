@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import random
 from statistics import mean, quantiles
+from time import monotonic_ns
 
 HERE = Path(__file__).resolve().parent
 FAMILIES = HERE.parent / "X-02/families/fixtures"
@@ -100,9 +101,12 @@ def canonical_training(release):
 def planning_cases(row):
     family = row["family"]
     context = world(*family[:2])
-    actions = action_codes(family[0], row["canonical_actions"][:1])
-    history = [state[0] for state in row["replay"][:2]]
-    state = row["replay"][1]
+    # Preserve observable memory from longer source traces. Candidate programs
+    # then start at the state after that prefix and share all planning horizons.
+    prefix = min(2, len(row["canonical_actions"]) - 1)
+    actions = action_codes(family[0], row["canonical_actions"][:prefix])
+    history = [state[0] for state in row["replay"][:prefix + 1]]
+    state = row["replay"][prefix]
     for horizon in HORIZONS:
         programs = program_pool(context, history, actions, horizon)
         outcomes = [apply(family, state, p) for p in programs]
@@ -159,24 +163,28 @@ def cases(oracle_rows, partitions, excluded, pilot):
     public, truth = {s: [] for s in ARMS}, {s: [] for s in ARMS}
     for study, splits in grouped.items():
         assigned = set(excluded[study])
-        for partition in partitions:
+        # A shared signature belongs to one scored condition. Reserve sparse
+        # conditions first and claim only signatures actually published.
+        partition_order = sorted(partitions, key=lambda name: (
+            sum(len(entries) for entries in splits[name].values()), partitions.index(name)))
+        for partition in partition_order:
             buckets = splits[partition]
             for horizon, entries in sorted(buckets.items()):
                 limit = 4 if pilot else 48
-                fresh = sorted(set(entries) - assigned, key=digest)
-                for key in fresh[:limit]:
+                selected = sorted(set(entries) - assigned, key=digest)[:limit]
+                for key in selected:
                     case_id = digest(encoded([study, partition, digest(key)]))
                     public[study].append({"id": case_id, **json.loads(key)})
                     truth[study].append({"id": case_id, "partition": partition, "horizon": horizon,
                                          "outcomes": sorted(entries[key])})
-                assigned.update(fresh)
+                assigned.update(selected)
         if not public[study]:
             raise ValueError(f"no usable cases for {study}")
     return public, truth, {s: {key for buckets in grouped[s].values()
                                for entries in buckets.values() for key in entries} for s in ARMS}
 
 
-def prepare(release, output, stage, pilot, controls):
+def prepare(release, output, stage, pilot, controls, exploratory_holdout=False):
     if pilot and stage != "development":
         raise ValueError("the short pilot is limited to development")
     audit_path = release / "audit.json"
@@ -198,6 +206,7 @@ def prepare(release, output, stage, pilot, controls):
     }
     public, truth, development = cases(rows, ("validation",), excluded, pilot)
     locked = None
+    incomplete = {}
     if stage == "heldout":
         locked = json.loads(controls.read_bytes())
         if (locked["schema"] != 1 or locked["data_sha256"] != release_hash or locked["pilot"]
@@ -207,8 +216,12 @@ def prepare(release, output, stage, pilot, controls):
             raise ValueError("the development lock names an invalid control")
         ineligible = {study: excluded[study] | development[study] for study in ARMS}
         public, truth, _ = cases(rows, HOLDOUTS, ineligible, False)
-        if any({record["partition"] for record in study} != set(HOLDOUTS) for study in truth.values()):
-            raise ValueError("a held-out condition has no coverage after independent grouping")
+        for study, records in truth.items():
+            missing = sorted(set(HOLDOUTS) - {record["partition"] for record in records})
+            if missing:
+                incomplete[study] = missing
+        if incomplete and not exploratory_holdout:
+            raise ValueError(f"held-out conditions exhausted after excluding identical model inputs: {incomplete}")
     output.mkdir()
     configs = output / "configs"
     configs.mkdir()
@@ -233,10 +246,24 @@ def prepare(release, output, stage, pilot, controls):
         "data_sha256": release_hash, "configs": hashes,
         "oracle_sha256": digest((FAMILIES / "reference.py").read_bytes()),
         "sealed_sha256": digest((output / "sealed-answer-key.json").read_bytes()),
-        "controls": locked["controls"] if locked is not None else None})
+        "controls": locked["controls"] if locked is not None else None,
+        "editing_deadline_ns": locked.get("editing_deadline_ns") if locked is not None else None,
+        "exploratory_holdout": exploratory_holdout,
+        "missing_holdout_conditions": incomplete,
+        "control_score_sha256": digest(controls.read_bytes()) if controls is not None else None})
 
 
-def score_one(config, predictions, cases):
+def check_edit(query, answer, guess):
+    program = guess["program"]
+    template = query["input"]["template"]
+    valid = (isinstance(program, list) and len(program) == len(template)
+             and all(type(a) is int and 0 <= a < 3 and (b is None or a == b)
+                     for a, b in zip(program, template, strict=True)))
+    correct = mean(program in row for row in answer["outcomes"]) if valid else 0.
+    return valid, correct
+
+
+def score_one(config, predictions, cases, validation=None, deadline=None):
     workload = config["workload"]
     study = workload["study"]
     result = predictions["result"]
@@ -248,22 +275,24 @@ def score_one(config, predictions, cases):
     if [x["id"] for x in guesses] != [x["id"] for x in queries] or [x["id"] for x in cases] != [x["id"] for x in queries]:
         raise ValueError("predictions or oracle cases are incomplete, duplicated, or out of order")
     coverage, times, safety, counts = defaultdict(list), [], 0, {}
+    editing_times, budget_scores = [], defaultdict(list)
     for query, answer, guess in zip(queries, cases, guesses, strict=True):
         if study == "planning":
             choice = guess["choice"]
             valid = type(choice) is int and 0 <= choice < len(query["programs"])
             correct = mean(row[choice] for row in answer["outcomes"]) if valid else 0.
         else:
-            program = guess["program"]
-            template = query["input"]["template"]
-            valid = (isinstance(program, list) and len(program) == len(template)
-                     and all(type(a) is int and 0 <= a < 3 and (b is None or a == b)
-                             for a, b in zip(program, template, strict=True)))
-            correct = mean(program in row for row in answer["outcomes"]) if valid else 0.
+            valid, correct = check_edit(query, answer, guess)
         safety += int(not valid)
-        coverage[f"{answer['partition']}/{answer['horizon']}"].append(correct)
+        stratum = f"{answer['partition']}/{answer['horizon']}"
+        coverage[stratum].append(correct)
         counts[answer["id"]] = correct
         times.append(guess["elapsed_ns"])
+        if study == "editing" and validation is not None:
+            elapsed = guess["elapsed_ns"] + validation[query["id"]]
+            editing_times.append(elapsed)
+            if deadline is not None:
+                budget_scores[stratum].append(correct if elapsed <= deadline else 0.)
     if any(type(value) is not int or value < 0 for value in times):
         raise ValueError("invalid inference clock readback")
     breakdown = {name: {"cases": len(values), "success": mean(values)}
@@ -274,7 +303,11 @@ def score_one(config, predictions, cases):
             "p95_inference_ns": quantiles(times, n=20, method="inclusive")[-1] if len(times) > 1 else times[0],
             "training_ns": result["training_ns"], "training_updates": result["training_updates"],
             "parameter_count": result["parameter_count"], "scores": counts, "device": predictions["device"],
-            "dense_forward_macs": work}
+            "dense_forward_macs": work,
+            "p95_propose_and_validate_ns": (
+                quantiles(editing_times, n=20, method="inclusive")[-1] if len(editing_times) > 1
+                else editing_times[0] if editing_times else None),
+            "equal_deadline_success": mean(map(mean, budget_scores.values())) if budget_scores else None}
 
 
 def estimated_work(config):
@@ -301,27 +334,70 @@ def estimated_work(config):
     return {"training_forward": train_macs, "inference": inference_macs}
 
 
-def summarize(campaign, outputs):
-    manifest = json.loads((campaign / "manifest.json").read_bytes())
+def measured_inputs(campaign, outputs):
+    manifest_bytes = (campaign / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
     answers = (campaign / "sealed-answer-key.json").read_bytes()
     if digest(answers) != manifest["sealed_sha256"]:
         raise ValueError("sealed scoring key differs from frozen manifest")
     truth = json.loads(answers)
-    all_scores = defaultdict(lambda: defaultdict(dict))
+    paired = {}
     for name, expected in sorted(manifest["configs"].items()):
         config = (campaign / "configs" / name).read_bytes()
         if digest(config) != expected:
             raise ValueError(f"configuration hash mismatch for {name}")
         data = json.loads(config)
-        result = json.loads((outputs / name).read_bytes())
+        result_bytes = (outputs / name).read_bytes()
+        paired[name] = (data, json.loads(result_bytes), digest(result_bytes))
+    return manifest, truth, paired, digest(manifest_bytes)
+
+
+def validation_timing(campaign, outputs):
+    _, truth, paired, manifest_hash = measured_inputs(campaign, outputs)
+    samples = {}
+    for name, (config, result, result_hash) in paired.items():
+        if config["workload"]["study"] != "editing":
+            continue
+        score_one(config, result, truth["editing"])
+        durations = {}
+        for query, answer, guess in zip(config["workload"]["queries"], truth["editing"],
+                                         result["result"]["predictions"], strict=True):
+            start = monotonic_ns()
+            check_edit(query, answer, guess)
+            durations[query["id"]] = monotonic_ns() - start
+        samples[name] = {"prediction_sha256": result_hash, "durations_ns": durations}
+    return {"schema": 1, "manifest_sha256": manifest_hash, "samples": samples}
+
+
+def summarize(campaign, outputs, timing=None):
+    manifest, truth, paired, manifest_hash = measured_inputs(campaign, outputs)
+    if timing is not None and (timing["schema"] != 1 or timing["manifest_sha256"] != manifest_hash):
+        raise ValueError("validation telemetry belongs to another campaign")
+    all_scores = defaultdict(lambda: defaultdict(dict))
+    deadline = manifest.get("editing_deadline_ns")
+    for name, (data, result, result_hash) in paired.items():
         study, arm, seed = data["workload"]["study"], data["workload"]["arm"], data["seed"]
-        all_scores[study][arm][seed] = score_one(data, result, truth[study])
+        validation = None
+        if timing is not None and study == "editing":
+            sample = timing["samples"][name]
+            validation = sample["durations_ns"]
+            if sample["prediction_sha256"] != result_hash or any(
+                    type(duration) is not int or duration < 0 for duration in validation.values()) or set(
+                        validation) != {query["id"] for query in data["workload"]["queries"]}:
+                raise ValueError("validation telemetry is unbound or contains invalid durations")
+        all_scores[study][arm][seed] = score_one(data, result, truth[study], validation, deadline)
     controls = manifest["controls"]
     if controls is None:
         controls = {study: max(arms, key=lambda arm: (mean(value["primary"] for value in
                      all_scores[study][arm].values()), -arms.index(arm)))
                     for study, arms in CONTROL_ARMS.items()}
     summary = {}
+    if manifest["stage"] == "development" and timing is not None:
+        # Frozen one-proposal SLA. Round upward to a whole millisecond so a
+        # narrow measurement fluctuation does not become a claim of superiority.
+        observed = max(metrics["p95_propose_and_validate_ns"] for metrics in
+                       all_scores["editing"][controls["editing"]].values())
+        deadline = max(1_000_000, ((int(observed) + 999_999) // 1_000_000) * 1_000_000)
     for study, arms in ARMS.items():
         candidate = all_scores[study][arms[-1]]
         control = all_scores[study][controls[study]]
@@ -343,13 +419,30 @@ def summarize(campaign, outputs):
             rng = random.Random(89)
             replay = sorted(mean(rng.choices(pairs, k=5)) for _ in range(10_000))
             statistics["paired_95_interval"] = [replay[249], replay[9749]]
-        # Timings and parameter/update counts are descriptive until the representative
-        # GPU budget protocol is separately frozen and enforced.
-        statistics["comparison_status"] = ("development-feasibility" if manifest["stage"] == "development"
-                                           else "accuracy-only-budget-not-certified")
+        if manifest["stage"] == "heldout":
+            safe = all(candidate[s]["invalid"] <= control[s]["invalid"] for s in seeds)
+            cuda = all(result["device"] == "candle-cuda"
+                       for arm in all_scores[study].values() for result in arm.values())
+            if study == "planning":
+                threshold_met = (len(pairs) == 5 and statistics["paired_95_interval"][0] > 0
+                                 and statistics["neural_training_mac_relative_difference"] <= 0.01)
+            else:
+                threshold_met = False
+                if timing is not None and deadline is not None:
+                    differences = [candidate[s]["equal_deadline_success"] - control[s]["equal_deadline_success"] for s in seeds]
+                    statistics["equal_deadline_gain"] = mean(differences)
+                    threshold_met = all(difference > 0 for difference in differences)
+            advance = (safe and cuda and threshold_met and not manifest.get("exploratory_holdout", False))
+            statistics.update(safety_no_regression=safe, selected_device=cuda, advance=advance)
+        statistics["comparison_status"] = (
+            "development-feasibility" if manifest["stage"] == "development"
+            else "heldout-exploratory" if manifest.get("exploratory_holdout", False)
+            else "heldout-scoped-evidence")
         summary[study] = statistics
     return {"schema": 1, "stage": manifest["stage"], "pilot": manifest["pilot"],
-            "data_sha256": manifest["data_sha256"], "controls": controls, "summary": summary}
+            "data_sha256": manifest["data_sha256"], "controls": controls, "summary": summary,
+            "editing_deadline_ns": deadline,
+            "missing_holdout_conditions": manifest.get("missing_holdout_conditions", {})}
 
 
 def main():
@@ -362,17 +455,29 @@ def main():
     create.add_argument("--stage", choices=("development", "heldout"), default="development")
     create.add_argument("--pilot", action="store_true")
     create.add_argument("--controls", type=Path)
+    create.add_argument("--exploratory-holdout", action="store_true",
+                        help="freeze the remaining disjoint conditions with promotion disabled")
     score = commands.add_parser("score")
     score.add_argument("campaign", type=Path)
     score.add_argument("predictions", type=Path)
     score.add_argument("output", type=Path)
+    score.add_argument("--validation-timing", type=Path)
+    timing = commands.add_parser("time-validation")
+    timing.add_argument("campaign", type=Path)
+    timing.add_argument("predictions", type=Path)
+    timing.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
         if (args.stage == "heldout") != bool(args.controls):
             parser.error("the held-out campaign requires an existing full development score")
-        prepare(args.release, args.output, args.stage, args.pilot, args.controls)
+        if args.exploratory_holdout and args.stage != "heldout":
+            parser.error("exploration override applies only to the held-out stage")
+        prepare(args.release, args.output, args.stage, args.pilot, args.controls, args.exploratory_holdout)
+    elif args.command == "time-validation":
+        write_json(args.output, validation_timing(args.campaign, args.predictions))
     else:
-        write_json(args.output, summarize(args.campaign, args.predictions))
+        timing_data = json.loads(args.validation_timing.read_bytes()) if args.validation_timing else None
+        write_json(args.output, summarize(args.campaign, args.predictions, timing_data))
 
 
 if __name__ == "__main__":

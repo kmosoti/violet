@@ -22,7 +22,10 @@ from the project root. The Rust binary only opens its public configuration. The 
 command separately opens the evaluator data. Matching cases are grouped within partitions.
 Train and development inputs are excluded from held-out use after the model transformations.
 Object and action names are canonicalized before modeling. Novel object names exercise that
-canonicalization under the same mechanism family.
+canonicalization under the same mechanism family. Standard planning cases give one observed
+action before the goal query. Cases sourced from longer traces give two observed actions.
+This condition jointly changes the source trajectory and observed context length. Goal
+horizons of 1, 3, 5 and 10 actions are evaluated within each condition.
 
 ```sh
 study=experiments/model-comparisons
@@ -42,7 +45,12 @@ target=/data/cargo-target/violet-model-study-cpu
 
 A full development score freezes the strongest control for each study. Pass that score as
 `--controls` to another preparation with `--stage heldout`. A short `--pilot` uses one seed and
-one epoch and cannot freeze controls. For CUDA, build under the CPU worker using
+one epoch and cannot freeze controls. Capture independent behavioral validation clock samples
+using `campaign.py time-validation` with the same campaign and prediction directories. Give
+the telemetry to `campaign.py score --validation-timing FILE`. The matched-time editing test
+uses a common one-proposal deadline from the strongest control's largest development p95,
+rounded up to full milliseconds, with a 1 ms floor. Late edits count as failures. Fit time
+and estimated compute remain separate. For CUDA, build under the CPU worker using
 `build-cuda TOOLKIT_ROOT NEW_RECEIPT_DIR CARGO_TARGET_DIR`. Use a current GPU gate,
 the tracked build receipt, and the committed configurations from the matching campaign.
 Give the runner `--gpu-gate`, `--gpu-toolkit` and `--build-receipt`. Keep mutable attempts in
@@ -56,7 +64,7 @@ and evaluator identifiers. Delivery readback and failures remain beside each rec
 
 The scoring output preserves paired accuracy, safety violations, training update counts,
 parameters, arithmetic estimates and timing. GPU promotion requires the selected backend
-and comparable workstation conditions. Editing requires a frozen elapsed-time or compute
-comparison including behavioral validation and any additional attempts. The current
-accuracy scorer labels held-out results accordingly until the complete budget evidence
-can be checked. A one-seed pilot establishes execution feasibility.
+and comparable workstation conditions. The editing deadline combines the model's one
+proposal and independent behavioral validation. The held-out scorer requires a strictly
+positive deadline-success difference in every seed for an editing advance. It does not
+represent amortized training cost. A one-seed pilot establishes execution feasibility.
