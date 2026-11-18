@@ -3,14 +3,13 @@
 
 import argparse
 from hashlib import sha256
-import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
-from fixtures import assignment_ids, canonical_bytes, pool_manifest, read_rows, render, truth_table, write_json
+from wire import assignment_ids, canonical_bytes, pool_manifest, read_rows, render, write_json
 
 DEADLINE_NS = 5_000_000_000
 CHECK_LIMIT = 8
@@ -130,6 +129,8 @@ def event_stream(out, rows):
             stream.flush()
             if value.get("oracle_disagreement"):
                 raise ValueError("independent oracle and compiled checker disagree")
+            if value.get("checker_failure"):
+                raise ValueError("qualification did not complete a compiled check")
     out.chmod(0o400)
 
 
@@ -140,12 +141,11 @@ def qualify(checker, cases, oracle, out):
             case = request["case"]
             for bits in assignment_ids(len(case["choices"])):
                 result = checker.verify(case, bits, expected, monotonic_ns() + DEADLINE_NS)
-                interpreted = truth_table(case["ast"], case["choices"], bits)
-                interpreter_match = result["actual_sha256"] == sha256(expected_bytes(interpreted)).hexdigest()
                 record_parity(result, valid)
-                if not interpreter_match:
-                    result["oracle_disagreement"] = True
-                yield {"id": request["id"], "fixture_id": truth["fixture_id"], **result}
+                yield {
+                    "id": request["id"], "fixture_id": truth["fixture_id"],
+                    "checker_failure": result["status"] not in ("match", "mismatch"), **result,
+                }
     event_stream(out, rows())
 
 
@@ -179,8 +179,11 @@ def search(checker, runner, binary, model, cases, oracle, snapshot, out):
             except TimeoutError:
                 yield failure(row, "startup_timeout", monotonic_ns() - cold_start)
                 continue
-            except (BrokenPipeError, ValueError, RecursionError):
-                yield failure(row, "startup_error", monotonic_ns() - cold_start)
+            except BrokenPipeError:
+                yield failure(row, "startup_candidate_error", monotonic_ns() - cold_start)
+                continue
+            except (ValueError, RecursionError):
+                yield failure(row, "startup_invalid_output", monotonic_ns() - cold_start)
                 continue
             details = {**row, "cold_ns": cold_ns, "ranking_ns": replay.elapsed_ns, "rank_status": replay.status}
             if replay.status != ACCEPTED:
@@ -190,7 +193,7 @@ def search(checker, runner, binary, model, cases, oracle, snapshot, out):
                 yield failure(details, "freeze_" + frozen["status"], cold_ns)
                 continue
             if replay.prediction != frozen["prediction"]:
-                yield {**failure(details, "changed_frozen_rank", cold_ns), "oracle_disagreement": True}
+                yield failure(details, "changed_frozen_rank", cold_ns)
                 continue
             deadline = replay.sent_ns + DEADLINE_NS
             attempts = []
@@ -264,7 +267,7 @@ def main():
     paths = {
         "public": args.public, "pools": args.pools, "oracle": args.oracle, "harness": HARNESS,
         "checker": Path(__file__), "local_runner": Path(offline.__file__),
-        "campaign_runner": Path(runner.__file__), "fixture_code": Path(__file__).with_name("fixtures.py"),
+        "campaign_runner": Path(runner.__file__), "wire_format": Path(__file__).with_name("wire.py"),
     }
     if args.command != "qualify":
         paths["snapshot"] = args.snapshot

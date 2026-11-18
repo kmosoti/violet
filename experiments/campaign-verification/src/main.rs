@@ -82,9 +82,61 @@ fn golden(public_path: &str, oracle_path: &str, checks_path: &str) -> Result<(),
     println!("{{\"golden_cases\":{},\"golden_assignment_digests_matched\":{}}}",cases.len(),checks.len());
     Ok(())
 }
+fn behavior(oracle_path: &str, out_path: &str) -> Result<(), String> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let data=fs::read_to_string(oracle_path).map_err(|_| "read oracle")?;
+    let mut map=std::collections::BTreeMap::new();
+    for line in data.lines() {
+        let row:Value=serde_json::from_str(line).map_err(|_| "bad oracle JSONL")?;
+        let id=row.get("id").and_then(Value::as_str).ok_or("missing id")?;
+        let case=row.get("case").ok_or("missing case")?;
+        let n=case.get("choices").and_then(Value::as_array).ok_or("missing choices")?.len();
+        if !(3..=6).contains(&n) {return Err("slot count".into())}
+        let mut tables=std::collections::BTreeSet::new();
+        for i in 0..(1usize<<n) {tables.insert(domain(case,&format!("{i:0n$b}"))?);}
+        let bytes=serde_json::to_vec(&tables).map_err(|_| "serialize tables")?;
+        if map.insert(id.to_string(),format!("{:x}",Sha256::digest(bytes))).is_some(){return Err("duplicate id".into())}
+    }
+    let mut f=fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(out_path).map_err(|_|"create digest archive")?;
+    serde_json::to_writer(&mut f,&map).map_err(|_|"write digest archive")?;
+    f.write_all(b"\n").map_err(|_|"write digest archive")?;
+    println!("{{\"behavior_digests\":{}}}",map.len());
+    Ok(())
+}
+fn public_mismatches(public_path:&str, mismatch_path:&str)->Result<(),String>{
+    let read_rows=|p:&str|->Result<Vec<Value>,String>{fs::read_to_string(p).map_err(|_|"read JSONL")?.lines().map(|l|serde_json::from_str(l).map_err(|_|"invalid JSONL".to_string())).collect()};
+    let rows=read_rows(public_path)?;let expected=read_rows(mismatch_path)?;
+    if rows.len()!=expected.len(){return Err("public counts".into())}
+    let mut masks=0usize;
+    for (r,e) in rows.iter().zip(expected.iter()) {
+        if r.get("id")!=e.get("id"){return Err("public order".into())}
+        let case=r.get("case").ok_or("missing case")?;
+        let encoded=serde_json::to_vec(case).map_err(|_|"encode case")?;
+        let digest=format!("{:x}",Sha256::digest(encoded));
+        if e.get("projection_sha256").and_then(Value::as_str)!=Some(digest.as_str()){return Err("public projection hash".into())}
+        let n=case.get("choices").and_then(Value::as_array).ok_or("missing choices")?.len();
+        if !(3..=6).contains(&n){return Err("invalid choice count".into())}
+        let examples=case.get("public_examples").and_then(Value::as_array).ok_or("missing examples")?;
+        if examples.len()!=4{return Err("bad examples".into())}
+        let recorded=e.get("mismatches").and_then(Value::as_object).ok_or("missing mismatches")?;
+        if recorded.len()!=1<<n{return Err("incomplete masks".into())}
+        for i in 0..(1usize<<n){
+            let bits=format!("{i:0n$b}");let mut errors=0;
+            for x in examples {
+                let number=|k:&str|->Result<i32,String>{x.get(k).and_then(Value::as_i64).and_then(|v|i32::try_from(v).ok()).ok_or("bad example integer".into())};
+                errors+=usize::from(evaluate(case,&bits,number("x")?,number("y")?)?!=number("value")?);
+            }
+            if recorded.get(&bits).and_then(Value::as_u64)!=Some(errors as u64){return Err("public mismatch count differs".into())} masks+=1;
+        }
+    }
+    println!("{{\"public_cases\":{},\"assignment_mismatch_counts_matched\":{}}}",rows.len(),masks);Ok(())
+}
 fn main() {
     let args: Vec<String> = env::args().collect();
     let outcome = if args.len() == 3 && args[1] == "repair" { verify(&args[2]) }
+        else if args.len() == 4 && args[1] == "behavior" { behavior(&args[2],&args[3]) }
+        else if args.len() == 4 && args[1] == "public-mismatches" { public_mismatches(&args[2],&args[3]) }
         else if args.len() == 5 && args[1] == "golden" { golden(&args[2],&args[3],&args[4]) }
         else if args.len() == 6 && args[1] == "graph" { graph_check::run(&args[2],&args[3],&args[4],&args[5]) }
         else { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY | graph TRAIN_PLAN TRAIN_PUBLIC DEV_PLAN DEV_PUBLIC"); process::exit(2); };

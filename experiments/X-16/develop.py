@@ -9,8 +9,11 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
-from fixtures import digest, pool_manifest, read_rows, truth_table, write_json, write_rows
-from replay import ACCEPTED, Checker, SCORER_DIR, data_hash, load_boundary, manifest, search, top_one
+from replay import (
+    ACCEPTED, DEADLINE_NS, Checker, SCORER_DIR, data_hash, expected_bytes, failure,
+    load_boundary, manifest, search, top_one,
+)
+from wire import digest, pool_manifest, read_rows, write_json, write_rows
 
 ARMS = ("fixed", "examples", "frequency", "lookup", "unary", "pairwise", "nonlinear")
 ENERGIES = frozenset(ARMS[4:])
@@ -29,9 +32,22 @@ def configs():
     return [(arm, ridge) for arm in ARMS for ridge in GRID[arm]]
 
 
-def rank_parity(cases, pools, predictions, arm):
-    for row, frozen, ranked in zip(read_rows(cases), read_rows(pools), read_rows(predictions), strict=True):
-        if row["id"] != frozen["id"] or row["id"] != ranked["id"] or pool_manifest(row) != frozen:
+def public_checks(cases, pools, inspected):
+    checks = read_rows(inspected)
+    for row, frozen, checked in zip(read_rows(cases), read_rows(pools), checks, strict=True):
+        if (row["id"] != frozen["id"] or row["id"] != checked["id"] or pool_manifest(row) != frozen
+                or checked["projection_sha256"] != frozen["projection_sha256"]):
+            raise ValueError("Rust inspection and public proposal manifest disagree")
+        failures = checked["mismatches"]
+        if set(failures) != set(frozen["pool"]) or any(type(count) is not int or not 0 <= count <= 4
+                                                     for count in failures.values()):
+            raise ValueError("Rust inspection must cover all assignments and four public examples")
+    return checks
+
+
+def rank_parity(pools, checks, predictions, arm):
+    for frozen, checked, ranked in zip(pools, checks, read_rows(predictions), strict=True):
+        if frozen["id"] != ranked["id"]:
             raise ValueError("ranking and public proposal manifest disagree")
         if ranked["status"] != ACCEPTED:
             continue
@@ -42,13 +58,7 @@ def rank_parity(cases, pools, predictions, arm):
             if order != frozen["tie_order"]:
                 raise ValueError("fixed arm differs from frozen digest order")
             continue
-        case = row["case"]
-        indices = [(example["x"] + 4) * 9 + example["y"] + 4 for example in case["public_examples"]]
-        expected = [example["value"] for example in case["public_examples"]]
-        errors = []
-        for bits in order:
-            output = truth_table(case["ast"], case["choices"], bits)
-            errors.append(sum(output[index] != value for index, value in zip(indices, expected, strict=True)))
+        errors = [checked["mismatches"][bits] for bits in order]
         if errors != sorted(errors):
             raise ValueError(f"{arm} violated the first key of public-example mismatch count")
         if arm == "examples":
@@ -57,14 +67,28 @@ def rank_parity(cases, pools, predictions, arm):
                 raise ValueError("example arm differs from the common digest tie-break")
 
 
-def fit_rank(boundary, runner, data, binary, output):
+def fit_rank(boundary, runner, data, binary, inspected, output):
     import candidate_build
 
-    assert Path(candidate_build.__file__).parent == boundary.resolve()
+    if Path(candidate_build.__file__).parent != boundary.resolve():
+        raise ValueError("isolated builder differs from the approved boundary")
     output.mkdir(mode=0o700)
     cases = data / "dev-public.jsonl"
     pools = data / "dev-pools.jsonl"
+    release = json.loads((data / "release.json").read_bytes())
+    required = ("dev-public.jsonl", "dev-pools.jsonl", "empty-train.jsonl", "train-labels.jsonl", "train-fit-order.json")
+    if any(data_hash(data / file) != release["artifact_sha256"][file] for file in required):
+        raise ValueError("fitting or ranking input differs from the frozen release")
     manifest(cases, pools)
+    checks = public_checks(cases, pools, inspected)
+    frozen_checks = output / "public-checks.jsonl"
+    write_rows(frozen_checks, checks)
+    write_json(output / "inputs.json", {
+        "public_sha256": data_hash(cases), "pools_sha256": data_hash(pools),
+        "public_checks_sha256": data_hash(frozen_checks), "release_sha256": data_hash(data / "release.json"),
+        "binary_sha256": data_hash(binary),
+    })
+    pool_rows = read_rows(pools)
     order = json.loads((data / "train-fit-order.json").read_bytes())
     if digest(order["orders"]) != order["orders_sha256"]:
         raise ValueError("training order matrix digest differs")
@@ -93,7 +117,7 @@ def fit_rank(boundary, runner, data, binary, output):
         rank_start = monotonic_ns()
         runner.evaluate("repair", binary, model_path, cases, project / "rank")
         rank_elapsed = monotonic_ns() - rank_start
-        rank_parity(cases, pools, project / "rank/predictions.jsonl", arm)
+        rank_parity(pool_rows, checks, project / "rank/predictions.jsonl", arm)
         fit = json.loads((project / "fit/identity.json").read_bytes())
         write_json(project / "config.json", {
             "arm": arm, "ridge": ridge, "fit_ns": fit["elapsed_ns"], "rank_ns": rank_elapsed,
@@ -140,17 +164,34 @@ def grade(mode, checker, runner, data, ranks, binary, output, partition, grid):
     oracle = data / "dev-oracle.jsonl"
     public = data / "dev-public.jsonl"
     pools = data / "dev-pools.jsonl"
+    pinned_paths = {"public": public, "oracle": oracle, "pool": pools, "binary": binary}
+    before = {label: data_hash(path) for label, path in pinned_paths.items()}
+    release = json.loads((data / "release.json").read_bytes())
+    if any(before[label] != release["artifact_sha256"][path.name]
+           for label, path in pinned_paths.items() if label != "binary"):
+        raise ValueError("grading inputs differ from the frozen release")
     manifest(public, pools)
     selected = set(part(read_rows(oracle), partition))
+    warm = read_rows(data / "golden-oracle.jsonl")[0]
+    warm_expected = expected_bytes(warm["expected"])
     receipts = {}
     for arm, ridge in grid:
         name = config_name(arm, ridge)
         project = ranks / name
         output_path = output / f"{name}.jsonl"
         prediction = project / "rank/predictions.jsonl"
+        model = project / "fit/model.json"
         config = json.loads((project / "config.json").read_bytes())
         if config["rank_sha256"] != data_hash(prediction):
             raise ValueError("frozen candidate prediction digest changed before grading")
+        warmed = checker.verify(warm["case"], warm["original_bits"], warm_expected, monotonic_ns() + DEADLINE_NS)
+        if warmed["status"] != "match":
+            raise ValueError("common toolchain warmup failed")
+        trained_model_sha256 = None
+        if "fit_failure" not in config:
+            trained_model_sha256 = json.loads((project / "fit/identity.json").read_bytes())["model_sha256"]
+            if trained_model_sha256 != data_hash(model):
+                raise ValueError("trained model identity changed before replay")
         started = monotonic_ns()
         with TemporaryDirectory(dir=output) as raw:
             scratch = Path(raw)
@@ -160,27 +201,37 @@ def grade(mode, checker, runner, data, ranks, binary, output, partition, grid):
             if mode == "top":
                 top_one(checker, part_cases, part_oracle, part_pred, output_path)
             elif "fit_failure" not in config:
-                search(checker, runner, binary, project / "fit/model.json", part_cases, part_oracle, part_pred, output_path)
+                search(checker, runner, binary, model, part_cases, part_oracle, part_pred, output_path)
             else:
-                from replay import failure
                 write_rows(output_path, (failure({"id": row["id"], "stratum": row["stratum"]},
                                                  config["fit_failure"], None)
                                          for row in read_rows(part_oracle)))
         if config["rank_sha256"] != data_hash(prediction):
             raise ValueError("frozen candidate prediction digest changed during grading")
+        if trained_model_sha256 is not None and trained_model_sha256 != data_hash(model):
+            raise ValueError("trained model identity changed during grading")
         receipts[name] = {
             "elapsed_ns": monotonic_ns() - started, "output_sha256": data_hash(output_path),
-            "rank_sha256": config["rank_sha256"], "roots": len(selected),
+            "rank_sha256": config["rank_sha256"], "roots": len(selected), "warmup_ns": warmed["elapsed_ns"],
+            "model_sha256": trained_model_sha256,
         }
         write_json(output / f"{name}.receipt.json", receipts[name])
+    if before != {label: data_hash(path) for label, path in pinned_paths.items()}:
+        raise ValueError("grading input identity changed during scoring")
     write_json(output / "identity.json", {
         "mode": mode, "part": partition, "rustc": checker.version, "receipts": receipts,
-        "public_sha256": data_hash(public), "oracle_sha256": data_hash(oracle), "pool_sha256": data_hash(pools),
+        "artifact_sha256": before,
     })
 
 
 def pooled(path_prefix, path_rest, name):
-    rows = read_rows(path_prefix / f"{name}.jsonl") + read_rows(path_rest / f"{name}.jsonl")
+    rows = []
+    for directory in (path_prefix, path_rest):
+        path = directory / f"{name}.jsonl"
+        receipt = json.loads((directory / f"{name}.receipt.json").read_bytes())
+        if receipt["output_sha256"] != data_hash(path):
+            raise ValueError("real-checker results differ from frozen receipt")
+        rows.extend(read_rows(path))
     if len(rows) != 128 or len({row["id"] for row in rows}) != 128:
         raise ValueError("scoring partitions are incomplete or overlap")
     if any(sum(row["stratum"] == stratum for row in rows) != 64 for stratum in STRATA):
@@ -259,11 +310,55 @@ def choose(metrics):
     return "none", None, contrasts
 
 
-def selection(ranks, top_dirs, search_dirs):
+def diagnostics(top, ranked, truth, verified_public):
+    public_consistent, hidden_failures = 0, 0
+    valid_counts, best_valid_ranks = [], []
+    outcomes = {row["id"]: row["check"] for row in top}
+    for row in ranked:
+        oracle = truth[row["id"]]
+        valid = set(oracle["valid_bits"])
+        valid_counts.append(len(valid))
+        if row["status"] != ACCEPTED:
+            continue
+        ordered = row["prediction"]
+        best_valid_ranks.append(next(rank for rank, bits in enumerate(ordered, 1) if bits in valid))
+        consistent = verified_public[row["id"]][ordered[0]] == 0
+        if consistent:
+            public_consistent += 1
+            hidden_failures += outcomes[row["id"]]["status"] == "mismatch"
+    return {
+        "top_one_public_consistent": public_consistent,
+        "top_one_public_consistent_hidden_mismatch": hidden_failures,
+        "valid_alternatives_mean": sum(valid_counts) / len(valid_counts),
+        "best_valid_rank_mean": sum(best_valid_ranks) / len(best_valid_ranks) if best_valid_ranks else None,
+        "best_valid_rank_denominator": len(best_valid_ranks),
+    }
+
+
+def selection(data, ranks, top_dirs, search_dirs):
     ridge = ridge_selection(*top_dirs)
+    oracle = data / "dev-oracle.jsonl"
+    release = json.loads((data / "release.json").read_bytes())
+    if release["artifact_sha256"][oracle.name] != data_hash(oracle):
+        raise ValueError("diagnostic oracle differs from the frozen release")
+    truth = {row["id"]: row for row in read_rows(oracle)}
+    checked = ranks / "public-checks.jsonl"
+    fit_inputs = json.loads((ranks / "inputs.json").read_bytes())
+    if fit_inputs["public_checks_sha256"] != data_hash(checked):
+        raise ValueError("public inspection changed after ranking")
+    verified_public = {row["id"]: row["mismatches"] for row in public_checks(
+        data / "dev-public.jsonl", data / "dev-pools.jsonl", checked,
+    )}
+    all_rank_failures = {
+        config_name(arm, value): sum(row["status"] == "invalid_output" for row in read_rows(
+            ranks / config_name(arm, value) / "rank/predictions.jsonl"
+        ))
+        for arm, value in configs()
+    }
     arms = {}
     contrasts_data = {}
     invalid = 0
+    replay_changes = 0
     for arm in ARMS:
         name = config_name(arm, ridge[arm])
         top = pooled(*top_dirs, name)
@@ -275,19 +370,23 @@ def selection(ranks, top_dirs, search_dirs):
         contrasts_data[arm] = metrics
         rank_rows = read_rows(ranks / name / "rank/predictions.jsonl")
         arm_invalid = sum(row["status"] == "invalid_output" for row in rank_rows) + sum(
-            row.get("rank_status") == "invalid_output" or row["reason"] == "startup_error" for row in checked
+            row.get("rank_status") == "invalid_output" or row["reason"] == "startup_invalid_output" for row in checked
         )
         invalid += arm_invalid
+        arm_replay_changes = sum(row["reason"] == "changed_frozen_rank" for row in checked)
+        replay_changes += arm_replay_changes
         timings = ranks / name / "rank/timing.jsonl"
         latencies = sorted([row["elapsed_ns"] for row in read_rows(timings)]) if timings.is_file() else []
         arms[arm] = {
             **{key: float(value) for key, value in metrics.items()}, "ridge": ridge[arm],
             "fit": json.loads((ranks / name / "config.json").read_bytes()),
             "invalid_outputs": arm_invalid, "rank_timeouts": sum(row["status"] == "timeout" for row in rank_rows),
+            "changed_frozen_ranks": arm_replay_changes,
             "search_timeouts": sum(row["reason"] in ("deadline", "timeout", "startup_timeout") for row in checked),
             "rank_p50_ns": latencies[(len(latencies) - 1) // 2] if latencies else None,
             "rank_p95_ns": latencies[(len(latencies) * 95 + 99) // 100 - 1] if latencies else None,
             "standalone_compile_successes": sum(row["check"] is not None and row["check"]["compiled"] for row in top),
+            "diagnostics": diagnostics(top, rank_rows, truth, verified_public),
             "strata": {stratum: {
                 "roots": sum(row["stratum"] == stratum for row in top),
                 "pass_at_1": sum(row["pass_at_1"] for row in top if row["stratum"] == stratum) / 64,
@@ -295,11 +394,13 @@ def selection(ranks, top_dirs, search_dirs):
             } for stratum in STRATA},
         }
     endpoint, winner, contrasts = choose(contrasts_data)
+    blocked = invalid or replay_changes or any(all_rank_failures.values())
     return {
-        "decision": "pending_independent_and_resource_gates" if winner and not invalid else "stop_before_confirmation",
-        "endpoint": endpoint if not invalid else "none", "arms": arms, "contrasts": contrasts,
+        "decision": "pending_independent_and_resource_gates" if winner and not blocked else "stop_before_confirmation",
+        "endpoint": endpoint if not blocked else "none", "arms": arms, "contrasts": contrasts,
+        "grid_malformed_outputs": all_rank_failures,
         "nomination": {"arm": winner[0], "controls": winner[1], "minimum_gain": float(winner[2])}
-        if winner and not invalid else None,
+        if winner and not blocked else None,
     }
 
 
@@ -310,6 +411,7 @@ def main():
     fit = commands.add_parser("fit-rank")
     for key in ("data", "binary", "output"):
         fit.add_argument(key, type=Path)
+    fit.add_argument("--public-checks", required=True, type=Path)
     for mode in ("top", "search"):
         stage = commands.add_parser(mode)
         for key in ("data", "ranks", "binary", "output"):
@@ -318,17 +420,18 @@ def main():
         if mode == "search":
             stage.add_argument("top", type=Path, nargs=2)
     select = commands.add_parser("select")
+    select.add_argument("data", type=Path)
     select.add_argument("ranks", type=Path)
     select.add_argument("output", type=Path)
     select.add_argument("--top", type=Path, nargs=2, required=True)
     select.add_argument("--search", type=Path, nargs=2, required=True)
     args = parser.parse_args()
     if args.mode == "select":
-        write_json(args.output, selection(args.ranks, args.top, args.search))
+        write_json(args.output, selection(args.data, args.ranks, args.top, args.search))
         return
     runner, offline = load_boundary(args.boundary)
     if args.mode == "fit-rank":
-        fit_rank(args.boundary, runner, args.data, args.binary, args.output)
+        fit_rank(args.boundary, runner, args.data, args.binary, args.public_checks, args.output)
         return
     if args.mode == "top":
         grid = configs()
