@@ -2,10 +2,14 @@
 use serde_json::Value;
 use std::{env, fs, process};
 use violet_campaign_verification::{domain, evaluate};
+mod graph_check;
 
 fn verify(path: &str) -> Result<(), String> {
     let data = fs::read_to_string(path).map_err(|_| "cannot read input")?;
-    let rows: Vec<Value> = serde_json::from_str(&data).map_err(|_| "invalid JSON array")?;
+    let rows: Vec<Value> = match serde_json::from_str::<Vec<Value>>(&data) {
+        Ok(rows) => rows,
+        Err(_) => data.lines().map(|line| serde_json::from_str(line).map_err(|_| "invalid JSONL".to_string())).collect::<Result<_,_>>()?,
+    };
     let mut bad = 0usize;
     let mut ambiguous = 0usize;
     let mut assignments = 0usize;
@@ -47,6 +51,8 @@ fn check_row(row: &Value) -> Result<(bool, usize), String> {
 }
 fn main() {
     let args: Vec<String> = env::args().collect();
-    if args.len() != 3 || args[1] != "repair" { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY"); process::exit(2); }
-    if let Err(e) = verify(&args[2]) { eprintln!("{e}"); process::exit(1); }
+    let outcome = if args.len() == 3 && args[1] == "repair" { verify(&args[2]) }
+        else if args.len() == 6 && args[1] == "graph" { graph_check::run(&args[2],&args[3],&args[4],&args[5]) }
+        else { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY | graph TRAIN_PLAN TRAIN_PUBLIC DEV_PLAN DEV_PUBLIC"); process::exit(2); };
+    if let Err(e) = outcome { eprintln!("{e}"); process::exit(1); }
 }
