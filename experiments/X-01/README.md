@@ -60,20 +60,6 @@ Both builds used the same CUDA 13.5 toolkit with device visibility empty and zer
 
 Both CUDA 13.5 backends passed the v2 comparison on 18 November 2026. The maximum absolute difference from the CPU reference was zero across forward values, loss, gradients and SGD weights in one cold and ten warmed steps per backend on this fixture. [Live comparison and worker receipts](runs/fedora-r620-cu135-20261118-v1/comparison.json)
 
-## Backend selection for development
-
-The backend selection workload fits a one-layer transition predictor to the same frozen 32-example minibatch of reversible bounded motion. Both backends use FP32, the same initial weights and 16 SGD updates per trial. A separate scalar CPU implementation checks the final loss and every weight in each run. Timed intervals include forward, backward, update and synchronization. Input upload and outcome readback sit outside them. Each worker reports a cold trial, performs three warmups, and records ten warmed trials.
-
-Compile each arm with `VIOLET_X01_BUILD_PROFILE=backend-selection` in the worker, using the usual locked build and identical SDK. The optional `VIOLET_X01_BUILD_CACHE` may point to the corresponding parity arm's existing target directory. The build copies that cache into the fresh output to preserve the earlier artifacts. Commit the two arms' `binary.sha256` and `toolkit-components.sha256` files under `runs/cuda-13.5-build-selection-v1` before requesting GPU admission.
-
-```bash
-./experiments/X-01/run-backend-selection <new-run-id> \
-    --build experiments/X-01/runs/cuda-13.5-build-selection-v1 \
-    --binaries "$out" --gate "$gate" --toolkit "$toolkit"
-```
-
-The runner reverses arm order in the second block. It reports per-arm cold and warmed timing, end-to-end worker duration, peak host RAM and kernel device-memory peak. It selects a backend when its warmed median is lower in both blocks and all four runs meet parity and resource gates. This workload supports a choice for development with small transition batches. Later model comparisons measure their own full training and search workloads.
-
 The verified v2 binaries for this workstation are also staged under each backend's local `target/debug` directory. `workflow/qualify-gpu` checks their SHA-256 and CUDA library identities against the committed v2 build records before either candidate starts. A fresh checkout can use the matching binaries from the build directory through `--binary-root`.
 
 Only the GPU worker qualified by [X-00](../X-00/README.md) can run the candidates. The worker must expose a single GPU and set `VIOLET_GPU_UUID` equal to `CUDA_VISIBLE_DEVICES`, `VIOLET_X01_TOOLKIT` to the built label, and `CUDARC_CUDA_VERSION=13040`. Set `CUDA_HOME` to the verified toolkit root and `LD_LIBRARY_PATH` to only its `lib64` directory. Verify the [build record](runs/cuda-13.5-build-v2) component hashes relative to this root and exclude CUDA stubs. The binaries check nvcc and CUDA component versions before initialization. An identical verified toolkit can be installed at a different path from the build. Build scripts do not launch candidate binaries. From inside the qualified workers, run the corresponding `$out/<arm>/target/debug/violet-x01-<arm>` binaries separately and capture stdout to `burn.json` and `candle.json`. Use runtime libraries from the selected toolkit and the actual host driver library. Then run the CPU comparer through the CPU worker.
@@ -85,3 +71,21 @@ Only the GPU worker qualified by [X-00](../X-00/README.md) can run the candidate
 ```
 
 The shared v2 protocol reports one cold step, runs three unreported warm-up steps and then reports ten warmed steps. Every step creates fresh device inputs, the initial weights and a fresh autodiff graph. Timings start after upload and synchronization, and end after the forward, backward and SGD work synchronizes. Host readback is outside the interval. Candidate receipts keep the cold timing and output separate from all warmed samples. The comparer requires parity in both phases, and reports them separately. The cold step can pay JIT and autotuning costs. Compare warmed timings after numerical parity and cap compliance are established.
+
+## Backend selection for development
+
+The backend selection workload fits a one-layer transition predictor to the same frozen 32-example minibatch of reversible bounded motion. Both backends use FP32, the same initial weights and 16 SGD updates per trial. A separate scalar CPU implementation checks the final loss and every weight in each run. Timed intervals include forward, backward, update and synchronization. Input upload and outcome readback sit outside them. Each worker reports a cold trial, performs three warmups, and records ten warmed trials.
+
+Compile each arm with `VIOLET_X01_BUILD_PROFILE=backend-selection` in the worker, using the usual locked build and identical SDK. The optional `VIOLET_X01_BUILD_CACHE` may point to the corresponding parity arm's existing target directory. The build copies that cache into the fresh output to preserve the earlier artifacts. Commit the two arms' `binary.sha256` and `toolkit-components.sha256` files under `runs/cuda-13.5-build-selection-v2` before requesting GPU admission.
+
+```bash
+./experiments/X-01/run-backend-selection <new-run-id> \
+    --build experiments/X-01/runs/cuda-13.5-build-selection-v2 \
+    --binaries "$out" --gate "$gate" --toolkit "$toolkit"
+```
+
+The runner reverses arm order in the second block. It reports per-arm cold and warmed timing, end-to-end worker duration, peak host RAM and kernel device-memory peak. It selects a backend when its warmed median is lower in both blocks and all four runs meet parity and resource gates. This workload supports a choice for development with small transition batches. Later model comparisons measure their own full training and search workloads.
+
+All four runs passed the independent CPU check. Candle’s warmed medians were 6.03 and 5.72 ms per 16-update trial, versus 30.17 and 29.67 ms for Burn. Candle used up to 311.2 MB of host RAM and 159.4 MB of device memory. Burn used up to 68.6 MB and 121.6 MB respectively. End-to-end worker duration was 2.80–2.85 s for Candle and 2.43–2.64 s for Burn. The selection uses warmed training throughput, so Candle is the development backend for this workload. [Paired GPU comparison and worker receipts](runs/fedora-r620-backend-selection-v2/comparison.json)
+
+The first Burn trial exposed an autodiff lineage failure when marking a weight update trainable for the next step. The rerun detaches the updated weights after each SGD step, then creates a new graph for the next step on the GPU. [First attempt](runs/fedora-r620-backend-selection-v1/block-1/burn/worker.json) · [Frozen rerun build manifests](runs/cuda-13.5-build-selection-v2)
