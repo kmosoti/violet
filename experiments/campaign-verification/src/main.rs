@@ -50,12 +50,17 @@ fn check_row(row: &Value) -> Result<(bool, usize), String> {
     }
     Ok((computed.len() > 1, 1usize << n))
 }
-fn golden(public_path: &str, checks_path: &str) -> Result<(), String> {
+fn golden(public_path: &str, oracle_path: &str, checks_path: &str) -> Result<(), String> {
     let parse = |p: &str| -> Result<Vec<Value>,String> {
         fs::read_to_string(p).map_err(|_| "cannot read golden")?.lines()
             .map(|l|serde_json::from_str(l).map_err(|_| "bad golden JSONL".to_string())).collect()
     };
-    let public=parse(public_path)?; let checks=parse(checks_path)?;
+    let public=parse(public_path)?; let oracle=parse(oracle_path)?; let checks=parse(checks_path)?;
+    let valid: std::collections::HashMap<String,Vec<String>> = oracle.iter().map(|r| {
+        let id=r.get("id").and_then(Value::as_str).ok_or("missing golden oracle id")?.to_string();
+        let bits=r.get("valid_bits").and_then(Value::as_array).ok_or("missing golden oracle masks")?.iter().map(|v|v.as_str().map(str::to_string).ok_or("invalid golden mask".to_string())).collect::<Result<Vec<_>,_>>()?;
+        Ok((id,bits))
+    }).collect::<Result<_,String>>()?;
     let mut cases=std::collections::HashMap::new();
     for row in public { let id=row.get("id").and_then(Value::as_str).ok_or("missing golden id")?.to_string();
         if cases.insert(id,row.get("case").ok_or("missing golden case")?.clone()).is_some(){return Err("duplicate golden id".into())} }
@@ -70,6 +75,8 @@ fn golden(public_path: &str, checks_path: &str) -> Result<(), String> {
         for v in values {hash.update(format!("{v}\n").as_bytes());}
         let actual=format!("{:x}",hash.finalize());
         if row.get("actual_sha256").and_then(Value::as_str)!=Some(actual.as_str()){return Err("golden compiler digest mismatch".into())}
+        let expected_status=if valid.get(id).ok_or("missing golden oracle")?.iter().any(|b|b==bits){"match"}else{"mismatch"};
+        if row.get("status").and_then(Value::as_str)!=Some(expected_status){return Err("golden status mismatch".into())}
     }
     if cases.len()!=3 || checks.len()!=24 || cases.values().any(|c|c.get("choices").and_then(Value::as_array).is_none_or(|v|v.len()!=3)) {return Err("incomplete golden checks".into())}
     println!("{{\"golden_cases\":{},\"golden_assignment_digests_matched\":{}}}",cases.len(),checks.len());
@@ -78,7 +85,7 @@ fn golden(public_path: &str, checks_path: &str) -> Result<(), String> {
 fn main() {
     let args: Vec<String> = env::args().collect();
     let outcome = if args.len() == 3 && args[1] == "repair" { verify(&args[2]) }
-        else if args.len() == 4 && args[1] == "golden" { golden(&args[2],&args[3]) }
+        else if args.len() == 5 && args[1] == "golden" { golden(&args[2],&args[3],&args[4]) }
         else if args.len() == 6 && args[1] == "graph" { graph_check::run(&args[2],&args[3],&args[4],&args[5]) }
         else { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY | graph TRAIN_PLAN TRAIN_PUBLIC DEV_PLAN DEV_PUBLIC"); process::exit(2); };
     if let Err(e) = outcome { eprintln!("{e}"); process::exit(1); }
