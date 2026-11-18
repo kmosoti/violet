@@ -26,4 +26,4 @@ This is adapter conformance on four tasks and four outcomes. Compile deadlines, 
 
 Violet execution revision `3d634f75a2ba6a2bfa2411621fd2c0fa212e408b`. Grader inputs, assembled programs, and logs remain under `/data/violet/x22-multi.Fr7hUTWz`.
 
-The local reporting ID is `0a6fd58c-db0f-5a5a-99b1-844b2822cbc4`.
+FabricO11y confirmed local custody and query visibility for run `0a6fd58c-db0f-5a5a-99b1-844b2822cbc4`. Terra independently reconstructed and replayed all 16 controls. [Independent verification](x22-multipl-e-v1-independent.md)
