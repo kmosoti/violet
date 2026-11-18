@@ -134,4 +134,3 @@ def validate_tokens(node, choices):
                 validate_tokens(expression, choices)
         case _:
             raise ValueError("unknown expression node")
-
