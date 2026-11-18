@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 import fcntl
 from hashlib import file_digest
 import json
+import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 
@@ -53,10 +55,11 @@ def existing_block(marker_path, identity, archive):
     return True
 
 
-def report(args, receipt, attempt, campaign, item, name):
+def report(args, receipt, attempt, campaign, item, name, *, retry=False):
     data = item["workload"]
     run_id = f"{args.label}.{attempt.name}.{receipt.stem}"
-    with (attempt / f"{name}.fabric.json").open("xb") as output:
+    suffix = "fabric-retry.json" if retry else "fabric.json"
+    with (attempt / f"{name}.{suffix}").open("xb") as output:
         call = subprocess.run([
             WORKFLOW / "report-run", receipt, "--study", STUDY_TITLES[data["study"]],
             "--run-id", run_id, "--arm", data["arm"], "--seed", str(item["seed"]),
@@ -66,9 +69,22 @@ def report(args, receipt, attempt, campaign, item, name):
     if call.returncode:
         print(f"FabricO11y result for {run_id} needs reconciliation (exit {call.returncode}).",
               file=sys.stderr)
+    return call.returncode
 
 
-def run_block(args, study, seed, manifest, identity):
+def run_worker(args, command, config, output):
+    with output.open("xb") as stream:
+        child = subprocess.Popen([*command, "--", args.binary, config], cwd=ROOT, stdout=stream)
+        try:
+            return child.wait()
+        except KeyboardInterrupt:
+            # The launcher retains ownership of cleanup and writes the terminal receipt.
+            child.send_signal(signal.SIGINT)
+            child.wait()
+            return 130
+
+
+def run_block(args, study, seed, manifest, identity, pending):
     archive = args.archive
     block_name = f"{study}-{seed}"
     marker = archive / "blocks" / f"{block_name}.json"
@@ -90,12 +106,12 @@ def run_block(args, study, seed, manifest, identity):
         if args.gpu_gate:
             command = [WORKFLOW / "run-gpu", "--receipt", receipt, "--gate", args.gpu_gate,
                        "--build-receipt", args.build_receipt, "--toolkit", args.gpu_toolkit]
-        with (attempt / name).open("xb") as output:
-            result = subprocess.run([*command, "--", args.binary, config], cwd=ROOT,
-                                    stdout=output, check=False)
+        result = run_worker(args, command, config, attempt / name)
         if receipt.is_file() and args.report:
-            report(args, receipt, attempt, manifest, item, name)
-        if result.returncode:
+            replay = (args, receipt, attempt, manifest, item, name)
+            if report(*replay):
+                pending.append(replay)
+        if result:
             raise SystemExit(f"{block_name} interrupted or failed. Whole paired block will rerun; evidence in {attempt}.")
         prediction = json.loads((attempt / name).read_bytes())
         expected = item["workload"]
@@ -115,10 +131,13 @@ def run_block(args, study, seed, manifest, identity):
         files[str(final.relative_to(archive))] = fingerprint(final)
         receipt = attempt / f"{Path(name).stem}.worker.json"
         files[str(receipt.relative_to(archive))] = fingerprint(receipt)
-    write_json(marker, {"identity": identity, "files": files, "attempt": attempt.name})
+    complete = attempt / "block.json"
+    write_json(complete, {"identity": identity, "files": files, "attempt": attempt.name})
+    complete.replace(marker)
 
 
 def main():
+    os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path, help="generated frozen configuration directory")
     parser.add_argument("archive", type=Path, help="separate path for attempts and resumable paired results")
@@ -156,8 +175,13 @@ def main():
         for name in ("attempts", "blocks", "predictions"):
             (args.archive / name).mkdir(exist_ok=True)
         identity = sha_identity(args, digest(raw))
-        for study, seed in blocks:
-            run_block(args, study, seed, manifest, identity)
+        pending = []
+        try:
+            for study, seed in blocks:
+                run_block(args, study, seed, manifest, identity, pending)
+        finally:
+            for replay in pending:
+                report(*replay, retry=True)
 
 
 if __name__ == "__main__":

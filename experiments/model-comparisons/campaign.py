@@ -6,6 +6,7 @@ from hashlib import sha256
 import importlib.util
 from itertools import product
 import json
+import os
 from pathlib import Path
 import random
 from statistics import mean, quantiles
@@ -23,6 +24,11 @@ ARMS = {"planning": ("tabular", "recurrent", "latent"),
         "editing": ("grammar", "autoregressive", "masked")}
 HOLDOUTS = ("iid", "compositional", "novel_object", "long_horizon", "shifted_environment")
 CONTROL_ARMS = {study: arms[:2] for study, arms in ARMS.items()}
+# Input -> output dimensions of the frozen dense layers. Counts are model
+# arithmetic and exclude activations, host orchestration and memory/launch overhead.
+PLANNER_ENCODE = 12 * 16
+PLANNER_TRANSITION = (16 + 15) * (32 + 16) + 16 * 8
+EDITOR_DENSE = 110 * 24 + 24 * 3
 
 
 def encoded(obj):
@@ -135,9 +141,16 @@ def editing_case(row):
 
 def cases(oracle_rows, partitions, excluded, pilot):
     grouped = {name: defaultdict(lambda: defaultdict(lambda: defaultdict(set))) for name in ARMS}
+    replayed = set()
     for row in oracle_rows:
         if row["split"] not in partitions:
             continue
+        # Object and action spelling variants of the same semantic replay must
+        # not multiply their statistical weight or repeat reference simulation.
+        replay = (row["split"], row["group"], tuple(row["canonical_actions"]), tuple(map(tuple, row["replay"])))
+        if replay in replayed:
+            continue
+        replayed.add(replay)
         for study, build in (("planning", planning_cases), ("editing", editing_case)):
             for horizon, query, expected in build(row):
                 key = encoded(query)
@@ -145,14 +158,18 @@ def cases(oracle_rows, partitions, excluded, pilot):
                     grouped[study][row["split"]][horizon][key].add(expected)
     public, truth = {s: [] for s in ARMS}, {s: [] for s in ARMS}
     for study, splits in grouped.items():
-        for partition, buckets in sorted(splits.items()):
+        assigned = set(excluded[study])
+        for partition in partitions:
+            buckets = splits[partition]
             for horizon, entries in sorted(buckets.items()):
                 limit = 4 if pilot else 48
-                for key in sorted(entries, key=digest)[:limit]:
+                fresh = sorted(set(entries) - assigned, key=digest)
+                for key in fresh[:limit]:
                     case_id = digest(encoded([study, partition, digest(key)]))
                     public[study].append({"id": case_id, **json.loads(key)})
                     truth[study].append({"id": case_id, "partition": partition, "horizon": horizon,
                                          "outcomes": sorted(entries[key])})
+                assigned.update(fresh)
         if not public[study]:
             raise ValueError(f"no usable cases for {study}")
     return public, truth, {s: {key for buckets in grouped[s].values()
@@ -174,16 +191,22 @@ def prepare(release, output, stage, pilot, controls):
     release_hash = digest(audit_path.read_bytes())
     rows = load_rows(release / "evaluator.jsonl")
     training = canonical_training(release)
-    excluded = {s: set() for s in ARMS}
+    excluded = {
+        "planning": {encoded(query) for row in rows if row["split"] == "train"
+                     for _, query, _ in planning_cases(row)},
+        "editing": {encoded({"input": example["input"]}) for example in training["editing"]},
+    }
     public, truth, development = cases(rows, ("validation",), excluded, pilot)
     locked = None
     if stage == "heldout":
         locked = json.loads(controls.read_bytes())
-        if locked["schema"] != 1 or locked["data_sha256"] != release_hash or locked["pilot"]:
+        if (locked["schema"] != 1 or locked["data_sha256"] != release_hash or locked["pilot"]
+                or locked["stage"] != "development"):
             raise ValueError("the held-out stage requires the matching full development lock")
         if any(locked["controls"].get(study) not in CONTROL_ARMS[study] for study in ARMS):
             raise ValueError("the development lock names an invalid control")
-        public, truth, _ = cases(rows, HOLDOUTS, development, False)
+        ineligible = {study: excluded[study] | development[study] for study in ARMS}
+        public, truth, _ = cases(rows, HOLDOUTS, ineligible, False)
         if any({record["partition"] for record in study} != set(HOLDOUTS) for study in truth.values()):
             raise ValueError("a held-out condition has no coverage after independent grouping")
     output.mkdir()
@@ -194,7 +217,10 @@ def prepare(release, output, stage, pilot, controls):
     for study, arms in ARMS.items():
         for seed in seeds:
             for arm in arms:
-                config = {"schema": 1, "seed": seed, "epochs": 1 if pilot else 32, "batch_size": 48,
+                # Latent prediction adds two encoder/head reconstruction terms and
+                # one initial head evaluation. Shorten its fit to match dense MACs.
+                epochs = 1 if pilot else (26 if arm == "latent" else 32)
+                config = {"schema": 1, "seed": seed, "epochs": epochs, "batch_size": 48,
                           "data_sha256": release_hash,
                           "workload": {"study": study, "arm": arm, "train": training[study],
                                        "queries": public[study]}}
@@ -238,13 +264,41 @@ def score_one(config, predictions, cases):
         coverage[f"{answer['partition']}/{answer['horizon']}"].append(correct)
         counts[answer["id"]] = correct
         times.append(guess["elapsed_ns"])
+    if any(type(value) is not int or value < 0 for value in times):
+        raise ValueError("invalid inference clock readback")
     breakdown = {name: {"cases": len(values), "success": mean(values)}
                  for name, values in sorted(coverage.items())}
+    work = estimated_work(config)
     return {"primary": mean(row["success"] for row in breakdown.values()), "coverage": breakdown,
             "invalid": safety, "elapsed_ns": predictions["elapsed_ns"], "inference_ns": sum(times),
             "p95_inference_ns": quantiles(times, n=20, method="inclusive")[-1] if len(times) > 1 else times[0],
             "training_ns": result["training_ns"], "training_updates": result["training_updates"],
-            "parameter_count": result["parameter_count"], "scores": counts, "device": predictions["device"]}
+            "parameter_count": result["parameter_count"], "scores": counts, "device": predictions["device"],
+            "dense_forward_macs": work}
+
+
+def estimated_work(config):
+    workload = config["workload"]
+    arm = workload["arm"]
+    if arm in {"tabular", "grammar"}:
+        return None
+    if workload["study"] == "planning":
+        fit = PLANNER_ENCODE + 2 * PLANNER_TRANSITION
+        if arm == "latent":
+            fit += 2 * (PLANNER_ENCODE + 16 * 8) + 16 * 8
+        train_macs = len(workload["train"]) * config["epochs"] * fit
+        inference_macs = sum(
+            len(q["programs"]) * (PLANNER_ENCODE
+                + len(q["history_actions"]) * (PLANNER_TRANSITION - 16 * 8)
+                + len(q["programs"][0]) * PLANNER_TRANSITION)
+            for q in workload["queries"])
+    else:
+        train_rows = sum(example["input"]["template"].count(None) for example in workload["train"])
+        train_macs = train_rows * config["epochs"] * EDITOR_DENSE
+        slots = [query["input"]["template"].count(None) for query in workload["queries"]]
+        inference_rows = sum(n * (n + 1) // 2 if arm == "masked" else n for n in slots)
+        inference_macs = inference_rows * EDITOR_DENSE
+    return {"training_forward": train_macs, "inference": inference_macs}
 
 
 def summarize(campaign, outputs):
@@ -278,6 +332,13 @@ def summarize(campaign, outputs):
             breakdown[arm] = {str(seed): {k: v for k, v in row.items() if k != "scores"}
                               for seed, row in entries.items()}
         statistics = {"gain": mean(pairs), "paired_seeds": len(pairs), "metrics": breakdown}
+        if study == "planning":
+            recurrent = all_scores[study]["recurrent"]
+            def fit_macs(entry):
+                return entry["dense_forward_macs"]["training_forward"]
+            statistics["neural_training_mac_relative_difference"] = max(
+                abs(fit_macs(candidate[seed]) - fit_macs(recurrent[seed])) / fit_macs(recurrent[seed])
+                for seed in seeds)
         if len(pairs) == 5:
             rng = random.Random(89)
             replay = sorted(mean(rng.choices(pairs, k=5)) for _ in range(10_000))
@@ -292,6 +353,7 @@ def summarize(campaign, outputs):
 
 
 def main():
+    os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("prepare")
