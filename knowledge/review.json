@@ -1,0 +1,369 @@
+{
+  "as_of": "2026-11-17",
+  "sources": [
+    {
+      "id": "V-HOST",
+      "title": "Shared Fedora worker inventory and control readback",
+      "url": "knowledge/workstation.json",
+      "kind": "local_observation",
+      "scope": "Point-in-time measurements on the research substrate.",
+      "caveat": "The probe did not allocate GPU memory or measure desktop responsiveness.",
+      "year": 2026
+    },
+    {
+      "id": "V-USE",
+      "title": "Shared-workstation requirement and proposed budgets",
+      "url": "research/workstation.md",
+      "kind": "owner_direction_and_proposal",
+      "scope": "Daily work and other coding harnesses take priority.",
+      "caveat": "Resource thresholds are proposed starting limits. The user specified the priority.",
+      "year": 2026
+    },
+    {
+      "id": "V-H2",
+      "title": "Harness²: Recursive Agent Harnessing for an Open World",
+      "url": "https://arxiv.org/abs/2610.14224v1",
+      "kind": "primary_paper",
+      "scope": "Task-level refinement and cross-task experience with a frozen model.",
+      "caveat": "Published professional benchmarks differ from Violet evidence questions.",
+      "year": 2026
+    },
+    {
+      "id": "V-H2-CODE",
+      "title": "Google Research Harness² implementation",
+      "url": "https://github.com/google-research/harness2",
+      "kind": "project_repo",
+      "scope": "Reference implementation for the two recursion levels.",
+      "caveat": "Workload, executor and permissions require independent control in a Violet pilot.",
+      "year": 2026
+    },
+    {
+      "id": "V-GRAG",
+      "title": "Ontology-guided neuro-symbolic GraphRAG for grounded query answering",
+      "url": "https://doi.org/10.1007/s00521-026-12495-0",
+      "kind": "primary_paper",
+      "scope": "Typed, provenance-bearing retrieval paths alongside language generation.",
+      "caveat": "Results depend on domain coverage and comparator.",
+      "year": 2026
+    },
+    {
+      "id": "V-NV615",
+      "title": "NVIDIA R615 MPS v3 memory partitioning",
+      "url": "https://docs.nvidia.com/deploy/mps/615/mpsv3-memory-partitioning.html",
+      "kind": "vendor_primary",
+      "scope": "Driver-family documentation for cgroup GPU-memory limits and accounting exceptions.",
+      "caveat": "Device and namespace support must be demonstrated in the actual worker.",
+      "year": 2026
+    },
+    {
+      "id": "V-SD259",
+      "title": "systemd 259 resource control",
+      "url": "https://www.freedesktop.org/software/systemd/man/259/systemd.resource-control.html",
+      "kind": "project_docs",
+      "scope": "CPU, host-memory, task and I/O controls for transient units.",
+      "caveat": "Resource priorities and host memory ceilings do not bound GPU allocations.",
+      "year": 2026
+    }
+  ],
+  "experiment": {
+    "id": "X-14",
+    "family": "Research methods",
+    "question": "Does frozen-model harness refinement, symbolic graph retrieval, or their combination improve supported answers about Violet?",
+    "baseline": "Fixed harness with BM25 on the same records. Direct traversal for graph-exact questions.",
+    "treatment": "Cross fixed/adaptive harness with BM25/typed graph retrieval.",
+    "controls": "Frozen corpus, family-held-out questions, independent answer key, fixed model, permissions, context and total inference budget.",
+    "metrics": "Correct supported answers, unsupported claims, abstentions, tokens, calls, and wall time.",
+    "decision_gate": "Preregister worthwhile gain and cost ceiling. Require a paired 95% interval above the margin over the strongest single method, within budget, with no increase in unsupported claims.",
+    "falsifier": "Added calls or graph routing fail to improve supported answers at matched cost.",
+    "device": "Shared CPU for retrieval and evaluation. Local CUDA model inference requires X-00 and a reserved window.",
+    "dependencies": "none",
+    "priority": "Violet addition",
+    "phase": "pilot",
+    "status": "pilot qualified; comparative outcome unknown"
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P01"
+      ],
+      "subjects": [
+        "C-001",
+        "X-02"
+      ],
+      "statement": "CWM uses interpreter and agent trajectories to train a dense decoder-only model.",
+      "limitation": "Use it to motivate execution supervision. A training trace alone does not identify the model factorization.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-02",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P02"
+      ],
+      "subjects": [
+        "C-003",
+        "X-03"
+      ],
+      "statement": "LeJEPA introduces SIGReg and evaluates representation learning across datasets and architectures.",
+      "limitation": "Violet must measure latent aliasing, rank and held-out control for its exact symbolic worlds.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-03",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P03"
+      ],
+      "subjects": [
+        "A-JEPA",
+        "X-03"
+      ],
+      "statement": "LLM-JEPA studies embedding-space objectives with language models and reports results on paired-view tasks.",
+      "limitation": "Its training objective alone establishes neither a non-causal decoder nor long-horizon planning.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-04",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P04"
+      ],
+      "subjects": [
+        "C-008",
+        "X-08"
+      ],
+      "statement": "ER-JEPA adds episodic replay of training pairs for alignment and token prediction.",
+      "limitation": "Continual retention, rollback and contamination on Violet require separate experiments.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-05",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P05"
+      ],
+      "subjects": [
+        "C-002",
+        "X-03"
+      ],
+      "statement": "A paired study of three continuous-control environments found that gains in one-step fidelity can coexist with flat or worse goal-conditioned planning.",
+      "limitation": "Use held-out multi-step goal success as the primary endpoint. The size of any effect in Violet remains open.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-06",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P06"
+      ],
+      "subjects": [
+        "C-004",
+        "C-005",
+        "X-04"
+      ],
+      "statement": "Constrained Diffusion for Code applies constraint feedback during iterative refinement of partially corrupted programs.",
+      "limitation": "Its inference method motivates a comparator. Functional success and elapsed time on this GPU require local measurement.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-07",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P07"
+      ],
+      "subjects": [
+        "C-005",
+        "X-05"
+      ],
+      "statement": "Discrete Flow Matching specifies probability paths and sampling rules for discrete data.",
+      "limitation": "Published coding results at substantially different scales cannot determine steps-to-valid or speed on this laptop.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-08",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P08"
+      ],
+      "subjects": [
+        "C-006",
+        "X-09"
+      ],
+      "statement": "KVerus uses dependency and toolchain information for Verus proof retrieval and repair.",
+      "limitation": "Violet must retain the checked property, scope, assumptions and tool version for each outcome.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-09",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P09"
+      ],
+      "subjects": [
+        "C-006",
+        "X-09"
+      ],
+      "statement": "ConVer decomposes C verification with contracts and loop-invariant refinement.",
+      "limitation": "Its benchmarks concern specified assertions in C. The reported rates are outside the scope of a Rust assurance claim.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-10",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P10"
+      ],
+      "subjects": [
+        "C-007",
+        "C-015",
+        "X-10"
+      ],
+      "statement": "DBSP gives an incremental view-maintenance model for data streams.",
+      "limitation": "Correct maintenance over received events leaves real-world collection completeness and causation unresolved.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-11",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P11"
+      ],
+      "subjects": [
+        "A-JEPA",
+        "X-03"
+      ],
+      "statement": "V-JEPA 2 includes an action-conditioned video world model evaluated in robotic planning.",
+      "limitation": "The relevant transfer question is whether that mechanism helps small exact transition worlds at matched cost.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-12",
+      "basis": "primary abstract",
+      "sources": [
+        "S-P12"
+      ],
+      "subjects": [
+        "X-02",
+        "X-03"
+      ],
+      "statement": "A code-world-model study separates long-horizon action errors from state propagation using a controlled action intervention.",
+      "limitation": "Include ground-truth-action replay as a diagnostic if a candidate fails long-horizon evaluation.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-13",
+      "basis": "primary paper and implementation",
+      "sources": [
+        "V-H2",
+        "V-H2-CODE"
+      ],
+      "subjects": [
+        "X-14",
+        "P-MET"
+      ],
+      "statement": "Harness² proposes and probes harness edits with a frozen model and retains lessons across tasks.",
+      "limitation": "The evaluation must count probe cost and isolate held-out grading and persistent memory.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-14",
+      "basis": "primary paper",
+      "sources": [
+        "V-GRAG"
+      ],
+      "subjects": [
+        "X-14",
+        "P-FAB"
+      ],
+      "statement": "The ontology-guided GraphRAG study materializes typed paths before generation and evaluates provenance in its own domain.",
+      "limitation": "Check answer support and abstention against the actual Violet corpus. Exact traversal is a sufficient baseline for many dependency questions.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-15",
+      "basis": "vendor documentation",
+      "sources": [
+        "V-NV615",
+        "S-T03"
+      ],
+      "subjects": [
+        "C-011",
+        "C-012",
+        "HW-ENFORCE",
+        "X-00"
+      ],
+      "statement": "NVIDIA documents namespace and per-client limits with distinct accounting scopes and caveats.",
+      "limitation": "The installed component versions and presence of an MPS executable establish neither effective readback nor coverage of the backend allocations.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-16",
+      "basis": "local measurement",
+      "sources": [
+        "V-HOST"
+      ],
+      "subjects": [
+        "HW-CPU",
+        "HW-RAM",
+        "HW-GPU",
+        "HW-DEVICE-Q"
+      ],
+      "statement": "Fedora 44 exposed six cores and twelve threads, 31.2 GiB kernel-visible RAM and a 6,144 MiB RTX 3060 Laptop with driver 615.78.08.",
+      "limitation": "Capacity is descriptive. MemAvailable and free VRAM are sampled values.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-17",
+      "basis": "local control readback",
+      "sources": [
+        "V-HOST",
+        "V-SD259"
+      ],
+      "subjects": [
+        "R-CPU-REF",
+        "X-02",
+        "X-14"
+      ],
+      "statement": "A transient user worker showed a 50% CPU quota, 768 MiB memory.high, 1 GiB memory.max, zero worker swap and low scheduling weights.",
+      "limitation": "This establishes configured limits for that worker. Interactive latency and batch limits still require observation.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-18",
+      "basis": "local negative observation",
+      "sources": [
+        "V-HOST"
+      ],
+      "subjects": [
+        "HW-ENFORCE",
+        "H-010",
+        "X-00",
+        "X-01"
+      ],
+      "statement": "The worker's NVIDIA limit read returned Not Supported despite exit code zero. The worker lacked dmem.max and misc.max.",
+      "limitation": "Scoped to the sampled unprivileged leaf and current stack. Other mechanisms remain unqualified. No allocation-time test has passed.",
+      "as_of": "2026-11-17"
+    },
+    {
+      "id": "F-19",
+      "basis": "owner requirement",
+      "sources": [
+        "V-USE"
+      ],
+      "subjects": [
+        "LAB",
+        "X-00",
+        "X-02",
+        "X-14"
+      ],
+      "statement": "The Fedora workstation must remain usable for email, work and concurrent coding harnesses.",
+      "limitation": "The proposed numeric reserves are adjustable operating assumptions.",
+      "as_of": "2026-11-17"
+    }
+  ],
+  "pinned_receipts": {
+    "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e"
+  }
+}
