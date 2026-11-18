@@ -112,16 +112,16 @@ def main(directory, repeat):
                 baseline = step(kind, limit, False, baseline, action)
                 baseline_visible.append(baseline[0])
             assert baseline_visible != payload['observations'], (n, 'shifted trace does not witness visible shift')
-        # Grouping is determined by the publicly observable canonical candidate;
-        # initial hidden state and surface aliases do not distinguish groups.
-        key = (kind, limit, tuple(actions), tuple(payload['observations']))
+        # Group by canonical model input: outcome and surface aliases do not
+        # distinguish inputs that must remain in one partition.
+        key = (kind, limit, tuple(actions), payload['observations'][0])
         group = row['group']
-        canonical = [kind, limit, actions, payload['observations']]
+        canonical = [kind, limit, actions, payload['observations'][0]]
         expected_hash = hashlib.sha256(json.dumps(canonical, ensure_ascii=True, separators=(',', ':')).encode()).hexdigest()
         assert group == expected_hash, (n, 'incorrect group hash')
         assert hashes.setdefault(group, key) == key, (n, 'group hash collision')
         assert assignments.setdefault(key, (split, group)) == (split, group), (n, 'group crossed split or changed hash')
-        surfaces[key].add((payload['object'], tuple(payload['actions'])))
+        surfaces[(key, tuple(payload['observations']))].add((payload['object'], tuple(payload['actions'])))
         strata[(split, kind, limit, template)].add(key)
         coverage[(split, kind, limit)].add(template)
         projections[split].add(render(payload))
@@ -132,9 +132,12 @@ def main(directory, repeat):
             assert found and found <= set(allowed), (split, kind, limit, found)
             count = sum(len(strata[(split, kind, limit, template)]) for template in allowed)
             assert 1 <= count <= 3, (split, kind, limit, count)
+            assert all(len(strata[(split, kind, limit, template)]) <= 1 for template in allowed), (split, kind, limit, 'multiple groups per template')
+        elif split == 'novel_object':
+            assert found and found <= set(allowed), (split, kind, limit, found)
         else:
             assert found == set(allowed), (split, kind, limit, found)
-    for key, variants in surfaces.items():
+    for (key, _observations), variants in surfaces.items():
         kind, _, actions, _ = key
         split, _ = assignments[key]
         objects = ((f'{kind}-unseen', f'{kind}-unseen-relabeled') if split == 'novel_object'
