@@ -71,7 +71,23 @@ secure_boot() {
     local state
     state="$(mokutil --sb-state)"
     grep -Fxq 'SecureBoot enabled' <<<"$state" || fail "Secure Boot must be enabled."
-    mokutil --test-key "$mok_cert"
+    local enrolled
+    enrolled="$(mktemp -d "$backup/mok.XXXXXXXX")"
+    if ! (
+        cd "$enrolled"
+        mokutil --export
+        for certificate in MOK-*.der; do
+            if cmp -s "$certificate" "$mok_cert"; then
+                openssl x509 -inform DER -in "$certificate" -noout -fingerprint -sha256
+                exit 0
+            fi
+        done
+        exit 1
+    ); then
+        rm -rf -- "$enrolled"
+        fail "The akmods signing certificate is absent from the enrolled MOK list."
+    fi
+    rm -rf -- "$enrolled"
 }
 
 module_readback() {
