@@ -9,7 +9,9 @@ allocation is filled across its full range and checked at both ends.
 
 Rust 1.100.0, cudarc 0.19.10 and the CUDA 13.4 API bindings are pinned. The
 driver and NVRTC are dynamically loaded. Use the private CUDA 13.5 SDK staged
-for the Fedora workstation. From the probe directory, set `VIOLET_CUDA_HOME`
+for the Fedora workstation. CUDA 13.4.3 is the fallback. All six trials must
+use the same toolkit label and SHA-256 of the NVRTC library. Switching toolkit
+or NVRTC library requires a fresh matrix. From the probe directory, set `VIOLET_CUDA_HOME`
 to its root, then build entirely in the CPU worker.
 
 ```sh

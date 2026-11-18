@@ -23,6 +23,7 @@ def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current"):
         effective={"effective_ram_bytes": WORKER_RAM},
         gpu=dict(
             uuid=UUID, bdf=BDF, driver=DRIVER, hard_mib=hard_mib, hard_bytes=cap, soft_bytes=0,
+            toolkit_version="13.5", nvrtc_sha256="b" * 64,
             cgroup_inode=inode, initial_bytes=0, final_bytes=0, observer_cgroup="/uncapped",
             observer_ram_bytes=64 * MIB, sampled_peak_bytes=(124 if peak_source == "sampled_dmem.current" else 116) * MIB,
         ),
@@ -146,6 +147,37 @@ class QualificationTests(unittest.TestCase):
                 self.write_trial(512, "sync", worker, events)
                 with self.assertRaises(ValueError):
                     self.check_synthetic()
+
+    def test_toolkit_version_and_nvrtc_hash_are_bound_to_the_matrix(self):
+        result = self.check_synthetic()
+        self.assertEqual(result["toolkit_version"], "13.5")
+        self.assertEqual(result["nvrtc_sha256"], "b" * 64)
+        for field, replacement in (("toolkit_version", "13.4.3"), ("nvrtc_sha256", "c" * 64)):
+            with self.subTest(field=field):
+                worker, events = fixture(512, "sync", 2)
+                worker["gpu"][field] = replacement
+                self.write_trial(512, "sync", worker, events)
+                with self.assertRaisesRegex(ValueError, "toolkit or artifact identity changed"):
+                    self.check_synthetic()
+        worker, events = fixture(512, "sync", 2)
+        worker["gpu"]["toolkit_version"] = "13.4"
+        self.write_trial(512, "sync", worker, events)
+        with self.assertRaisesRegex(ValueError, "unsupported CUDA toolkit"):
+            self.check_synthetic()
+        del worker["gpu"]["toolkit_version"]
+        with self.assertRaises(KeyError):
+            self.write_trial(512, "sync", worker, events)
+            self.check_synthetic()
+
+    def test_fallback_toolkit_passes_with_one_library_for_all_trials(self):
+        for index, hard_mib in enumerate((512, 768, 1792), 1):
+            for offset, backend in enumerate(("sync", "pool")):
+                worker, events = fixture(hard_mib, backend, 2 * index + offset)
+                worker["gpu"].update(toolkit_version="13.4.3", nvrtc_sha256="c" * 64)
+                self.write_trial(hard_mib, backend, worker, events)
+        result = self.check_synthetic()
+        self.assertEqual(result["toolkit_version"], "13.4.3")
+        self.assertEqual(result["nvrtc_sha256"], "c" * 64)
 
     def test_worker_and_observer_share_host_ram_budget(self):
         worker, events = fixture(512, "sync", 2)

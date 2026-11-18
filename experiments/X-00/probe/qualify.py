@@ -17,8 +17,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 IDENTITY = (
     "source_revision", "driver", "uuid", "bdf", "kernel", "boot_id", "cgroup",
     "policy_sha256", "runner_sha256", "helper_sha256", "observer_sha256",
-    "probe_binary_sha256", "cubin_sha256",
+    "probe_binary_sha256", "cubin_sha256", "toolkit_version", "nvrtc_sha256",
 )
+GPU_TOOLKIT_FIELDS = ("toolkit_version", "nvrtc_sha256")
 
 
 def demand(condition, message):
@@ -227,14 +228,18 @@ def _verify(root, path_base, evidence):
             demand(re.fullmatch(
                 r"/user\.slice/user-(\d+)\.slice/user@\1\.service/violet\.slice/violet-research\.service",
                 group), "unexpected worker cgroup")
-            current = {field: (gpu[field] if field in gpu else worker[field]) for field in IDENTITY}
+            current = {
+                field: (gpu[field] if field in gpu or field in GPU_TOOLKIT_FIELDS else worker[field])
+                for field in IDENTITY
+            }
+            demand(current["toolkit_version"] in {"13.5", "13.4.3"}, "unsupported CUDA toolkit")
             for field, value in current.items():
                 demand(isinstance(value, str) and value, f"missing evidence identity field {field}")
                 if field.endswith("_sha256"):
                     demand(HASH.fullmatch(value), f"invalid {field}")
             if identity is None:
                 identity = current
-            demand(identity == current, "workstation, code, driver, policy or artifact identity changed")
+            demand(identity == current, "workstation, code, driver, policy, toolkit or artifact identity changed")
             events = [json.loads(line) for line in probe_data.splitlines()]
             request, peaks = probe_checks(events, worker, hard_mib, backend)
             if hard_mib == 512:
