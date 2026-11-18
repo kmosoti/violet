@@ -12,6 +12,8 @@ import time
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PROBE = ROOT / "experiments/X-00/probe"
+DEFAULT_TOOLKIT = Path.home() / ".cache/violet/cuda-13.5"
+SYSTEM_TOOLKIT = Path("/usr/local/cuda-13.5")
 BINARY = PROBE / "target/debug/violet-gpu-probe"
 CUBIN = PROBE / "sm86.cubin"
 HELPER = Path("/usr/local/libexec/violet-gpu-limit")
@@ -70,19 +72,50 @@ def numeric_limits(reply, cap):
         raise ValueError(f"NVIDIA returned unexpected limits {values}")
 
 
+def worker_leaf():
+    uid = os.getuid()
+    return Path(f"/sys/fs/cgroup/user.slice/user-{uid}.slice/user@{uid}.service"
+                "/violet.slice/violet-research.service")
+
+
+def toolkit_path(path=None):
+    configured = os.getenv("VIOLET_CUDA_HOME")
+    return (path or (Path(configured) if configured else None)
+            or (DEFAULT_TOOLKIT if DEFAULT_TOOLKIT.is_dir() else SYSTEM_TOOLKIT)).resolve()
+
+
+def toolkit_identity(toolkit):
+    if not (toolkit / "bin/nvcc").is_file() or not (toolkit / "lib64/libnvrtc.so").is_file():
+        raise ValueError(f"missing CUDA SDK at {toolkit}; set VIOLET_CUDA_HOME or pass --toolkit")
+    version = json.loads((toolkit / "version.json").read_text())["cuda"]["version"]
+    label = {"13.5.0": "13.5", "13.4.3": "13.4.3"}.get(version)
+    if label is None:
+        raise ValueError(f"unsupported CUDA SDK {version}")
+    return dict(toolkit_version=label, nvrtc_sha256=digest(toolkit / "lib64/libnvrtc.so"))
+
+
+def helper_identity():
+    meta = HELPER.stat() if HELPER.is_file() else None
+    checksum = digest(HELPER) if meta and meta.st_uid == 0 and not meta.st_mode & 0o022 else None
+    if checksum != digest(HERE / "gpu-host/limit"):
+        raise ValueError('one-time Fedora setup required: sudo ./workflow/gpu-host/install "$(id -u)"')
+    return checksum
+
+
+def hardware_identity(cap):
+    return dict(**device(), hard_mib=cap, helper_sha256=helper_identity(),
+                observer_sha256=digest(PROBE / "observer.py"))
+
+
+def probe_identity():
+    return dict(probe_binary_sha256=digest(BINARY), cubin_sha256=digest(CUBIN))
+
+
 def identify(leaf, record):
-    expected = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice/user@{os.getuid()}.service"
-                    "/violet.slice/violet-research.service")
-    if leaf != expected:
+    if leaf != worker_leaf():
         raise ValueError(f"unexpected GPU worker cgroup {leaf}")
-    info = record["gpu"] = device()
-    if info["driver"] != record["policy"]["gpu_driver"]:
-        raise ValueError(f"running NVIDIA driver {info['driver']}, expected {record['policy']['gpu_driver']}")
-    if not HELPER.is_file() or digest(HELPER) != digest(HERE / "gpu-host/limit"):
-        raise ValueError("install the reviewed Violet GPU limit helper")
-    info.update(hard_mib=record["hard_mib"], helper_sha256=digest(HELPER),
-                observer_sha256=digest(PROBE / "observer.py"), probe_binary_sha256=digest(BINARY),
-                cubin_sha256=digest(CUBIN))
+    info = record["gpu"] = hardware_identity(record["hard_mib"])
+    info.update(probe_identity())
     return info
 
 
@@ -104,17 +137,20 @@ def configure(leaf, record):
                 limit_readback=reply, sampled_peak_bytes=initial)
 
 
+def gate_identity(record):
+    fields = ("boot_id", "kernel", "cgroup", "policy_sha256", "runner_sha256")
+    return {**{key: record[key] for key in fields}, **record["gpu"]}
+
+
 def verify_gate(record, path):
     if not path or not Path(path).is_file():
         raise ValueError("a verified X-00 gate is required for GPU research")
     gate = json.loads(Path(path).read_text())
-    command([sys.executable, "-B", str(PROBE / "qualify.py"), str(Path(path).parent), path, "--check-existing"])
-    expected = {k: record[k] for k in ("boot_id", "kernel", "cgroup", "policy_sha256", "runner_sha256")}
-    expected.update({k: record["gpu"][k] for k in ("uuid", "bdf", "driver", "hard_mib", "helper_sha256",
-                                                  "observer_sha256", "probe_binary_sha256", "cubin_sha256",
-                                                  "toolkit_version", "nvrtc_sha256")})
-    if gate.get("status") != "qualified" or any(gate.get(k) != v for k, v in expected.items()):
+    expected = gate_identity(record)
+    if (not isinstance(gate, dict) or gate.get("status") != "qualified"
+            or any(gate.get(k) != v for k, v in expected.items())):
         raise ValueError("gate belongs to a different boot, worker, device or executable")
+    command([sys.executable, "-B", str(PROBE / "qualify.py"), str(Path(path).parent), path, "--check-existing"])
     record["gpu"]["gate_sha256"] = digest(path)
 
 
@@ -210,15 +246,10 @@ def execute(record, leaf, receipt, cancel, run_command):
                VIOLET_GPU_BDF=BDF, VIOLET_GPU_HARD_MIB=str(cap))
     # Use the real driver plus version-selected toolkit libraries. Never search its stubs directory.
     toolkit = Path(record["toolkit"])
-    if not (toolkit / "bin/nvcc").is_file() or not (toolkit / "lib64/libnvrtc.so").is_file():
-        raise ValueError(f"missing versioned CUDA toolkit at {toolkit}")
-    version = json.loads((toolkit / "version.json").read_text())["cuda"]["version"]
-    label = {"13.5.0": "13.5", "13.4.3": "13.4.3"}.get(version)
-    if label is None:
-        raise ValueError("CUDA toolkit manifest version does not match either selected release")
-    gpu.update(toolkit_version=label, nvrtc_sha256=digest(toolkit / "lib64/libnvrtc.so"))
+    gpu.update(toolkit_identity(toolkit))
     env.update(PATH=f"{toolkit}/bin:" + env["PATH"], LD_LIBRARY_PATH=str(toolkit / "lib64"),
-               CUDA_HOME=str(toolkit), CUDARC_CUDA_VERSION="13040", VIOLET_X01_TOOLKIT=label)
+               CUDA_HOME=str(toolkit), CUDARC_CUDA_VERSION="13040",
+               VIOLET_X01_TOOLKIT=gpu["toolkit_version"])
     trace = receipt.with_name("probe.jsonl")
     if record["mode"] == "qualification":
         if trace.exists():

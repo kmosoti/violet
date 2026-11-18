@@ -183,13 +183,13 @@ def main():
     parser.add_argument("--receipt", type=Path, help="new JSON file for this attempt")
     if gpu_mode:
         import gpu_worker as gpu
-        mode = parser.add_mutually_exclusive_group(required=True)
+        mode = parser.add_mutually_exclusive_group()
         mode.add_argument("--qualify", type=int, choices=(512, 768, 3584), metavar="MiB")
         mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
         parser.add_argument("--allocator", choices=("sync", "pool"))
         parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate binary.sha256")
         parser.add_argument("--match-bytes", type=int)
-        parser.add_argument("--toolkit", type=Path, default=Path("/usr/local/cuda-13.5"))
+        parser.add_argument("--toolkit", type=Path, help="CUDA SDK; defaults to the configured workstation SDK")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -201,10 +201,23 @@ def main():
             parser.error("only the 768 MiB control requires the exact --match-bytes from its 512 MiB trial")
         command = [str(gpu.BINARY), args.allocator, str(gpu.CUBIN)]
     elif gpu_mode and (args.allocator or args.match_bytes is not None or not args.build_receipt or not args.receipt):
-        parser.error("GPU studies require --gate, --build-receipt, --receipt and a reviewed executable")
+        parser.error("GPU studies require --build-receipt, --receipt and a reviewed executable")
     if not command:
         parser.error("supply the executable after --")
     try:
+        if gpu_mode:
+            args.toolkit = gpu.toolkit_path(args.toolkit)
+            if args.qualify is None and args.gate is None:
+                if args.receipt.exists():
+                    raise FileExistsError(args.receipt)
+                if not args.build_receipt.is_file():
+                    parser.error("build receipt does not exist")
+                result = subprocess.run([str(HERE / "qualify-gpu"), "X-00", "--ensure",
+                                         "--toolkit", str(args.toolkit)],
+                                        stdout=subprocess.PIPE, text=True)
+                if result.returncode:
+                    return result.returncode
+                args.gate = Path(result.stdout.strip())
         with TemporaryDirectory() as tmp:
             scratch = Path(tmp)
             path = args.receipt.resolve() if args.receipt else scratch / "receipt.json"

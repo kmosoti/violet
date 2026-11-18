@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 
+import gpu_worker as gpu
+
 ROOT = Path(__file__).resolve().parent.parent
 GPU = ROOT / "workflow/run-gpu"
 CPU = ROOT / "workflow/run-cpu"
@@ -54,13 +56,24 @@ def parity(out, toolkit, gate, builds, binary_root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("study", choices=("X-00", "X-01"))
-    parser.add_argument("run_id", help="fresh directory name inside the study's runs archive")
-    parser.add_argument("--toolkit", type=Path, default=Path("/usr/local/cuda-13.5"))
+    parser.add_argument("run_id", nargs="?", help="fresh directory name inside the study's runs archive")
+    parser.add_argument("--toolkit", type=Path)
+    parser.add_argument("--ensure", action="store_true", help="reuse or create a current X-00 gate")
     parser.add_argument("--gate", type=Path)
     parser.add_argument("--builds", type=Path, default=ROOT / "experiments/X-01/runs/cuda-13.5-build-v2")
     parser.add_argument("--binary-root", type=Path, help="optional directory containing the two built arms")
     args = parser.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", args.run_id):
+    toolkit = gpu.toolkit_path(args.toolkit)
+    if args.ensure:
+        if args.study != "X-00" or args.run_id or args.gate:
+            parser.error("--ensure requires X-00 without a run ID or explicit gate")
+        from gpu_ready import ensure
+        try:
+            print(ensure(toolkit, ROOT / "experiments/X-00/runs", CPU, qualify))
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            parser.exit(1, f"GPU qualification unavailable: {error}\n")
+        return
+    if not args.run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", args.run_id):
         parser.error("invalid run ID")
     if (args.study == "X-01") != bool(args.gate):
         parser.error("X-01 requires an X-00 --gate")
@@ -68,9 +81,9 @@ def main():
     try:
         out.mkdir(exist_ok=False)
         if args.study == "X-00":
-            qualify(out, args.toolkit.resolve())
+            qualify(out, toolkit)
         else:
-            parity(out, args.toolkit.resolve(), args.gate.resolve(), args.builds.resolve(), args.binary_root)
+            parity(out, toolkit, args.gate.resolve(), args.builds.resolve(), args.binary_root)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{args.study} incomplete: {error}\nRun archive: {out}\n")
     print(out)

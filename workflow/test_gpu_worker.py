@@ -52,10 +52,13 @@ class AdmissionTest(unittest.TestCase):
         record["gpu"] = info
         with TemporaryDirectory() as directory, patch("gpu_worker.command") as recheck:
             target = Path(directory) / "gate.json"
-            for key in ("boot_id", "runner_sha256", "nvrtc_sha256", "helper_sha256", "status"):
+            for key in ("boot_id", "driver", "runner_sha256", "nvrtc_sha256", "helper_sha256", "status"):
                 target.write_text(json.dumps({**proof, key: "different"}))
                 with self.subTest(key=key), self.assertRaises(ValueError):
                     gpu.verify_gate(record, str(target))
+            target.write_text("[]")
+            with self.assertRaises(ValueError):
+                gpu.verify_gate(record, str(target))
             target.write_text(json.dumps(proof))
             gpu.verify_gate(record, str(target))
             self.assertEqual(recheck.call_args.args[0][-1], "--check-existing")
