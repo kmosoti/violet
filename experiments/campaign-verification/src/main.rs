@@ -82,9 +82,32 @@ fn golden(public_path: &str, oracle_path: &str, checks_path: &str) -> Result<(),
     println!("{{\"golden_cases\":{},\"golden_assignment_digests_matched\":{}}}",cases.len(),checks.len());
     Ok(())
 }
+fn behavior(oracle_path: &str, out_path: &str) -> Result<(), String> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let data=fs::read_to_string(oracle_path).map_err(|_| "read oracle")?;
+    let mut map=std::collections::BTreeMap::new();
+    for line in data.lines() {
+        let row:Value=serde_json::from_str(line).map_err(|_| "bad oracle JSONL")?;
+        let id=row.get("id").and_then(Value::as_str).ok_or("missing id")?;
+        let case=row.get("case").ok_or("missing case")?;
+        let n=case.get("choices").and_then(Value::as_array).ok_or("missing choices")?.len();
+        if !(3..=6).contains(&n) {return Err("slot count".into())}
+        let mut tables=std::collections::BTreeSet::new();
+        for i in 0..(1usize<<n) {tables.insert(domain(case,&format!("{i:0n$b}"))?);}
+        let bytes=serde_json::to_vec(&tables).map_err(|_| "serialize tables")?;
+        if map.insert(id.to_string(),format!("{:x}",Sha256::digest(bytes))).is_some(){return Err("duplicate id".into())}
+    }
+    let mut f=fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(out_path).map_err(|_|"create digest archive")?;
+    serde_json::to_writer(&mut f,&map).map_err(|_|"write digest archive")?;
+    f.write_all(b"\n").map_err(|_|"write digest archive")?;
+    println!("{{\"behavior_digests\":{}}}",map.len());
+    Ok(())
+}
 fn main() {
     let args: Vec<String> = env::args().collect();
     let outcome = if args.len() == 3 && args[1] == "repair" { verify(&args[2]) }
+        else if args.len() == 4 && args[1] == "behavior" { behavior(&args[2],&args[3]) }
         else if args.len() == 5 && args[1] == "golden" { golden(&args[2],&args[3],&args[4]) }
         else if args.len() == 6 && args[1] == "graph" { graph_check::run(&args[2],&args[3],&args[4],&args[5]) }
         else { eprintln!("usage: verifier repair PRIVATE_JSON_ARRAY | graph TRAIN_PLAN TRAIN_PUBLIC DEV_PLAN DEV_PUBLIC"); process::exit(2); };
