@@ -55,17 +55,20 @@ def existing_block(marker_path, identity, archive):
     return True
 
 
-def report(args, receipt, attempt, campaign, item, name, *, retry=False):
+def report(args, receipt, attempt, campaign, item, name, result_digest, *, retry=False):
     data = item["workload"]
     run_id = f"{args.label}.{attempt.name}.{receipt.stem}"
     suffix = "fabric-retry.json" if retry else "fabric.json"
-    with (attempt / f"{name}.{suffix}").open("xb") as output:
-        call = subprocess.run([
+    request = [
             WORKFLOW / "report-run", receipt, "--study", STUDY_TITLES[data["study"]],
             "--run-id", run_id, "--arm", data["arm"], "--seed", str(item["seed"]),
             "--dataset-sha256", campaign["data_sha256"], "--evaluator-sha256",
             campaign["oracle_sha256"], "--query-timeout", "0",
-        ], stdout=output, check=False)
+    ]
+    if result_digest is not None:
+        request += ["--result-sha256", result_digest]
+    with (attempt / f"{name}.{suffix}").open("xb") as output:
+        call = subprocess.run(request, stdout=output, check=False)
     if call.returncode:
         print(f"FabricO11y result for {run_id} needs reconciliation (exit {call.returncode}).",
               file=sys.stderr)
@@ -82,6 +85,22 @@ def run_worker(args, command, config, output):
             child.send_signal(signal.SIGINT)
             child.wait()
             return 130
+
+
+def validate_prediction(path, item, gpu, name):
+    data = path.read_bytes()
+    prediction = json.loads(data)
+    expected = item["workload"]
+    if (prediction["seed"], prediction["data_sha256"], prediction["result"]["arm"],
+            prediction["result"]["study"]) != (item["seed"], item["data_sha256"], expected["arm"],
+                                                expected["study"]):
+        raise ValueError(f"{name} did not return the expected workload identity")
+    actual_device = prediction["device"]
+    if actual_device != ("candle-cuda" if gpu else "candle-cpu"):
+        raise ValueError(f"workload ran on an unexpected device: {actual_device}")
+    if [p["id"] for p in prediction["result"]["predictions"]] != [q["id"] for q in expected["queries"]]:
+        raise ValueError(f"{name} has missing, duplicate or out-of-order predictions")
+    return digest(data)
 
 
 def run_block(args, study, seed, manifest, identity, pending):
@@ -107,20 +126,17 @@ def run_block(args, study, seed, manifest, identity, pending):
             command = [WORKFLOW / "run-gpu", "--receipt", receipt, "--gate", args.gpu_gate,
                        "--build-receipt", args.build_receipt, "--toolkit", args.gpu_toolkit]
         result = run_worker(args, command, config, attempt / name)
-        if receipt.is_file() and args.report:
-            replay = (args, receipt, attempt, manifest, item, name)
-            if report(*replay):
-                pending.append(replay)
+        result_digest = None
+        try:
+            if result == 0:
+                result_digest = validate_prediction(attempt / name, item, args.gpu_gate, name)
+        finally:
+            if receipt.is_file() and args.report:
+                replay = (args, receipt, attempt, manifest, item, name, result_digest)
+                if report(*replay):
+                    pending.append(replay)
         if result:
             raise SystemExit(f"{block_name} interrupted or failed. Whole paired block will rerun; evidence in {attempt}.")
-        prediction = json.loads((attempt / name).read_bytes())
-        expected = item["workload"]
-        if (prediction["seed"], prediction["data_sha256"], prediction["result"]["arm"],
-                prediction["result"]["study"]) != (seed, item["data_sha256"], expected["arm"], study):
-            raise ValueError(f"{name} did not return the expected workload identity")
-        actual_device = prediction["device"]
-        if actual_device != ("candle-cuda" if args.gpu_gate else "candle-cpu"):
-            raise ValueError(f"workload ran on an unexpected device: {actual_device}")
     files = {}
     for name in names:
         original = attempt / name
