@@ -1,13 +1,14 @@
 # Violet
 
-Violet studies whether post-autoregressive models improve exact multi-step behavior under a 4,096 MiB GPU allocation ceiling. Its research substrate is a Fedora workstation shared with everyday work. The first studies fit into short CPU sessions. GPU work depends on a qualified worker and a reserved window.
+Violet studies whether post-autoregressive models improve exact multi-step behavior on small, independently checkable tasks. It also tests how reliably a research harness can answer questions about its own evidence. On the shared Fedora workstation, Violet has an aggregate **2 GB VRAM** and **4 GB system RAM** budget and **no CPU quota**. CPU experiments can proceed while GPU enforcement is being qualified.
 
 | Start here | What it answers |
 | --- | --- |
-| [Knowledge base](knowledge/README.md) | What the corpus supports, which claims were challenged, which sources were checked, and how to query the evidence |
-| [Experiment plan](experiments/README.md) | Which of the 15 studies can proceed, their prerequisites, and the result needed to advance each one |
-| [Shared-workstation limits](research/workstation.md) | Observed hardware, tested CPU controls, proposed resource reserves, and how to yield to daily work |
+| [Workflow and handoff](workflow/README.md) · [Task ledger](workflow/ledger.json) | Which decision comes next, who owns it, and how to resume from evidence |
+| [Knowledge base](knowledge/README.md) | What the corpus supports, which claims were challenged, and how to query them |
+| [Experiment plan](experiments/README.md) | How the 15 studies fit together and what results would advance them |
+| [Workstation](research/workstation.md) | How to run a bounded job alongside daily work and stop it |
 | [Research boundaries](research/README.md) | Ownership across Tesseract, CEGAR, FabricO11y, Nomos and Metron |
-| [Source snapshot](source/) | The original Drive plan, graph exports, workbook and integrity manifest |
+| [Drive snapshot](source/) | The original plan, graph exports, workbook and integrity manifest |
 
-Begin with X-02's exact CPU worlds and X-14's retrieval baselines. X-00 is the outstanding entry gate for strict-budget GPU trials. The current evidence distinguishes the verified GPU identity from its unqualified memory-limit mechanism. [Current run order](experiments/README.md)
+The first CPU milestones are an exact transition oracle in X-02 and a comparison of text retrieval with symbolic traversal in X-14. X-00 must establish worker-level GPU enforcement before X-01 can compare training backends. [X-02](experiments/X-02/README.md) · [X-14](experiments/X-14/README.md) · [X-00](experiments/X-00/README.md)

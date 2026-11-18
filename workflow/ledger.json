@@ -1,0 +1,211 @@
+[
+  {
+    "study": "X-02",
+    "prerequisites": [],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "Shared CPU",
+    "acceptance": "Exact replay agrees with independent truth, hidden fields stay with the evaluator, and equivalence groups stay disjoint across the declared audit splits.",
+    "evidence": [],
+    "next_action": "Freeze the 12 hand-derived cases, run the Rust latch oracle and replay it independently. Release a family-split corpus only after the full split audit."
+  },
+  {
+    "study": "X-14",
+    "prerequisites": [],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "Shared CPU first",
+    "acceptance": "On unseen question families, the combined method clears a preregistered paired margin over both single methods at matched total inference cost, with no increase in unsupported claims.",
+    "evidence": [],
+    "next_action": "Freeze reviewer questions and supporting IDs. Compare equal-budget BM25 and typed traversal on the same snapshot before any model calls."
+  },
+  {
+    "study": "X-00",
+    "prerequisites": [],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "blocked",
+    "work_window": "Reserved GPU",
+    "acceptance": "Read back a worker-scoped GPU limit within 2 GB total, reproduce an in-budget success and cap-specific failure on the actual backend allocation path, and verify release.",
+    "evidence": [
+      "knowledge/workstation.json"
+    ],
+    "next_action": "Qualify an attributable worker-scoped limiter with a low-limit rehearsal and bounded overshoot in a quiet window. Keep CPU studies available.",
+    "active_card": {
+      "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's aggregate 2 GB VRAM ceiling?",
+      "baseline": "Read-only inventory and worker limit readback.",
+      "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
+      "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
+    }
+  },
+  {
+    "study": "X-09",
+    "prerequisites": [
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU",
+    "acceptance": "Every proof states its scope, every refutation replays, and no tested-only property is graded as proved.",
+    "evidence": [],
+    "next_action": "Use the released evaluator to prepare a proof, a refutation, a tested property and an unknown."
+  },
+  {
+    "study": "X-10",
+    "prerequisites": [
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU",
+    "acceptance": "Injected omissions and reordering yield fewer false causal claims at matched coverage and bounded overhead.",
+    "evidence": [],
+    "next_action": "Freeze the loss and reordering schedule against the released oracle traces."
+  },
+  {
+    "study": "X-11",
+    "prerequisites": [
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU",
+    "acceptance": "Indeterminate observations trigger zero mutations and feasible simulations converge under the declared assumptions.",
+    "evidence": [],
+    "next_action": "Replay interrupted and partially observed synthetic runs on the released corpus."
+  },
+  {
+    "study": "X-12",
+    "prerequisites": [
+      "X-09"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Shared CPU",
+    "acceptance": "Typed admission lowers violations without reducing accepted correct tasks beyond the preregistered tolerance.",
+    "evidence": [],
+    "next_action": "Freeze tasks, simulated permissions and the scripted baseline after scoped assurance fixtures are available."
+  },
+  {
+    "study": "X-01",
+    "prerequisites": [
+      "X-00"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "Forward outputs, gradients and an optimizer step meet frozen CPU-reference tolerances without exceeding either memory ceiling.",
+    "evidence": [],
+    "next_action": "After worker qualification, compare identical small operations in Burn/CubeCL and Candle before comparing speed."
+  },
+  {
+    "study": "X-03",
+    "prerequisites": [
+      "X-00",
+      "X-01",
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "Across five paired seeds the lower 95% bound on held-out goal-success gain exceeds zero with no material safety regression.",
+    "evidence": [],
+    "next_action": "Freeze tabular and GRU controls, initial states and goals. Compare action-conditioned JEPA at horizons 1, 3, 5 and 10."
+  },
+  {
+    "study": "X-04",
+    "prerequisites": [
+      "X-00",
+      "X-01",
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "Masked typed editing raises functional pass at equal elapsed time or reaches equal pass with lower total compute.",
+    "evidence": [],
+    "next_action": "Freeze grammar repair and tiny autoregressive controls, the held-out edits, and paired scoring."
+  },
+  {
+    "study": "X-05",
+    "prerequisites": [
+      "X-04"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "Discrete flow improves the correctness–latency frontier without stability loss on the same edits.",
+    "evidence": [],
+    "next_action": "Compare the discrete flow schedule with the qualified masked decoder."
+  },
+  {
+    "study": "X-06",
+    "prerequisites": [
+      "X-02",
+      "X-03"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "A learned energy ranker improves on the cheap ranker both with infeasible candidates and under held-out environment shift.",
+    "evidence": [],
+    "next_action": "Freeze the shared candidate trajectories and matched ranking budget."
+  },
+  {
+    "study": "X-08",
+    "prerequisites": [
+      "X-02",
+      "X-03"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "Developmental replay preserves competence within the frozen tolerance, improves on new tasks and permits reproducible rollback.",
+    "evidence": [],
+    "next_action": "Freeze drift and replay budgets for the frozen and FIFO controls."
+  },
+  {
+    "study": "X-07",
+    "prerequisites": [
+      "X-03",
+      "X-04"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Qualified GPU",
+    "acceptance": "The hybrid improves primary utility independently over both qualified constituents with a positive paired lower bound at matched budget.",
+    "evidence": [],
+    "next_action": "Compare both constituents and their hybrid on the same cases after both standalone decisions."
+  },
+  {
+    "study": "X-13",
+    "prerequisites": [
+      "X-03",
+      "X-04",
+      "X-09",
+      "X-10",
+      "X-11",
+      "X-12"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Paired simulation",
+    "acceptance": "At least one pair yields an independently reproduced material gain over both standalone systems and preserves simulated authority boundaries.",
+    "evidence": [],
+    "next_action": "Freeze one interface and pairwise endpoint after the constituent studies qualify."
+  }
+]

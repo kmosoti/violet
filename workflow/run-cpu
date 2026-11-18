@@ -1,0 +1,129 @@
+#!/usr/bin/python3
+"""Run one CPU-only research command in Violet's shared Fedora user service."""
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+import time
+
+HERE = Path(__file__).resolve().parent
+POLICY = HERE / "policy.json"
+UNIT = "violet-research.service"
+CGROOT = Path("/sys/fs/cgroup")
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def save(path, record):
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        json.dump(record, tmp, indent=2)
+        tmp.write("\n")
+    os.replace(tmp.name, path)
+
+
+def worker(path):
+    record = json.loads(path.read_text())
+    try:
+        group = next(line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                     if line.startswith("0::/"))
+        leaf = CGROOT / group.lstrip("/")
+        if leaf.name != UNIT:
+            raise ValueError("wrong service cgroup")
+        limits = {name: (leaf / name).read_text().strip() for name in
+                  ("memory.max", "memory.swap.max", "cpu.max", "cpu.weight", "io.weight")}
+        cpu_chain = {}
+        for parent in (leaf, *leaf.parents):
+            if parent == CGROOT:
+                break
+            if (parent / "cpu.max").is_file():
+                cpu_chain[str(parent.relative_to(CGROOT))] = (parent / "cpu.max").read_text().strip()
+        limits.update(cpu_hierarchy=cpu_chain, nice=os.nice(0), cuda_visible=os.getenv("CUDA_VISIBLE_DEVICES"))
+        record.update(cgroup=group, effective=limits)
+        policy = record["policy"]
+        if (not 0 < int(limits["memory.max"]) <= policy["ram_bytes"]
+                or int(limits["memory.swap.max"]) != policy["swap_bytes"]
+                or any(v.split()[0] != "max" for v in cpu_chain.values())
+                or limits["cuda_visible"] != ""):
+            raise ValueError("worker resource readback does not match the CPU policy")
+        record.update(status="running", worker_started_at=timestamp())
+        save(path, record)
+        start = time.monotonic()
+        code = subprocess.run(record["command"]).returncode
+        record.update(worker_exit=code, elapsed_seconds=round(time.monotonic() - start, 6),
+                      memory_peak_bytes=int((leaf / "memory.peak").read_text()),
+                      memory_events=(leaf / "memory.events").read_text().splitlines(),
+                      status="passed" if code == 0 else "failed")
+    except (OSError, ValueError, StopIteration) as exc:
+        record.update(status="error", error=str(exc))
+        code = 125
+    save(path, {**record, "finished_at": timestamp()})
+    return 128 - code if code < 0 else code
+
+
+def launch(path, command):
+    policy = json.loads(POLICY.read_text())
+    page = os.sysconf("SC_PAGE_SIZE")
+    limit = (policy["ram_bytes"] // page) * page
+    revision = subprocess.check_output(["git", "-C", HERE, "rev-parse", "HEAD"], text=True).strip()
+    record = dict(status="starting", started_at=timestamp(), source_revision=revision,
+                  command=command, cwd=str(Path.cwd()), policy=policy, kernel=platform.release(),
+                  policy_sha256=sha256(POLICY.read_bytes()).hexdigest(),
+                  runner_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x") as f:
+        json.dump(record, f, indent=2)
+        f.write("\n")
+    settings = [f"MemoryMax={limit}", f"MemorySwapMax={policy['swap_bytes']}",
+                f"Nice={policy['nice']}", f"CPUWeight={policy['cpu_weight']}",
+                f"IOWeight={policy['io_weight']}", "IOSchedulingClass=idle",
+                "TimeoutStopSec=5s", "KillMode=control-group"]
+    invocation = ["systemd-run", "--user", f"--unit={UNIT}", "--collect", "--wait", "--pipe",
+                  "--quiet", "--same-dir", "-E", "CUDA_VISIBLE_DEVICES=", "-E", "PATH=" + os.environ["PATH"]]
+    invocation.extend("--property=" + setting for setting in settings)
+    invocation.extend([sys.executable, str(HERE / "run-cpu"), "--worker", str(path)])
+    try:
+        code = subprocess.run(invocation).returncode
+    except OSError as exc:
+        print(exc, file=sys.stderr)
+        code = 125
+    record = json.loads(path.read_text())
+    if record["status"] in ("starting", "running"):
+        record.update(status="launch_failed" if record["status"] == "starting" else "interrupted",
+                      finished_at=timestamp())
+        code = code or 125
+    record["service_exit"] = code
+    save(path, record)
+    if record.get("error"):
+        print(record["error"], file=sys.stderr)
+    return code if code >= 0 else 128 - code
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--worker":
+        return worker(Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--receipt", type=Path, help="new JSON file for this attempt")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        parser.error("supply a CPU-only command after --")
+    try:
+        if args.receipt:
+            return launch(args.receipt.resolve(), command)
+        with TemporaryDirectory() as tmp:
+            return launch(Path(tmp) / "receipt.json", command)
+    except FileExistsError:
+        parser.error("receipt already exists; choose a fresh run ID")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
