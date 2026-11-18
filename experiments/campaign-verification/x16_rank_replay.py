@@ -24,6 +24,10 @@ def replay(data,run):
         path=run/'ranks'/name/'rank'/'predictions.jsonl'
         identity=json.loads((path.parent/'identity.json').read_text())
         fit=json.loads((path.parent.parent/'fit'/'identity.json').read_text())
+        arm,ridge=name.rsplit('-',1)
+        if fit.get('phase')!='fit' or fit.get('arguments')!=['/candidate/program','fit','/train/input.json','/out/model.json',arm,'11',ridge]:raise ValueError('fit arguments mismatch')
+        train_file=data/('empty-train.jsonl' if name in ('fixed-0','examples-0') else 'train-labels.jsonl')
+        if fit['train_sha256']!=filehash(train_file):raise ValueError('fit training input mismatch')
         if identity['binary_sha256']!=locked['binary_sha256'] or fit['binary_sha256']!=locked['binary_sha256'] or identity['cases_sha256']!=locked['public_sha256'] or identity['model_sha256']!=fit['model_sha256'] or filehash(path)!=identity['predictions_sha256'] or filehash(path.parent/'timing.jsonl')!=identity['timing_sha256'] or filehash(path.parent.parent/'fit'/'model.json')!=identity['model_sha256'] or filehash(path.parent.parent/'fit'/'fit-output')!=fit['fit_output_sha256']:
             raise ValueError('ranking fit/identity mismatch')
         predictions=rows(path)
