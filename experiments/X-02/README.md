@@ -1,6 +1,24 @@
 # X-02 · Exact transition worlds
 
-**Status.** The CPU latch pilot passed deterministic replay and split checks. The full benchmark release remains open.
+The capacity-matched benchmark release covers the reservoir, escrow, and rotor mechanisms. Independent checks replayed 864 exhaustive one-step transitions and 23,464 steps across 6,548 exported traces. Two full exports were byte-identical. The 621 normalized groups had zero cross-partition overlaps. [Release audit](runs/capacity-matched-v1/audit.json) · [Measured worker](runs/capacity-matched-v1/worker.json)
+
+## Benchmark release
+
+The development partitions (train and validation) and the matched holdout each contain 60 groups. Their group counts agree for every mechanism, public capacity, and two-action program. The groups keep tasks with the same public initial observation and canonical actions together, including when hidden starts give different future observations. The other partitions test new action combinations, novel object spellings, eight-action sequences, and rule changes with visible counterfactual witnesses.
+
+Use train to fit models and validation to choose settings. Score the matched holdout and each challenge separately, averaging the cases within each group before averaging groups. The evaluator reads complete traces and gives the model only the permitted prefix and task inputs. It retains future observations, hidden state, group IDs, and partition labels. [Frozen release protocol](families/fixtures/release-protocol.md)
+
+Generate a fresh copy from the repository root. The release command reruns the independent verifier and compares every output byte against a second generation.
+
+```bash
+out=$(mktemp -d /data/tmp/violet-transition-worlds.XXXXXXXX)
+sha256sum -c experiments/X-02/runs/capacity-matched-v1/inputs.sha256
+./workflow/run-cpu --receipt "$out/worker.json" -- \
+    experiments/X-02/families/run-release "$out/corpus"
+cmp "$out/corpus/first/audit.json" experiments/X-02/runs/capacity-matched-v1/audit.json
+```
+
+## Original latch pilot
 
 The question is whether small, exact transition worlds can yield reproducible, nonleaky traces with graded difficulty. The binary world has a visible state bit and a hidden latch. `arm` sets the latch, `clear` clears it, and `pulse` flips visibility only when latched, then clears the latch. Each candidate observation is the visible bit. With visible 0, the armed and unarmed worlds present the same initial observation and diverge after one pulse.
 
@@ -14,7 +32,7 @@ The [pilot run](runs/latch-v1/run.log) replayed all 156 traces and all 408 trans
 | Development | 8 | 4 |
 | Test | 12 | 6 |
 
-The evaluator export includes both state bits and split metadata. Candidate payloads contain the action sequence and visible observations, sorted and deduplicated. A candidate interface should deliver individually selected payloads from the evaluator’s partition. The one-family pilot can serve as an oracle and interface smoke test for dependent studies. Release for dependent experiments requires a larger audit corpus and explicit IID, compositional, novel-object, long-horizon and shifted-environment conditions. [Source evaluation discipline](../../source/Post-AR%20Experiment%20Plan.md#5-data-generating-process-and-evaluation-discipline)
+The evaluator export includes both state bits and split metadata. Candidate payloads contain the action sequence and visible observations, sorted and deduplicated. The one-family pilot remains an oracle and interface smoke test. [Source evaluation discipline](../../source/Post-AR%20Experiment%20Plan.md#5-data-generating-process-and-evaluation-discipline)
 
 From the repository root, run the pilot under the CPU worker and verify the generated artifacts against the saved manifest.
 

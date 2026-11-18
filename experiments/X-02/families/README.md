@@ -1,5 +1,7 @@
 # Additional transition families
 
+The [capacity-matched benchmark release](../README.md#benchmark-release) uses these same mechanisms. The results below describe the earlier structural audit.
+
 This audit adds reversible bounded motion, staged arithmetic with overflow, and ordered ring movement. Each family exposes one coordinate, with divergent futures possible at the same initial public value. The latch pilot remains a separate dataset.
 
 GPT-6 Luna derived a reference transition function and six worked traces from the frozen world definitions before candidate implementation. Codex CLI 0.167.1 ran in an ephemeral read-only session with reasoning effort none. Session `01a1eda0-220d-7873-872c-86b54900f29c` used the [prompt](fixtures/luna-prompt.md) followed by the [world specification](fixtures/worlds.json) and took 20.79 seconds in the [CPU worker](fixtures/luna-worker.json). The parsed [response](fixtures/luna-response.json) preserves the independent expected values.
