@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub(crate) const MIB: usize = 1 << 20;
-pub(crate) const ABSOLUTE: usize = 2_000_000_000;
+pub(crate) const ABSOLUTE: usize = 4_000_000_000;
+pub(crate) const OPERATING_MIB: usize = 3584;
 const CGROOT: &str = "/sys/fs/cgroup";
 const OVERHEAD: usize = 16 * MIB;
 const PHYSICAL_RESERVE: usize = 2 * 1024 * MIB;
@@ -187,7 +188,7 @@ impl Gate {
         let socket =
             PathBuf::from(std::env::var_os("VIOLET_GPU_OBSERVER").ok_or("missing observer")?);
         let uuid_tail = uuid.strip_prefix("GPU-").ok_or("invalid GPU UUID")?;
-        if !matches!(hard_mib, 512 | 768 | 1792)
+        if !matches!(hard_mib, 512 | 768 | OPERATING_MIB)
             || std::env::var("CUDA_VISIBLE_DEVICES")? != uuid
             || !valid_hex_layout(uuid_tail, b"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
             || !valid_hex_layout(&bdf, b"xxxxxxxx:xx:xx.x")
@@ -328,7 +329,7 @@ impl Gate {
             return Err("physical GPU occupancy or desktop reserve failed".into());
         }
         if host_max == 0
-            || host_max > 4_000_000_000
+            || host_max > 16_000_000_000
             || host_swap_max != 0
             || !host_max
                 .checked_sub(host_current)
@@ -429,9 +430,9 @@ mod tests {
 
     #[test]
     fn bounds_include_overhead_and_desktop_reserve() {
-        assert!(request_is_safe(1792 * MIB, 8 * MIB, 3 * 1024 * MIB));
+        assert!(request_is_safe(3584 * MIB, 8 * MIB, 3 * 1024 * MIB));
         assert!(!request_is_safe(
-            1792 * MIB,
+            3584 * MIB,
             9 * MIB,
             PHYSICAL_RESERVE + 8 * MIB
         ));

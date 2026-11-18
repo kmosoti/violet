@@ -12,7 +12,7 @@ class AdmissionTest(unittest.TestCase):
         reply = "namespace: /sys/fs/cgroup/path\n soft limit: 0 MiB\n hard limit: 512 MiB"
         gpu.numeric_limits(reply, 512)
         for invalid in ("Unable to get memory limit: Not Supported", reply.replace("0 MiB", "1 MiB"),
-                        reply.replace("512 MiB", "max"), reply.replace("512 MiB", "1792 MiB")):
+                        reply.replace("512 MiB", "max"), reply.replace("512 MiB", "3584 MiB")):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 gpu.numeric_limits(invalid, 512)
 
@@ -37,7 +37,7 @@ class AdmissionTest(unittest.TestCase):
                 target.parent.mkdir()
                 target.touch()
             (root / "version.json").write_text('{"cuda":{"version":"13.5.0"}}')
-            record = {"mode": "gpu", "toolkit": str(root), "hard_mib": 1792, "gate": None}
+            record = {"mode": "gpu", "toolkit": str(root), "hard_mib": 3584, "gate": None}
             with patch("gpu_worker.identify", return_value={"uuid": "test"}), patch("gpu_worker.configure") as setter:
                 with self.assertRaisesRegex(ValueError, "verified X-00 gate"):
                     gpu.execute(record, root, root / "worker.json", root / "cancel", None)

@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Install only the root-owned cgroup helper and its three allowed arguments.
+# Install only the root-owned cgroup helper and its four allowed arguments.
 set -euo pipefail
 umask 077
 [[ $EUID == 0 && $# == 1 && $1 =~ ^[1-9][0-9]*$ ]] || { echo "usage: install NUMERIC_USER_ID (as administrator)" >&2; exit 2; }
@@ -11,7 +11,7 @@ tmp=$(mktemp -d)
 trap 'rm -r -- "$tmp"' EXIT
 install -m 0755 -o root -g root "$base/limit" "$tmp/limit"
 # Fedora's pam_systemd would move this command into a separate root cgroup.
-printf 'Cmnd_Alias VIOLET_GPU_LIMIT = %s 512, %s 768, %s 1792\n' "$dst" "$dst" "$dst" > "$tmp/rule"
+printf 'Cmnd_Alias VIOLET_GPU_LIMIT = %s 512, %s 768, %s 1792, %s 3584\n' "$dst" "$dst" "$dst" "$dst" > "$tmp/rule"
 printf 'Defaults!VIOLET_GPU_LIMIT !pam_session\n' >> "$tmp/rule"
 printf '#%s ALL=(root) NOPASSWD: VIOLET_GPU_LIMIT\n' "$1" >> "$tmp/rule"
 chmod 0440 "$tmp/rule"

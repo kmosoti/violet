@@ -14,7 +14,7 @@ PROBE = ROOT / "experiments/X-00/probe"
 
 
 def qualify(out, toolkit):
-    for cap in (512, 768, 1792):
+    for cap in (512, 768, 3584):
         for api in ("sync", "pool"):
             run = out / f"{cap}-{api}"
             args = [GPU, "--receipt", run / "worker.json", "--qualify", str(cap),

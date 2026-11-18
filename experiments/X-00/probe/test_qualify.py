@@ -12,7 +12,7 @@ GROUP = "/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-resea
 BDF = "00000000:01:00.0"
 UUID = "GPU-00000000-0000-0000-0000-000000000000"
 DRIVER = "test-driver"
-WORKER_RAM = 3_932_889_088
+WORKER_RAM = 15_932_891_136
 
 
 def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refused_cache_mib=0):
@@ -79,10 +79,10 @@ def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refuse
     emit("kernel_smoke", mode="nvrtc_compute86", readback=0x5C)
     pool("warmed", 16)
     sample("warmed", 116)
-    if hard_mib == 1792:
-        allocate("operating", 116, 1760 - 116)
-        sample("operating_held", 1760)
-        allocate("contrast", 1760, 40, oom=True)
+    if hard_mib == 3584:
+        allocate("operating", 116, 3552 - 116)
+        sample("operating_held", 3552)
+        allocate("contrast", 3552, 40, oom=True)
     else:
         allocate("contrast", 116, 404, oom=hard_mib == 512)
     pool("trimmed", 0)
@@ -98,7 +98,7 @@ class QualificationTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        for index, hard_mib in enumerate((512, 768, 1792), 1):
+        for index, hard_mib in enumerate((512, 768, 3584), 1):
             for offset, backend in enumerate(("sync", "pool")):
                 worker, events = fixture(hard_mib, backend, 2 * index + offset)
                 self.write_trial(hard_mib, backend, worker, events)
@@ -117,7 +117,7 @@ class QualificationTests(unittest.TestCase):
     def test_schema_and_linkage(self):
         result = self.check_synthetic()
         self.assertEqual(result["status"], "synthetic_fixture_verified")
-        self.assertEqual(result["hard_mib"], 1792)
+        self.assertEqual(result["hard_mib"], 3584)
         self.assertEqual(result["evidence"], "synthetic_fixture")
         self.assertGreater(result["inputs"][0]["worker_sampled_peak_bytes"], result["inputs"][0]["probe_peak_bytes"])
         self.assertFalse(Path(result["matrix_path"]).is_absolute())
@@ -172,7 +172,7 @@ class QualificationTests(unittest.TestCase):
             self.check_synthetic()
 
     def test_fallback_toolkit_passes_with_one_library_for_all_trials(self):
-        for index, hard_mib in enumerate((512, 768, 1792), 1):
+        for index, hard_mib in enumerate((512, 768, 3584), 1):
             for offset, backend in enumerate(("sync", "pool")):
                 worker, events = fixture(hard_mib, backend, 2 * index + offset)
                 worker["gpu"].update(toolkit_version="13.4.3", nvrtc_sha256="c" * 64)
@@ -183,9 +183,17 @@ class QualificationTests(unittest.TestCase):
 
     def test_worker_and_observer_share_host_ram_budget(self):
         worker, events = fixture(512, "sync", 2)
-        worker["effective"]["effective_ram_bytes"] = 4_000_000_000
+        worker["effective"]["effective_ram_bytes"] = 16_000_000_000
         self.write_trial(512, "sync", worker, events)
         with self.assertRaisesRegex(ValueError, "aggregate host cap"):
+            self.check_synthetic()
+
+    def test_idle_headroom_covers_full_operating_rehearsal(self):
+        worker, events = fixture(512, "sync", 2)
+        sample = next(e for e in events if e["event"] == "sample" and e["phase"] == "before_cuda")
+        sample["physical_free_bytes"] = 5656 * MIB - 1
+        self.write_trial(512, "sync", worker, events)
+        with self.assertRaisesRegex(ValueError, "invalid idle baseline"):
             self.check_synthetic()
 
     def test_kernel_peak_binds_worker_sampled_peak(self):
@@ -198,10 +206,10 @@ class QualificationTests(unittest.TestCase):
             self.check_synthetic()
 
     def test_pool_residency_cannot_pass_even_if_rehashed(self):
-        worker, events = fixture(1792, "pool", 7)
+        worker, events = fixture(3584, "pool", 7)
         sample = next(e for e in events if e["event"] == "pool" and e["phase"] == "trimmed")
         sample["reserved_bytes"] = MIB
-        self.write_trial(1792, "pool", worker, events)
+        self.write_trial(3584, "pool", worker, events)
         with self.assertRaisesRegex(ValueError, "trim is unproven"):
             self.check_synthetic()
 

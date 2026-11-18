@@ -7,10 +7,11 @@ from pathlib import Path
 import re
 
 MIB = 1 << 20
-ABSOLUTE = 2_000_000_000
+ABSOLUTE = 4_000_000_000
+OPERATING_MIB = 3584
 RESERVE = 2048 * MIB
 ROUNDING = 16 * MIB
-HOST_CAP = 4_000_000_000
+HOST_CAP = 16_000_000_000
 OBSERVER_RAM = 64 * MIB
 HASH = re.compile(r"[0-9a-f]{64}")
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -68,13 +69,13 @@ def probe_checks(events, worker, hard_mib, backend):
     smokes = [e for e in events if e["event"] == "kernel_smoke"]
     demand([(e["mode"], e["readback"]) for e in smokes] == [
         ("aot_sm86", 0x43), ("nvrtc_compute86", 0x5c)], "kernel read-back failed")
-    phases = ["warm", "contrast"] if hard_mib != 1792 else ["warm", "operating", "contrast"]
+    phases = ["warm", "contrast"] if hard_mib != OPERATING_MIB else ["warm", "operating", "contrast"]
     plans = entries(events, "allocation_plan", phases)
     results = entries(events, "allocation_result", phases)
     successes = phases if hard_mib == 768 else phases[:-1]
     commits = entries(events, "allocation_commit", successes)
     sample_phases = ["before_cuda", "context", "warm_after", "warmed"]
-    if hard_mib == 1792:
+    if hard_mib == OPERATING_MIB:
         sample_phases += ["operating_after", "operating_held"]
     sample_phases += ["contrast_after", "context_only", "after_context"]
     samples = entries(events, "sample", sample_phases)
@@ -117,12 +118,13 @@ def probe_checks(events, worker, hard_mib, backend):
                "inconsistent sampled or kernel GPU peak")
         peak_previous = peak
     demand(base["charge_bytes"] == base["peak_bytes"] == 0
-           and base["physical_free_bytes"] >= ABSOLUTE + RESERVE, "invalid idle baseline")
+           and base["physical_free_bytes"] >= (OPERATING_MIB + 8) * MIB + ROUNDING + RESERVE,
+           "invalid idle baseline")
     demand(events.index(base) < events.index(ids[0]) < events.index(samples["context"])
            and events.index(samples["warm_after"]) < events.index(smokes[0])
            < events.index(smokes[1]) < events.index(samples["warmed"]), "invalid smoke event ordering")
     before_phases = {"warm": "context", "operating": "warmed",
-                     "contrast": "operating_held" if hard_mib == 1792 else "warmed"}
+                     "contrast": "operating_held" if hard_mib == OPERATING_MIB else "warmed"}
     for phase in phases:
         before = samples[before_phases[phase]]
         after = samples[f"{phase}_after"]
@@ -138,7 +140,7 @@ def probe_checks(events, worker, hard_mib, backend):
         demand(before["observed_occupancy_bytes"] + request + ROUNDING <= ABSOLUTE
                and before["physical_free_bytes"] >= request + ROUNDING + RESERVE,
                "allocation lacked absolute headroom")
-        crossing = phase == "contrast" and hard_mib in {512, 1792}
+        crossing = phase == "contrast" and hard_mib in {512, OPERATING_MIB}
         if crossing:
             demand(hard + MIB <= projected <= hard + 8 * MIB
                    and plan["expected"] == result["result"] == "oom"
@@ -156,15 +158,15 @@ def probe_checks(events, worker, hard_mib, backend):
             demand(projected + ROUNDING <= hard and request <= delta <= request + ROUNDING
                    and plan["expected"] == result["result"] == "success" and result["cuda_code"] == 0,
                    "in-budget case lacks successful committed-device allocation")
-    if hard_mib == 1792:
-        demand(samples["operating_held"]["charge_bytes"] >= 1728 * MIB,
+    if hard_mib == OPERATING_MIB:
+        demand(samples["operating_held"]["charge_bytes"] >= 3520 * MIB,
                "operating case lacks meaningful utilization")
     else:
         demand(plans["contrast"]["request_bytes"] >= 128 * MIB, "contrast request too small")
     demand(plans["warm"]["request_bytes"] == 16 * MIB, "warm allocation size mismatch")
     if backend == "pool":
         expected = ["warm_after", "warmed"]
-        if hard_mib == 1792:
+        if hard_mib == OPERATING_MIB:
             expected += ["operating_after"]
         reserved = entries(events, "pool", expected + ["contrast_after", "trimmed"])
         for phase, sample in reserved.items():
@@ -172,7 +174,7 @@ def probe_checks(events, worker, hard_mib, backend):
             backing = number(sample["reserved_bytes"])
             demand(used <= backing and (backing == 0 if phase == "trimmed" else used >= 16 * MIB),
                    "pooled allocation backing or trim is unproven")
-        if hard_mib in {512, 1792}:
+        if hard_mib in {512, OPERATING_MIB}:
             phase = "warmed" if hard_mib == 512 else "operating_after"
             before, after = reserved[phase], reserved["contrast_after"]
             charge_growth = (samples["contrast_after"]["charge_bytes"]
@@ -214,7 +216,7 @@ def _verify(root, path_base, evidence):
     identity = None
     seen_worker = set()
     requests = {}
-    for hard_mib in (512, 768, 1792):
+    for hard_mib in (512, 768, OPERATING_MIB):
         for backend in ("sync", "pool"):
             run = root / f"{hard_mib}-{backend}"
             worker_path = run / "worker.json"
@@ -261,7 +263,7 @@ def _verify(root, path_base, evidence):
                 "probe": published(probe_path), "probe_sha256": sha(probe_data), **peaks,
             })
     status = "qualified" if evidence == "workstation_qualification" else "synthetic_fixture_verified"
-    return {"status": status, "schema": 2, "evidence": evidence, "hard_mib": 1792,
+    return {"status": status, "schema": 2, "evidence": evidence, "hard_mib": OPERATING_MIB,
             "matrix_path": published(root),
             **identity, "inputs": inputs}
 

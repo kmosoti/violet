@@ -20,6 +20,8 @@ OBSERVER_RAM = 64 * 1024 * 1024
 BDF = "00000000:01:00.0"
 KEY = f"nvidia/{BDF}/vidmem"
 MIB = 1 << 20
+DESKTOP_RESERVE = 2048 * MIB
+GPU_OVERHEAD_MARGIN = 16 * MIB
 
 
 def digest(path):
@@ -228,7 +230,8 @@ def execute(record, leaf, receipt, cancel, run_command):
                             "--format=csv,noheader,nounits"])
         total, free = (int(v.strip()) * MIB for v in physical.split(","))
         capacity = charge(Path("/sys/fs/cgroup"), "dmem.capacity")
-        if (abs(total - capacity) > 256 * MIB or not (cap + 2048) * MIB <= free <= min(total, capacity)):
+        required = cap * MIB + GPU_OVERHEAD_MARGIN + DESKTOP_RESERVE
+        if (abs(total - capacity) > 256 * MIB or not required <= free <= min(total, capacity)):
             raise ValueError("insufficient physical GPU headroom for this run")
         gpu.update(free_bytes_before_limit=free, reported_total_bytes=total, kernel_capacity_bytes=capacity)
     if cancel.exists():

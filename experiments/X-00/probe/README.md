@@ -40,7 +40,7 @@ receive `VIOLET_GPU_MATCH_BYTES` from its own 512 MiB JSONL
 | --- | --- | --- |
 | 512 MiB | Hold a 16 MiB working buffer and both kernel modules | Request enough to reach 520 MiB of projected charge, expect CUDA code 2 |
 | 768 MiB | Repeat the same warm workload | Replay the exact 512 MiB request, expect success |
-| 1792 MiB | Hold the warm workload and a touched bulk allocation near 1760 MiB | With both buffers live, request enough to reach 1800 MiB of projected charge, expect CUDA code 2 |
+| 3584 MiB | Hold the warm workload and a touched bulk allocation near 3552 MiB | With both buffers live, request enough to reach 3592 MiB of projected charge, expect CUDA code 2 |
 
 Before CUDA is loaded, the probe reads cgroup v2 membership and the device's
 root `dmem.capacity`, and leaf `dmem.max`, `dmem.min` and
@@ -59,8 +59,10 @@ total and is unsuitable for proving physical headroom.
 Before each allocation the probe checks the greater of charged bytes and
 the observed drop from baseline free memory, along with the requested bytes
 and 16 MiB allowance for allocation rounding. The resulting projected usage
-must fit within 2,000,000,000 bytes, and at least 2048 MiB of physical free
-memory must remain. The limits also apply with the kernel modules and bulk
+must fit within 4,000,000,000 bytes, and at least 2048 MiB of physical free
+memory must remain. Every trial requires 5656 MiB physical free at the idle
+baseline, covering the 3584 MiB cap, 8 MiB deliberate overshoot, rounding
+allowance and desktop reserve. The limits also apply with the kernel modules and bulk
 allocation still live. Ambient desktop changes affect the free-memory
 measurements, so a reserved window remains necessary. The receipt includes
 physical memory observations, kernel GPU accounting, host memory peaks and

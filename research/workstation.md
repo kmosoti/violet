@@ -4,8 +4,8 @@ The workstation serves daily work and other coding harnesses. Run one Violet job
 
 | Resource | Operating envelope |
 | --- | --- |
-| Host RAM | 4,000,000,000 bytes aggregate and zero swap. With 4 KiB pages the CPU worker gets 3,999,997,952 bytes. GPU mode reserves 64 MiB for an external same-budget observer and leaves 3,932,889,088 bytes for the main worker. |
-| GPU VRAM | 2,000,000,000 bytes total attributable to Violet, including context, libraries, workspaces and allocator caches. The operating allocation limiter is 1,792 MiB, leaving margin for attributable overhead under the absolute ceiling. Local trials require X-00 evidence. |
+| Host RAM | 16,000,000,000 bytes aggregate and zero swap. Qualification reserves 64 MiB for an external observer and leaves 15,932,891,136 bytes for the main worker with 4 KiB pages. CPU and gated GPU jobs without an observer receive the full 16,000,000,000 bytes with 4 KiB pages. |
+| GPU VRAM | 4,000,000,000 bytes total attributable to Violet, including context, libraries, workspaces and allocator caches. The 3,584 MiB operating limiter leaves 241,903,616 bytes below that ceiling. GPU trials require a current-boot X-00 gate for this profile. |
 | CPU | No CPU-time quota or fixed thread count. Low CPU and I/O weights, nice 10 and idle I/O scheduling give foreground work precedence under contention. |
 | Concurrency | One named, manually launched service in user scope by default. A second launch while it is active is refused. |
 
@@ -31,4 +31,4 @@ The unprivileged worker lacked `dmem.max` and `misc.max`. Its namespace query re
 
 ## Host activation
 
-Fedora booted kernel 7.3.4 with NVIDIA R620 and Secure Boot enabled. The current GPU gate covers a single Violet worker at 1,792 MiB, with a 2 GB absolute device memory ceiling. After the one-time helper installation, this worker runs without a password prompt. The trials use the verified private CUDA 13.5 SDK. [Current GPU gate](../experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json) · [Qualification commands](../workflow/README.md#gpu-qualification-and-parity)
+Fedora booted kernel 7.3.4 with NVIDIA R620 and Secure Boot enabled. The historical GPU gate covered one Violet worker at 1,792 MiB under a 2 GB absolute device memory ceiling. The active policy requires fresh qualification at 3,584 MiB using the reviewed helper and verified private CUDA 13.5 SDK. The scoped helper installation enables subsequent Violet worker launches without a password prompt. [Historical gate](../experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json) · [Qualification commands](../workflow/README.md#gpu-qualification-and-parity)

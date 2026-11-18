@@ -19,7 +19,7 @@ class WorkerTest(unittest.TestCase):
         # NVML inventory only. This path never opens a CUDA context.
         args = ["systemd-run", "--user", "--quiet", "--wait", "--collect", "--pipe",
                 "--unit=violet-research.service", "--slice=violet.slice",
-                "-p", "MemoryMax=3932889088", "-p", "MemorySwapMax=0", "-p", "Nice=10",
+                "-p", "MemoryMax=15932891136", "-p", "MemorySwapMax=0", "-p", "Nice=10",
                 "-p", "CPUWeight=10", "-p", "IOWeight=10", "-p", "IOSchedulingClass=idle",
                 "-E", "CUDA_VISIBLE_DEVICES=", sys.executable, "-B", __file__, "--observe-only"]
         subprocess.run(args, check=True)
@@ -54,7 +54,8 @@ class WorkerTest(unittest.TestCase):
             self.assertEqual(result["status"], "interrupted")
             self.assertEqual(result["interrupt_requested"], signal.SIGINT)
             self.assertGreater(result["effective"]["effective_ram_bytes"], 0)
-            self.assertLessEqual(result["effective"]["effective_ram_bytes"], 4_000_000_000)
+            self.assertLessEqual(result["effective"]["effective_ram_bytes"], 16_000_000_000)
+            self.assertEqual(int(result["effective"]["memory.max"]), 16_000_000_000)
             self.assertTrue(all(v.split()[0] == "max" for v in result["effective"]["cpu_hierarchy"].values()))
             self.assertEqual(result["effective"]["memory.swap.max"], "0")
             self.assertEqual(result["effective"]["cuda_visible"], "")

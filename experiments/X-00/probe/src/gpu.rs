@@ -1,4 +1,4 @@
-use crate::policy::{ABSOLUTE, Gate, MIB, Outcome, Sample, emit, request_is_safe};
+use crate::policy::{ABSOLUTE, Gate, MIB, OPERATING_MIB, Outcome, Sample, emit, request_is_safe};
 use cudarc::driver::{CudaContext, CudaFunction, DriverError, result, sys};
 use cudarc::nvrtc::{CompileOptions, Ptx, compile_ptx_with_opts};
 use serde_json::json;
@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 const WARM_BYTES: usize = 16 * MIB;
 const CROSS_BYTES: usize = 8 * MIB;
-const MIN_OPERATING_BYTES: usize = 1728 * MIB;
-const OPERATING_IN_BUDGET: usize = 1760 * MIB;
+const MIN_OPERATING_BYTES: usize = 3520 * MIB;
+const OPERATING_IN_BUDGET: usize = 3552 * MIB;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Backend {
@@ -315,7 +315,7 @@ fn warmed(
     let _kernels = smoke(context, allocator, &warm, cubin)?;
     allocator.metrics("warmed")?;
     let warmed = gate.sample("warmed")?;
-    if gate.hard_mib == 1792 {
+    if gate.hard_mib == OPERATING_MIB {
         let bulk_bytes = OPERATING_IN_BUDGET
             .checked_sub(warmed.charge)
             .ok_or("context too large")?;
@@ -365,9 +365,9 @@ pub(crate) fn run(
     let baseline = gate.sample("before_cuda")?;
     if baseline.charge != 0
         || baseline.peak.bytes != 0
-        || !request_is_safe(0, ABSOLUTE - 16 * MIB, baseline.free)
+        || !request_is_safe(0, OPERATING_MIB * MIB + CROSS_BYTES, baseline.free)
     {
-        return Err("GPU leaf must be idle with physical headroom for the absolute ceiling".into());
+        return Err("GPU leaf must be idle with physical headroom for the full rehearsal".into());
     }
     check_gpu(gate)?;
     let context = CudaContext::new(0)?;

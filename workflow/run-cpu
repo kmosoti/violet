@@ -79,11 +79,18 @@ def worker(path, cancel):
                       cuda_visible=os.getenv("CUDA_VISIBLE_DEVICES"))
         record.update(cgroup=group, effective=limits)
         policy = record["policy"]
-        if (not 0 < int(limits["memory.max"]) <= policy["ram_bytes"]
+        budget = policy["ram_bytes"]
+        if record.get("mode") == "qualification":
+            from gpu_worker import OBSERVER_RAM
+            budget -= OBSERVER_RAM
+        if (not 0 < int(limits["memory.max"]) <= budget
                 or int(limits["memory.swap.max"]) != policy["swap_bytes"]
                 or any(v.split()[0] != "max" for v in cpu_chain.values())
+                or limits["nice"] != policy["nice"]
+                or limits["cpu.weight"] != str(policy["cpu_weight"])
+                or f"default {policy['io_weight']}" not in limits["io.weight"].splitlines()
                 or limits["cuda_visible"] != ""):
-            raise ValueError("worker resource readback does not match the CPU policy")
+            raise ValueError("worker resource readback does not match the shared policy")
         record.update(status="running", worker_started_at=timestamp())
         save(path, record)
         start = time.monotonic()
@@ -177,7 +184,7 @@ def main():
     if gpu_mode:
         import gpu_worker as gpu
         mode = parser.add_mutually_exclusive_group(required=True)
-        mode.add_argument("--qualify", type=int, choices=(512, 768, 1792), metavar="MiB")
+        mode.add_argument("--qualify", type=int, choices=(512, 768, 3584), metavar="MiB")
         mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
         parser.add_argument("--allocator", choices=("sync", "pool"))
         parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate binary.sha256")
