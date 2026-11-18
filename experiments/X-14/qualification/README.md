@@ -8,14 +8,19 @@ These cases qualify fixture behavior only. None of their records describes actua
 
 The [matched frozen-model preregistration](fixtures/harness-preregistration.md) defines the factorial study, paired margin, budget and decision rule. The read-only Codex CLI route used for independent fixtures exposes no completion output cap and supplies its own hidden agent harness. A backend offering the required request controls is still needed to run the factorial as specified. Harness adaptation and natural-language inference remain unmeasured.
 
-From the repository root, use a fresh output directory.
+From the repository root, replay with the original worker policy and an empty output directory.
 
 ```sh
-root=$PWD
+published=$PWD/experiments/X-14/qualification/runs/qualification-v1
 out=$(mktemp -d)
-sha256sum -c experiments/X-14/qualification/runs/qualification-v1/inputs.sha256
-"$root/workflow/run-cpu" --receipt "$out/worker.json" -- \
-    experiments/X-14/qualification/run-challenge "$out/challenge"
-cmp "$out/challenge/predictions.jsonl" experiments/X-14/qualification/runs/qualification-v1/predictions.jsonl
-cmp "$out/challenge/score.json" experiments/X-14/qualification/runs/qualification-v1/score.json
+git worktree add --detach "$out/tree" 458c04e
+(
+    cd "$out/tree"
+    sha256sum -c "$published/inputs.sha256"
+    ./workflow/run-cpu --receipt "$out/worker.json" -- \
+        experiments/X-14/qualification/run-challenge "$out/qualification"
+)
+cmp "$out/qualification/predictions.jsonl" "$published/predictions.jsonl"
+cmp "$out/qualification/score.json" "$published/score.json"
+git worktree remove "$out/tree"
 ```

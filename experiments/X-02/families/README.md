@@ -8,13 +8,18 @@ The candidate at `458c04e` matched all 792 finite one-step transitions, all six 
 
 The [protocol](fixtures/protocol.md) defines what each holdout exhibits. Because public finite capacities distinguish semantic families and correlate with their partitions, these results establish structural coverage and deterministic replay. Distribution-matched IID transfer, independent OOD effects, and generalization to unseen mechanism classes remain unmeasured.
 
-From the repository root, use a fresh output directory.
+From the repository root, replay with the original worker policy and an empty output directory.
 
 ```sh
-root=$PWD
+published=$PWD/experiments/X-02/families/runs/families-v1
 out=$(mktemp -d)
-sha256sum -c experiments/X-02/families/runs/families-v1/inputs.sha256
-"$root/workflow/run-cpu" --receipt "$out/worker.json" -- \
-    experiments/X-02/families/run-audit "$out/families"
-cmp "$out/families/first/audit.json" experiments/X-02/families/runs/families-v1/audit.json
+git worktree add --detach "$out/tree" 458c04e
+(
+    cd "$out/tree"
+    sha256sum -c "$published/inputs.sha256"
+    ./workflow/run-cpu --receipt "$out/worker.json" -- \
+        experiments/X-02/families/run-audit "$out/families"
+)
+cmp "$out/families/first/audit.json" "$published/audit.json"
+git worktree remove "$out/tree"
 ```
