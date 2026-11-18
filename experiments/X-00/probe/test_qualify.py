@@ -1,0 +1,146 @@
+"""Mock CPU-only regression fixtures. These contain no GPU trial evidence."""
+
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from qualify import IDENTITY, MIB, sha, verify
+
+GROUP = "/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service"
+BDF = "00000000:01:00.0"
+UUID = "GPU-00000000-0000-0000-0000-000000000000"
+DRIVER = "test-driver"
+
+
+def fixture(hard_mib, backend, inode):
+    cap = hard_mib * MIB
+    worker = {field: "a" * 64 for field in IDENTITY}
+    worker.update(
+        mode="qualification", status="passed", service_exit=0, cgroup=GROUP, memory_peak_bytes=32 * MIB,
+        gpu=dict(
+            uuid=UUID, bdf=BDF, driver=DRIVER, hard_mib=hard_mib, hard_bytes=cap, soft_bytes=0,
+            cgroup_inode=inode, initial_bytes=0, final_bytes=0, sampled_peak_bytes=116 * MIB,
+        ),
+    )
+    events = []
+    peak_mib = 0
+
+    def emit(event, **fields):
+        events.append({"event": event, **fields})
+
+    def sample(phase, charge_mib):
+        nonlocal peak_mib
+        peak_mib = max(peak_mib, charge_mib)
+        emit(
+            "sample", phase=phase, uuid=UUID, bdf=BDF, driver=DRIVER,
+            resource=f"nvidia/{BDF}/vidmem", cgroup="/sys/fs/cgroup" + GROUP,
+            hard_bytes=cap, soft_bytes=0, charge_bytes=charge_mib * MIB, peak_bytes=peak_mib * MIB,
+            physical_total_bytes=8 * 1024 * MIB, physical_capacity_bytes=8 * 1024 * MIB,
+            physical_free_bytes=(7 * 1024 - charge_mib) * MIB, observed_occupancy_bytes=charge_mib * MIB,
+            observer_pid=10, observer_cgroup="/uncapped", observer_sample_time=100,
+            host_swap_max_bytes=0, host_max_bytes=3_999_997_952, host_current_bytes=16 * MIB,
+            host_peak_bytes=32 * MIB, host_oom=[0, 0],
+        )
+
+    def pool(phase, use_mib):
+        if backend == "pool":
+            emit("pool", phase=phase, reserved_bytes=use_mib * MIB, used_bytes=use_mib * MIB)
+
+    def allocate(phase, previous_mib, request_mib, oom=False):
+        result = "oom" if oom else "success"
+        emit(
+            "allocation_plan", phase=phase, backend=backend, request_bytes=request_mib * MIB,
+            charge_before_bytes=previous_mib * MIB, physical_free_before_bytes=(7 * 1024 - previous_mib) * MIB,
+            expected=result,
+        )
+        emit("allocation_result", phase=phase, result=result, cuda_code=2 if oom else 0)
+        if not oom:
+            emit("allocation_commit", phase=phase, bytes=request_mib * MIB,
+                 prefix_readback=0x5A, suffix_readback=0x5A)
+        charged = previous_mib + (0 if oom else request_mib)
+        sample(phase + "_after", charged)
+        pool(phase + "_after", charged - 100)
+
+    emit("start", schema=1, backend=backend, hard_mib=hard_mib, pid=20 + inode)
+    sample("before_cuda", 0)
+    emit("cuda_identity", uuid=UUID, bdf=BDF, compute_capability="8.6")
+    sample("context", 100)
+    allocate("warm", 100, 16)
+    emit("kernel_smoke", mode="aot_sm86", readback=0x43)
+    emit("kernel_smoke", mode="nvrtc_compute86", readback=0x5C)
+    pool("warmed", 16)
+    sample("warmed", 116)
+    if hard_mib == 1792:
+        allocate("operating", 116, 1760 - 116)
+        sample("operating_held", 1760)
+        allocate("contrast", 1760, 40, oom=True)
+    else:
+        allocate("contrast", 116, 404, oom=hard_mib == 512)
+    pool("trimmed", 0)
+    sample("context_only", 100)
+    sample("after_context", 0)
+    emit("cleanup", initial_bytes=0, final_bytes=0, peak_bytes=peak_mib * MIB)
+    emit("passed")
+    return worker, events
+
+
+class QualificationTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        for index, hard_mib in enumerate((512, 768, 1792), 1):
+            for offset, backend in enumerate(("sync", "pool")):
+                worker, events = fixture(hard_mib, backend, 2 * index + offset)
+                self.write_trial(hard_mib, backend, worker, events)
+
+    def write_trial(self, hard_mib, backend, worker, events):
+        run = self.root / f"{hard_mib}-{backend}"
+        run.mkdir(exist_ok=True)
+        log = "".join(json.dumps(event) + "\n" for event in events).encode()
+        (run / "probe.jsonl").write_bytes(log)
+        worker["gpu"]["probe_sha256"] = sha(log)
+        (run / "worker.json").write_text(json.dumps(worker))
+
+    def test_schema_and_linkage(self):
+        result = verify(self.root)
+        self.assertEqual(result["status"], "qualified")
+        self.assertEqual(result["hard_mib"], 1792)
+        self.assertEqual(len(result["inputs"]), 6)
+        log = self.root / "512-sync/probe.jsonl"
+        log.write_bytes(log.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            verify(self.root)
+
+    def test_uncontrolled_oom_cases_cannot_pass_even_if_rehashed(self):
+        original_worker, original_events = fixture(512, "sync", 2)
+        for kind, phase, field, change in (
+            ("allocation_result", "contrast", "cuda_code", 999),
+            ("sample", "contrast_after", "charge_bytes", 0),
+            ("sample", "contrast_after", "physical_free_bytes", 2048 * MIB),
+            ("sample", "contrast_after", "observer_cgroup", GROUP),
+            ("sample", "contrast_after", "host_oom", [1, 0]),
+            ("sample", "contrast_after", "hard_bytes", 768 * MIB),
+            ("sample", "after_context", "charge_bytes", 16 * MIB),
+        ):
+            with self.subTest(field=field):
+                worker, events = copy.deepcopy((original_worker, original_events))
+                event = next(e for e in events if e["event"] == kind and e.get("phase") == phase)
+                event[field] = change
+                self.write_trial(512, "sync", worker, events)
+                with self.assertRaises(ValueError):
+                    verify(self.root)
+
+    def test_pool_residency_cannot_pass_even_if_rehashed(self):
+        worker, events = fixture(1792, "pool", 7)
+        sample = next(e for e in events if e["event"] == "pool" and e["phase"] == "trimmed")
+        sample["reserved_bytes"] = MIB
+        self.write_trial(1792, "pool", worker, events)
+        with self.assertRaisesRegex(ValueError, "trim is unproven"):
+            verify(self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()
