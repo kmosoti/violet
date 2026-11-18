@@ -20,3 +20,20 @@ Use Fedora with Bubblewrap, working unprivileged user namespaces, and Rust 1.100
 `replay` checks host file and network isolation, runs each reference twice and requires identical frozen predictions, then requires a successful execution with a mismatched score from each control. `assess` scores a supplied source file against the same public fixture. It exits with 0 for a match, 1 for a mismatch, or 2 for a runner error.
 
 Compilation, candidate execution and scoring run in separate Bubblewrap sandboxes. Each has a private network namespace, a cleared environment, a read-only root and a writable ephemeral output directory. Compilation receives the pinned compiler and runtime files, the selected harness and submission. Runtime receives the compiled program and test input through standard input. The scorer receives the frozen prediction and expected output in its own mounts. The runner stores the prediction by SHA-256 before scoring and verifies its digest before and after grading. The runtime probe checks that host home and repository sentinels, the grading sentinel and the host environment are absent, and that a reachable host loopback listener and external routes are unavailable inside the sandbox. The host worker and pinned toolchain are trusted.
+
+## Model campaign runner
+
+The graph and Rust repair lanes use a JSONL request with an opaque `id` and a public `case`. An isolated candidate receives the model artifact, announces readiness and returns one prediction with the same ID per request. The runner records timeouts, process errors and malformed submissions against their assigned cases. It saves frozen predictions, separate timings and their input and artifact hashes. The Rust scorer compiles and executes each proposed patch before comparing its returned values in the grader.
+
+Stage the reviewed Cargo source tree with its lockfile and approved vendored dependencies. The offline build mounts only those inputs and the pinned toolchain. Fit mounts the training configuration and labels in a separate sandbox. Prediction mounts only the built binary and the fitted artifact and sends public requests over standard input.
+
+```sh
+python3 -B experiments/local-benchmarks/candidate_build.py build "$source" "$build" \
+    x15-fit x15-predict --vendor "$vendor"
+python3 -B experiments/local-benchmarks/candidate_build.py fit "$build/x15-fit" \
+    "$training" "$fit" --timeout "$fit_seconds"
+python3 -B experiments/local-benchmarks/campaign_runner.py graph "$build/x15-predict" \
+    "$fit/model.json" "$cases" "$prediction"
+```
+
+Dispatch the commands through the Fedora worker with a reviewed job manifest and fresh output locations. [Campaign and resource limits](../../research/local-benchmarks/campaign-v1.md) · [Worker dispatch](../../workflow/README.md#campaign-dispatch)

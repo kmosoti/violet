@@ -68,3 +68,15 @@ Set `VIOLET_CUDA_HOME` or pass `--toolkit` to select a verified SDK explicitly. 
 ```
 
 The X-01 v2 build receipts are the default. Use the preregistered CUDA 13.4.3 fallback for both X-01 backends after a demonstrated 13.5 compatibility failure. A busy worker, insufficient desktop headroom, a missing SDK or a failed check leaves the GPU workload pending for a subsequent launch. [X-01 component and build evidence](../experiments/X-01/README.md)
+
+## Campaign dispatch
+
+Use one private archive under `/data/violet/` for the campaign. Import prior terminal receipts with their phase. An approved job manifest lists an ID, phase, clean immutable Git revision and working directory, prerequisite job IDs, exact argument array, absolute input paths and SHA-256 digests, expected attempt-relative outputs, and maximum worker seconds. Put `{attempt}` in an argument to select its fresh attempt directory.
+
+```sh
+./workflow/campaign-dispatch "$archive" import-receipt qualification "$receipt"
+./workflow/campaign-dispatch "$archive" status
+./workflow/campaign-dispatch "$archive" run "$reviewed_manifest"
+```
+
+The dispatcher checks the phase allowance and prerequisites, then launches one paired block via the Fedora worker. A completed block can be reused only after checking the archived hashes. An interrupted block retains its receipt and may retry once with `--infrastructure-retry "$reason"` within the original allowance. A missing or unfinished receipt requires `reconcile-missing "$job_id" "$reason"` after the worker is inactive. Reconciliation retains the abandoned attempt and charges its reservation. Report the terminal worker receipt and reconcile Fabric visibility with the same run ID. [Campaign phases and caps](../research/local-benchmarks/campaign-v1.md)
