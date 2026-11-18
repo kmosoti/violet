@@ -127,7 +127,8 @@ def launch(path, command, cancel, gpu_args=None):
                       toolkit=str(gpu_args.toolkit.resolve()))
     limit = (ram // page) * page
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x") as f:
+    # The initial receipt already includes the command and working directory.
+    with open(path, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
         json.dump(record, f, indent=2)
         f.write("\n")
     settings = [f"MemoryMax={limit}", f"MemorySwapMax={policy['swap_bytes']}",
