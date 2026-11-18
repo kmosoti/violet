@@ -36,8 +36,10 @@ def parity(out, toolkit, gate, builds, binary_root):
         directory = out / arm
         directory.mkdir()
         manifest = builds / arm / "binary.sha256"
-        binary = (binary_root / arm / "target/debug" / ("violet-x01-" + arm) if binary_root else
-                  Path(manifest.read_text().strip().split(maxsplit=1)[1]))
+        local_root = binary_root or ROOT / "experiments/X-01"
+        binary = local_root / arm / "target/debug" / ("violet-x01-" + arm)
+        if not binary_root and not binary.is_file():
+            binary = Path(manifest.read_text().strip().split(maxsplit=1)[1])
         with (directory / "candidate.json").open("xb") as stream:
             subprocess.run([GPU, "--receipt", directory / "worker.json", "--gate", gate,
                             "--build-receipt", manifest, "--toolkit", toolkit, "--", binary],

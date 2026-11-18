@@ -58,6 +58,8 @@ Both builds used the same CUDA 13.5 toolkit with device visibility empty and zer
 
 ## After X-00 qualification
 
+The verified v2 binaries for this workstation are also staged under each backend's local `target/debug` directory. `workflow/qualify-gpu` checks their SHA-256 and CUDA library identities against the committed v2 build records before either candidate starts. A fresh checkout can use the matching binaries from the build directory through `--binary-root`.
+
 Only the GPU worker qualified by [X-00](../X-00/README.md) can run the candidates. The worker must expose a single GPU and set `VIOLET_GPU_UUID` equal to `CUDA_VISIBLE_DEVICES`, `VIOLET_X01_TOOLKIT` to the built label, and `CUDARC_CUDA_VERSION=13040`. Set `CUDA_HOME` to the verified toolkit root and `LD_LIBRARY_PATH` to only its `lib64` directory. Verify the [build record](runs/cuda-13.5-build-v2) component hashes relative to this root and exclude CUDA stubs. The binaries check nvcc and CUDA component versions before initialization. An identical verified toolkit can be installed at a different path from the build. Build scripts do not launch candidate binaries. From inside the qualified workers, run the corresponding `$out/<arm>/target/debug/violet-x01-<arm>` binaries separately and capture stdout to `burn.json` and `candle.json`. Use runtime libraries from the selected toolkit and the actual host driver library. Then run the CPU comparer through the CPU worker.
 
 ```bash

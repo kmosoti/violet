@@ -14,7 +14,8 @@
       "experiments/X-02/terra/verification.md",
       "experiments/X-02/runs/latch-v1/clean-replay-worker.json",
       "experiments/X-02/families/runs/families-v1/audit.json",
-      "experiments/X-02/families/runs/families-v1/worker.json"
+      "experiments/X-02/families/runs/families-v1/worker.json",
+      "experiments/X-02/terra/family-verification.md"
     ],
     "next_action": "Release a graded corpus only after separating capacity and split cues and independently testing distribution-matched and shifted conditions.",
     "outcome": "After the 156-trace latch pilot, the three-mechanism audit replayed 4,672 traces and 13,376 steps. Eighteen semantic families and 844 canonical candidate groups stayed disjoint. Visible capacities correlate with partition identity."
@@ -36,7 +37,8 @@
       "experiments/X-14/runs/validation-v2/worker.json",
       "experiments/X-14/validation/sealed/verification.md",
       "experiments/X-14/qualification/runs/qualification-v1/score.json",
-      "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json"
+      "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json",
+      "experiments/X-14/qualification/terra/verification.md"
     ],
     "next_action": "Revisit confirmatory matched-envelope research on harder held-out questions with room for gain and controlled realized inference usage.",
     "outcome": "Both deterministic methods scored 24/24 on synthetic qualifications, with 42 typed and 192 BM25 records. Twelve exploratory model calls gave 2/2 supported held-out answers per arm. Adaptive versus fixed gross token differences were 0.089% for BM25 and 2.87% for typed. The two cases were at ceiling."
@@ -54,7 +56,8 @@
       "experiments/X-00/runs/20261118-policy-v1/limit.json",
       "experiments/X-00/runs/20261118-policy-v1/worker.json",
       "experiments/X-00/runs/20261118-policy-v1/verification.md",
-      "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json"
+      "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
+      "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md"
     ],
     "next_action": "Resolve local maintenance authorization and the downloaded DNF plan, install and boot the approved R620 stack, then run and verify both allocation paths across the cap matrix.",
     "active_card": {
