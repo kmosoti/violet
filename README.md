@@ -5,9 +5,9 @@ Violet studies which reasoning and program-construction methods improve correctn
 | Start here | What it contains |
 | --- | --- |
 | [Research dossier](research/local-benchmarks/README.md) | Six research tracks, primary sources, hypotheses and decision rules |
-| [First comparisons](research/local-benchmarks/first-comparisons.md) | Preregistered recurrence and energy experiments |
+| [Current campaign](research/local-benchmarks/campaign-v1.md) · [First comparisons](research/local-benchmarks/first-comparisons.md) | Preregistered graph recurrence, Rust repair and public adapter conformance |
 | [Local reference replays](experiments/local-benchmarks/) | How to run a graph and a Rust function through an offline candidate and separate grader |
-| [Public benchmark pilot](experiments/local-transfer/runs/public-20261118.md) | Local controls on a published graph, Rust function and Rust repository issue |
+| [Public benchmark evidence](experiments/local-transfer/runs/) | Local graph and Rust controls, a Rust repository issue, and independent parity with the published MultiPL-E grader |
 | [Bounded Rust proof](experiments/local-assurance/) | Kani proof for the integer streak reference through length three |
 | [Study queue](experiments/README.md) · [Ledger](workflow/ledger.json) | Dependencies, measured outcomes and next eligible work |
 | [Knowledge base](knowledge/README.md) · [Drive snapshot](source/) | The original corpus, source register and searchable evidence |
