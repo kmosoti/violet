@@ -44,6 +44,7 @@ struct RootPlan {
     stratum: Stratum,
     positive_distance: usize,
     density_bin: usize,
+    reciprocated_dyads: usize,
     queries: Vec<QueryPlan>,
     removed: [[usize; 2]; 2],
     inserted: [[usize; 2]; 2],
@@ -151,7 +152,7 @@ fn build_root(stratum: Stratum, n: usize, density: usize, distance: usize, rng: 
     blocks[d] = Block::Upstream;
     layers[d] = Some(a);
     let mut edges: BTreeSet<_> = (0..distance).map(|u| [u, u + 1]).collect();
-    edges.extend([[c, d], [d, a]]);
+    edges.insert([c, d]);
     let mut next_vertex = d + 1;
     let mut topology_anchor = None;
     let (fork_join_modules, cycle) = if stratum == Stratum::Topology {
@@ -160,9 +161,16 @@ fn build_root(stratum: Stratum, n: usize, density: usize, distance: usize, rng: 
         topology_anchor = Some(anchor);
         attach_module(&mut next_vertex, anchor, &mut blocks, &mut layers, &mut edges)
     } else {
+        let lateral = next_vertex;
+        next_vertex += 1;
+        blocks[lateral] = Block::Upstream;
+        layers[lateral] = Some(a);
+        edges.insert([lateral, a]);
         (Vec::new(), Vec::new())
     };
 
+    let switch_reverse = [removed, inserted].concat().into_iter()
+        .map(|[u, v]| [v, u]).collect::<Vec<_>>();
     for v in next_vertex..n {
         let r = rng.below(distance + 3);
         if r <= distance {
@@ -174,7 +182,8 @@ fn build_root(stratum: Stratum, n: usize, density: usize, distance: usize, rng: 
     let mut filler = Vec::new();
     for from in 0..n {
         for to in 0..n {
-            if from == to || edges.contains(&[from, to]) || inserted.contains(&[from, to]) {
+            let edge = [from, to];
+            if from == to || edges.contains(&edge) || inserted.contains(&edge) || switch_reverse.contains(&edge) {
                 continue;
             }
             match (blocks[from], blocks[to]) {
@@ -280,6 +289,10 @@ fn topology_witness(
         matches!((from_source[entry], to_target[join]), (Some(a), Some(b)) if a + 2 + b == shortest)
     });
     Some(TopologyWitness { branch_routes, modules_on_shortest_route })
+}
+
+fn reciprocated_dyads(graph: &Graph) -> usize {
+    graph.edges.iter().filter(|&&[u, v]| u < v && graph.edges.binary_search(&[v, u]).is_ok()).count()
 }
 
 fn degree_profile(graph: &Graph) -> Vec<(usize, usize)> {
@@ -420,7 +433,8 @@ fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: 
                     continue;
                 };
                 if shortest_path(&root.positive) != Some(distance) || shortest_path(&root.negative).is_some()
-                    || degree_profile(&root.positive) != degree_profile(&root.negative) {
+                    || degree_profile(&root.positive) != degree_profile(&root.negative)
+                    || reciprocated_dyads(&root.positive) != reciprocated_dyads(&root.negative) {
                     return Err("internal switch or distance invariant failed".into());
                 }
                 let (positive, pos_map) = project(&root.positive, &mut projection);
@@ -461,7 +475,7 @@ fn split(name: &str, strata: &[(Stratum, usize)], seed: u64, out: &Path, index: 
             }
             plan.roots.push(RootPlan {
                 root_id, stratum, positive_distance: distance, density_bin: density,
-                queries: Vec::from(root_queries), removed: root.removed, inserted: root.inserted,
+                reciprocated_dyads: reciprocated_dyads(&root.positive), queries: Vec::from(root_queries), removed: root.removed, inserted: root.inserted,
                 layers: root.layers, blocks: root.blocks, fork_join_modules: root.fork_join_modules,
                 cycle: root.cycle, topology_witness: root.topology_witness,
             });
@@ -577,6 +591,7 @@ mod tests {
                         assert_eq!(shortest_path(&root.positive), Some(distance));
                         assert_eq!(shortest_path(&root.negative), None);
                         assert_eq!(degree_profile(&root.positive), degree_profile(&root.negative));
+                        assert_eq!(reciprocated_dyads(&root.positive), reciprocated_dyads(&root.negative));
                     }
                 }
             }
