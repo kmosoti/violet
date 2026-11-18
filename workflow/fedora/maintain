@@ -23,7 +23,7 @@ fail() {
 
 fingerprint() {
     gpg --batch --with-colons --show-keys -- "$1" |
-        awk -F: '$1 == "fpr" && !seen++ { print tolower($10) }'
+        awk -F: '$1 == "fpr" { print tolower($10) }'
 }
 
 copy_verified() {
@@ -172,8 +172,12 @@ driver)
     ;;
 toolkit)
     [[ $# == 2 || ( $# == 3 && $3 == --accept-offline-invalidation ) ]] || fail "Invalid toolkit arguments."
-    [[ $(modinfo -k "$kernel" -F version nvidia) == "$new_version" ]] ||
-        fail "Verify the pinned on-disk driver first."
+    running_kernel="$(uname -r)"
+    cert_subject="$(openssl x509 -inform DER -in "$mok_cert" -noout -subject -nameopt multiline)"
+    cert_signer="$(awk -F ' = ' '/commonName/ {print $2}' <<<"$cert_subject")"
+    cert_serial="$(openssl x509 -inform DER -in "$mok_cert" -noout -serial)"
+    cert_key="$(sed -E 's/(..)/\1:/g; s/:$//' <<<"${cert_serial#serial=}")"
+    module_readback "$running_kernel" "$new_version" "$cert_signer" "$cert_key" > "$backup/toolkit-driver-modules.txt"
     check_offline "$@"
     install -m 0600 "$2/keys/73CD9B30.pub" "$backup/nvidia-73CD9B30.pub"
     copy_verified "$here/toolkit-sha256" "$2" "$backup/toolkit-stage" "$cuda_key" "$backup/nvidia-73CD9B30.pub"

@@ -23,7 +23,7 @@ curl --fail --location --silent --show-error "$nvidia/73CD9B30.pub" -o keys/73CD
 
 init_db() {
     local cert="$1" key="$2" db="$3" identity
-    identity="$(gpg --batch --with-colons --show-keys -- "$cert" | awk -F: '$1 == "fpr" && !seen++ { print tolower($10) }')"
+    identity="$(gpg --batch --with-colons --show-keys -- "$cert" | awk -F: '$1 == "fpr" { print tolower($10) }')"
     [[ "$identity" == "$key" ]]
     mkdir -p "$db"
     rpm --dbpath "$db" --import "$cert"
