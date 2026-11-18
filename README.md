@@ -1,14 +1,18 @@
 # Violet
 
-Violet studies whether post-autoregressive models improve exact multi-step behavior on small, independently checkable tasks. It also tests how reliably a research harness can answer questions about its own evidence. On the shared Fedora workstation, Violet has an aggregate **2 GB VRAM** and **4 GB system RAM** budget and **no CPU quota**. FabricO11y tracks run outcomes, resource use and evidence digests.
+Violet studies which reasoning and program-construction methods improve correctness on unseen problems at a measured cost. Experiments run on a shared Fedora workstation. The first local benchmarks exercise graph reachability and complete Rust functions. Exact algorithms and executable tests provide independent checks.
 
-| Start here | What it answers |
+| Start here | What it contains |
 | --- | --- |
-| [Workflow and handoff](workflow/README.md) · [Task ledger](workflow/ledger.json) | Which decision comes next, who owns it, and how to resume from evidence |
-| [Knowledge base](knowledge/README.md) | What the corpus supports, which claims were challenged, and how to query them |
-| [Experiment plan](experiments/README.md) | How the 15 studies fit together and what results would advance them |
-| [Workstation](research/workstation.md) | How to run a bounded job alongside daily work and stop it |
-| [Research boundaries](research/README.md) | Ownership across Tesseract, CEGAR, FabricO11y, Nomos and Metron |
-| [Drive snapshot](source/) | The original plan, graph exports, workbook and integrity manifest |
+| [Research dossier](research/local-benchmarks/README.md) | Six research tracks, primary sources, hypotheses and decision rules |
+| [First comparisons](research/local-benchmarks/first-comparisons.md) | Preregistered recurrence and energy experiments |
+| [Local reference replays](experiments/local-benchmarks/) | How to run a graph and a Rust function through an offline candidate and separate grader |
+| [Public benchmark pilot](experiments/local-transfer/runs/public-20261118.md) | Local controls on a published graph, Rust function and Rust repository issue |
+| [Bounded Rust proof](experiments/local-assurance/) | Kani proof for the integer streak reference through length three |
+| [Study queue](experiments/README.md) · [Ledger](workflow/ledger.json) | Dependencies, measured outcomes and next eligible work |
+| [Knowledge base](knowledge/README.md) · [Drive snapshot](source/) | The original corpus, source register and searchable evidence |
+| [Workstation](research/workstation.md) · [Workflow](workflow/README.md) | Worker limits, GPU qualification, version control and run reporting |
 
-The transition-world release independently replayed 6,548 traces and balanced public capacity across the matched partitions. Both GPU backends passed numerical parity against the CPU reference. The Harness² and symbolic GraphRAG retrieval pilot scored 24/24 in both arms on synthetic questions. [Current decisions and evidence](workflow/ledger.json)
+The workstation allocation is up to **4 GB VRAM and 16 GB aggregate system RAM**, with one low-priority worker and no CPU quota. A current-boot qualification binds GPU use to the measured operating cap. FabricO11y records terminal outcomes and evidence digests. Candidate executions and grading run locally.
+
+In the earlier five-seed transition-world campaign, the lookup-table planner led latent planning by 13.05 percentage points and grammar repair led masked editing by 13.34 points under the one-millisecond deadline. Those controls carry forward. The new protocol reserves fresh task families for confirmatory comparisons. [Independent reproduction](experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md)

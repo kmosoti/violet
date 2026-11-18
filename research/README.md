@@ -1,5 +1,7 @@
 # Research boundaries and decision records
 
+The [local research dossier](local-benchmarks/README.md) defines the active six-track program. The ownership table below describes the source studies that supplied the initial evidence.
+
 ## Ownership
 
 | Area | Owns | Shares with other studies |
@@ -25,8 +27,8 @@ Track interfaces are versioned research artifacts. Keep each track’s internal 
 
 | Decision | Status | Evidence needed |
 | --- | --- | --- |
-| Shared-host operation | One low-priority worker, 4 GB aggregate host RAM, zero swap and unlimited CPU bandwidth | Record actual controls with each run and yield to foreground work |
-| Hard GPU enforcement | X-00 qualified the R620 boot with a 1,792 MiB kernel hard cap. | Repeat the six trials after a boot or material configuration change. |
+| Shared-host operation | One low-priority worker, up to 16 GB aggregate host RAM, zero swap and unlimited CPU bandwidth | Record actual controls with each run and yield to foreground work |
+| Hard GPU enforcement | The earlier R620 profile qualified 1,792 MiB. The 4 GB allocation uses its own current-boot qualification. | Bind the measured cap to a current-boot gate and repeat qualification after a material change. |
 | Training backend | Candle led on warmed training time for the frozen 32-example transition workload. Burn used less memory and finished the short end-to-end worker runs sooner. | Use Candle for the first sustained model campaign. Remeasure if the workload or backend changes. |
 | Benchmark readiness | The capacity-matched release replayed 6,548 traces in 621 disjoint task groups. | Keep matched and shifted results separate in model comparisons. |
 | Model architecture | The lookup table and grammar fixer led the five-seed held-out comparisons. | Test a new hypothesis on development cases before reopening either candidate. |

@@ -6,16 +6,22 @@ Use the ordered [study ledger](ledger.json) to choose the next decision. Each ro
 
 | Role | Responsibility | Output |
 | --- | --- | --- |
-| GPT-6.2 Sol · implementation coordinator | Select the first eligible task, freeze the question and comparison, implement, pair the independent work and reconcile disagreements against the source. | Tested revision, receipt, scoped decision and updated ledger |
-| GPT-6 Luna · independent specification and research | Derive expected behavior and development questions from the named sources before candidate implementation. Name ambiguities and cite supporting IDs. | Frozen fixture or development key with its inputs and model identity |
-| GPT-6.1 Terra · independent verification | Own the held-out retrieval key, inspect a pinned implementation, replay the fixtures and resource readback, and report counterexamples or limits. | Independent verification tied to the exact revision and fixture hashes |
+| GPT-6.2 Astra · principal investigator | Use `gpt-6.2-astra` at `xhigh`. Freeze the hypothesis, estimand, costs and stop conditions. Select a specialist for each task and decide promotion against independent evidence. | Preregistration, scoped decision and next eligible study |
+| GPT-6 Luna · independent specification | Use `gpt-6-luna` to derive expected behavior, build public development fixtures and identify counterexamples from a specification. | Dated fixture with provenance and a separate development key |
+| GPT-6.2 Sol · implementation | Use `gpt-6.2-sol` for the smallest reference, model or adapter that answers the frozen question. | Pinned candidate and worker receipt |
+| GPT-6.1 Terra · verification | Use `gpt-6.1-terra` to own hidden inputs, replay frozen outputs and check bounds, scores and counterexamples. | Independent evidence tied to revision and hashes |
 
-1. Select an eligible row. Record the hypothesis, control, falsifier, corpus and scoring revision before running the comparison. A blocked GPU study may be skipped in favor of an eligible CPU study.
-2. Commit independent fixtures before writing the candidate. Keep grading keys and hidden state outside the candidate inputs. Apply fixes in a fresh revision and identify which checks need repeating.
-3. Use one foreground worker for research commands, including builds. Give each attempt a fresh receipt path. The unit can be stopped between checkpoints. On a stop or handoff, record the last valid artifact, interrupted attempt and next action.
-4. Sol records a scoped outcome after Terra checks it against the acceptance criterion. Use `pilot_verified` for a replayed increment, `complete` when the study's criterion is met and `not_promoted` when a finished comparison misses its decision threshold. Use `inconclusive` when the evidence cannot support the decision. A blocked study names its impediment and a waiting study names the unmet prerequisite. Update the ledger, rebuild the knowledge index and commit the evidence together.
+1. Astra selects an eligible study and records the comparison, baseline, falsifier and budget before a run. The agent models assist research through their provider. All scored model inference, compiled programs and grading run on Fedora.
+2. Commit development fixtures before candidate changes. A new confirmatory cohort uses fresh families and a separate local grading directory. Candidate processes receive only their declared projection. Freeze predictions before opening the evaluator.
+3. Use one foreground worker for research commands, including builds. Checkpoint at bounded intervals. Record a stop or interruption and the last valid checkpoint. A restored run must match the pinned corpus, revision, RNG and scorer.
+4. Terra independently checks the pinned result. Astra records the scoped decision. Use `pilot_verified` for reproduced partial evidence, `complete` when the protocol criterion is met, `not_promoted` for a finished comparison that missed it, and `inconclusive` when the evidence cannot distinguish the alternatives. Update the ledger, rebuild the knowledge index and commit them together.
 
-A run record identifies the study and run ID, input revision and hashes, exact working directory and arguments, effective resource controls, elapsed time, resource peaks when measured, exit status, raw results and the verifier. Record the scope of each measurement. Save a failure, interruption or inconclusive observation as an outcome. Keep timing taken under different workstation loads separate. A clean checkout and a fresh output directory should suffice to replay a published CPU result.
+## Version control and local evidence
+
+Use `jj git clone https://github.com/kmosoti/violet.git violet` for a new authorized checkout. In the existing colocated repo, use `jj new main` to start work and `jj bookmark create study/<name> -r @` for a study. After a commit, move the bookmark to its reviewed revision with `jj bookmark set study/<name> -r @-`. Use `jj git push --bookmark study/<name>` to publish it to the private remote. Verify ancestry before advancing main.
+
+Every run identifies its study, revision, dataset and evaluator hashes, exact arguments, hardware, effective limits, status and measured peak resources. Keep raw predictions, new hidden evaluation keys, locally staged inputs and weights under private directories in `/data/violet/`. Publish the recipe and scoped evidence needed for independent replay. [Offline study protocols](../research/local-benchmarks/README.md) · [Local replays](../experiments/local-benchmarks/)
+
 
 ## FabricO11y reporting
 
