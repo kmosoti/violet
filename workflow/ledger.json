@@ -4,7 +4,7 @@
     "prerequisites": [],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "pilot_verified",
+    "state": "complete",
     "work_window": "Shared CPU",
     "acceptance": "Exact replay agrees with independent truth, hidden fields stay with the evaluator, and equivalence groups stay disjoint across the declared audit splits.",
     "evidence": [
@@ -15,10 +15,13 @@
       "experiments/X-02/runs/latch-v1/clean-replay-worker.json",
       "experiments/X-02/families/runs/families-v1/audit.json",
       "experiments/X-02/families/runs/families-v1/worker.json",
-      "experiments/X-02/terra/family-verification.md"
+      "experiments/X-02/terra/family-verification.md",
+      "experiments/X-02/runs/capacity-matched-v1/audit.json",
+      "experiments/X-02/runs/capacity-matched-v1/worker.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/benchmark.json"
     ],
-    "next_action": "Release a graded corpus only after separating capacity and split cues and independently testing distribution-matched and shifted conditions.",
-    "outcome": "After the 156-trace latch pilot, the three-mechanism audit replayed 4,672 traces and 13,376 steps. Eighteen semantic families and 844 canonical candidate groups stayed disjoint. Visible capacities correlate with partition identity."
+    "next_action": "Use the frozen release for planning, editing, scoped verification and incomplete-observation studies.",
+    "outcome": "The capacity-matched release independently replayed 6,548 traces across 23,464 steps and 864 one-step transitions. All 621 normalized groups are disjoint. Training, tuning and matched holdout each contain 60 groups balanced by mechanism, capacity and program."
   },
   {
     "study": "X-14",
@@ -58,7 +61,8 @@
       "experiments/X-00/runs/20261118-policy-v1/verification.md",
       "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
       "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md",
-      "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json"
+      "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json",
+      "experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json"
     ],
     "next_action": "Requalify after boot or changes to the worker, driver, toolkit or allocation configuration.",
     "active_card": {
@@ -67,7 +71,7 @@
       "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
       "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
     },
-    "outcome": "Six live CUDA 13.5 trials passed on Fedora kernel 7.3.4 and R620. The 1,792 MiB worker ceiling was enforced for synchronous and pooled allocation, with matched 512/768 MiB controls, a maximum kernel peak of 1,858,055,648 bytes, and zero residual charge."
+    "outcome": "Six live CUDA 13.5 trials passed on Fedora kernel 7.3.4 and R620. The 1,792 MiB worker ceiling was enforced for synchronous and pooled allocation, with matched 512/768 MiB controls, a maximum kernel peak of 1,858,055,648 bytes, and zero residual charge. The six trials were repeated after adding committed model configurations and private worker receipts."
   },
   {
     "study": "X-09",
@@ -76,11 +80,17 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "complete",
     "work_window": "Shared CPU",
     "acceptance": "Every proof states its scope, every refutation replays, and no tested-only property is graded as proved.",
-    "evidence": [],
-    "next_action": "Use the released evaluator to prepare a proof, a refutation, a tested property and an unknown."
+    "evidence": [
+      "experiments/X-09/runs/scoped-verdicts-v1/report.json",
+      "experiments/X-09/runs/scoped-verdicts-v1/verification.log",
+      "experiments/X-09/runs/scoped-verdicts-v1/worker.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/assurance.json"
+    ],
+    "next_action": "Use the checked scopes and replayable witness for simulated typed intent and admission.",
+    "outcome": "The scoped finite-world checker proved closure over 216 enumerated reservoir transitions, independently replayed a unit-motion counterexample, tested six out of 54 long rotor groups, and reported unknown for unobserved capacity 9. The verifier rejected four mutated assurance reports."
   },
   {
     "study": "X-10",
@@ -89,11 +99,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Shared CPU",
     "acceptance": "Injected omissions and reordering yield fewer false causal claims at matched coverage and bounded overhead.",
-    "evidence": [],
-    "next_action": "Freeze the loss and reordering schedule against the released oracle traces."
+    "evidence": [
+      "experiments/X-10/runs/causal-loss-v1/report.json",
+      "experiments/X-10/runs/causal-loss-v1/performance.json",
+      "experiments/X-10/runs/causal-loss-v1/worker.json",
+      "experiments/X-10/runs/causal-loss-v1/verification.log",
+      "experiments/fabric-reporting/runs/live-local-20261118/missing-telemetry.json"
+    ],
+    "next_action": "Retain the stronger indexed control. Reopen the scoped comparison on an independent event regime only if it can discriminate the methods at matched coverage.",
+    "outcome": "On 1,134 synthetic cases, at exactly 486 accepted claims per method, arrival-order produced 222 false claims. Scoped and indexed revision-aware controls tied with zero false claims. Scoped completeness did not improve on the stronger matched-coverage control."
   },
   {
     "study": "X-11",
@@ -102,11 +119,17 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "complete",
     "work_window": "Shared CPU",
     "acceptance": "Indeterminate observations trigger zero mutations and feasible simulations converge under the declared assumptions.",
-    "evidence": [],
-    "next_action": "Replay interrupted and partially observed synthetic runs on the released corpus."
+    "evidence": [
+      "experiments/X-11/runs/incomplete-observations-v1/summary.json",
+      "experiments/X-11/runs/incomplete-observations-v1/worker.json",
+      "experiments/X-11/runs/incomplete-observations-v1/verification.log",
+      "experiments/fabric-reporting/runs/live-local-20261118/incomplete-observations.json"
+    ],
+    "next_action": "Extend simulator assumptions only if needed for the pairwise interface study.",
+    "outcome": "Guarded and basic simulation converged on all 60 feasible episodes. Across 72 episodes per arm, guarded issued zero indeterminate requests and had zero decreasing applies, versus 130 requests and 35 decreasing applies for the basic controller. The guarded arm recovered all 12 lost acknowledgments with no extra writes. Results cover six fixed fault schedules on 12 released reservoir starts."
   },
   {
     "study": "X-12",
@@ -115,7 +138,7 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "ready",
     "work_window": "Shared CPU",
     "acceptance": "Typed admission lowers violations without reducing accepted correct tasks beyond the preregistered tolerance.",
     "evidence": [],
@@ -135,13 +158,14 @@
       "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json",
       "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json",
       "experiments/X-01/runs/cuda-13.5-build-v2/reference-worker.json",
-      "experiments/X-01/runs/fedora-r620-cu135-20261118-v1/comparison.json"
+      "experiments/X-01/runs/fedora-r620-cu135-20261118-v1/comparison.json",
+      "experiments/X-01/runs/fedora-r620-backend-selection-v2/comparison.json"
     ],
-    "next_action": "Revisit backend selection on the released X-02 workload with a representative timing and resource comparison.",
+    "next_action": "Use Candle for the first planning and editing campaign. Repeat the paired measurement for materially different workloads.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     },
-    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights."
+    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights. Candle was selected for sustained training after CPU-parity-valid paired trials. Warmed medians were 5.72–6.03 ms for Candle and 29.67–30.17 ms for Burn. Burn used less memory and finished the short end-to-end invocations sooner."
   },
   {
     "study": "X-03",
@@ -152,14 +176,21 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Qualified GPU",
     "acceptance": "Across five paired seeds the lower 95% bound on held-out goal-success gain exceeds zero with no material safety regression.",
-    "evidence": [],
-    "next_action": "Freeze tabular and GRU controls, initial states and goals. Compare action-conditioned JEPA at horizons 1, 3, 5 and 10.",
+    "evidence": [
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score-worker.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/fabric-readback.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/model-score.json"
+    ],
+    "next_action": "Retain the lookup-table control. Reopen the candidate only with a new development hypothesis about partial observability or longer-context transfer.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
-    }
+    },
+    "outcome": "Across five paired seeds and 697 held-out cases, the latent planner trailed the frozen lookup-table control by 13.05 percentage points. The paired 95% interval was −14.84 to −11.26 points. Neural training was matched within 0.53% on dense forward multiply-accumulates. The observed result applies to these tasks and the frozen search budget."
   },
   {
     "study": "X-04",
@@ -170,14 +201,22 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Qualified GPU",
     "acceptance": "Masked typed editing raises functional pass at equal elapsed time or reaches equal pass with lower total compute.",
-    "evidence": [],
-    "next_action": "Freeze grammar repair and tiny autoregressive controls, the held-out edits, and paired scoring.",
+    "evidence": [
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/validation-timing.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score-worker.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/fabric-readback.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/model-score.json"
+    ],
+    "next_action": "Retain the grammar fixer. Reopen the comparison with a distinct development hypothesis about edits the grammar control cannot solve.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
-    }
+    },
+    "outcome": "Across five paired seeds and 123 held-out cases, the masked model trailed the frozen grammar fixer by 12.43 percentage points. The paired 95% interval was −13.40 to −11.26 points. At the common 1 ms proposal and validation deadline its measured deficit was 13.34 points."
   },
   {
     "study": "X-05",

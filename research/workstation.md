@@ -31,4 +31,4 @@ The unprivileged worker lacked `dmem.max` and `misc.max`. Its namespace query re
 
 ## Host activation
 
-Fedora booted kernel 7.3.4 with NVIDIA R620 and Secure Boot enabled. The current GPU gate covers a single Violet worker at 1,792 MiB, with a 2 GB absolute device memory ceiling. After the one-time helper installation, this worker runs without a password prompt. The trials use the verified private CUDA 13.5 SDK. [Current GPU gate](../experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json) · [Qualification commands](../workflow/README.md#gpu-qualification-and-parity)
+Fedora booted kernel 7.3.4 with NVIDIA R620 and Secure Boot enabled. The current GPU gate covers a single Violet worker at 1,792 MiB, with a 2 GB absolute device memory ceiling. After the one-time helper installation, this worker runs without a password prompt. The trials use the verified private CUDA 13.5 SDK. [Current GPU gate](../experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json) · [Qualification commands](../workflow/README.md#gpu-qualification-and-parity)

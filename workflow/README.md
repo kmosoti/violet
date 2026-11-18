@@ -13,9 +13,23 @@ Use the ordered [study ledger](ledger.json) to choose the next decision. Each ro
 1. Select an eligible row. Record the hypothesis, control, falsifier, corpus and scoring revision before running the comparison. A blocked GPU study may be skipped in favor of an eligible CPU study.
 2. Commit independent fixtures before writing the candidate. Keep grading keys and hidden state outside the candidate inputs. Apply fixes in a fresh revision and identify which checks need repeating.
 3. Use one foreground worker for research commands, including builds. Give each attempt a fresh receipt path. The unit can be stopped between checkpoints. On a stop or handoff, record the last valid artifact, interrupted attempt and next action.
-4. Sol records a scoped outcome after Terra checks it against the acceptance criterion. Use `pilot_verified` for an independently replayed increment with a remaining scientific gate. Use `complete` only when the study's criterion is met. `blocked` records a concrete impediment. `waiting` records an unmet prerequisite. Update the ledger, rebuild the knowledge index and commit the evidence together.
+4. Sol records a scoped outcome after Terra checks it against the acceptance criterion. Use `pilot_verified` for a replayed increment, `complete` when the study's criterion is met and `not_promoted` when a finished comparison misses its decision threshold. Use `inconclusive` when the evidence cannot support the decision. A blocked study names its impediment and a waiting study names the unmet prerequisite. Update the ledger, rebuild the knowledge index and commit the evidence together.
 
 A run record identifies the study and run ID, input revision and hashes, exact working directory and arguments, effective resource controls, elapsed time, resource peaks when measured, exit status, raw results and the verifier. Record the scope of each measurement. Save a failure, interruption or inconclusive observation as an outcome. Keep timing taken under different workstation loads separate. A clean checkout and a fresh output directory should suffice to replay a published CPU result.
+
+## FabricO11y reporting
+
+After the worker closes its receipt, report the attempt with its human-readable study name and unique run ID. For comparisons, use the frozen dataset and evaluator SHA-256 digests and identify the arm and seed. Reuse the same metadata when retrying an attempt.
+
+```sh
+./workflow/report-run "$receipt" --study 'Multi-step planning' --run-id "$run_id" \
+    --arm "$arm" --seed "$seed" --dataset-sha256 "$dataset_hash" --evaluator-sha256 "$evaluator_hash" \
+    --result-sha256 "$prediction_hash"
+```
+
+The reporter distinguishes Spindle custody from Fabric query visibility. The collector normally flushes projected logs every minute. Exit status 2 means the attempt is pending. Retry the same command after the service recovers. Use `./workflow/report-run --summary --since 1h` for a distinct run view. Raw receipts, predictions, checkpoints, grading keys and datasets stay in Violet's run archives. Use a fresh output directory under `/data/tmp` to check the live path with `./workflow/verify-fabric-reporting "$output"`. [Live reporting checks](../experiments/fabric-reporting/runs/live-local-20261118/verification.json)
+
+When a run exposes a needed FabricO11y change, open an issue with the observation, a minimal synthetic reproduction and a check for the fix. Use the issue number in a local Jujutsu bookmark under `stack/`, based on the current `develop` branch. Follow FabricO11y's development checks and independent review procedure. Public reports use synthetic examples and aggregate results that contain no Violet artifacts or workstation identifiers. [FabricO11y contribution workflow](https://github.com/kmosoti/FabricO11y/blob/develop/AGENTS.md)
 
 ## Workstation command
 

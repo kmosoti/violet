@@ -1,21 +1,21 @@
 # Violet experiment plan
 
-The latest CPU audits expanded X-02 to 4,672 traces across three mechanisms and X-14 to a synthetic qualification test with 24/24 supported answers in each retrieval arm. Public capacity correlates with world partition, and the two exploratory model cases reached the accuracy ceiling with unequal realized costs. X-00 qualified the current Fedora boot at 1,792 MiB. Burn and Candle passed the X-01 CPU-reference comparison with CUDA 13.5. [Current results and gates](../workflow/ledger.json)
+The transition-world benchmark release independently replayed 6,548 traces with 621 disjoint normalized task groups. Public capacities are balanced across training, tuning and the matched holdout. On this release, the lookup-table planner and grammar fixer led the five-seed held-out comparisons. [Current results and gates](../workflow/ledger.json)
 
 ## Study sequence
 
 The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries the acceptance criterion and evidence for each of the 15 studies. The SQLite `study_plan` view exposes the same order together with the effective workstation policy. The 14 imported cards retain their original criteria and hardware assumptions in the `experiments` table. [Query guide](../knowledge/README.md)
 
-- **Benchmark and research tooling.** X-02 develops the exact evaluator and family splits. X-14 independently compares retrieval on the imported corpus. Either can run on CPU while X-00 qualifies a GPU worker.
-- **CPU research after corpus release.** X-09 distinguishes proved, tested, refuted and unknown properties. X-10 injects known telemetry loss and X-11 simulates incomplete observations. X-12 uses the scoped assurance fixtures from X-09 to compare simulated intent and admission.
-- **Model comparisons.** X-00 precedes X-01 backend parity. X-03 compares JEPA with tabular and recurrent dynamics. X-04 compares masked editing with a deterministic fixer and tiny autoregressive control. Both require the qualified backend and released worlds.
-- **Conditional follow-ups.** X-05 compares discrete flow with the X-04 decoder. X-06 and X-08 extend X-03 to candidate ranking and retention. X-07 requires both standalone model trials. X-13 tests one pairwise interface after its six constituent prerequisites pass.
+- **Transition-world benchmark.** Use the released data and exact evaluator to compare models across matched and shifted conditions. The Harness² and symbolic GraphRAG study separately compares how research agents retrieve and use evidence.
+- **CPU research.** Scoped verification distinguishes proved, tested, refuted and unknown properties. The missing-telemetry and incomplete-observation studies replay known omissions. The simulated intent study uses scoped verification fixtures to compare admission rules.
+- **Model comparisons.** Multi-step planning compares latent prediction with lookup-table and recurrent controls. Structured editing compares masked repair with a grammar fixer and a small left-to-right model. Both require GPU qualification, backend parity, and the benchmark release.
+- **Conditional follow-ups.** A planning result opens trajectory ranking and learning retention. An editing result opens the discrete-flow comparison. A hybrid requires both standalone models to pass. Cross-subsystem integration tests one pairwise interface after its constituent studies pass.
 
 ## Next experiments
 
-1. **X-02.** Separate public capacity from split identity before releasing the graded corpus. Maintain independent oracle and split checks across the intended conditions. [Family audit](X-02/families/README.md)
-2. **X-14.** Retain the synthetic qualification and exploratory results. Use harder held-out cases and enforce the realized matching envelope for a confirmatory comparison. [Exploratory results](X-14/qualification/exploratory/README.md)
-3. **X-00 and X-01.** The live allocation matrix and v2 parity pair passed on Fedora 7.3.4 with NVIDIA R620. Repeat qualification after a boot or relevant configuration change. X-03 and X-04 also require the full X-02 release. [Qualification protocol](X-00/README.md) · [Backend builds](X-01/README.md)
+1. **Planning and editing follow-up.** Retain the lookup-table planner and grammar fixer. Require a distinct development hypothesis before a new comparison. Candle remains the selected backend for this workload. [Model findings](model-comparisons/README.md) · [Backend selection](X-01/README.md)
+2. **Scoped verification and simulated admission.** The verifier produced a bounded proof, a replayable refutation, a tested claim and an unknown. These fixtures are ready for the simulated admission study. The incomplete-observation simulation passed its scoped checks. The telemetry-loss treatment tied the stronger control at matched coverage. [Scoped verification](X-09/README.md) · [Incomplete observations](X-11/README.md) · [Telemetry loss](X-10/README.md)
+3. **Harness² and symbolic GraphRAG.** The synthetic retrieval study scored 24/24 in both arms. Use harder held-out cases and enforce the matched inference budget for the follow-up. [Exploratory results](X-14/qualification/exploratory/README.md)
 
 ## Measurement on a shared machine
 

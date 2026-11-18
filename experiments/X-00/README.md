@@ -1,6 +1,6 @@
 # X-00 · GPU worker qualification
 
-On Fedora kernel 7.3.4 with NVIDIA driver 620.70.06 and CUDA 13.5, all six allocation trials passed on 18 November 2026. The largest kernel device-memory peak was 1,858,055,648 bytes. All six workers freed their device memory at exit. The CUDA pool retained backing after a refused request. The verifier requires unchanged live bytes, matching backed charges within the allocation rounding allowance, zero pool reservation after trimming, and zero final cgroup charge. [Live gate and receipts](runs/fedora-r620-cu135-20261118-v5/gate.json)
+On Fedora kernel 7.3.4 with NVIDIA driver 620.70.06 and CUDA 13.5, all six allocation trials passed on 18 November 2026. The largest kernel device-memory peak was 1,858,055,648 bytes. All six workers freed their device memory at exit. The CUDA pool retained backing after a refused request. The verifier requires unchanged live bytes, matching backed charges within the allocation rounding allowance, zero pool reservation after trimming, and zero final cgroup charge. [Live gate and receipts](runs/fedora-r620-private-receipts-20261118/gate.json)
 
 Use the verified CUDA 13.5 SDK path and a fresh run ID after a boot or configuration change. [Workstation workflow](../../workflow/README.md#gpu-qualification-and-parity)
 

@@ -33,14 +33,14 @@ def load_workflow(db, experiments, tasks, policy):
               "cpu_quota", "max_workers", "gpu_qualification")
     insert(db, "resource_policy", [{k: policy[k] for k in fields}])
     require({t["study"] for t in tasks} == experiments.keys(), "Ledger does not cover all studies")
-    states = {"ready", "in_progress", "waiting", "blocked", "pilot_verified", "complete", "inconclusive"}
+    states = {"ready", "in_progress", "waiting", "blocked", "pilot_verified", "complete", "not_promoted", "inconclusive"}
     for position, task in enumerate(tasks, 1):
         key = task["study"]
         require(task["prerequisites"] == references(experiments[key]["dependencies"]), f"Prerequisites of {key}")
         require(task["state"] in states, f"Unknown state for {key}")
         require(all(task[k].strip() for k in ("owner", "model", "acceptance", "next_action", "work_window")),
                 f"Incomplete handoff for {key}")
-        if task["state"] in {"pilot_verified", "complete", "inconclusive"}:
+        if task["state"] in {"pilot_verified", "complete", "not_promoted", "inconclusive"}:
             require(task["evidence"] and task.get("outcome"), f"Missing result or evidence for {key}")
         card = task.get("active_card", {})
         db.execute("INSERT INTO queue VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -60,6 +60,8 @@ def populate(db):
     local_sources = {s["url"] for s in review["sources"] if not s["url"].startswith("https://")}
     docs = {PLAN, CARD, LEDGER, POLICY, "research/workstation.md", "experiments/X-00/README.md", "experiments/X-01/README.md", "experiments/X-02/README.md",
             "experiments/X-02/families/README.md", "experiments/X-14/qualification/README.md",
+            "experiments/X-09/README.md", "experiments/X-10/README.md", "experiments/X-11/README.md",
+            "experiments/model-comparisons/README.md",
             "experiments/X-14/qualification/exploratory/README.md", "workflow/README.md",
             "source/" + NAMES["post-ar-experiment-plan.md"], *local_sources}
     evidence = {p for t in tasks for p in t["evidence"]}
