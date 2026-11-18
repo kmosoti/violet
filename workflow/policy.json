@@ -12,5 +12,5 @@
   "gpu_qualification": "current-boot X-00 receipt required",
   "gpu_operating_mib": 1792,
   "gpu_driver": "620.70.06",
-  "qualification_evidence": "knowledge/workstation.json"
+  "qualification_evidence": "experiments/X-00/runs"
 }

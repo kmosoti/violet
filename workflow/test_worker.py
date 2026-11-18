@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import socket
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -14,6 +15,15 @@ GPU = RUNNER.with_name("run-gpu")
 
 
 class WorkerTest(unittest.TestCase):
+    def test_external_observer_reports_physical_device_and_releases_slot(self):
+        # NVML inventory only. This path never opens a CUDA context.
+        args = ["systemd-run", "--user", "--quiet", "--wait", "--collect", "--pipe",
+                "--unit=violet-research.service", "--slice=violet.slice",
+                "-p", "MemoryMax=3932889088", "-p", "MemorySwapMax=0", "-p", "Nice=10",
+                "-p", "CPUWeight=10", "-p", "IOWeight=10", "-p", "IOSchedulingClass=idle",
+                "-E", "CUDA_VISIBLE_DEVICES=", sys.executable, "-B", __file__, "--observe-only"]
+        subprocess.run(args, check=True)
+
     def test_interrupt_releases_singleton_and_preserves_receipts(self):
         with TemporaryDirectory() as work:
             directory = Path(work)
@@ -58,5 +68,26 @@ class WorkerTest(unittest.TestCase):
             self.assertEqual(json.loads(receipt.read_text()), result)
 
 
-if __name__ == "__main__":
+def observe_only():
+    import gpu_worker as gpu
+    group = next(line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                 if line.startswith("0::/"))
+    info = gpu.device()
+    record = dict(cgroup=group, gpu=info, policy=json.loads(RUNNER.with_name("policy.json").read_text()))
+    with TemporaryDirectory() as tmp, gpu.observe(record, Path(tmp)) as path:
+        with socket.socket(socket.AF_UNIX) as client:
+            client.settimeout(8)
+            client.connect(path)
+            with client.makefile("r") as stream:
+                uuid, bdf, driver, free, total, _, observer_group = stream.readline().strip().split(",")
+        if not (uuid == info["uuid"] and bdf.lower() == gpu.BDF and driver == info["driver"]
+                and 0 <= int(free) <= int(total) and observer_group == info["observer_cgroup"]):
+            raise ValueError("unexpected external observer response")
+    if not 0 < info["observer_peak_bytes"] <= gpu.OBSERVER_RAM:
+        raise ValueError("observer host memory accounting is outside its allowance")
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--observe-only"]:
+    observe_only()
+elif __name__ == "__main__":
     unittest.main()

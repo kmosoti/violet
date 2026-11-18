@@ -68,8 +68,7 @@ def numeric_limits(reply, cap):
         raise ValueError(f"NVIDIA returned unexpected limits {values}")
 
 
-def configure(leaf, record):
-    cap = record["hard_mib"]
+def identify(leaf, record):
     expected = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice/user@{os.getuid()}.service"
                     "/violet.slice/violet-research.service")
     if leaf != expected:
@@ -79,6 +78,14 @@ def configure(leaf, record):
         raise ValueError(f"running NVIDIA driver {info['driver']}, expected {record['policy']['gpu_driver']}")
     if not HELPER.is_file() or digest(HELPER) != digest(HERE / "gpu-host/limit"):
         raise ValueError("install the reviewed Violet GPU limit helper")
+    info.update(hard_mib=record["hard_mib"], helper_sha256=digest(HELPER),
+                observer_sha256=digest(PROBE / "observer.py"), probe_binary_sha256=digest(BINARY),
+                cubin_sha256=digest(CUBIN))
+    return info
+
+
+def configure(leaf, record):
+    cap, info = record["hard_mib"], record["gpu"]
     result = json.loads(command(["/usr/bin/sudo", "-n", str(HELPER), str(cap)]))
     inode = leaf.stat().st_ino
     if result != {"cgroup": record["cgroup"], "inode": inode, "bdf": BDF, "hard_mib": cap}:
@@ -91,10 +98,8 @@ def configure(leaf, record):
     initial = charge(leaf)
     if initial != 0:
         raise ValueError("fresh worker already owns GPU memory")
-    info.update(hard_mib=cap, hard_bytes=hard, soft_bytes=soft, initial_bytes=initial,
-                cgroup_inode=inode, limit_readback=reply, helper_sha256=digest(HELPER),
-                observer_sha256=digest(PROBE / "observer.py"), probe_binary_sha256=digest(BINARY),
-                cubin_sha256=digest(CUBIN), sampled_peak_bytes=initial)
+    info.update(hard_bytes=hard, soft_bytes=soft, initial_bytes=initial, cgroup_inode=inode,
+                limit_readback=reply, sampled_peak_bytes=initial)
 
 
 def verify_gate(record, path):
@@ -171,8 +176,7 @@ def admit_candidate(record):
 
 
 def execute(record, leaf, receipt, cancel, run_command):
-    configure(leaf, record)
-    gpu = record["gpu"]
+    gpu = identify(leaf, record)
     cap = record["hard_mib"]
     env = os.environ.copy()
     env.update(CUDA_VISIBLE_DEVICES=gpu["uuid"], VIOLET_GPU_UUID=gpu["uuid"],
@@ -188,6 +192,24 @@ def execute(record, leaf, receipt, cancel, run_command):
     gpu.update(toolkit_version=label, nvrtc_sha256=digest(toolkit / "lib64/libnvrtc.so"))
     env.update(PATH=f"{toolkit}/bin:" + env["PATH"], LD_LIBRARY_PATH=str(toolkit / "lib64"),
                CUDA_HOME=str(toolkit), CUDARC_CUDA_VERSION="13040", VIOLET_X01_TOOLKIT=label)
+    trace = receipt.with_name("probe.jsonl")
+    if record["mode"] == "qualification":
+        if trace.exists():
+            raise ValueError("probe output already exists in this run directory")
+    else:
+        verify_gate(record, record["gate"])
+        admit_candidate(record)
+        physical = command(["/usr/bin/nvidia-smi", "-i", BDF, "--query-gpu=memory.total,memory.free",
+                            "--format=csv,noheader,nounits"])
+        total, free = (int(v.strip()) * MIB for v in physical.split(","))
+        if (total != charge(Path("/sys/fs/cgroup"), "dmem.capacity")
+                or not (cap + 2048) * MIB <= free <= total):
+            raise ValueError("insufficient physical GPU headroom for this run")
+        gpu["free_bytes_before_limit"] = free
+    if cancel.exists():
+        return None, int(cancel.read_text())
+    configure(leaf, record)
+
     def sample():
         usage = charge(leaf)
         gpu["sampled_peak_bytes"] = max(gpu["sampled_peak_bytes"], usage)
@@ -195,7 +217,6 @@ def execute(record, leaf, receipt, cancel, run_command):
     record["effective"]["cuda_visible"] = gpu["uuid"]
     try:
         if record["mode"] == "qualification":
-            trace = receipt.with_name("probe.jsonl")
             if record.get("match_bytes") is not None:
                 env["VIOLET_GPU_MATCH_BYTES"] = str(record["match_bytes"])
             with observe(record, cancel.parent) as socket, trace.open("xb") as stream:
@@ -205,8 +226,6 @@ def execute(record, leaf, receipt, cancel, run_command):
                 finally:
                     stream.flush()
                     gpu["probe_sha256"] = digest(trace)
-        verify_gate(record, record["gate"])
-        admit_candidate(record)
         return run_command(record["command"], cancel, env=env, sample=sample)
     finally:
         for _ in range(60):

@@ -29,6 +29,20 @@ class AdmissionTest(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 gpu.charge(root)
 
+    def test_missing_gate_rejected_before_privileged_setter(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("bin/nvcc", "lib64/libnvrtc.so"):
+                target = root / name
+                target.parent.mkdir()
+                target.touch()
+            (root / "version.json").write_text('{"cuda":{"version":"13.5.0"}}')
+            record = {"mode": "gpu", "toolkit": str(root), "hard_mib": 1792, "gate": None}
+            with patch("gpu_worker.identify", return_value={"uuid": "test"}), patch("gpu_worker.configure") as setter:
+                with self.assertRaisesRegex(ValueError, "verified X-00 gate"):
+                    gpu.execute(record, root, root / "worker.json", root / "cancel", None)
+                setter.assert_not_called()
+
     def test_even_recomputed_proof_is_tied_to_live_boot_and_toolkit(self):
         fields = ("uuid", "bdf", "driver", "hard_mib", "helper_sha256", "observer_sha256",
                   "probe_binary_sha256", "cubin_sha256", "toolkit_version", "nvrtc_sha256")
