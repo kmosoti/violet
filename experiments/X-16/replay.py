@@ -179,8 +179,11 @@ def search(checker, runner, binary, model, cases, oracle, snapshot, out):
             except TimeoutError:
                 yield failure(row, "startup_timeout", monotonic_ns() - cold_start)
                 continue
-            except (BrokenPipeError, ValueError, RecursionError):
-                yield failure(row, "startup_error", monotonic_ns() - cold_start)
+            except BrokenPipeError:
+                yield failure(row, "startup_candidate_error", monotonic_ns() - cold_start)
+                continue
+            except (ValueError, RecursionError):
+                yield failure(row, "startup_invalid_output", monotonic_ns() - cold_start)
                 continue
             details = {**row, "cold_ns": cold_ns, "ranking_ns": replay.elapsed_ns, "rank_status": replay.status}
             if replay.status != ACCEPTED:
@@ -190,7 +193,7 @@ def search(checker, runner, binary, model, cases, oracle, snapshot, out):
                 yield failure(details, "freeze_" + frozen["status"], cold_ns)
                 continue
             if replay.prediction != frozen["prediction"]:
-                yield {**failure(details, "changed_frozen_rank", cold_ns), "oracle_disagreement": True}
+                yield failure(details, "changed_frozen_rank", cold_ns)
                 continue
             deadline = replay.sent_ns + DEADLINE_NS
             attempts = []

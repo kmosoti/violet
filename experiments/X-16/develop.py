@@ -349,9 +349,16 @@ def selection(data, ranks, top_dirs, search_dirs):
     verified_public = {row["id"]: row["mismatches"] for row in public_checks(
         data / "dev-public.jsonl", data / "dev-pools.jsonl", checked,
     )}
+    all_rank_failures = {
+        config_name(arm, value): sum(row["status"] == "invalid_output" for row in read_rows(
+            ranks / config_name(arm, value) / "rank/predictions.jsonl"
+        ))
+        for arm, value in configs()
+    }
     arms = {}
     contrasts_data = {}
     invalid = 0
+    replay_changes = 0
     for arm in ARMS:
         name = config_name(arm, ridge[arm])
         top = pooled(*top_dirs, name)
@@ -363,15 +370,18 @@ def selection(data, ranks, top_dirs, search_dirs):
         contrasts_data[arm] = metrics
         rank_rows = read_rows(ranks / name / "rank/predictions.jsonl")
         arm_invalid = sum(row["status"] == "invalid_output" for row in rank_rows) + sum(
-            row.get("rank_status") == "invalid_output" or row["reason"] == "startup_error" for row in checked
+            row.get("rank_status") == "invalid_output" or row["reason"] == "startup_invalid_output" for row in checked
         )
         invalid += arm_invalid
+        arm_replay_changes = sum(row["reason"] == "changed_frozen_rank" for row in checked)
+        replay_changes += arm_replay_changes
         timings = ranks / name / "rank/timing.jsonl"
         latencies = sorted([row["elapsed_ns"] for row in read_rows(timings)]) if timings.is_file() else []
         arms[arm] = {
             **{key: float(value) for key, value in metrics.items()}, "ridge": ridge[arm],
             "fit": json.loads((ranks / name / "config.json").read_bytes()),
             "invalid_outputs": arm_invalid, "rank_timeouts": sum(row["status"] == "timeout" for row in rank_rows),
+            "changed_frozen_ranks": arm_replay_changes,
             "search_timeouts": sum(row["reason"] in ("deadline", "timeout", "startup_timeout") for row in checked),
             "rank_p50_ns": latencies[(len(latencies) - 1) // 2] if latencies else None,
             "rank_p95_ns": latencies[(len(latencies) * 95 + 99) // 100 - 1] if latencies else None,
@@ -384,11 +394,13 @@ def selection(data, ranks, top_dirs, search_dirs):
             } for stratum in STRATA},
         }
     endpoint, winner, contrasts = choose(contrasts_data)
+    blocked = invalid or replay_changes or any(all_rank_failures.values())
     return {
-        "decision": "pending_independent_and_resource_gates" if winner and not invalid else "stop_before_confirmation",
-        "endpoint": endpoint if not invalid else "none", "arms": arms, "contrasts": contrasts,
+        "decision": "pending_independent_and_resource_gates" if winner and not blocked else "stop_before_confirmation",
+        "endpoint": endpoint if not blocked else "none", "arms": arms, "contrasts": contrasts,
+        "grid_malformed_outputs": all_rank_failures,
         "nomination": {"arm": winner[0], "controls": winner[1], "minimum_gain": float(winner[2])}
-        if winner and not invalid else None,
+        if winner and not blocked else None,
     }
 
 
