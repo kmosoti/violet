@@ -96,5 +96,13 @@
     ]
   },
   "direct_helper_outside_worker": "refused",
-  "scope": "This Fedora boot and measured configurations. Boot or driver changes trigger a new matrix before unattended execution."
+  "scope": "This Fedora boot and measured configurations. Boot or driver changes trigger a new matrix before unattended execution.",
+  "clean_checkout": {
+    "source_revision": "9cbdd77317b45e875fe1aa7f65c873250d63cf5d",
+    "environment": "systemd user service with PATH=/usr/bin:/bin and no DISPLAY, WAYLAND_DISPLAY, VIOLET_CUDA_HOME or CARGO_HOME",
+    "built_probe_offline": true,
+    "passed_trials": 6,
+    "gate_sha256": "4cf83b4a658ede4682e6f9af96335dfda2473190d6441da1e585544fe9579174",
+    "verification_fabric_run_id": "cd56bf4c-6326-5204-9ccb-65f72cebfade"
+  }
 }

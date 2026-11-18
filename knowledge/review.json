@@ -993,7 +993,7 @@
     "experiments/local-assurance/runs/streak-triples/result.json": "af73f3058c241d307610bbb8bbc9f78945d80990aaa97fae8e2f9d262fcb6010",
     "experiments/local-transfer/runs/public-20261118.md": "e71851663a24c0bf0cd70c8dc783f75c5991420c1e72bcb161b6b302621588bf",
     "experiments/local-transfer/runs/public-20261118-independent.md": "4db69158797fda6068720d9f25cd7485e42327078a33a40c0248e5fcfe1d732c",
-    "experiments/X-00/runs/unattended-v3-20261118.json": "84e77fb8b6fb741c675cb95aaa3945021f7bc3ff954db1bf2651e380cb810f72"
+    "experiments/X-00/runs/unattended-v3-20261118.json": "6bf3443c0287d6d852913a3cfe6436cf7413f5c2936e6af9d0e46d34636a8c95"
   },
   "experiments": [
     {
