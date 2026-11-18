@@ -14,13 +14,14 @@ The learned arms minimize conditional set log loss with Adam, 16 epochs, 16 root
 
 ## Reproduction
 
-Run every command through [the bounded worker](../../workflow/README.md). Place raw releases, dependencies, weights and predictions in a fresh private directory. The development release uses Luna and Terra’s [frozen hand fixtures](../../research/local-development-fixtures/campaign-v1/expected.json) and produces 512 training roots and 128 development roots. Its release receipt binds public projections, separate labels, pool order, exclusions and the cohort.
+Run every command through [the bounded worker](../../workflow/README.md). Place raw releases, dependencies, weights and predictions in a fresh private directory. The development release uses Luna and Terra’s [frozen hand fixtures](../../research/local-development-fixtures/campaign-v1/expected.json) and produces 512 training roots and 128 development roots. Use the verifier’s historical exclusion manifest and its frozen digest. The release receipt binds public projections, separate labels, pool order, exclusions and the cohort.
 
 ```sh
 workflow/run-cpu --receipt "$archive/release-worker.json" -- \
   cargo +1.100.0 run --offline --locked --release \
   --manifest-path experiments/X-16/Cargo.toml --bin x16-data -- development \
-  research/local-development-fixtures/campaign-v1/expected.json "$archive/data"
+  research/local-development-fixtures/campaign-v1/expected.json "$archive/data" \
+  --exclude "$historical_manifest" "$historical_sha256"
 workflow/run-cpu --receipt "$archive/public-inspection-worker.json" -- \
   cargo +1.100.0 run --offline --locked --release \
   --manifest-path experiments/X-16/Cargo.toml --bin x16-data -- inspect-public \
