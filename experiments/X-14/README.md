@@ -56,16 +56,19 @@ The [run artifacts](runs/retrieval-v1) include worker receipts, input hashes, pe
 
 ## Fresh locked validation
 
-The [v2 follow-up](validation/protocol.md) uses ten fresh cases from eight primary-subject families and the byte-identical retrieval implementation. The reviewer excluded worked examples and earlier primary subjects, grouped paraphrases, and froze the new questions and key before any v2 candidate execution. The stronger scorer checks complete direct lists, complete simple paths, and exact approved claim or attribution citations. Four regression tests exercised valid alternatives, wrong and padded citations, and context-only abstentions.
+The [v2 follow-up](validation/protocol.md) uses ten fresh cases from eight primary-subject families and the byte-identical retrieval implementation. The reviewer excluded worked examples and earlier primary subjects, grouped paraphrases, and froze the new questions and key before any v2 candidate execution. The stronger scorer checks complete direct lists, complete simple paths, and exact approved claim or attribution citations. Regression tests exercised valid alternatives, wrong and padded citations, context-only abstentions, and separate reporting of abstention correctness and evidence support.
 
 | V2 measure | Typed | BM25 |
 | --- | ---: | ---: |
 | Correct conclusions | 10/10 | 6/10 |
 | Correct conclusion with supporting evidence | 8/10 | 4/10 |
-| Correct null qualification conclusions | 2/2 | 2/2 |
+| Correct abstention conclusions | 2 | 2 |
+| Incorrect abstention conclusions | 0 | 3 |
+| Evidence-backed abstentions | 0 | 0 |
+| Unsupported abstentions | 2 | 5 |
 | Unsupported non-abstaining answers | 0 | 1 |
 | Total retrieved records | 21 | 80 |
 
-BM25 missed three complete paths, including two paraphrases of one question, and returned one incomplete direct prerequisite list. Both methods correctly abstained on the two qualification questions. Those abstentions lack an exhaustive search witness, so the strict scorer withheld evidence credit. The fixed answerer always abstains on qualification queries, and this snapshot provides no positive pass receipt to challenge that behavior. The shared structured query leaves natural-language interpretation outside the measurement. These small descriptive results do not establish a general retrieval advantage or justify advancing the adaptive harness. [V2 score](runs/validation-v2/score.json) · [Independent verification](validation/sealed/verification.md)
+BM25 missed three complete paths, including two paraphrases of one question, and returned one incomplete direct prerequisite list. Both methods correctly abstained on the two qualification questions. Those abstentions lack an exhaustive search witness, so the strict scorer withheld evidence credit. The fixed answerer always abstains on qualification queries, and this snapshot provides no positive pass receipt to challenge that behavior. The shared structured query leaves natural-language interpretation outside the measurement. These small descriptive results do not establish a general retrieval advantage or justify advancing the adaptive harness. [Canonical V2 score](runs/validation-v2-report-schema-2/score.json) · [Reporting revision](runs/validation-v2-report-schema-2/README.md) · [Independent verification](validation/sealed/verification.md)
 
 Run `experiments/X-14/run-pilot validation NEW_OUTPUT_DIR` through the CPU wrapper to reproduce the v2 result. The [independent replay](../X-02/terra/reproduction.md) regenerates the corpus, diagnostic and validation outputs and checks them against the independent audit.
