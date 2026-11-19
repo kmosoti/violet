@@ -387,6 +387,33 @@
       "year": 2026,
       "scope": "Automatic six-trial CUDA allocation matrix at the current 3,584 MiB limit and two headless GPU launches with CPU parity.",
       "caveat": "Measured with CUDA 13.5 and the pinned workstation GPU. A new boot or changed platform identity requires a new matrix."
+    },
+    {
+      "id": "V-WSP-SPARKS",
+      "title": "Sparks of Weight-Space Programming",
+      "url": "https://rikiyat.github.io/blog/weight-space-programming/",
+      "kind": "research_report",
+      "scope": "Experiment 8 edits an existing Qwen3.5-0.8B checkpoint after limited practice forward passes. A change to two MLP output projections reduced repeated generation.",
+      "caveat": "Reported benchmark gains depend on the thinking and decoding configuration and the original model’s high rate of hitting the token limit.",
+      "year": 2026
+    },
+    {
+      "id": "V-WSP-COLUMN",
+      "title": "Exploring Weight-Space Programming: Capabilities, Generalization, and Limitations",
+      "url": "https://arxiv.org/html/2611.09382v1",
+      "kind": "preprint",
+      "scope": "Section 8 describes a one-column intervention in a final MLP projection constructed from token readout contrasts.",
+      "caveat": "The paper evaluates Qwen3.5 models. Search outcomes varied, and the small model’s strongest math result did not transfer to SciCode.",
+      "year": 2026
+    },
+    {
+      "id": "V-WSP-BENCH",
+      "title": "WeightBench: Evaluating Language Models as Weight-Space Programmers",
+      "url": "https://arxiv.org/abs/2611.18553",
+      "kind": "preprint",
+      "scope": "Public benchmark of parameter reading, fixing, writing, feasibility assessment and data-free compression.",
+      "caveat": "Success on small controllers and the limitations reported for language model edits are specific to the tested agents, tasks and budgets.",
+      "year": 2026
     }
   ],
   "findings": [
