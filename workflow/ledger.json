@@ -55,6 +55,21 @@
     "outcome": "Zeroing final gain 718 of Qwen2.5-Coder-0.5B-Instruct matched both signed Rust predictions and all 37 held-out margin shifts within 2.74e-6. The baseline, targeted and magnitude-matched sham models passed the same 31 of 37 native tests. Restricted log loss rose from 0.32528 to 0.33261. The observed causal effect did not improve correctness of operator completion."
   },
   {
+    "study": "X-25",
+    "prerequisites": [
+      "X-24"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "in_progress",
+    "work_window": "Shared CPU",
+    "acceptance": "One BF16-programmed output column must match analytic predictions on actual reload. Promotion requires a significant native Rust test gain against both the parent and matched sham on an independently assembled Exercism panel.",
+    "evidence": [
+      "experiments/public-models/wsp-rust/protocol.md"
+    ],
+    "next_action": "Freeze the winning calibration edit and control, verify the reloaded checkpoints, then grade once on external Rust tests."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"

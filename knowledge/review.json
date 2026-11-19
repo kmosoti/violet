@@ -1291,6 +1291,30 @@
         "V-LOCAL-BENCH",
         "V-LOCAL-TRANSFER"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-25",
+        "family": "Mechanistic interpretability",
+        "question": "Does programming one output column in Qwen’s last MLP help it complete Rust operators on a separate collection of exercises?",
+        "baseline": "Pinned public Qwen2.5-Coder-0.5B-Instruct with its original BF16 parameters.",
+        "treatment": "Choose one of 58,368 realized BF16 single-column edits using 73 HumanEvalPack calibration functions. Save and reload the winning checkpoint.",
+        "controls": "Parent and same-column equal-norm orthogonal direction. Freeze all predictions before a separate evaluator runs published Exercism native tests.",
+        "metrics": "Exact reload checks, restricted operator margin and log loss, pass counts per exercise, paired wins and losses, one-sided exact paired tests.",
+        "decision_gate": "Pass the numerical and control checks, then obtain more wins than losses with exact one-sided p at most 0.05 against both parent and sham on the fresh panel.",
+        "falsifier": "A discrepancy on reload invalidates the mechanism claim. Failure to clear the native tests gate withholds promotion of the target.",
+        "device": "Single bounded CPU worker.",
+        "dependencies": "X-24",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "prospective test in progress"
+      },
+      "origin": "experiments/public-models/wsp-rust/protocol.md",
+      "sources": [
+        "V-WSP-COLUMN",
+        "V-WSP-SPARKS",
+        "V-WSP-BENCH"
+      ]
     }
   ]
 }
