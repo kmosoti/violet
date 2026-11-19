@@ -173,11 +173,20 @@ def collect(archive, stage, score_file):
         n = tally["covered"]
         aggregate[name] = {**tally, "missed_by_selector": n - tally["first"],
                            "first_given_valid": tally["first"] / n if n else None}
+    paired = {}
+    if "grammar-8" in arms:
+        for name in arms:
+            counts = {}
+            for metric in ("first", "covered"):
+                rescues = sum(scored[i]["arms"][name][metric] and not scored[i]["arms"]["grammar-8"][metric] for i in ids)
+                losses = sum(scored[i]["arms"]["grammar-8"][metric] and not scored[i]["arms"][name][metric] for i in ids)
+                counts[metric] = {"rescued": rescues, "lost": losses, "net": rescues - losses}
+            paired[name] = counts
     put(archive / "graded" / f"{stage}.jsonl", raw)
     return save_record(archive, stage, "observation", {
         "prediction_sha256": digest(record_path(archive, stage, "prediction").read_bytes()),
         "score_sha256": digest(raw), "paired_cases": len(ids), "groups": len({r["group"] for r in scored.values()}),
-        "arms": arms, "aggregate": aggregate, "paired_first_and_coverage": disagreement})
+        "arms": arms, "aggregate": aggregate, "paired_vs_grammar_8": paired, "paired_first_and_coverage": disagreement})
 
 
 def review(archive, stage, packet):
