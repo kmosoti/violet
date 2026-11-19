@@ -127,7 +127,7 @@ fn reviewer_packet(value: &Value) -> ProviderResult<String> {
                     })
             }
             Value::Array(list) => {
-                list.len() <= 128 && list.iter().all(|sub| sanitized(sub, depth + 1))
+                list.len() <= 164 && list.iter().all(|sub| sanitized(sub, depth + 1))
             }
             Value::String(s) => {
                 s.len() <= 4096 && !s.contains("-----BEGIN ") && !s.contains("Bearer eyJ")
@@ -281,5 +281,68 @@ impl Packet {
                         })
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn four_qualification_cases_have_unique_public_answers() {
+        let fixtures = [
+            (include_str!("../fixtures/qualification-01.json"), "101"),
+            (include_str!("../fixtures/qualification-02.json"), "000"),
+            (include_str!("../fixtures/qualification-03.json"), "011"),
+            (include_str!("../fixtures/qualification-04.json"), "110"),
+        ];
+        for (fixture, answer) in fixtures {
+            let value: Value = serde_json::from_str(fixture).unwrap();
+            let packet = Packet::new("qualification", value.clone()).unwrap();
+            let request: case::Request = serde_json::from_value(value).unwrap();
+            let passing = (0..8)
+                .filter(|mask| request.case.mismatches(*mask).unwrap() == 0)
+                .map(|mask| case::bits(mask, 3))
+                .collect::<Vec<_>>();
+            assert_eq!(passing, [answer]);
+            assert!(packet.validate_result(&json!({"mask": answer})));
+            assert!(!packet.validate_result(&json!({"mask": answer, "explanation": "extra"})));
+            assert!(!packet.validate_result(&json!({"mask": "2"})));
+        }
+    }
+
+    #[test]
+    fn bounded_uses_typed_projection_and_excludes_extra_data() {
+        let mut fixture: Value =
+            serde_json::from_str(include_str!("../fixtures/qualification-01.json")).unwrap();
+        fixture["case"]["oracle"] = json!([2]);
+        assert_eq!(
+            Packet::new("bounded", fixture).err(),
+            Some(Error("invalid_public_projection"))
+        );
+    }
+
+    #[test]
+    fn reviewer_accepts_164_index_only_transfer_observations() {
+        let observations = (0..164)
+            .map(|index| {
+                json!({"index":index,
+            "control_passed":index % 2 == 0,"challenger_passed":index % 3 == 0})
+            })
+            .collect::<Vec<_>>();
+        let mut packet = json!({"campaign":"composite-v1", "stage":"humanevalfix",
+            "preregistration":{"observations":164}, "evidence":{"record_id":"transfer.summary",
+            "kind":"human-eval-fix", "aggregate":{"observations":observations}},
+            "evidence_sha256": "a".repeat(64), "allowed_pivot":"Keep the frozen candidate."});
+        assert!(packet.to_string().len() < 48 * 1024);
+        assert!(Packet::new("review", packet.clone()).is_ok());
+        packet["evidence"]["aggregate"]["observations"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"index":164}));
+        assert_eq!(
+            Packet::new("review", packet).err(),
+            Some(Error("review_packet_outside_public_envelope"))
+        );
     }
 }

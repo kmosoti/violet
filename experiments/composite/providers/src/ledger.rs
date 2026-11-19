@@ -185,13 +185,79 @@ pub fn output(destination: &Path, data: &[u8]) -> ProviderResult<()> {
     write_atomic(destination, data, false)
 }
 
-pub fn preflight_output(destination: &Path) -> ProviderResult<()> {
-    let parent = destination
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    if !parent.is_dir() {
-        return Err(Error("output_directory_missing"));
+pub struct OutputLock {
+    pub existing: bool,
+    _file: File,
+}
+
+impl OutputLock {
+    pub fn acquire(archive: &Path, destination: &Path) -> ProviderResult<Self> {
+        let parent = destination
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."))
+            .canonicalize()
+            .map_err(|_| Error("output_directory_missing"))?;
+        let file_name = destination
+            .file_name()
+            .ok_or(Error("output_path_invalid"))?;
+        let resolved = parent.join(file_name);
+        let directory = archive.join("output-locks");
+        private_dir(&directory)?;
+        let key = digest(resolved.as_os_str().as_encoded_bytes());
+        let file = locked(&directory.join(format!("{key}.lock")))?;
+        let existing = match std::fs::symlink_metadata(destination) {
+            Ok(metadata) if metadata.is_file() => true,
+            Ok(_) => return Err(Error("output_conflict")),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+            Err(_) => return Err(Error("output_path_invalid")),
+        };
+        Ok(Self {
+            existing,
+            _file: file,
+        })
     }
-    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failed_or_abandoned_attempts_consume_budget_and_are_reusable() {
+        let stage = "qualification";
+        let dir = tempfile::tempdir().unwrap();
+        let first = json!({"id":"first", "input_sha256":"a"});
+        let use_ledger = |id| CaseLedger::open(dir.path(), stage, id).unwrap();
+        {
+            let attempt = use_ledger("first");
+            assert!(attempt.existing(&first).unwrap().is_none());
+            assert_eq!(
+                attempt.reserve(first.clone(), Some(1)).unwrap()["luna_attempt"],
+                1
+            );
+        }
+        assert_eq!(
+            use_ledger("first").existing(&first).unwrap().unwrap()["status"],
+            "interrupted"
+        );
+        assert_eq!(
+            use_ledger("first").existing(&json!({"id":"first", "input_sha256":"b"})),
+            Err(Error("ledger_input_conflict"))
+        );
+        assert_eq!(
+            use_ledger("second").reserve(json!({"id":"second"}), Some(1)),
+            Err(Error("luna_budget_exhausted"))
+        );
+    }
+
+    #[test]
+    fn existing_output_is_reusable_only_with_matching_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("result.json");
+        output(&path, b"first").unwrap();
+        output(&path, b"first").unwrap();
+        assert_eq!(output(&path, b"other"), Err(Error("output_conflict")));
+        assert_eq!(std::fs::read(path).unwrap(), b"first");
+    }
 }
