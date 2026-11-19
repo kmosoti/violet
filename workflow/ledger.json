@@ -54,7 +54,9 @@
       "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
       "experiments/X-15/runs/campaign-v1/development.json",
       "experiments/campaign-verification/x15-development-score-replay.md",
-      "experiments/local-benchmarks/runs/campaign-v1-operations.json"
+      "experiments/local-benchmarks/runs/campaign-v1-operations.json",
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
     ],
     "next_action": "Retain exact BFS and synchronous recurrence as controls. The development gate did not admit confirmation.",
     "outcome": "The full seed-11 development screen selected width 16 and learning rate 0.003. Alternating recurrence scored 236/256 (92.1875%) against 237/256 (92.578125%) for synchronous recurrence, the strongest learned control. The registered five-point admission threshold was missed by this development comparison. Independent scoring reproduced the selection and all 5,120 accepted predictions and deadlines. Exact BFS scored 256/256. The confirmation cohort remained ungenerated."
@@ -80,7 +82,9 @@
       "experiments/X-16/runs/campaign-v1.1/development.json",
       "experiments/campaign-verification/x16-v11-search-replay.md",
       "experiments/campaign-verification/x16-v11-fit-lock-replay.md",
-      "experiments/local-benchmarks/runs/campaign-v1-operations.json"
+      "experiments/local-benchmarks/runs/campaign-v1-operations.json",
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
     ],
     "next_action": "Retain unary and eligible simpler rankers as reference controls. The development accuracy and real-checker cost gates did not admit confirmation.",
     "outcome": "The audited Rust-native v1.1 release excluded all superseded training and development identities. Unary passed 103/128 standalone checks, classical pairwise 102/128 and nonlinear 99/128. Neither challenger met the accuracy or joint cost gate. Capped checker calls and wall times were 1.5078125 and 120.268 ms for unary, 1.578125 and 159.809 ms for pairwise, and 1.625 and 129.607 ms for nonlinear. Independent verification replayed all 1,280 standalone checks, 896 timed requests and 10 fit locks. One synthetic prototype development row entered the independent verifier context without reaching candidate fitting or ranking. The prototype was superseded, its partial results were excluded from selection, and both private confirmation keys remained sealed."
@@ -95,7 +99,10 @@
     "state": "waiting",
     "work_window": "Shared CPU first",
     "acceptance": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
-    "evidence": [],
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
+    ],
     "next_action": "Freeze paired program and execution-trace examples, independently checked near misses, and a matched reconstruction control."
   },
   {
@@ -108,7 +115,10 @@
     "state": "waiting",
     "work_window": "Shared CPU first",
     "acceptance": "Beat the strongest baseline on held-out functional correctness at the frozen resource envelope, or match it with materially lower cost.",
-    "evidence": [],
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
+    ],
     "next_action": "Extend the Rust scorer to independent held-out tasks and freeze the maximal feedback budget."
   },
   {
@@ -121,7 +131,10 @@
     "state": "waiting",
     "work_window": "Shared CPU first",
     "acceptance": "Improve executable correctness or latency at matched correctness versus the strongest flat control on held-out semantic families.",
-    "evidence": [],
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
+    ],
     "next_action": "Specify train-only residual codebooks, a flat latent control, and a codec round-trip screen before candidate selection."
   },
   {
@@ -134,7 +147,10 @@
     "state": "waiting",
     "work_window": "Shared CPU first",
     "acceptance": "Improve a preregistered validated decision endpoint over the strongest matched control without violating safety or resource bounds.",
-    "evidence": [],
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
+    ],
     "next_action": "Choose a task with a discriminating shift and freeze the inference accounting and execution validator."
   },
   {

@@ -4,6 +4,7 @@ Violet studies which reasoning and program-construction methods improve correctn
 
 | Start here | What it contains |
 | --- | --- |
+| [Public pretrained models](experiments/public-models/) | Local checkpoint inventory, editable variants, source revisions and feasibility receipts for all six research tracks |
 | [Research dossier](research/local-benchmarks/README.md) | Six research tracks, primary sources, hypotheses and decision rules |
 | [Composite Rust repair](experiments/composite/README.md) | Astra’s paired development reviews, proposal sources, independent Luna comparison and freeze gates |
 | [Current campaign](research/local-benchmarks/campaign-v1.md) · [First comparisons](research/local-benchmarks/first-comparisons.md) | Preregistered graph recurrence, Rust repair and public adapter conformance |
