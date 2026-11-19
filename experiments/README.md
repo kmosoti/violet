@@ -4,8 +4,9 @@ Violet's offline graph reasoning and compile-checked Rust replay reproduced both
 
 ## Study sequence
 
-The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries the acceptance criterion and evidence for each of the 23 studies. The SQLite `study_plan` view exposes the same order together with the configured workstation policy. The 14 imported cards retain their original criteria and hardware assumptions in the `experiments` table. [Query guide](../knowledge/README.md)
+The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries the acceptance criterion and evidence for each study. The SQLite `study_plan` view exposes the same order together with the configured workstation policy. The 14 imported cards retain their original criteria and hardware assumptions in the `experiments` table. [Query guide](../knowledge/README.md)
 
+- **Composite Rust repair (X-23).** Test whether mixing edit sources rescues grammar misses and whether a source-blind selector recognizes them. [Campaign protocol and replay](composite/README.md)
 - **Offline benchmark reference replay (X-21).** Both references matched their frozen outputs twice, and both deliberately incorrect controls scored mismatches. Terra independently repeated both results from the pinned revision. [Independent replay](local-benchmarks/runs/terra-offline-v1/verification.md)
 - **Local comparisons (X-15–X-20).** Study recursive graph reasoning, energy-based reasoning, JEPA program representations, discrete diffusion for Rust synthesis, next-concept program modeling, and continuous latent reasoning. The first prospective comparisons pair tied graph refinement with a recurrent control and pairwise energy with a unary Rust repair ranker. [Local benchmark dossier](../research/local-benchmarks/README.md)
 - **Engineering transfer (X-22).** Qualify each proposed external adapter against its upstream evaluation contract. A capability transfer also needs relevant candidate evidence and an independently checked engineering acceptance criterion. [External evaluation](../research/local-benchmarks/external-evaluation.md)

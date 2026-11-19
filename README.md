@@ -5,6 +5,7 @@ Violet studies which reasoning and program-construction methods improve correctn
 | Start here | What it contains |
 | --- | --- |
 | [Research dossier](research/local-benchmarks/README.md) | Six research tracks, primary sources, hypotheses and decision rules |
+| [Composite Rust repair](experiments/composite/README.md) | Astra’s paired development reviews, proposal sources, independent Luna comparison and freeze gates |
 | [Current campaign](research/local-benchmarks/campaign-v1.md) · [First comparisons](research/local-benchmarks/first-comparisons.md) | Preregistered graph recurrence, Rust repair and public adapter conformance |
 | [Local reference replays](experiments/local-benchmarks/) | How to run a graph and a Rust function through an offline candidate and separate grader |
 | [Public benchmark evidence](experiments/local-transfer/runs/) | Local graph and Rust controls, a Rust repository issue, and independent parity with the published MultiPL-E grader |

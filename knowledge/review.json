@@ -1218,6 +1218,29 @@
         "V-LOCAL-BENCH",
         "V-LOCAL-TRANSFER"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-23",
+        "family": "Composite intelligence",
+        "question": "Can a second proposal source rescue grammar misses and can a source-blind selector retain that gain?",
+        "baseline": "Grammar under eight proposals plus an independent Luna Low first answer.",
+        "treatment": "Open-dCoder and train-only Rust commit retrieval alone and in four-plus-four pools; equal compute data intervention conditional on selection headroom.",
+        "controls": "Fix task information, split, local budget and scorer. Withhold private cases until the composite is frozen.",
+        "metrics": "First fixes, pool coverage, conditional selection, paired rescues/losses, grouped uncertainty and elapsed time.",
+        "decision_gate": "Astra may redirect development after 16 paired cases. At least two net first fixes on 32 development cases to nominate; five points and positive paired lower bound for a confirmed local gain.",
+        "falsifier": "The new source duplicates grammar repairs, loses more viable candidates than it adds or its candidate cannot be selected within budget.",
+        "device": "One bounded local worker; provider inference has its own cost accounting.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "protocol proposed"
+      },
+      "origin": "experiments/composite/README.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-LOCAL-TRANSFER"
+      ]
     }
   ]
 }

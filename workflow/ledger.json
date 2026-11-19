@@ -18,6 +18,21 @@
     "outcome": "Both local references matched their frozen outputs on two invocations and both negative controls scored mismatches. The offline runtime boundary probe passed. On Fedora with Rust 1.100.0, the worker ran in 2.116 seconds and peaked at 110,751,744 host bytes under the 16 GB policy. Scope is public scorer qualification. Terra reproduced the verdicts and prediction digests from the pinned clean checkout."
   },
   {
+    "study": "X-23",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "in_progress",
+    "work_window": "Paired local development and separate provider calls",
+    "acceptance": "A sealed composite must improve first-fix accuracy by at least five points with a strictly positive paired 95% lower bound against the required controls; compare Luna separately.",
+    "evidence": [
+      "experiments/composite/protocol.json"
+    ],
+    "next_action": "Qualify each source and measurement. Review each complete 16-case development block and open confirmation only after a frozen nomination."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"
