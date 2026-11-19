@@ -302,6 +302,100 @@ mod tests {
         assert!(validate(&d, &key, &commitment).is_err());
         std::fs::remove_dir_all(dir).unwrap();
     }
+    #[allow(dead_code)]
+    mod independent {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/bin/audit.rs"));
+    }
+    #[test]
+    fn synthetic_full_audit_rejects_projection_tamper() {
+        let dir =
+            std::env::temp_dir().join(format!("violet-audit-selftest-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let generated = dir.join("generated");
+        std::fs::create_dir(&generated).unwrap();
+        let mut seen = Seen::default();
+        for width in 3..=6 {
+            let typ = if width <= 4 {
+                Stratum::Matched
+            } else {
+                Stratum::Shift
+            };
+            let block = generate::generate(
+                &[0x93; 32],
+                width,
+                &format!("synthetic/{width}"),
+                &[(typ, 22)],
+                &mut seen,
+            )
+            .unwrap();
+            write_rows(
+                &generated.join(format!("{width}-public.jsonl")),
+                block.rows.iter().map(|r| &r.request),
+            )
+            .unwrap();
+            write_rows(
+                &generated.join(format!("{width}-oracle.jsonl")),
+                block.rows.iter().map(|r| &r.oracle),
+            )
+            .unwrap();
+            write_rows(
+                &generated.join(format!("{width}-identities.jsonl")),
+                block.rows.iter().map(|r| &r.identity),
+            )
+            .unwrap();
+        }
+        let mut next = 0u64;
+        let mut exclusions = serde_json::Map::new();
+        for (name, count) in [("historical", 640), ("train", 512), ("development", 128)] {
+            let mut data = Vec::new();
+            for _ in 0..count {
+                next += 1;
+                data.push(json!({"root":format!("{next:064x}"),"projection":format!("{:064x}",next+2000),"behavior":format!("{:064x}",next+4000)}));
+            }
+            let path = dir.join(name);
+            let bytes = if name == "historical" {
+                serde_json::to_vec(&json!({"identities":data})).unwrap()
+            } else {
+                data.iter()
+                    .map(|v| format!("{v}\n"))
+                    .collect::<String>()
+                    .into_bytes()
+            };
+            std::fs::write(&path, &bytes).unwrap();
+            exclusions.insert(
+                name.to_string(),
+                json!({"path":path.to_str().unwrap(),"sha256":hex(&hash_parts(&[&bytes]))}),
+            );
+        }
+        let freeze = serde_json::to_vec(&json!({"exclusions":exclusions})).unwrap();
+        let frozen = dir.join("freeze.json");
+        std::fs::write(&frozen, &freeze).unwrap();
+        let sha = hex(&hash_parts(&[&freeze]));
+        write_rows(
+            &generated.join("freeze.jsonl"),
+            [json!({"freeze_sha256":sha})],
+        )
+        .unwrap();
+        let report = dir.join("audit.json");
+        let mut args = vec![
+            "audit".to_string(),
+            generated.to_str().unwrap().into(),
+            frozen.to_str().unwrap().into(),
+            sha,
+            report.to_str().unwrap().into(),
+        ];
+        independent::run_args(&args).unwrap();
+        let r: Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+        assert_eq!(r["cases"], 88);
+        let p = generated.join("3-public.jsonl");
+        let mut bytes = std::fs::read(&p).unwrap();
+        let offset = bytes.iter().position(|b| *b == b'{').unwrap();
+        bytes[offset] = b'[';
+        std::fs::write(&p, bytes).unwrap();
+        args[4] = dir.join("bad.json").to_str().unwrap().into();
+        assert!(independent::run_args(&args).is_err());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn synthetic_generation_has_requested_width_and_three_branch_family() {
         let mut seen = Seen::default();

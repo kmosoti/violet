@@ -323,6 +323,7 @@ def main():
     parser.add_argument("--dataset-sha256")
     parser.add_argument("--evaluator-sha256")
     parser.add_argument("--result-sha256", help="digest of the local scientific result or verification artifact")
+    parser.add_argument("--campaign-dir", type=Path, help="report this worker to the signed isolated composite Fabric deployment")
     parser.add_argument("--socket", type=Path, default=runtime / "spindle/spindle.sock")
     parser.add_argument("--state-dir", type=Path, default=state_home / "violet/fabrico11y")
     parser.add_argument("--query-timeout", type=int, default=PROJECTION_WINDOW, choices=range(121), metavar="0..120",
@@ -333,7 +334,7 @@ def main():
     if args.summary:
         if any(value is not None for value in (args.receipt, args.study, args.run_id, args.arm,
                                                args.seed, args.dataset_sha256, args.evaluator_sha256,
-                                               args.result_sha256)):
+                                               args.result_sha256, args.campaign_dir)):
             parser.error("--summary and receipt metadata are mutually exclusive")
     elif not (args.receipt and args.study and args.run_id):
         parser.error("a receipt, --study and --run-id are required")
@@ -342,6 +343,13 @@ def main():
             print(json.dumps(summarize(args.since), sort_keys=True))
             return 0
         timestamp_ns, fields = project(args)
+        if args.campaign_dir is not None:
+            composite = Path(__file__).resolve().parents[1] / "experiments/composite"
+            sys.path.insert(0, str(composite))
+            from archive import encode, put
+            record = {"record_id": f"composite-v1.worker.{fields['run_label']}", "kind": "worker", **fields}
+            path = put(args.campaign_dir / "worker-records" / (fields["run_label"] + ".json"), encode(record))
+            return subprocess.call([composite / "fabric/report", args.campaign_dir, path])
         result = publish(args, timestamp_ns, fields)
         print(json.dumps(result, sort_keys=True))
         return 0 if result["query_visible"] else 2
