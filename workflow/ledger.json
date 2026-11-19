@@ -37,6 +37,24 @@
     "outcome": "On 32 reused Rust development cases, grammar with learned selection and both learned mixtures scored 28 first fixes. Luna Low scored five. Neither mixture earned fresh confirmation. Open-dCoder alone supplied one correct repair within the four-plus-four pool that the full grammar-eight control also covered. The matched diverse 512-example selector scored 26, versus 28 with the original sample."
   },
   {
+    "study": "X-24",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "not_promoted",
+    "work_window": "Shared CPU",
+    "acceptance": "A reloaded single-coordinate edit must match its signed margin prediction. A native coding gain requires a positive paired difference and exact one-sided sign-test p at or below 0.05.",
+    "evidence": [
+      "experiments/public-models/rust-tune/protocol.md",
+      "experiments/public-models/rust-tune/intervention-01.json",
+      "experiments/public-models/rust-tune/result-01.json"
+    ],
+    "next_action": "Test whether the same signal follows previous versus next on paired prompts with the same masked expression. Freeze a fresh cohort before choosing another edit.",
+    "outcome": "Zeroing final gain 718 of Qwen2.5-Coder-0.5B-Instruct matched both signed Rust predictions and all 37 held-out margin shifts within 2.74e-6. The baseline, targeted and magnitude-matched sham models passed the same 31 of 37 native tests. Restricted log loss rose from 0.32528 to 0.33261. The observed causal effect did not improve correctness of operator completion."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"

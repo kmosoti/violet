@@ -34,6 +34,10 @@ workflow/run-cpu -- python3 -B "$tool/stage_sources.py"
 workflow/run-cpu -- python3 -B "$tool/registry.py" verify
 ```
 
+## Qwen weight surgery
+
+The [Rust operator experiment](rust-tune/protocol.md) tests whether a single BF16 change in Qwen’s final normalization layer moves its preference between two tokens by a predicted amount. Both the targeted and magnitude-matched control variants are complete local checkpoints under `variants/qwen-coder-instruct/`. The [signed intervention](rust-tune/intervention-01.json) records the exact coordinates and predictions. All three variants produced the same 31 passing completions on 37 held-out functions. The targeted edit moved the two operator scores by the predicted relative amount on every function. [Run evidence](rust-tune/result-01.json)
+
 ## Local smoke checks
 
 The shared CPU interpreter uses the [frozen Torch and Transformers environment](../composite/proposals/python-resolved.txt). The two small sets of extra dependencies live under the registry's `runtime/`. The NCM example accepts `--weights /path/to/variant` and uses the released TinyStories sampling settings, one seed and one CPU sample. The CRAM example takes one SGD step on the first maze in the upstream training split, writes a separate variant, loads it back and checks the original loss and digest. It requires an unused variant name and output filename.

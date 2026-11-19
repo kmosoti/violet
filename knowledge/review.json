@@ -1241,6 +1241,29 @@
         "V-LOCAL-BENCH",
         "V-LOCAL-TRANSFER"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-24",
+        "family": "Mechanistic interpretability",
+        "question": "Can a direct edit to one Qwen normalization gain produce a predicted change in Rust operator preferences and improve native test outcomes?",
+        "baseline": "Unedited Qwen2.5-Coder-0.5B-Instruct at the pinned public revision.",
+        "treatment": "Set one existing BF16 gain to positive zero after ranking the 896 final gains on 73 calibration functions.",
+        "controls": "Zero a different gain of the same magnitude. Hold all other bytes, the prompts, decoding and test harness fixed across 37 held-out public functions.",
+        "metrics": "Predicted and measured paired operator score changes, restricted log loss, exact token choices and executable Rust test outcomes.",
+        "decision_gate": "Verify the signed margin prediction on the reloaded model. A positive paired native gain with an exact one-sided sign-test p-value at or below 0.05 is required for a coding gain on this subset.",
+        "falsifier": "Reloaded changes fall outside the frozen numerical tolerance or the edited model fails to gain on executable tests.",
+        "device": "Single bounded CPU worker.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "mechanism verified, coding gain not observed"
+      },
+      "origin": "experiments/public-models/rust-tune/protocol.md",
+      "sources": [
+        "V-LOCAL-BENCH",
+        "V-LOCAL-TRANSFER"
+      ]
     }
   ]
 }
