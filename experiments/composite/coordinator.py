@@ -26,6 +26,11 @@ def rows(path):
     return [json.loads(line) for line in Path(path).read_bytes().splitlines()]
 
 
+def public_path(archive, stage):
+    root = archive / "transfer" if stage in ("humanevalfix", "swe") else archive
+    return root / "public" / f"{stage}.jsonl"
+
+
 def record_path(archive, stage, kind):
     return archive / "records" / f"{stage}.{kind}.json"
 
@@ -78,7 +83,7 @@ def freeze(archive, stage, revision, arms, prior=None):
     if not arms or len(set(arms)) != len(arms) or any(not NAME.fullmatch(a) for a in arms):
         raise ValueError("expected distinct, named arms")
     spec = read(PROTOCOL)
-    public = archive / "public" / f"{stage}.jsonl"
+    public = public_path(archive, stage)
     if not public.exists():
         raise Pending(f"missing public cohort for {stage}")
     cohort = rows(public)
@@ -122,7 +127,7 @@ def previous(archive, stage):
 def collect(archive, stage, score_file):
     prereg_path = archive / "cohorts" / f"{stage}.json"
     prereg = read(prereg_path)
-    public = archive / "public" / f"{stage}.jsonl"
+    public = public_path(archive, stage)
     if digest(public.read_bytes()) != prereg["public_sha256"]:
         raise ValueError("public cohort changed since registration")
     ids, arms = prereg["ids"], prereg["arms"]
@@ -182,11 +187,33 @@ def collect(archive, stage, score_file):
                 losses = sum(scored[i]["arms"]["grammar-8"][metric] and not scored[i]["arms"][name][metric] for i in ids)
                 counts[metric] = {"rescued": rescues, "lost": losses, "net": rescues - losses}
             paired[name] = counts
+    prior_evidence = {}
+    if stage == "dev-02":
+        prior = read(record_path(archive, "dev-01", "observation"))
+        prior_scores = (archive / "graded" / "dev-01.jsonl").read_bytes()
+        if prior["score_sha256"] != digest(prior_scores):
+            raise ValueError("previous reviewed scores changed")
+        if set(prior["arms"]) == set(arms):
+            fields = ("first", "covered", "missed_by_selector", "invalid")
+            across = {a: {k: aggregate[a][k] + prior["aggregate"][a][k] for k in fields} for a in arms}
+            paired_across = {a: {metric: {k: count + prior["paired_vs_grammar_8"][a][metric][k]
+                for k, count in counts.items()} for metric, counts in metrics.items()} for a, metrics in paired.items()}
+            prior_evidence["both_blocks"] = {"cases": len(ids) + prior["paired_cases"],
+                "aggregate": across, "paired_vs_grammar_8": paired_across,
+                "first_block_sha256": digest(record_path(archive, "dev-01", "observation").read_bytes())}
+    if stage == "bounded":
+        outcome = read(archive / "scoring" / stage / "graded.json")
+        report = Path(outcome["summary"]).read_bytes()
+        if digest(report) != outcome["summary_sha256"]:
+            raise ValueError("confirmation summary changed")
+        audit = json.loads(report)
+        prior_evidence["confirmation_contrasts"] = audit["contrasts"]
+        prior_evidence["uncertainty_method"] = audit["bootstrap"]
     put(archive / "graded" / f"{stage}.jsonl", raw)
     return save_record(archive, stage, "observation", {
         "prediction_sha256": digest(record_path(archive, stage, "prediction").read_bytes()),
         "score_sha256": digest(raw), "paired_cases": len(ids), "groups": len({r["group"] for r in scored.values()}),
-        "arms": arms, "aggregate": aggregate, "paired_vs_grammar_8": paired, "paired_first_and_coverage": disagreement})
+        "arms": arms, "aggregate": aggregate, "paired_vs_grammar_8": paired, "paired_first_and_coverage": disagreement, **prior_evidence})
 
 
 def review(archive, stage, packet):
@@ -277,12 +304,16 @@ def main():
             publish(archive, freeze(archive, args.stage, args.revision, args.arms, prior))
         else:
             publish(archive, record_path(archive, args.stage, "prediction"))
-            if args.stage in ("dev-01", "dev-02", "bounded"):
-                proof_path = archive / "scoring" / args.stage / "graded.json"
-                if not proof_path.exists():
-                    raise Pending("independent grading receipt is outstanding")
-                if digest(args.scores.read_bytes()) != read(proof_path)["scores_sha256"]:
-                    raise ValueError("scores differ from independent verifier receipt")
+            proof_path = archive / "scoring" / args.stage / "graded.json"
+            if not proof_path.exists():
+                raise Pending("independent grading receipt is outstanding")
+            proof = read(proof_path)
+            if digest(args.scores.read_bytes()) != proof["scores_sha256"]:
+                raise ValueError("scores differ from independent verifier receipt")
+            if args.stage in ("humanevalfix", "swe"):
+                cohort = archive / "cohorts" / f"{args.stage}.json"
+                if proof["cohort_sha256"] != digest(cohort.read_bytes()):
+                    raise ValueError("transfer grading uses a different registered cohort")
             packet = collect(archive, args.stage, args.scores)
             publish(archive, packet)
             publish(archive, review(archive, args.stage, packet))

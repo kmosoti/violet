@@ -16,7 +16,7 @@ PARQUET_SHA256 = "02570ed6a11d8801d26a9aae0db87cdc0fc6f4a7eb68adb3a9e37fb4f752da
 UPSTREAM_CARGO = Path(__file__).resolve().with_name("humaneval-Cargo.toml")
 UPSTREAM_LOCK = UPSTREAM_CARGO.with_name("humaneval-Cargo.lock")
 HISTORICAL_IDS = frozenset(range(5))
-BODY_BYTES = 16_384
+BODY_BYTES = 24_576
 CASE_IDS = re.compile(r"humanevalfix-(\d{3})$")
 PASSED = re.compile(r"^test (tests::[^ ]+) \.\.\. ok$", re.MULTILINE)
 TEST_NAME = re.compile(r"#\[test\]\s*(?://[^\n]*\n\s*)*fn\s+(\w+)\s*\(")
@@ -292,18 +292,19 @@ def frozen_rows(root):
     return [json.loads(line) for line in manifest.read_text().splitlines()]
 
 
-def grade_one(runner, row, response, output):
+def grade_one(runner, row, response_bytes, output):
     case_id = row["id"]
     path = Path(row["case"])
     if digest(path) != row["case_sha256"]:
         raise ValueError("grader case digest changed after freeze")
-    if response.is_file():
-        response_bytes = response.read_bytes()
+    if response_bytes is not None:
         response_sha256 = sha256(response_bytes).hexdigest()
         try:
             envelope = json.loads(response_bytes)
         except (ValueError, UnicodeError):
             envelope = None
+        if isinstance(envelope, dict) and envelope.get("id", case_id) != case_id:
+            raise ValueError("candidate response belongs to a different task")
         result = envelope.get("result", envelope) if isinstance(envelope, dict) else None
         body = result.get("body") if isinstance(result, dict) else None
         status = runner.evaluate(json.loads(path.read_text()), body, case_id)
@@ -326,14 +327,35 @@ def grade(root, toolchain, case_id, response, output):
         raise ValueError("task is outside the frozen denominator")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent, prefix="humaneval-grade-") as work:
-        grade_one(NativeCargo(root, toolchain, Path(work)), row, response, output)
+        data = response.read_bytes() if response.is_file() else None
+        grade_one(NativeCargo(root, toolchain, Path(work)), row, data, output)
 
 
 def grade_batch(root, toolchain, responses, output, jobs):
     worker_required()
     rows = frozen_rows(root)
-    if not responses.is_dir() or not rows:
-        raise ValueError("batch grading needs frozen tasks and a response directory")
+    if not rows:
+        raise ValueError("batch grading needs a nonempty frozen cohort")
+    by_case = {}
+    if responses.is_file():
+        expected = {row["id"] for row in rows}
+        packets = root / "public" / "humanevalfix"
+        for line in responses.read_bytes().splitlines():
+            envelope = json.loads(line)
+            case_id = envelope["id"]
+            if case_id in by_case or case_id not in expected:
+                raise ValueError("candidate attempts must have unique frozen task identities")
+            packet_digest = digest(packets / f"{case_id}.json")
+            if envelope.get("file_sha256", packet_digest) != packet_digest:
+                raise ValueError("provider response references different public bytes")
+            by_case[case_id] = line
+    elif responses.is_dir():
+        for row in rows:
+            path = responses / f"{row['id']}.json"
+            if path.is_file():
+                by_case[row["id"]] = path.read_bytes()
+    else:
+        raise ValueError("batch grading needs JSONL responses or a response directory")
     output.mkdir(parents=True)
     batches = [rows[offset::jobs] for offset in range(jobs)]
 
@@ -344,7 +366,7 @@ def grade_batch(root, toolchain, responses, output, jobs):
             runner = NativeCargo(root, toolchain, Path(work))
             for row in batch:
                 filename = row["id"] + ".json"
-                grade_one(runner, row, responses / filename, output / filename)
+                grade_one(runner, row, by_case.get(row["id"]), output / filename)
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         list(pool.map(grade_partition, batches))
