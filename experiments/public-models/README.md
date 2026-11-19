@@ -54,3 +54,5 @@ workflow/run-cpu -- env PYTHONPATH="$registry/runtime/cram-extras" \
 ```
 
 To recreate the extras, install `hydra-core==1.3.2 omegaconf==2.3.0 antlr4-python3-runtime==4.9.3 PyYAML==6.0.3 packaging==25.0` into `ncm-extras` and `einops==0.8.1` into `cram-extras` with `uv pip install --python "$py" --target DIRECTORY`. Stage the two [pinned public training arrays](https://huggingface.co/datasets/locuslab/EqR-data/tree/bcb7d45c157c06a054b715933557d266f5bd9d7f/maze-30x30-unique-1k/train) as `data/maze-unique-bcb7d45c/train/all__inputs.npy` and `all__labels.npy` under the registry. The authors’ reader verifies both hashes before the update. Each other model's pinned implementation provides its native evaluation procedure. Resource admission and held-out benchmark comparisons remain separate from artifact import.
+
+The follow-up programmed one final MLP column to test whether a context-sensitive signal could improve a Rust operator choice. The edit fixed Dominoes and broke Minesweeper. The parent, directed edit and control each passed 22 of 30 independent Exercism exercises. [Study and checkpoints](wsp-rust/README.md)

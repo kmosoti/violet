@@ -1307,7 +1307,7 @@
         "dependencies": "X-24",
         "priority": "Local benchmark program",
         "phase": "local benchmark",
-        "status": "prospective test in progress"
+        "status": "mechanism verified, no net fresh Rust test gain"
       },
       "origin": "experiments/public-models/wsp-rust/protocol.md",
       "sources": [

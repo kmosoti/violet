@@ -61,13 +61,18 @@
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
-    "state": "in_progress",
+    "state": "not_promoted",
     "work_window": "Shared CPU",
     "acceptance": "One BF16-programmed output column must match analytic predictions on actual reload. Promotion requires a significant native Rust test gain against both the parent and matched sham on an independently assembled Exercism panel.",
     "evidence": [
-      "experiments/public-models/wsp-rust/protocol.md"
+      "experiments/public-models/wsp-rust/protocol.md",
+      "experiments/public-models/wsp-rust/calibration-input.md",
+      "experiments/public-models/wsp-rust/intervention-01.json",
+      "experiments/public-models/wsp-rust/result-01.json",
+      "experiments/public-models/wsp-rust/README.md"
     ],
-    "next_action": "Freeze the winning calibration edit and control, verify the reloaded checkpoints, then grade once on external Rust tests."
+    "next_action": "Investigate an identifiable, repeatable failure affecting generated programs. Choose a fresh function-level benchmark and record cases that would expose collateral harm before selecting new weights.",
+    "outcome": "An edit to 895 parameters in column 247 reproduced the model’s measured margins across all 73 calibration inputs. All three checkpoints passed 22/30 fresh Exercism native cases. The target fixed Dominoes and broke Minesweeper, with exact one-sided p=0.75 against parent and sham. On the previously seen 37-function panel, baseline, target and sham passed 31, 30 and 32 respectively. Retain the original checkpoint."
   },
   {
     "study": "X-15",
