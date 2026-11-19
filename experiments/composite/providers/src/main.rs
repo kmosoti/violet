@@ -1,6 +1,7 @@
 #[allow(dead_code)]
 #[path = "../../../X-16/src/case.rs"]
 mod case;
+mod evidence;
 mod ledger;
 mod packet;
 mod transport;
@@ -49,17 +50,27 @@ fn json_bytes(value: &Value) -> Vec<u8> {
 }
 
 fn invoke(packet: packet::Packet, cache_only: bool) -> ProviderResult<Value> {
-    let prompt_sha256 = digest(packet.prompt.as_bytes());
-    let schema_sha256 = digest(packet.schema.to_string().as_bytes());
-    let identity = json!({"id": packet.id, "stage": packet.stage, "input_sha256": packet.input_sha256,
-        "prompt_sha256": prompt_sha256, "output_schema_sha256": schema_sha256,
-        "provider": "openai-chatgpt-via-codex", "model": packet.model, "effort": packet.effort});
+    let mut identity = packet.identity();
+    let frozen = matches!(
+        packet.stage.as_str(),
+        "qualification" | "development" | "bounded"
+    );
     let ledger = ledger::CaseLedger::open(Path::new(ARCHIVE), &packet.stage, &packet.id)?;
     if let Some(prior) = ledger.existing(&identity)? {
+        if frozen
+            && !prior["behavior_sha256"].is_null()
+            && prior["behavior_sha256"] != evidence::behavior()["behavior_sha256"]
+        {
+            return Err(Error("ledger_behavior_conflict"));
+        }
         return Ok(prior);
     }
     if cache_only {
         return Err(Error("output_conflict"));
+    }
+    if frozen {
+        transport::check_frozen_cli_version()?;
+        identity["behavior_sha256"] = evidence::behavior()["behavior_sha256"].clone();
     }
     let request = transport::Prepared::new(&packet.schema, packet.model, packet.effort)?;
     let mut receipt = ledger.reserve(identity, packet.cap)?;
@@ -100,8 +111,11 @@ fn one(stage: &str, input: &Path, output: &Path) -> ProviderResult<()> {
 }
 
 fn manifest_rows(input: &Path) -> ProviderResult<Vec<Value>> {
-    let data = read(input, 1024 * 1024)?;
-    let data = std::str::from_utf8(&data).map_err(|_| Error("input_invalid_jsonl"))?;
+    jsonl(&read(input, 1024 * 1024)?)
+}
+
+fn jsonl(data: &[u8]) -> ProviderResult<Vec<Value>> {
+    let data = std::str::from_utf8(data).map_err(|_| Error("input_invalid_jsonl"))?;
     data.lines()
         .map(|line| serde_json::from_str(line).map_err(|_| Error("input_invalid_jsonl")))
         .collect()
@@ -170,7 +184,15 @@ fn transfer_packets(stage: &str, manifest: &Path) -> ProviderResult<Vec<(packet:
 }
 
 fn x16_batch(stage: &str, input: &Path, output: &Path) -> ProviderResult<()> {
-    let requests = manifest_rows(input)?;
+    let packets = x16_packets(stage, manifest_rows(input)?)?;
+    let output_lock = ledger::OutputLock::acquire(Path::new(ARCHIVE), output)?;
+    let rows = execute_batch(packets, output_lock.existing, |receipt| {
+        prediction_row(&receipt)
+    })?;
+    ledger::output(output, &rows)
+}
+
+fn x16_packets(stage: &str, requests: Vec<Value>) -> ProviderResult<Vec<packet::Packet>> {
     let count = requests.len();
     match stage {
         "development" if count == 16 => (),
@@ -182,16 +204,16 @@ fn x16_batch(stage: &str, input: &Path, output: &Path) -> ProviderResult<()> {
         .map(|value| packet::Packet::new(stage, value))
         .collect::<ProviderResult<Vec<_>>>()?;
     unique_packets(&packets)?;
-    let output_lock = ledger::OutputLock::acquire(Path::new(ARCHIVE), output)?;
-    let rows = execute_batch(packets, output_lock.existing, |receipt| {
-        let pool = match receipt["result"]["mask"].as_str() {
-            Some(mask) if receipt["status"] == "completed" => vec![mask],
-            _ => Vec::new(),
-        };
-        json!({"id": receipt["id"], "arm": "luna-low", "pool": pool,
-            "elapsed_ms": receipt["elapsed_ms"].as_u64().unwrap_or(0)})
-    })?;
-    ledger::output(output, &rows)
+    Ok(packets)
+}
+
+fn prediction_row(receipt: &Value) -> Value {
+    let pool = match receipt["result"]["mask"].as_str() {
+        Some(mask) if receipt["status"] == "completed" => vec![mask],
+        _ => Vec::new(),
+    };
+    json!({"id": receipt["id"], "arm": "luna-low", "pool": pool,
+        "elapsed_ms": receipt["elapsed_ms"].as_u64().unwrap_or(0)})
 }
 
 fn transfer_batch(stage: &str, manifest: &Path, output: Option<&Path>) -> ProviderResult<()> {
@@ -265,8 +287,33 @@ fn run() -> ProviderResult<()> {
             &path(2),
             None,
         ),
+        Some("luna-behavior") if args.len() == 1 => {
+            println!("{}", evidence::behavior());
+            Ok(())
+        }
+        Some("luna-manifest") if matches!(args.len(), 8 | 9) => {
+            let attempts = args
+                .get(8)
+                .map(PathBuf::from)
+                .unwrap_or_else(|| Path::new(ARCHIVE).join("attempts"));
+            let text = |index: usize| {
+                args[index]
+                    .to_str()
+                    .ok_or(Error("invalid_manifest_argument"))
+            };
+            evidence::luna_manifest(evidence::ManifestRequest {
+                mode: text(1)?,
+                stage: text(2)?,
+                block: text(3)?,
+                input: &path(4),
+                predictions: &path(5),
+                provenance: &path(6),
+                manifest: &path(7),
+                attempts: &attempts,
+            })
+        }
         _ => Err(Error(
-            "usage: runner luna STAGE INPUT OUTPUT | review INPUT OUTPUT | luna-{development,bounded}-block INPUT OUTPUT | luna-transfer-manifest STAGE INPUT OUTPUT | luna-validate-transfer-manifest STAGE INPUT",
+            "usage: runner luna STAGE INPUT OUTPUT | review INPUT OUTPUT | luna-{development,bounded}-block INPUT OUTPUT | luna-transfer-manifest STAGE INPUT OUTPUT | luna-validate-transfer-manifest STAGE INPUT | luna-behavior | luna-manifest {create,verify} {development,bounded} BLOCK PUBLIC PREDICTIONS PROVENANCE MANIFEST [ATTEMPTS_DIR]",
         )),
     }
 }

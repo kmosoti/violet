@@ -5,6 +5,8 @@ use std::process::{Command, Stdio};
 
 use crate::{Error, ProviderResult};
 
+pub const FROZEN_CLI_VERSION: &str = "0.167.1";
+const LOCALE: &str = "C.UTF-8";
 const MAX_TRACE: usize = 512 * 1024;
 const DISABLED_FEATURES: &[&str] = &[
     "apps",
@@ -33,6 +35,62 @@ const DISABLED_FEATURES: &[&str] = &[
     "fast_mode",
     "ultrafast_mode",
 ];
+
+fn launch_arguments(model: &str, effort: &str, schema_path: &str) -> Vec<String> {
+    let mut args: Vec<_> = [
+        "--kill-after=5s",
+        "300s",
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--json",
+        "--strict-config",
+        "--skip-git-repo-check",
+        "--color",
+        "never",
+        "--sandbox",
+        "read-only",
+        "-m",
+        model,
+        "-c",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    args.push(format!("model_reasoning_effort={effort:?}"));
+    args.extend(["-c", "model_provider=\"openai\"", "-c", "approval_policy=\"never\"",
+        "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0", "-c",
+        "developer_instructions=\"Respond directly in the requested JSON schema. Do not call any tool.\"",
+        "--output-schema", schema_path].into_iter().map(str::to_owned));
+    for feature in DISABLED_FEATURES {
+        args.extend(["--disable".to_owned(), (*feature).to_owned()]);
+    }
+    args.push("-".to_owned());
+    args
+}
+
+pub fn isolation_contract(model: &str, effort: &str) -> Value {
+    json!({"program": "timeout", "argv": launch_arguments(model, effort, "{ephemeral_schema_path}"),
+        "codex_cli_version": FROZEN_CLI_VERSION, "isolated_empty_cwd": true,
+        "environment": {"inherited": ["PATH"], "HOME": "isolated", "CODEX_HOME": "isolated", "LANG": LOCALE},
+        "auth": "existing_chatgpt_login_via_cli", "trace": "one_turn_no_observed_tools_retries_or_extras"})
+}
+
+pub fn check_frozen_cli_version() -> ProviderResult<()> {
+    let status = Command::new("codex")
+        .arg("--version")
+        .output()
+        .map_err(|_| Error("codex_version_unavailable"))?;
+    if !status.status.success()
+        || std::str::from_utf8(&status.stdout).ok().map(str::trim)
+            != Some(&format!("codex-cli {FROZEN_CLI_VERSION}"))
+    {
+        return Err(Error("codex_frozen_version_mismatch"));
+    }
+    Ok(())
+}
 
 pub struct Response {
     pub result: Value,
@@ -74,25 +132,19 @@ impl Prepared {
         let mut command = Command::new("timeout");
         command
             .env_clear()
-            .env("PATH", std::env::var_os("PATH").ok_or(Error("path_missing"))?)
+            .env(
+                "PATH",
+                std::env::var_os("PATH").ok_or(Error("path_missing"))?,
+            )
             .env("HOME", &home)
             .env("CODEX_HOME", &codex_home)
-            .env("LANG", "C.UTF-8")
+            .env("LANG", LOCALE)
             .current_dir(&cwd)
-            .args(["--kill-after=5s", "300s", "codex", "exec", "--ignore-user-config",
-                   "--ignore-rules", "--ephemeral", "--json", "--strict-config",
-                   "--skip-git-repo-check", "--color", "never", "--sandbox", "read-only", "-m", model])
-            .args(["-c", &format!("model_reasoning_effort={effort:?}")])
-            .args(["-c", "model_provider=\"openai\"", "-c", "approval_policy=\"never\"",
-                   "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0",
-                   "-c", "developer_instructions=\"Respond directly in the requested JSON schema. Do not call any tool.\""])
-            .arg("--output-schema")
-            .arg(schema_file);
-        for feature in DISABLED_FEATURES {
-            command.args(["--disable", feature]);
-        }
-        command
-            .arg("-")
+            .args(launch_arguments(
+                model,
+                effort,
+                schema_file.to_str().ok_or(Error("schema_path_invalid"))?,
+            ))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());

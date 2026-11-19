@@ -2,6 +2,10 @@ use serde_json::{Value, json};
 
 use crate::{Error, ProviderResult, case, digest};
 
+pub const LUNA_MODEL: &str = "gpt-6-luna";
+pub const LUNA_EFFORT: &str = "low";
+const X16_INSTRUCTION: &str = "Infer the most likely correct instantiation of this small typed arithmetic expression. Every slot index k has two ordered alternatives in choices[k]. Select exactly one binary bit per slot, ordered by numeric slot index with slot 0 leftmost. 0 selects the first listed alternative and 1 selects the second. Choose one mask that best matches the given public input/output examples. The function is evaluated over integer x and y in [-4, 4]. Return only the selected mask in the output object, with leading zeroes and one bit per slot.";
+
 pub struct Packet {
     pub id: String,
     pub stage: String,
@@ -40,7 +44,7 @@ fn keys(value: &Value, names: &[&str]) -> bool {
     })
 }
 
-fn identifier(value: &Value) -> ProviderResult<String> {
+pub fn identifier(value: &Value) -> ProviderResult<String> {
     value
         .as_str()
         .filter(|id| {
@@ -80,6 +84,15 @@ fn object_schema(fields: &[&str]) -> Value {
         })
         .collect();
     json!({"type":"object", "properties": properties, "required":fields, "additionalProperties":false})
+}
+
+fn public_prompt(instruction: &str, data: &str) -> String {
+    format!("{instruction}\n\nPublic data (JSON)\n{data}\n")
+}
+
+pub fn x16_contract() -> Value {
+    json!({"prompt_template": public_prompt(X16_INSTRUCTION, "{canonical_public_case_json}"),
+        "output_schema": object_schema(&["mask"]), "mask_bit_order": "listed_token_per_numeric_slot"})
 }
 
 fn reviewer_packet(value: &Value) -> ProviderResult<String> {
@@ -169,7 +182,7 @@ impl Packet {
                     id,
                     Output::Mask(width),
                     Some(cap),
-                    "Infer the most likely correct instantiation of this small typed arithmetic expression. Every slot index k has two ordered alternatives in choices[k]. Select exactly one binary bit per slot, ordered by numeric slot index with slot 0 leftmost. 0 selects the first listed alternative and 1 selects the second. Choose one mask that best matches the given public input/output examples. The function is evaluated over integer x and y in [-4, 4]. Return only the selected mask in the output object, with leading zeroes and one bit per slot.",
+                    X16_INSTRUCTION,
                     value["case"].clone(),
                     &["mask"],
                 )
@@ -226,19 +239,26 @@ impl Packet {
         let (model, effort) = if stage == "review" {
             ("gpt-6.2-astra", "xhigh")
         } else {
-            ("gpt-6-luna", "low")
+            (LUNA_MODEL, LUNA_EFFORT)
         };
         Ok(Self {
             id,
             stage: stage.to_string(),
             input_sha256,
             cap,
-            prompt: format!("{instruction}\n\nPublic data (JSON)\n{data}\n"),
+            prompt: public_prompt(instruction, &data.to_string()),
             schema: object_schema(fields),
             model,
             effort,
             output,
         })
+    }
+
+    pub fn identity(&self) -> Value {
+        json!({"id": self.id, "stage": self.stage, "input_sha256": self.input_sha256,
+            "prompt_sha256": digest(self.prompt.as_bytes()),
+            "output_schema_sha256": digest(self.schema.to_string().as_bytes()),
+            "provider": "openai-chatgpt-via-codex", "model": self.model, "effort": self.effort})
     }
 
     pub fn validate_result(&self, result: &Value) -> bool {
