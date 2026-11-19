@@ -10,6 +10,7 @@ def nominate(archive):
     import json
     blocks = []
     hashes = []
+    methods = []
     for stage in ("dev-01", "dev-02"):
         decision = archive / "records" / f"{stage}.decision.json"
         observation = archive / "records" / f"{stage}.observation.json"
@@ -17,6 +18,7 @@ def nominate(archive):
         if (read(decision)["observation_sha256"] != digest(observation.read_bytes())
                 or read(observation)["score_sha256"] != digest(data.read_bytes())):
             raise ValueError("development evidence differs from the reviewed packet")
+        methods.append(read(archive / "scoring" / stage / "methods.json"))
         cohort = read(archive / "cohorts" / f"{stage}.json")["ids"]
         rows = [json.loads(line) for line in data.read_bytes().splitlines()]
         if len(rows) != 16 or {r["id"] for r in rows} != set(cohort):
@@ -26,6 +28,8 @@ def nominate(archive):
     rows = blocks[0] + blocks[1]
     if len({r["id"] for r in rows}) != 32:
         raise ValueError("development blocks overlap")
+    if methods[0] != methods[1]:
+        raise ValueError("development methods changed across blocks")
     common = set.intersection(*(set(r["arms"]) for r in rows))
     def stats(arm):
         scores = [r["arms"][arm] for r in rows]

@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::symlink;
 use std::process::{Command, Stdio};
 
@@ -114,14 +114,14 @@ impl Prepared {
             .write_all(prompt.as_bytes())
             .is_err()
         {
-            let _ = child.kill();
+            stop(&child);
             let _ = child.wait();
             return Err(Error("codex_input_failed"));
         }
         let stdout = child.stdout.take().ok_or(Error("codex_trace_missing"))?;
-        let response = parse_trace(&mut BufReader::new(stdout));
+        let response = parse_trace(&mut BufReader::new(stdout.take(MAX_TRACE as u64 + 1)));
         if response.is_err() {
-            let _ = child.kill();
+            stop(&child);
         }
         let status = child.wait().map_err(|_| Error("codex_wait_failed"))?;
         match (response, status.code()) {
@@ -133,6 +133,15 @@ impl Prepared {
             (response, _) => response,
         }
     }
+}
+
+fn stop(child: &std::process::Child) {
+    // GNU timeout forwards TERM to the process group and retains its kill-after deadline.
+    let _ = Command::new("/usr/bin/kill")
+        .args(["--signal", "TERM", &child.id().to_string()])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
 fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
@@ -156,7 +165,7 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
         }
         let event: Value = serde_json::from_str(&line).map_err(|_| Error("codex_trace_invalid"))?;
         match event["type"].as_str() {
-            Some("thread.started") if thread.is_none() => {
+            Some("thread.started") if thread.is_none() && turns == 0 => {
                 thread = Some(
                     event["thread_id"]
                         .as_str()
@@ -164,8 +173,10 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
                         .to_string(),
                 );
             }
-            Some("turn.started") if turns == 0 => turns += 1,
-            Some("item.started" | "item.updated" | "item.completed") => {
+            Some("turn.started") if thread.is_some() && turns == 0 => turns += 1,
+            Some("item.started" | "item.updated" | "item.completed")
+                if turns == 1 && usage.is_none() =>
+            {
                 let item = &event["item"];
                 match item["type"].as_str() {
                     Some("reasoning") => (),
@@ -181,7 +192,7 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
                     _ => return Err(Error("codex_tool_or_extra_trace_item")),
                 }
             }
-            Some("turn.completed") if usage.is_none() => {
+            Some("turn.completed") if turns == 1 && result.is_some() && usage.is_none() => {
                 let observed = &event["usage"];
                 let count = |key: &str| observed[key].as_u64().ok_or(Error("codex_usage_missing"));
                 let input = count("input_tokens")?;
@@ -203,4 +214,56 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
         id: thread.ok_or(Error("codex_trace_incomplete"))?,
         usage: usage.ok_or(Error("codex_trace_incomplete"))?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const START: &str = concat!(
+        r#"{"type":"thread.started","thread_id":"synthetic"}"#,
+        "\n",
+        r#"{"type":"turn.started"}"#,
+        "\n"
+    );
+    const MESSAGE: &str = concat!(
+        r#"{"type":"item.completed","item":{"type":"agent_message","text":"{\"mask\":\"101\"}"}}"#,
+        "\n"
+    );
+    const END: &str = concat!(
+        r#"{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":2,"output_tokens":5,"reasoning_output_tokens":1}}"#,
+        "\n"
+    );
+
+    #[test]
+    fn accepts_only_a_complete_tool_free_turn() {
+        let trace = [START, MESSAGE, END].concat();
+        let result = parse_trace(&mut trace.as_bytes()).unwrap();
+        assert_eq!(result.id, "synthetic");
+        assert_eq!(result.usage["total_tokens"], 15);
+        assert_eq!(result.result["mask"], "101");
+    }
+
+    #[test]
+    fn rejects_tools_retries_and_additional_turns() {
+        let invalid = [
+            (
+                r#"{"type":"item.started","item":{"type":"command_execution"}}"#,
+                "codex_tool_or_extra_trace_item",
+            ),
+            (
+                r#"{"type":"item.started","item":{"type":"mcp_tool_call"}}"#,
+                "codex_tool_or_extra_trace_item",
+            ),
+            (
+                r#"{"type":"error","message":"Reconnecting"}"#,
+                "codex_failed_or_retried",
+            ),
+            (r#"{"type":"turn.started"}"#, "codex_unexpected_trace_event"),
+        ];
+        for (event, code) in invalid {
+            let trace = [START, event, "\n", MESSAGE, END].concat();
+            assert_eq!(parse_trace(&mut trace.as_bytes()).err(), Some(Error(code)));
+        }
+    }
 }

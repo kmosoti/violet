@@ -10,17 +10,19 @@ from tempfile import mkdtemp
 
 from archive import digest, encode, locked, put, read
 from coordinator import HERE, Pending
+from selection import nominate
 
 
 def load_predictions(cohort, public_hash, streams):
     expected_ids, names = set(cohort["ids"]), set(cohort["arms"])
-    accepted, sources = {}, {}
+    accepted, sources, methods = {}, {}, {}
     for path in streams:
         raw = path.read_bytes()
         sha = digest(raw)
         if sha in sources:
             raise ValueError("duplicate input stream")
         data = [json.loads(line) for line in raw.splitlines()]
+        manifest = None
         if path.name == "candidate.jsonl":
             manifest = read(path.with_name("identity.json"))
             if manifest["candidate_sha256"] != sha or manifest["inputs"]["cases_sha256"] != public_hash:
@@ -32,10 +34,22 @@ def load_predictions(cohort, public_hash, streams):
                 raise ValueError("unexpected or duplicate forecast")
             accepted[ident, arm] = row
             count[arm] += 1
+        for arm in count:
+            if arm in methods:
+                raise ValueError("an arm must have a single frozen source on this block")
+            if manifest is None:
+                if arm != "luna-low":
+                    raise ValueError("local predictions require a frozen candidate identity")
+                continue
+            # Exclude the changing case set and batch timing, retain every method dependency.
+            inputs = {k: v for k, v in manifest["inputs"].items() if k != "cases_sha256"}
+            methods[arm] = digest(encode({"inputs": inputs, "config": manifest["arms"][arm]["config_sha256"],
+                                          "endpoint_ns": manifest["endpoint_ns"],
+                                          "startup_limit_ns": manifest["startup_limit_ns"]}))
         sources[sha] = dict(count)
     if len(accepted) != len(expected_ids) * len(names):
         raise Pending(f"received {len(accepted)} of {len(expected_ids) * len(names)} forecast records")
-    return [accepted[i, a] for i in cohort["ids"] for a in sorted(names)], sources
+    return [accepted[i, a] for i in cohort["ids"] for a in sorted(names)], sources, methods
 
 
 def grade(archive, stage, verifier, oracle, streams):
@@ -43,10 +57,16 @@ def grade(archive, stage, verifier, oracle, streams):
     public_hash = digest((archive / "public" / f"{stage}.jsonl").read_bytes())
     if public_hash != cohort["public_sha256"]:
         raise ValueError("public cohort changed")
-    predictions, sources = load_predictions(cohort, public_hash, streams)
+    predictions, sources, methods = load_predictions(cohort, public_hash, streams)
     work = archive / "scoring" / stage
     pred = put(work / "predictions.jsonl", b"".join(encode(r) for r in predictions))
+    put(work / "methods.json", encode(methods))
     arms = cohort["arms"]
+    if stage == "bounded":
+        chosen = nominate(archive)["chosen_arm"]
+        if chosen not in arms:
+            raise ValueError("registered bounded arms omit the frozen candidate")
+        arms = [chosen, *(arm for arm in arms if arm != chosen)]
     policy = {}
     for arm in arms:
         if arm == "luna-low":

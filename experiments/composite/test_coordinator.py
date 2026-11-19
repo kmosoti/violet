@@ -19,6 +19,7 @@ class Campaign(unittest.TestCase):
         ids = [f"{stage}-case-{i}" for i in range(16)]
         put(self.root / "public" / f"{stage}.jsonl", b"".join(encode({"id": i}) for i in ids))
         c.freeze(self.root, stage, "a" * 40, self.arms)
+        put(self.root / "scoring" / stage / "methods.json", encode({a: "fixed" for a in self.arms}))
         scores = []
         for index, ident in enumerate(ids):
             scores.append({"id": ident, "group": f"g-{index}", "arms": {
