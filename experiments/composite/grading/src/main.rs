@@ -31,17 +31,28 @@ struct Score {
     covered: bool,
     elapsed: f64,
     elapsed_available: bool,
+    attempted: bool,
     valid: bool,
 }
-fn outcome(row: Option<&Value>, case: &Value, expected: &[i32]) -> R<Score> {
+fn outcome(
+    row: Option<&Value>,
+    case: &Value,
+    expected: &[i32],
+    policy: Option<&Value>,
+) -> R<Score> {
     let fail = Score {
         first: false,
         covered: false,
         elapsed: 0.,
         elapsed_available: false,
+        attempted: false,
         valid: false,
     };
     let Some(row) = row else { return Ok(fail) };
+    let fail = Score {
+        attempted: true,
+        ..fail
+    };
     let Some(t) = row
         .get("elapsed_ms")
         .and_then(Value::as_f64)
@@ -61,6 +72,24 @@ fn outcome(row: Option<&Value>, case: &Value, expected: &[i32]) -> R<Score> {
     let Some(pool) = row.get("pool").and_then(Value::as_array) else {
         return Ok(Score { elapsed: t, ..fail });
     };
+    if let Some(policy) = policy {
+        let cap = policy
+            .get("max_pool")
+            .and_then(Value::as_u64)
+            .filter(|n| *n > 0)
+            .ok_or("invalid pool cap")?;
+        if pool.len() as u64 > cap {
+            return Ok(fail);
+        }
+        if let Some(deadline) = policy.get("deadline_ms").and_then(Value::as_f64) {
+            if !deadline.is_finite() || deadline <= 0.0 {
+                return Err("invalid deadline".into());
+            }
+            if !available || t > deadline {
+                return Ok(fail);
+            }
+        }
+    }
     let n = case
         .get("choices")
         .and_then(Value::as_array)
@@ -85,6 +114,7 @@ fn outcome(row: Option<&Value>, case: &Value, expected: &[i32]) -> R<Score> {
         covered: valid.iter().any(|v| *v),
         elapsed: t,
         elapsed_available: available,
+        attempted: true,
         valid: true,
     })
 }
@@ -109,12 +139,33 @@ fn run() -> R<()> {
     let (oracle, oh) = read(&args[1])?;
     let (pred, ph) = read(&args[2])?;
     let challenger = &args[5];
-    let controls = &args[6..];
+    let policy_pos = args.iter().position(|a| a == "--policy");
+    let end = policy_pos.unwrap_or(args.len());
+    if end < 7 || policy_pos.is_some_and(|p| p + 2 != args.len()) {
+        return Err("invalid policy arguments".into());
+    }
+    let controls = &args[6..end];
+    let (policy, policy_hash) = if let Some(p) = policy_pos {
+        let b = fs::read(&args[p + 1]).map_err(|e| e.to_string())?;
+        let h = format!("{:x}", Sha256::digest(&b));
+        (
+            Some(serde_json::from_slice::<Value>(&b).map_err(|e| e.to_string())?),
+            Some(h),
+        )
+    } else {
+        (None, None)
+    };
     let mut names = BTreeSet::new();
     names.insert(challenger.clone());
     for c in controls {
         if !names.insert(c.clone()) {
             return Err("duplicate arm".into());
+        }
+    }
+    if let Some(p) = &policy {
+        let map = p.as_object().ok_or("policy must be object")?;
+        if map.len() != names.len() || names.iter().any(|n| !map.contains_key(n)) {
+            return Err("policy arm mismatch".into());
         }
     }
     let mut forecasts = BTreeMap::new();
@@ -174,10 +225,11 @@ fn run() -> R<()> {
                 forecasts.remove(&(id.to_owned(), name.clone())),
                 case,
                 &expected,
+                policy.as_ref().and_then(|p| p.get(name)),
             )?;
             arms.insert(
                 name.clone(),
-                json!({"first":s.first,"covered":s.covered,"elapsed_ms":s.elapsed,"elapsed_available":s.elapsed_available,"valid":s.valid}),
+                json!({"first":s.first,"covered":s.covered,"elapsed_ms":s.elapsed,"elapsed_available":s.elapsed_available,"attempted":s.attempted,"valid":s.valid}),
             );
             scores.insert(name.clone(), s);
         }
@@ -230,7 +282,7 @@ fn run() -> R<()> {
         let lower = boot[499];
         contrasts.insert(control.clone(),json!({"rescues":rescue,"losses":loss,"gain":gain,"paired_group_bootstrap_95_lower":lower,"paired_group_bootstrap_95_upper":boot[19499],"gain_at_least_5pp":gain>=0.05,"lower_positive":lower>0.0}));
     }
-    let summary = json!({"schema":1,"oracle_sha256":oh,"predictions_sha256":ph,"cases":n,"groups":grouped.len(),"slot_strata":(3..=6).map(|slots|(slots.to_string(),group_strata.values().filter(|v|**v==slots).count())).collect::<BTreeMap<_,_>>(),"bootstrap":{"replicates":20000,"seed":"53994b5b","method":"paired group resampling within slot strata, percentile 2.5/97.5, case weighted"},"arms":arm_metrics,"contrasts":contrasts});
+    let summary = json!({"schema":1,"oracle_sha256":oh,"predictions_sha256":ph,"policy_sha256":policy_hash,"cases":n,"groups":grouped.len(),"slot_strata":(3..=6).map(|slots|(slots.to_string(),group_strata.values().filter(|v|**v==slots).count())).collect::<BTreeMap<_,_>>(),"bootstrap":{"replicates":20000,"seed":"53994b5b","method":"paired group resampling within slot strata, percentile 2.5/97.5, case weighted"},"arms":arm_metrics,"contrasts":contrasts});
     let mut out = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -266,6 +318,7 @@ mod tests {
             Some(&json!({"pool":["1","0"],"elapsed_ms":2})),
             &c,
             &expected,
+            None,
         )
         .unwrap();
         assert!(!s.first && s.covered && s.valid);
@@ -275,10 +328,61 @@ mod tests {
             json!({"pool":[],"elapsed_ms":2}),
             json!({"pool":["0"],"elapsed_ms":-1}),
         ] {
-            let s = outcome(Some(&p), &c, &expected).unwrap();
+            let s = outcome(Some(&p), &c, &expected, None).unwrap();
             assert!(!s.valid && !s.first && !s.covered)
         }
-        assert!(!outcome(None, &c, &expected).unwrap().valid);
+        assert!(!outcome(None, &c, &expected, None).unwrap().valid);
+    }
+    #[test]
+    fn enforces_pool_caps_and_deadlines() {
+        let c = json!({"choices":[["+","-"]],"ast":{"node":"binary","op":{"slot":0},"left":{"node":"x"},"right":{"node":"y"}}});
+        let expected = domain(&c, "0").unwrap();
+        let policy = json!({"max_pool":1,"deadline_ms":5000});
+        assert!(
+            outcome(
+                Some(&json!({"pool":["0"],"elapsed_ms":5000})),
+                &c,
+                &expected,
+                Some(&policy)
+            )
+            .unwrap()
+            .first
+        );
+        assert!(
+            !outcome(
+                Some(&json!({"pool":["0"],"elapsed_ms":5000.01})),
+                &c,
+                &expected,
+                Some(&policy)
+            )
+            .unwrap()
+            .valid
+        );
+        assert!(
+            !outcome(
+                Some(&json!({"pool":["0","1"],"elapsed_ms":1})),
+                &c,
+                &expected,
+                Some(&policy)
+            )
+            .unwrap()
+            .valid
+        );
+        assert!(
+            !outcome(
+                Some(&json!({"pool":["0"],"elapsed_ms":1,"elapsed_available":false})),
+                &c,
+                &expected,
+                Some(&policy)
+            )
+            .unwrap()
+            .valid
+        );
+        assert!(
+            !outcome(None, &c, &expected, Some(&policy))
+                .unwrap()
+                .attempted
+        );
     }
     #[test]
     fn detects_branch_boundary() {
