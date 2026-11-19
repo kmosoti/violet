@@ -1,0 +1,55 @@
+#!/usr/bin/python3 -B
+"""Review follow-up measurements against their existing, visible predictions."""
+import argparse
+import math
+from pathlib import Path
+import re
+from archive import digest, locked, read
+from coordinator import publish, record_path, review, save_record
+
+STUDIES = ("source-attribution", "selector-data")
+
+
+def counts(value):
+    if value is None or isinstance(value, bool):
+        return True
+    if isinstance(value, (float, int)):
+        return math.isfinite(value)
+    return (isinstance(value, dict) and bool(value)
+            and all(re.fullmatch(r"[a-zA-Z0-9_.-]{1,96}", k) and counts(v) for k, v in value.items()))
+
+
+def close(archive, measurements):
+    prior = record_path(archive, "dev-02", "decision")
+    tests, observations = {}, {}
+    for study in STUDIES:
+        prediction = record_path(archive, study, "prediction")
+        publish(archive, prediction)
+        tests[study] = read(prediction)
+        entry = measurements[study]
+        summary = entry["counts"]
+        if not counts(summary) or not entry["artifacts"]:
+            raise ValueError("follow-up requires numeric measurements and original artifacts")
+        evidence = {k: digest(Path(v).read_bytes()) for k, v in entry["artifacts"].items()}
+        packet = save_record(archive, study, "observation", {
+            "prediction_sha256": digest(prediction.read_bytes()), "counts": summary, "artifact_sha256": evidence})
+        publish(archive, packet)
+        observations[study] = read(packet)
+    joint = "development-followups"
+    pred = save_record(archive, joint, "prediction", {"previous_decision_sha256": digest(prior.read_bytes()),
+             "tests": tests, "scope": "Two previously registered tests on frozen development outputs."})
+    publish(archive, pred)
+    packet = save_record(archive, joint, "observation", {
+        "prediction_sha256": digest(pred.read_bytes()), "findings": observations,
+        "scope": "Retrospective development diagnostics. The primary nomination is closed."})
+    publish(archive, packet)
+    publish(archive, review(archive, joint, packet))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("archive", type=Path)
+    p.add_argument("measurements", type=Path)
+    args = p.parse_args()
+    with locked(args.archive):
+        close(args.archive, read(args.measurements))

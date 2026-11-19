@@ -4,6 +4,8 @@ The study asks whether a proposal source that performs poorly alone can repair c
 
 The [prospective protocol](protocol.json) was frozen by Astra before the new development outcomes. The first 32 cases are drawn from a previously used public X-16 development release. Report their results as exploratory. Independent confirmation uses 88 fresh cases, a committed key and separate Terra custody. Each source and selector receives only its public inputs. Scientific direction, extrapolation to public engineering benchmarks and formal correctness on the 81-input bounded domain are distinct claims.
 
+The first campaign finished with 28 correct first choices out of 32 for grammar plus learned ranking. Neither mixture earned confirmation. [Results, training-data comparison and controls](runs/development-20261119/README.md)
+
 ## Development and review
 
 Run campaign commands from the Violet root. Use a private archive on local disk. Stage the development blocks through the bounded worker using the registered X-16 release.
