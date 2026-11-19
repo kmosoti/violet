@@ -61,9 +61,51 @@ python3 -B "$adapter/humaneval.py" --root "$root" --toolchain "$toolchain" \
 python3 -B "$adapter/swe.py" --root "$root" grade "$case" "$response_json" "$result_json"
 ```
 
-HumanEvalFix batch input is a provider JSONL file or a directory containing one `<id>.json` per task. For a single HumanEvalFix grade, use `grade ID RESPONSE_JSON RESULT_JSON` with the same root and toolchain flags. The single graders accept `{"result":{"body":"…"}}` and `{"result":{"diff":"…"}}`, respectively. Native tests share an executable with candidate code. The test processes run offline and their pass marker must be present, so an early exit alone does not qualify.
+HumanEvalFix batch input is a provider JSONL file or a directory containing one `<id>.json` per task. For a single HumanEvalFix grade, use `grade ID RESPONSE_JSON RESULT_JSON` with the same root and toolchain flags. The single graders accept `{"result":{"body":"…"}}` and `{"result":{"diff":"…"}}`, respectively. The SWE grader also accepts provider JSONL and selects the matching case. Native tests share an executable with candidate code. The test processes run offline and their pass marker must be present, so an early exit alone does not qualify.
 
 Run the public-only compatibility screen with `compatibility.py STAGE PUBLIC_MANIFEST OUTPUT_DIR`. The frozen X16 candidate consumes a typed expression with three to six binary choices and four public example pairs over `[-4,4]`. The screen records each native case's incompatibility and charges an abstention over the native denominator. A new projection that changes the task or supplies new expected examples needs separate preregistration.
+
+## Pair native observations
+
+A paired comparison uses the registered stage manifest and every registered arm.
+For a native arm, name the frozen response JSONL, the native results JSONL or
+case-result directory, and the bounded worker receipts that produced those
+results. For an incompatible X16 arm, name the complete compatibility screen's
+`cases.jsonl`. Store the arm evidence configuration outside the candidate view.
+
+```json
+{
+  "schema": 1,
+  "arms": {
+    "local-control": {
+      "kind": "compatibility_abstention",
+      "screen": "/private/compatibility/cases.jsonl"
+    },
+    "luna-low": {
+      "kind": "native",
+      "responses": "/private/luna-attempts.jsonl",
+      "results": "/private/native-grades/results.jsonl",
+      "worker_receipts": ["/private/native-grades.worker.json"]
+    }
+  }
+}
+```
+
+```bash
+python3 -B "$adapter/paired.py" --root "$root" --stage "$stage" \
+    --cohort "$archive/cohorts/$stage.json" --arms "$arm_evidence" "$paired_output"
+```
+
+The converter writes `scores.jsonl` and `graded.json`. It requires every frozen
+ID and arm, binds each native result to the first candidate response and
+private case, and checks the immutable grader source and worker invocations.
+The coordinator can verify the score, cohort and public manifest digests and the
+registered source revision against `graded.json`. Read measurements named
+`native_correctness` as native tests of one proposed response. A native arm's
+first success and coverage therefore coincide. Measurements named
+`typed_representability` record explicit abstentions over the same denominator.
+They carry no native-test result or candidate runtime. A missing native response
+and an incompatible typed contract have separate status counts.
 
 ## Upstream sources
 

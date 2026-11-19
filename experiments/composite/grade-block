@@ -60,6 +60,19 @@ def grade(archive, stage, verifier, oracle, streams):
     predictions, sources, methods = load_predictions(cohort, public_hash, streams)
     work = archive / "scoring" / stage
     pred = put(work / "predictions.jsonl", b"".join(encode(r) for r in predictions))
+    if "luna-low" in cohort["arms"]:
+        stream = next((s for s in streams if s.name == stage + ".jsonl"), None)
+        if stream is None:
+            raise ValueError("Luna stream must be named for its registered block")
+        backend = "development" if stage.startswith("dev-") else "bounded"
+        verified = stream.with_name(stage + ".verified.json")
+        provenance = stream.with_name(stage + ".adapter-provenance.json")
+        subprocess.run([HERE / "providers/runner", "luna-manifest", "verify", backend, stage,
+                        archive / "public" / (stage + ".jsonl"), stream, provenance, verified,
+                        stream.parent / "attempts"], check=True, stdout=subprocess.PIPE)
+        record = read(verified)
+        put(work / "provider-method.json", encode({"behavior_sha256": record["behavior_sha256"],
+            "manifest_sha256": digest(verified.read_bytes()), "source_revision": record["adapter_source_revision"]}))
     put(work / "methods.json", encode(methods))
     arms = cohort["arms"]
     if stage == "bounded":

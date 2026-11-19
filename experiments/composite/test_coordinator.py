@@ -65,6 +65,21 @@ class Campaign(unittest.TestCase):
         self.close("dev-02", 0)
         self.assertEqual(nominate(self.root)["decision"], "not_promoted")
 
+    def test_method_change_invalidates_a_pooled_claim(self):
+        self.close("dev-01", 1)
+        self.close("dev-02", 1)
+        (self.root / "scoring/dev-02/methods.json").write_bytes(encode({self.arms[0]: "changed"}))
+        with self.assertRaisesRegex(ValueError, "methods changed"):
+            nominate(self.root)
+
+    def test_review_includes_cumulative_paired_comparisons(self):
+        self.close("dev-01", 1)
+        packet = read(self.close("dev-02", 2))
+        combined = packet["both_blocks"]
+        self.assertEqual(combined["cases"], 32)
+        self.assertEqual(combined["aggregate"][self.arms[-1]]["first"], 3)
+        self.assertEqual(combined["paired_vs_grammar_8"][self.arms[-1]]["first"]["rescued"], 3)
+
     def test_actual_paired_advantage(self):
         self.close("dev-01", 1)
         self.close("dev-02", 1)

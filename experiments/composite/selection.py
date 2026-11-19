@@ -28,6 +28,11 @@ def nominate(archive):
     rows = blocks[0] + blocks[1]
     if len({r["id"] for r in rows}) != 32:
         raise ValueError("development blocks overlap")
+    if "luna-low" in rows[0]["arms"]:
+        behavior = [read(archive / "scoring" / s / "provider-method.json")["behavior_sha256"]
+                    for s in ("dev-01", "dev-02")]
+        if behavior[0] != behavior[1]:
+            raise ValueError("Luna behavior contract changed across blocks")
     if methods[0] != methods[1]:
         raise ValueError("development methods changed across blocks")
     common = set.intersection(*(set(r["arms"]) for r in rows))

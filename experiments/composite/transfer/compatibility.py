@@ -98,6 +98,7 @@ def screen(stage, manifest, output):
         "abstentions": len(rows), "candidate_calls": 0,
         "reasons": dict(Counter(row["reason"] for row in rows)),
         "public_manifest_sha256": sha256(manifest.read_bytes()).hexdigest(),
+        "adapter_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
     })
 
 
