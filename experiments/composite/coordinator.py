@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 from archive import digest, encode, locked, put, read
+from selection import nominate
 
 HERE = Path(__file__).resolve().parent
 PROTOCOL = HERE / "protocol.json"
@@ -39,6 +40,35 @@ def publish(archive, record):
         raise Pending(f"awaiting Fabric projection for {record.name}")
     if result.returncode:
         raise ValueError(f"Fabric reporter failed for {record.name}, exit {result.returncode}")
+
+
+def qualification_prediction(archive):
+    spec = read(PROTOCOL)
+    return save_record(archive, "qualification", "prediction", {
+        "protocol_sha256": digest(PROTOCOL.read_bytes()), "model": spec["pi_model"],
+        "assumption": spec["assumption"], "prediction": spec["prediction"],
+        "rival": spec["rival"], "falsifier": spec["development_gate"],
+        "expected_checks": ["cohort", "fabric", "luna", "semantics", "verifier"]})
+
+
+def qualification_evidence(archive, checks):
+    expected = set(read(qualification_prediction(archive))["expected_checks"])
+    if set(checks) - expected:
+        raise ValueError("unknown qualification check")
+    if expected - set(checks):
+        raise Pending("qualification checks outstanding")
+    observations = {}
+    for name, item in checks.items():
+        if item["status"] not in ("passed", "unavailable", "failed"):
+            raise ValueError("invalid qualification outcome")
+        note = item["finding"]
+        if not isinstance(note, str) or not 0 < len(note) <= 1000:
+            raise ValueError("qualification needs a bounded public finding")
+        observations[name] = {"status": item["status"], "finding": note,
+                              "artifact_sha256": digest(Path(item["artifact"]).read_bytes())}
+    return save_record(archive, "qualification", "observation", {
+        "prediction_sha256": digest(qualification_prediction(archive).read_bytes()),
+        "checks": observations})
 
 
 def freeze(archive, stage, revision, arms, prior=None):
@@ -83,7 +113,7 @@ def previous(archive, stage):
     if not prior.exists():
         raise Pending(f"awaiting prior review {prior.name}")
     action = read(prior)["decision"]["decision"]
-    if action == "stop" or (stage in ("bounded", "humanevalfix", "swe") and action == "inconclusive"):
+    if action == "stop":
         raise Pending(f"preceding stage closed as {action}")
     return prior
 
@@ -165,7 +195,7 @@ def review(archive, stage, packet):
             raise Pending(f"Astra review unavailable, exit {proc.returncode}")
     result = read(response)
     if (result.get("model") != "gpt-6.2-astra" or result.get("reasoning_effort", result.get("effort")) != "xhigh"
-            or result.get("status") != "completed" or result.get("input_sha256") != digest(request.read_bytes())):
+            or result.get("status") != "completed" or result.get("file_sha256") != digest(request.read_bytes())):
         raise ValueError("unexpected reviewer identity")
     data = result["result"]
     if data["decision"] not in {"proceed", "revise", "stop", "inconclusive"}:
@@ -182,12 +212,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("archive", type=Path)
     subs = p.add_subparsers(dest="cmd", required=True)
+    subs.add_parser("begin")
+    subs.add_parser("nominate")
+    qual = subs.add_parser("qualify")
+    qual.add_argument("checks", type=Path)
     reg = subs.add_parser("register")
-    reg.add_argument("stage", choices=STAGES)
+    reg.add_argument("stage", choices=STAGES[1:])
     reg.add_argument("revision")
     reg.add_argument("arms", nargs="+")
     finish = subs.add_parser("review")
-    finish.add_argument("stage", choices=STAGES)
+    finish.add_argument("stage", choices=STAGES[1:])
     finish.add_argument("scores", type=Path)
     subs.add_parser("status")
     args = p.parse_args()
@@ -196,8 +230,26 @@ def main():
         if args.cmd == "status":
             print(json.dumps({s: [k for k in ("prediction", "observation", "decision")
                                   if record_path(archive, s, k).exists()] for s in STAGES}))
+        elif args.cmd == "nominate":
+            outcome = nominate(archive)
+            record = save_record(archive, "dev-02", "nomination", outcome)
+            publish(archive, record)
+            print(json.dumps(outcome))
+        elif args.cmd == "begin":
+            publish(archive, qualification_prediction(archive))
+        elif args.cmd == "qualify":
+            publish(archive, qualification_prediction(archive))
+            packet = qualification_evidence(archive, read(args.checks))
+            publish(archive, packet)
+            publish(archive, review(archive, "qualification", packet))
         elif args.cmd == "register":
             prior = previous(archive, args.stage)
+            if args.stage in ("bounded", "humanevalfix", "swe"):
+                outcome = nominate(archive)
+                if outcome["decision"] != "advance":
+                    raise Pending("no composite met the frozen development gate")
+                if not {outcome["chosen_arm"], outcome["local_control"], "luna-low"} <= set(args.arms):
+                    raise ValueError("candidate or required local/Luna control missing")
             if prior:
                 publish(archive, prior)
             publish(archive, freeze(archive, args.stage, args.revision, args.arms, prior))

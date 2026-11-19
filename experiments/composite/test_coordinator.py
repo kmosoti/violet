@@ -1,0 +1,100 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from archive import digest, encode, put, read
+import coordinator as c
+from selection import nominate
+
+
+class Campaign(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.arms = ["grammar-8", "grammar-8-fixed", "grammar-8-unary", "mix-grammar-retrieval-4x4"]
+
+    def prepare(self, stage, wins=0):
+        ids = [f"{stage}-case-{i}" for i in range(16)]
+        put(self.root / "public" / f"{stage}.jsonl", b"".join(encode({"id": i}) for i in ids))
+        c.freeze(self.root, stage, "a" * 40, self.arms)
+        scores = []
+        for index, ident in enumerate(ids):
+            scores.append({"id": ident, "group": f"g-{index}", "arms": {
+                a: {"first": a.startswith("mix") and index < wins, "covered": index < 4,
+                    "elapsed_ms": 1, "valid": True} for a in self.arms}})
+        return scores
+
+    def score(self, stage, scores):
+        path = self.root / "scores.jsonl"
+        path.write_bytes(b"".join(encode(r) for r in scores))
+        return c.collect(self.root, stage, path)
+
+    def close(self, stage, n):
+        observation = self.score(stage, self.prepare(stage, n))
+        c.save_record(self.root, stage, "decision", {
+            "observation_sha256": digest(observation.read_bytes()),
+            "decision": {"decision": "proceed", "next_test": "replay", "predicted_observations": ["stable"]}})
+        return observation
+
+    def test_pending_never_becomes_a_negative(self):
+        rows = self.prepare("dev-01")
+        with self.assertRaises(c.Pending):
+            self.score("dev-01", rows[:-1])
+        rows[-1]["arms"][self.arms[0]]["attempted"] = False
+        with self.assertRaises(c.Pending):
+            self.score("dev-01", rows)
+        self.assertFalse(c.record_path(self.root, "dev-01", "observation").exists())
+
+    def test_conflicting_or_impossible_results(self):
+        rows = self.prepare("dev-01")
+        rows[-1]["arms"][self.arms[0]]["first"] = True
+        with self.assertRaises(ValueError):
+            self.score("dev-01", rows)
+        rows.pop()
+        rows.append(rows[0])
+        with self.assertRaises(ValueError):
+            self.score("dev-01", rows)
+
+    def test_gate_requires_both_blocks_and_strongest_control(self):
+        self.close("dev-01", 1)
+        with self.assertRaises(FileNotFoundError):
+            nominate(self.root)
+        self.close("dev-02", 0)
+        self.assertEqual(nominate(self.root)["decision"], "not_promoted")
+
+    def test_actual_paired_advantage(self):
+        self.close("dev-01", 1)
+        self.close("dev-02", 1)
+        self.assertEqual(nominate(self.root)["chosen_arm"], self.arms[-1])
+        with self.assertRaises(ValueError):
+            c.freeze(self.root, "dev-01", "b" * 40, self.arms)
+
+    def test_review_crash_replay_has_single_provider_invocation(self):
+        packet = self.score("dev-01", self.prepare("dev-01", 1))
+        def provider(cmd, **kwargs):
+            answer = {"decision":"proceed", "assumption":"one", "rival_explanation":"two",
+                      "next_test":"replay", "predicted_observations":["different"],
+                      "summary":"result", "evidence":["cell"], "limitations":["dev"]}
+            put(cmd[-1], encode({"model":"gpt-6.2-astra","effort":"xhigh", "status":"completed",
+                                 "file_sha256":digest(cmd[-2].read_bytes()), "result":answer}))
+            return type("Process", (), {"returncode": 0})()
+        with patch.object(c.subprocess, "run", side_effect=provider) as run:
+            path = c.review(self.root, "dev-01", packet)
+            self.assertEqual(read(path)["decision"]["decision"], "proceed")
+            path.unlink()  # crash after provider receipt but before final decision write
+            self.assertEqual(path, c.review(self.root, "dev-01", packet))
+            c.review(self.root, "dev-01", packet)
+            self.assertEqual(run.call_count, 1)
+
+    def test_conflicting_retry_preserves_first_bytes(self):
+        p = put(self.root/"claim", encode({"x":1}))
+        put(p, encode({"x":1}))
+        with self.assertRaises(ValueError):
+            put(p, encode({"x":2}))
+        self.assertEqual(read(p), {"x":1})
+
+
+if __name__ == "__main__":
+    unittest.main()
