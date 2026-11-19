@@ -37,3 +37,7 @@ Select particular arms by repeating `--arm`. The runner starts the five-second e
 For a positive fit control, use `reselect.py tiny-inputs` to create one synthetic training root with a public tie. Fit the unary selector and run the `public-full` and `unary-full` arms on that root. Use `reselect.py tiny-check` to verify the known change in the first mask.
 
 Run `unary-full` on each 16-case development block for both trained models. Give `reselect.py reselect` one `--block FROZEN_PROPOSALS ORIGINAL_RANKINGS DIVERSE_RANKINGS` argument for each block. The tool checks the fresh original fit against the prior frozen `grammar-8-unary` predictions and saves both rankings restricted to the identical eight grammar proposals. The supplemental elapsed time measures the full unary ranking. The proposal generation cost was measured in the primary study.
+
+## Source attribution
+
+Use `run.py --source-quota-replay --arm grammar-4 --arm retrieval-4 --arm opendcoder-4` with the original public inputs and artifacts to reproduce the source memberships entering the mixtures. Compare the union of the two memberships with each saved mixed pool. A mask in both source memberships is shared. The public selector used for the replay affects only the returned order.

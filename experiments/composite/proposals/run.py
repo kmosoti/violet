@@ -189,7 +189,7 @@ class StartupError(Exception):
 
 
 def evaluate(args):
-    registered_path = HERE / "arms.json"
+    registered_path = HERE / ("quota-arms.json" if args.source_quota_replay else "arms.json")
     registered = json.loads(registered_path.read_bytes())
     names = args.arm or list(registered)
     if len(names) != len(set(names)) or not set(names) <= set(registered):
@@ -305,6 +305,8 @@ def main():
     parser.add_argument("--python-env", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--arm", action="append")
+    parser.add_argument("--source-quota-replay", action="store_true",
+                        help="replay the source-only four-mask inputs to the frozen mixtures")
     evaluate(parser.parse_args())
 
 
