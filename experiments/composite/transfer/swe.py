@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
-from humaneval import digest, json_write, jsonl_write, worker_required
+from humaneval import digest, grader_hashes, json_write, jsonl_write, worker_required
 
 
 TRANSFER = Path(__file__).resolve().parent
@@ -173,7 +173,10 @@ def native(task, mode, log, diff=None):
     failed = set(FAIL_LINE.findall(test_log))
     expected = set(task["p2p_names"] if mode == "base" else task["suite_names"])
     if not started:
-        status = "timeout" if result.returncode == 124 else "setup_error"
+        if mode == "candidate" and result.returncode == 65:
+            status = "invalid_patch"
+        else:
+            status = "timeout" if result.returncode == 124 else "setup_error"
     elif result.returncode == 124:
         status = "timeout"
     elif failed & set(task["f2p_names"]):
@@ -282,6 +285,25 @@ def freeze(root, output):
     })
 
 
+def response_for_case(response, case_id):
+    if not response.is_file():
+        return None, None
+    if response.suffix == ".jsonl":
+        matched = []
+        for line in response.read_bytes().splitlines():
+            envelope = json.loads(line)
+            if envelope["id"] == case_id:
+                matched.append((line, envelope))
+        if len(matched) > 1:
+            raise ValueError("provider responses contain repeated attempts")
+        return matched[0] if matched else (None, None)
+    raw = response.read_bytes()
+    try:
+        return raw, json.loads(raw)
+    except (ValueError, UnicodeError):
+        return raw, None
+
+
 def grade(root, case_id, response, output):
     worker_required()
     rows = jsonl_load(root / "grader" / "swe.jsonl")
@@ -289,18 +311,33 @@ def grade(root, case_id, response, output):
     if row is None:
         raise ValueError("task is outside the frozen denominator")
     task = load_case(row)
-    expected_response = digest(response)
-    envelope = json.loads(response.read_text())
-    result = envelope.get("result", envelope)
+    raw, envelope = response_for_case(response, case_id)
+    if isinstance(envelope, dict):
+        if envelope.get("id", case_id) != case_id:
+            raise ValueError("candidate response belongs to a different task")
+        public_digest = digest(root / "public" / "swe" / f"{case_id}.json")
+        if envelope.get("file_sha256", public_digest) != public_digest:
+            raise ValueError("provider response references different public bytes")
+        result = envelope.get("result", envelope)
+    else:
+        result = None
     diff = result.get("diff") if isinstance(result, dict) else None
+    if output.exists():
+        raise FileExistsError(output)
+    output.parent.mkdir(exist_ok=True, parents=True)
     classification = (
         native(task, "candidate", output.with_suffix(".native.log"), diff)
-        if check_diff(diff, task["paths"]) else {"status": "invalid"}
+        if check_diff(diff, task["paths"]) else {"status": "missing" if raw is None else "invalid"}
     )
     with output.open("x") as stream:
         json.dump({
-            "id": case_id, "case_sha256": row["case_sha256"], "response_sha256": expected_response,
-            "passed": classification["status"] == "pass", **classification,
+            "id": case_id, "case_sha256": row["case_sha256"],
+            "response_sha256": sha256(raw).hexdigest() if raw is not None else None,
+            "passed": classification["status"] == "pass",
+            "native_grader_sha256": grader_hashes(
+                TRANSFER / name for name in ("swe.py", "swe-container", "swe-review.json", "humaneval.py")
+            ),
+            **classification,
         }, stream)
         stream.write("\n")
 

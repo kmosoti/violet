@@ -292,6 +292,10 @@ def frozen_rows(root):
     return [json.loads(line) for line in manifest.read_text().splitlines()]
 
 
+def grader_hashes(paths):
+    return {path.name: digest(path) for path in paths}
+
+
 def grade_one(runner, row, response_bytes, output):
     case_id = row["id"]
     path = Path(row["case"])
@@ -314,6 +318,9 @@ def grade_one(runner, row, response_bytes, output):
         json.dump({
             "id": case_id, "status": status, "passed": status == "pass",
             "response_sha256": response_sha256, "case_sha256": row["case_sha256"],
+            "native_grader_sha256": grader_hashes(
+                (Path(__file__).resolve(), UPSTREAM_CARGO, UPSTREAM_LOCK)
+            ),
         }, out)
         out.write("\n")
 
