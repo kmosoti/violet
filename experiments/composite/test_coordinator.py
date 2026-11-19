@@ -73,6 +73,11 @@ class Campaign(unittest.TestCase):
 
     def test_review_crash_replay_has_single_provider_invocation(self):
         packet = self.score("dev-01", self.prepare("dev-01", 1))
+        from uuid import NAMESPACE_URL, uuid5
+        record = read(packet)
+        uid = str(uuid5(NAMESPACE_URL,"urn:violet:composite:record:"+record["record_id"]))
+        put(self.root / "fabric-receipts" / (uid+".json"), encode({"query_visible":True, "report_id":uid,
+            "record_sha256":digest(packet.read_bytes().rstrip(b"\n")), "canonical_id":"7","source_id":"3"}))
         def provider(cmd, **kwargs):
             answer = {"decision":"proceed", "assumption":"one", "rival_explanation":"two",
                       "next_test":"replay", "predicted_observations":["different"],

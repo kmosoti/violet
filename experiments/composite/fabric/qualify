@@ -121,7 +121,8 @@ def verify_one(config, report_id, source_id):
 def qualify(output, rpm, key):
     output.mkdir(mode=0o700)
     state = output / 'instance'
-    revision = run('jj', 'log', '-r', '@', '--no-graph', '-T', 'commit_id', cwd=HERE.parents[2]).strip()
+    revision = run('jj', 'log', '-r', 'latest(::@ ~ empty(), 1)', '--no-graph', '-T',
+                   'commit_id', cwd=HERE.parents[2]).strip()
     originals = existing_services()
     (output / 'existing-services-before.txt').write_text(originals)
     try:
@@ -233,13 +234,35 @@ def qualify(output, rpm, key):
                                 'query_visible', 'local_receipt')}
             save(output / f'{name}-query-witness.json', {'fields': fields, 'source_id': row['source_id'],
                                                          'canonical_id': row['canonical_id']})
-        save(campaign / 'decision.json', dict(records['decision'], decision={'authorized': True}))
-        conflict = report('decision', expected=1)
+        save(campaign / 'conflict.json', dict(records['decision'], decision={'authorized': True}))
+        conflict = report('conflict', expected=1)
         require('different immutable bytes' in conflict, 'wrapper failed to reject same ID with changed bytes')
         batch_row, batch_raw = verify_one(conf, batch_id, restored_batch['id'])
         require(batch_raw['data'] == batch_data, 'packaged batch canonical bytes differ')
         require(spindle_status()['highest_record_id'] == frontier_before_loss + 3,
                 'retries or conflicts wrote unexpected extra source records')
+        total = spindle_status()['highest_record_id']
+        duplicate_id = qualified['prediction']['report_id']
+        duplicate_raw = json.loads(observations(conf, duplicate_id)[0]['raw'])
+        duplicate_record = {'command': 'record', 'timestamp_ns': duplicate_raw['timestamp_ns'],
+                            'data': duplicate_raw['data']}
+        duplicate_replies = run(bins / 'fabric-adapter', conf['socket'], 'qualification-duplicate',
+                                '--run-context', encode({'run_id': duplicate_id}),
+                                input=encode(duplicate_record) + '\n'
+                                + '{"command":"flush","timeout_ms":2000}\n')
+        duplicate_receipt = json.loads(duplicate_replies.splitlines()[1])['receipt']
+        deadline = time.monotonic() + 10
+        while len(observations(conf, duplicate_id)) != 2:
+            require(time.monotonic() < deadline, 'independent duplicate did not become visible')
+            time.sleep(0.1)
+        duplicate_error = report('prediction', expected=1)
+        require('duplicate reports' in duplicate_error and duplicate_receipt['id'] == total + 1,
+                'reporter accepted two separately stored records with the same review ID')
+        save(output / 'duplicate-negative-control.json', {
+            'report_id': duplicate_id, 'original_source_id': qualified['prediction']['source_id'],
+            'second_source_id': str(duplicate_receipt['id']), 'projected_match_count': 2,
+            'reporter_error': duplicate_error,
+        })
         require(existing_services() == originals, 'existing user FabricO11y deployment changed')
         save(output / 'verification.json', {
             'source_revision': revision,
@@ -250,10 +273,11 @@ def qualify(output, rpm, key):
             'initial_origin_preserved': True, 'initial_authority_preserved': True,
             'existing_service_pids_and_execstart_preserved': True,
             'unavailable_projection_returned_pending': True, 'full_record_conflict_rejected': True,
+            'projected_duplicate_negative_control_rejected': True,
             'full_records': qualified, 'packaged_batch': {'report_id': batch_id,
                 'source_id': batch_row['source_id'], 'canonical_id': batch_row['canonical_id'],
                 'lost_receipt_recovered': restored_batch['duplicate'], 'conflict_rejected': True},
-            'source_records_total': spindle_status()['highest_record_id'],
+            'source_records_before_negative_control': total,
         })
         print(output / 'verification.json')
     finally:

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from uuid import NAMESPACE_URL, uuid5
 
 from archive import digest, encode, locked, put, read
 from selection import nominate
@@ -126,7 +127,9 @@ def collect(archive, stage, score_file):
         raise ValueError("public cohort changed since registration")
     ids, arms = prereg["ids"], prereg["arms"]
     scored = {}
-    for row in rows(score_file):
+    raw = Path(score_file).read_bytes()
+    for line in raw.splitlines():
+        row = json.loads(line)
         ident = row["id"]
         if ident not in ids or ident in scored or not isinstance(row["group"], str) or not row["group"]:
             raise ValueError("unexpected, ungrouped or repeated score row")
@@ -156,6 +159,7 @@ def collect(archive, stage, score_file):
             tally = totals[name]
             tally["first"] += top
             tally["covered"] += any_valid
+            tally["invalid"] += not result.get("valid", True)
             tally["timed"] += elapsed is not None
             tally["elapsed_ms"] += elapsed or 0
             if top:
@@ -169,7 +173,6 @@ def collect(archive, stage, score_file):
         n = tally["covered"]
         aggregate[name] = {**tally, "missed_by_selector": n - tally["first"],
                            "first_given_valid": tally["first"] / n if n else None}
-    raw = Path(score_file).read_bytes()
     put(archive / "graded" / f"{stage}.jsonl", raw)
     return save_record(archive, stage, "observation", {
         "prediction_sha256": digest(record_path(archive, stage, "prediction").read_bytes()),
@@ -187,6 +190,16 @@ def review(archive, stage, packet):
     evidence = {"campaign": "composite-v1", "stage": stage, "preregistration": read(prediction),
                 "evidence": read(packet), "evidence_sha256": digest(packet.read_bytes()),
                 "allowed_pivot": read(PROTOCOL)["pivot"]}
+    if stage != "qualification":
+        # Only durable fields from the byte-matching Fabric query enter a review.
+        ident = str(uuid5(NAMESPACE_URL, "urn:violet:composite:record:" + evidence["evidence"]["record_id"]))
+        proof = read(archive / "fabric-receipts" / (ident + ".json"))
+        canonical = json.dumps(evidence["evidence"], ensure_ascii=False, allow_nan=False,
+                               sort_keys=True, separators=(",", ":")).encode()
+        if not proof["query_visible"] or proof["record_sha256"] != digest(canonical):
+            raise Pending("Fabric has not projected the exact scored packet")
+        evidence["evidence"] = {**evidence["evidence"], "fabric": {
+            k: proof[k] for k in ("report_id", "record_sha256", "canonical_id", "source_id")}}
     request = put(archive / "reviews" / f"{stage}.input.json", encode(evidence))
     response = archive / "reviews" / f"{stage}.output.json"
     if not response.exists():
@@ -255,6 +268,12 @@ def main():
             publish(archive, freeze(archive, args.stage, args.revision, args.arms, prior))
         else:
             publish(archive, record_path(archive, args.stage, "prediction"))
+            if args.stage in ("dev-01", "dev-02", "bounded"):
+                proof_path = archive / "scoring" / args.stage / "graded.json"
+                if not proof_path.exists():
+                    raise Pending("independent grading receipt is outstanding")
+                if digest(args.scores.read_bytes()) != read(proof_path)["scores_sha256"]:
+                    raise ValueError("scores differ from independent verifier receipt")
             packet = collect(archive, args.stage, args.scores)
             publish(archive, packet)
             publish(archive, review(archive, args.stage, packet))
