@@ -41,3 +41,7 @@ Run `unary-full` on each 16-case development block for both trained models. Give
 ## Source attribution
 
 Use `run.py --source-quota-replay --arm grammar-4 --arm retrieval-4 --arm opendcoder-4` with the original public inputs and artifacts to reproduce the source memberships entering the mixtures. Compare the union of the two memberships with each saved mixed pool. A mask in both source memberships is shared. The public selector used for the replay affects only the returned order.
+
+## Compare the first choices of two fitted selectors
+
+Use `loss_inputs.py` with the independent results to project the two original-only passes onto the public requests and their two frozen rankings. Run `BINARY explain-losses REQUESTS ORIGINAL DIVERSE OUTPUT` on that projection and the two frozen model files. The tool checks full frozen-rank parity and records the first masks, their signed features and coefficients, public failures, unary energies and canonical tie order. Keep per-case explanation rows in the private evidence archive.

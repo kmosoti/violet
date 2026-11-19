@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+mod audit;
 #[path = "../../../X-16/src/case.rs"]
 mod case;
 #[path = "../../../X-16/src/features.rs"]
@@ -278,13 +279,16 @@ fn main() {
     let result = match args.as_slice() {
         [mode, config] if mode == "predict" => serve(config),
         [mode, shard, index, receipt] if mode == "index" => retrieval::build(shard, index, receipt),
+        [mode, inputs, original, diverse, output] if mode == "explain-losses" => {
+            audit::explain(inputs, original, diverse, output)
+        }
         [mode, original, other, out, receipt] if mode == "diversify" => {
             training::diversify(original, other, out, receipt)
         }
         [mode, train, output, arm, seed, ridge] if mode == "fit" => {
             training::fit(train, output, arm, seed, ridge)
         }
-        _ => Err("usage: predict CONFIG | index SHARD INDEX RECEIPT | diversify ORIGINAL OTHER OUT RECEIPT | fit TRAIN MODEL ARM SEED RIDGE".into()),
+        _ => Err("usage: predict CONFIG | index SHARD INDEX RECEIPT | explain-losses REQUESTS ORIGINAL DIVERSE OUTPUT | diversify ORIGINAL OTHER OUT RECEIPT | fit TRAIN MODEL ARM SEED RIDGE".into()),
     };
     if let Err(err) = result {
         eprintln!("{err}");

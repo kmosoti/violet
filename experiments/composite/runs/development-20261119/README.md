@@ -20,7 +20,7 @@ The learned selector closed six of the eight errors made by the public selector 
 
 ## Does the training data explain the remaining errors?
 
-Two fits used the same optimizer, the same seed and 512 labeled training cases each. The second training sample increased the number of distinct public feature types from 250 to 269 and kept the same distribution of editable-spot counts. A small positive control showed the fitter could learn to choose the correct side of a public tie. Both fits then ranked identical archived suggestions. The original fit scored 28/32 and the diversity-sampled fit scored 26/32. It lost one repair in each block and rescued none. This sampling rule did not help on this test. Data quality in general, different features and other training procedures remain open questions.
+Two fits used the same optimizer, the same seed and 512 labeled training cases each. The second training sample increased the number of distinct public feature types from 250 to 269 and kept the same distribution of editable-spot counts. A small positive control showed the fitter could learn to choose the correct side of a public tie. Both fits then ranked identical archived suggestions. The original fit scored 28/32 and the diversity-sampled fit scored 26/32. It lost one repair in each block and rescued none. This sampling rule did not help on this test. In both losses the correct and incorrect repairs matched every public example. Replaying the fitted scores showed that the new weights strictly reversed their order both times. The tie-break rule never decided either outcome. Data quality in general, different features and other training procedures remain open questions.
 
 ## What earned a place in confirmation?
 

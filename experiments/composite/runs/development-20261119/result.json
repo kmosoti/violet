@@ -480,7 +480,7 @@
       },
       "scores_sha256": "f8a2ba4b28a4caf5a65cfb900eeb3dc8aedba61f8880cbe64d72d0aef34f0a9b",
       "independent_replay": {
-        "artifact": "custody/dev-01-independent-outcome-v2.json",
+        "artifact": "custody/dev-01-independent-outcome-v3.json",
         "sha256": "b48ce014dc93c1ae8f03c09b96977b74ff311e2fdaf5c9f5401886aececf9b04"
       },
       "local_methods": {
@@ -851,7 +851,7 @@
       },
       "scores_sha256": "90ea4aaead47f5a0b367e03c427ea5266455d85058ed5992ad9ed438db676f6b",
       "independent_replay": {
-        "artifact": "custody/dev-02-independent-outcome-v2.json",
+        "artifact": "custody/dev-02-independent-outcome-v3.json",
         "sha256": "b1ca5bf1262d0576c2a4e27b57f506cf25f126d21360f1b346d771537e58235d"
       },
       "local_methods": {
@@ -1071,6 +1071,42 @@
       }
     }
   },
+  "selector_score_reversals": {
+    "correct_minus_incorrect_energy": [
+      {
+        "diverse": 0.32650927523904927,
+        "original": -0.2213412684162145
+      },
+      {
+        "diverse": 0.09781753553467878,
+        "original": -0.17704368345161936
+      }
+    ],
+    "development_losses": 2,
+    "frozen_explanation_sha256": "d45f891a35feb04c215ab396b244ddce41c28141a70fb8d471c7146bb056d61c",
+    "independent_arithmetic_sha256": "deaeef92f9ebc0972630cf3a1902da1caee2b0f27ce7f1f2372242652268884f",
+    "prediction_sha256": "a8c96fe66d165e4fe89015827c7aadf2083cab8badb1447ba7739de789d1066b",
+    "scope": "Two original-to-diverse losses on reused development cases. A smaller energy is preferred.",
+    "strict_reversals": 2,
+    "tie_decisions": 0
+  },
+  "independent_selector_feature_replay": {
+    "artifact": "custody/data-pivot/selector-replay-v3.json",
+    "sha256": "c2c9b5dae7781d6bd9fed3bc6808fb233adbf6d3f3cd9fc9dd7711f9c29ec319"
+  },
+  "final_decision": {
+    "authority": "Preregistered development gate",
+    "confirmation_cases_used": 0,
+    "kind": "decision",
+    "last_pi_review_sha256": "dac20c9011b9ba9db23154ef95c165cd8859520d2b39c80f2bcafc0404780cdc",
+    "last_test_sha256": "3dae090f56fb35e54c96f9919296e9ff4caaca2723fe799afc290ca6bc12d73e",
+    "native_transfer_candidate_calls": 0,
+    "nomination_sha256": "b402cf0762e651e17506b8945cfe79c748268605fc5d37a3c7f0cc616ded4267",
+    "primary": "not_promoted",
+    "record_id": "composite-v1.campaign.decision",
+    "scope": "Development cycle closed. Learned grammar ranking remains the local reference.",
+    "stage": "campaign"
+  },
   "pi_review": {
     "qualification": {
       "decision": "proceed",
@@ -1172,6 +1208,11 @@
     "tag_revision": "18b8ffd51c22219e9ec7e3b5365ef1f56934a9d9"
   },
   "fabric_records": {
+    "composite-v1.campaign.decision": {
+      "report_id": "3ca4d84d-5e76-5492-9d50-33670a7bb6e3",
+      "canonical_id": "126",
+      "record_sha256": "cf6798cb44125d96bd303e6a57fd7f85eed250ba5bae01963d19862b37cbe01d"
+    },
     "composite-v1.dev-01.decision": {
       "report_id": "88fda88a-316e-5748-97d6-c11a406f2f79",
       "canonical_id": "38",
@@ -1247,6 +1288,16 @@
       "canonical_id": "42",
       "record_sha256": "d0346510fa9a221bd2e7c32dcccf20491632951a613b51a5cb5fb8104b4f496c"
     },
+    "composite-v1.selector-reversals.observation": {
+      "report_id": "dfe6b2cd-688c-5a2b-b6d6-74147388e3fe",
+      "canonical_id": "125",
+      "record_sha256": "2ffb2f9cfe0e323c70f9e9eddf7692a72ec8d3d9b994a1dc04c2f71967b52a73"
+    },
+    "composite-v1.selector-reversals.prediction": {
+      "report_id": "47d1f589-de2e-5bd4-8d85-260afd3c158c",
+      "canonical_id": "89",
+      "record_sha256": "c2f289c0881be4ab998d5f65e2c5aa86309a38a35e9687e589dada2ca4fb6560"
+    },
     "composite-v1.source-attribution.observation": {
       "report_id": "133d334b-54f9-59b5-903d-20c9c1fd2c52",
       "canonical_id": "84",
@@ -1256,6 +1307,11 @@
       "report_id": "c6ad1fde-27a4-5973-a523-4dd1ec3bf41a",
       "canonical_id": "44",
       "record_sha256": "043a9d20af35d5824594ee18920e4e7e97ab2c6fe821fcbeaa6f68a4cc2eb850"
+    },
+    "composite-v1.transfer-qualification.observation": {
+      "report_id": "5c2243a5-96f2-5df0-8ae9-f80b0a428205",
+      "canonical_id": "90",
+      "record_sha256": "a42b11a3a8cb2de08cf2c311d7fd85f918ef1604bff8729e27eb3b99b90594b8"
     }
   }
 }

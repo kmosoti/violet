@@ -9,7 +9,7 @@ from coordinator import HERE
 
 # Only these run-owned locations contain worker receipts. Do not traverse models,
 # benchmark repositories, credentials or private evaluation inputs.
-LOCATIONS = (".", "proposals", "proposals/data-pivot", "providers", "transfer/receipts", "custody", "custody/data-pivot", "custody/attribution", "replay")
+LOCATIONS = (".", "proposals", "proposals/data-pivot", "proposals/loss-mechanism", "providers", "transfer/receipts", "custody", "custody/data-pivot", "custody/attribution", "replay")
 TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
 
 
