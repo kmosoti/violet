@@ -164,13 +164,14 @@ def load_native(stage, spec, manifest, private, source):
     }
 
 
-def load_abstentions(spec, manifest, stage, manifest_path):
+def load_abstentions(spec, manifest, stage, manifest_path, source_digest):
     evidence = Path(spec["screen"]).resolve(strict=True)
     rows = unique_rows(jsonl_load(evidence))
     receipt_path = evidence.with_name("summary.json")
     receipt = read(receipt_path)
     if (receipt["stage"] != stage or receipt["candidate_calls"] != 0 or receipt["representable"] != 0 or
             receipt["abstentions"] != len(manifest) or receipt["denominator"] != len(manifest) or
+            receipt["adapter_sha256"] != source_digest or
             receipt["public_manifest_sha256"] != digest(manifest_path) or rows.keys() != manifest.keys()):
         raise ValueError("abstention evidence must account for the complete frozen cohort")
     outcomes = {}
@@ -222,7 +223,9 @@ def paired(root, stage, cohort_path, config_path, output):
             native_sources = {key: sources[key] for key in NATIVE_FILES[stage]}
             outcomes, evidence[name] = load_native(stage, spec, public, private, native_sources)
         elif spec["kind"] == "compatibility_abstention":
-            outcomes, evidence[name] = load_abstentions(spec, public, stage, public_path)
+            outcomes, evidence[name] = load_abstentions(
+                spec, public, stage, public_path, sources["compatibility.py"]
+            )
         else:
             raise ValueError(f"unknown evidence kind for registered arm {name}")
         for case_id in ids:
@@ -230,7 +233,9 @@ def paired(root, stage, cohort_path, config_path, output):
     output.mkdir(parents=True)
     score_path = output / "scores.jsonl"
     jsonl_write(score_path, [
-        {"id": case_id, "group": public[case_id]["family"], "arms": scores[case_id]}
+        {"id": case_id,
+         "group": private[case_id]["original_id"] if stage == "humanevalfix" else public[case_id]["family"],
+         "arms": scores[case_id]}
         for case_id in ids
     ])
     json_write(output / "graded.json", {
