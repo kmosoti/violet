@@ -65,6 +65,19 @@ class Campaign(unittest.TestCase):
         self.close("dev-02", 0)
         self.assertEqual(nominate(self.root)["decision"], "not_promoted")
 
+    def test_confirmation_requires_independently_bound_replay(self):
+        with self.assertRaises(c.Pending):
+            c.confirmation_replay(self.root)
+        frozen = put(self.root / "freeze/confirmation.json", encode({"chosen_arm": "mix"}))
+        graded = put(self.root / "scoring/bounded/graded.json", encode({"scores_sha256": "a"*64}))
+        proof = {"scope": "confirmation replay", "cases": 88, "graded_sha256": digest(graded.read_bytes()),
+                 "meta_sha256": digest(frozen.read_bytes()), "challenger": "mix", "producer_results_sha256": "a"*64}
+        path = put(self.root / "custody/bounded-independent-outcome.json", encode(proof))
+        self.assertEqual(c.confirmation_replay(self.root)["cases"], 88)
+        path.write_bytes(encode({**proof, "meta_sha256": "b"*64}))
+        with self.assertRaises(ValueError):
+            c.confirmation_replay(self.root)
+
     def test_method_change_invalidates_a_pooled_claim(self):
         self.close("dev-01", 1)
         self.close("dev-02", 1)

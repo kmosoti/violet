@@ -124,6 +124,22 @@ def previous(archive, stage):
     return prior
 
 
+def confirmation_replay(archive):
+    path = archive / "custody/bounded-independent-outcome.json"
+    if not path.is_file():
+        raise Pending("awaiting Terra’s independent 88-case confirmation replay")
+    evidence = read(path)
+    grading = archive / "scoring/bounded/graded.json"
+    frozen = archive / "freeze/confirmation.json"
+    if (evidence["scope"] != "confirmation replay" or evidence["cases"] != 88
+            or evidence["graded_sha256"] != digest(grading.read_bytes())
+            or evidence["meta_sha256"] != digest(frozen.read_bytes())
+            or evidence["challenger"] != read(frozen)["chosen_arm"]
+            or evidence["producer_results_sha256"] != read(grading)["scores_sha256"]):
+        raise ValueError("independent confirmation replay disagrees with the frozen inputs")
+    return evidence
+
+
 def collect(archive, stage, score_file):
     prereg_path = archive / "cohorts" / f"{stage}.json"
     prereg = read(prereg_path)
@@ -207,6 +223,8 @@ def collect(archive, stage, score_file):
         if digest(report) != outcome["summary_sha256"]:
             raise ValueError("confirmation summary changed")
         audit = json.loads(report)
+        replay = confirmation_replay(archive)
+        prior_evidence["independent_claims"] = replay["claims"]
         prior_evidence["confirmation_contrasts"] = audit["contrasts"]
         prior_evidence["uncertainty_method"] = audit["bootstrap"]
     put(archive / "graded" / f"{stage}.jsonl", raw)
@@ -293,6 +311,8 @@ def main():
             publish(archive, review(archive, "qualification", packet))
         elif args.cmd == "register":
             prior = previous(archive, args.stage)
+            if args.stage in ("humanevalfix", "swe"):
+                confirmation_replay(archive)
             if args.stage in ("bounded", "humanevalfix", "swe"):
                 outcome = nominate(archive)
                 if outcome["decision"] != "advance":
