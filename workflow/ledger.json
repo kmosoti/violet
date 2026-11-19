@@ -24,13 +24,17 @@
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
-    "state": "in_progress",
+    "state": "not_promoted",
     "work_window": "Paired local development and separate provider calls",
     "acceptance": "A sealed composite must improve first-fix accuracy by at least five points with a strictly positive paired 95% lower bound against the required controls; compare Luna separately.",
     "evidence": [
-      "experiments/composite/protocol.json"
+      "experiments/composite/protocol.json",
+      "experiments/composite/runs/development-20261119/result.json",
+      "experiments/composite/runs/development-20261119/README.md",
+      "experiments/composite/fabric/verification.json"
     ],
-    "next_action": "Qualify each source and measurement. Review each complete 16-case development block and open confirmation only after a frozen nomination."
+    "next_action": "Use the verified evidence to design a separate prospective test. The existing 88-case confirmation gate remains closed.",
+    "outcome": "On 32 reused Rust development cases, grammar with learned selection and both learned mixtures scored 28 first fixes. Luna Low scored five. Neither mixture earned fresh confirmation. Open-dCoder alone supplied one correct repair within the four-plus-four pool that the full grammar-eight control also covered. The matched diverse 512-example selector scored 26, versus 28 with the original sample."
   },
   {
     "study": "X-15",

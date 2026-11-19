@@ -33,3 +33,18 @@ The Astra input has `campaign`, `stage`, `preregistration`, `evidence`, `evidenc
 Each invocation uses a new ephemeral Codex session, empty working directory and fresh configuration home. The CLI uses the local Codex ChatGPT sign-in. Tool features and web search are disabled and the sandbox is read-only. The adapter accepts a trace containing one turn, reasoning events and one valid final message. An observed retry, tool event or extra message fails the attempt. A loopback request check against Codex CLI 0.167.1 observed an empty tool list with these flags. Network receipts record the requested model and effort, CLI thread identity and observed token usage. Backend model revisions and retries below the event stream remain unobservable in Codex JSONL.
 
 Luna limits are 4 qualification, 32 development, 88 bounded, 164 HumanEvalFix and 32 SWE attempts, with an overall cap of 320. The adapter reserves and synchronizes a receipt under `providers/attempts` before launching the CLI. A failed or interrupted attempt keeps its slot. Matching stage, case ID, canonical input, prompt and schema reuse the terminal receipt. A different identity for a reserved case fails. Outputs are created atomically and an existing output must match byte for byte. Keep the attempt archive for the campaign's lifetime.
+
+## Offline prediction manifests
+
+`./runner luna-behavior` emits the frozen Luna contract and `behavior_sha256`. The digest binds the model, effort, public mask prompt, schema, Codex version, invocation arguments and isolation settings.
+
+```sh
+./runner luna-manifest create development dev-01 PUBLIC_JSONL PREDICTIONS_JSONL PROVENANCE_JSON VERIFIED_JSON
+./runner luna-manifest verify development dev-01 PUBLIC_JSONL PREDICTIONS_JSONL PROVENANCE_JSON VERIFIED_JSON
+```
+
+For bounded evaluation, replace `development` with `bounded` and use the frozen block identifier. Append an `ATTEMPTS_DIR` argument to use a relocated copy of `providers/attempts`. Both commands read existing attempt files and print the SHA-256 of the deterministic manifest. `verify` works against a read-only archive. `create` writes only the specified manifest and accepts an existing byte-identical result.
+
+The caller supplies provenance captured for the prediction run. It includes `adapter_source_revision`, `adapter_binary_sha256`, `adapter_binary_hash_evidence`, `build_receipt_sha256`, `behavior_sha256` and `codex_cli_version`. Use `recorded_at_execution` for a recorded binary hash and `unavailable` with a null hash when the hash itself could not be recovered. If the executable was lost but its hash was recorded, retain the hash and document the missing file in provenance. The manifest binds the provenance bytes and includes the declared build identities.
+
+Each manifest includes the public input and predictions hashes, terminal attempt counts, observed tool rejections and ordered receipts. Each receipt binds its canonical input, prompt, output schema, attempt file, charged attempt ordinals, status, elapsed time and CLI thread ID where available. The verifier checks the mask, row order and invocation identity against the ledgers.

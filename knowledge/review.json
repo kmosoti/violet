@@ -1234,9 +1234,9 @@
         "dependencies": "X-21",
         "priority": "Local benchmark program",
         "phase": "local benchmark",
-        "status": "protocol proposed"
+        "status": "development complete, no nomination"
       },
-      "origin": "experiments/composite/README.md",
+      "origin": "experiments/composite/runs/development-20261119/README.md",
       "sources": [
         "V-LOCAL-BENCH",
         "V-LOCAL-TRANSFER"
