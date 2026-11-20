@@ -540,6 +540,69 @@
       "scope": "Eight separate hosted sessions, independent ROUGE scoring and visible-source comparison.",
       "caveat": "Internal model weights, execution and billing were unobserved.",
       "year": 2026
+    },
+    {
+      "id": "V-CAP-FAMILY",
+      "title": "Eleven paired primary comparisons",
+      "url": "experiments/capability-atlas/verification/family.json",
+      "kind": "local measured evidence",
+      "scope": "Independent case-level reconstruction, frozen practical thresholds and step-down Holm correction.",
+      "caveat": "Fixed public panel sizes limit statistical power.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-ROUTING",
+      "title": "Capability routing decisions",
+      "url": "experiments/capability-atlas/decision.md",
+      "kind": "local measured evidence",
+      "scope": "Final decisions on primary and exploratory checkpoint results, constraints and falsifiers.",
+      "caveat": "These are scoped to the tested releases and benchmark panels.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-LATENT",
+      "title": "Latent feedback and world-model test results",
+      "url": "experiments/capability-atlas/latent/results.json",
+      "kind": "local measured evidence",
+      "scope": "PrOntoQA and GSM8K feedback interventions, offline JEPA forecasting, and finite-plan selection in a simulator.",
+      "caveat": "Online physical control and transfer to new causal environments require additional evidence.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-GENERATE",
+      "title": "Complete native Rust function generation",
+      "url": "experiments/capability-atlas/rust-generation/result.json",
+      "kind": "local measured evidence",
+      "scope": "Eight previously unused MultiPL-E Rust tasks with compiler and native tests. Includes a separate literal-source replay.",
+      "caveat": "Eight tasks, a 128-token output budget, and different native generation processes.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-TRANSFER",
+      "title": "Distinct-domain sequence projection test",
+      "url": "experiments/capability-atlas/sequence/transfer/result.json",
+      "kind": "local measured evidence",
+      "scope": "Prespecified directional replication on sixteen WikiText-2 test articles using the same projection edits.",
+      "caveat": "Public pretraining overlap is unknown.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-MAP",
+      "title": "Queryable capability-to-design and weight map",
+      "url": "experiments/capability-atlas/map.json",
+      "kind": "local measured evidence",
+      "scope": "Forty linked records with 46 current observations, exact stored tensor bindings and scoped model or component provenance.",
+      "caveat": "An inventory entry alone does not establish a functional role.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-READBACK",
+      "title": "Canonical readback of published evidence",
+      "url": "experiments/capability-atlas/fabric-readback.json",
+      "kind": "local measured evidence",
+      "scope": "Live Fabric rows checked for custody, identity and exact reassembly of all published documents.",
+      "caveat": "Verification establishes content and provenance within this campaign.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1248,6 +1311,63 @@
       ],
       "statement": "Removing the final residual scale from the Sudoku NCM decoder changed native validity from 8/8 to 0/8, while each of three single-weight edits preserved all eight solutions. In HRM, removing the probed high-level and low-level projections changed depth-four canonical solves from 4/4 to 3/4 and 0/4 respectively.",
       "limitation": "Two separate tasks and different intervention strengths. These results identify sensitivity within each checkpoint on these cases."
+    },
+    {
+      "id": "F-50",
+      "as_of": "2026-11-19",
+      "basis": "preregistered primary family with independent scores and multiplicity control",
+      "sources": [
+        "V-CAP-FAMILY",
+        "V-CAP-STRUCT",
+        "V-CAP-LATENT"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "Two of 11 primary comparisons met the prespecified effect and adjusted significance thresholds. CRAM Sudoku native scored 16/16 versus 7/16 under a zeroed interaction and fixed tie rule. LeWM reduced mean step-40 latent forecast error by 89.07 percent and beat persistence in 24/24 logged clips.",
+      "limitation": "The puzzle test required ranking two supplied candidates and the clips belong to the public expert training corpus."
+    },
+    {
+      "id": "F-51",
+      "as_of": "2026-11-19",
+      "basis": "matched six-step hidden feedback intervention on two different released fits",
+      "sources": [
+        "V-CAP-FAMILY",
+        "V-CAP-LATENT",
+        "V-CAP-WEIGHTS"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "CODI scored 20/48 with native feedback and 12/48 with zero feedback on GSM8K, with nine native-only successes and one zero-only success. Its adjusted p-value was 0.171875. Coconut and all three control paths scored 48/48 on PrOntoQA.",
+      "limitation": "CODI supplies an exploratory arithmetic signal, and the ceiling on the Boolean panel leaves harder deductions unresolved."
+    },
+    {
+      "id": "F-52",
+      "as_of": "2026-11-19",
+      "basis": "published tests, two-choice repair and direct program generation",
+      "sources": [
+        "V-CAP-GENERATE",
+        "V-CAP-CODE"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "Open-dCoder passed 24/30 Rust operator repairs with the actual suffix and 23/30 with neutral tokens. Both models failed all eight separate whole-function tasks under the registered body-only parser. Compiling exactly what Qwen emitted as an entire definition yielded two native passes.",
+      "limitation": "The definition replay was a post hoc interface diagnostic. Six remaining Qwen functions and all eight Open-dCoder functions failed to compile in the tested configurations."
+    },
+    {
+      "id": "F-53",
+      "as_of": "2026-11-19",
+      "basis": "open-loop action selection and executed simulation",
+      "sources": [
+        "V-CAP-LATENT"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "The LeWM encoder and predictor selected the exact action for 121/128 rendered goals from eight candidate plans on 16 reset seeds. A selector with access to physical pusher coordinates achieved 128/128.",
+      "limitation": "Only 29 of the 128 simulator branches moved the block by at least one pixel. Goals shared reset seeds and measure short-horizon choice."
     }
   ],
   "pinned_receipts": {
@@ -1280,7 +1400,14 @@
     "experiments/capability-atlas/coding/result.json": "127e62a249912ff380b79ccd1af02bf13757beddc15ab00358383c1db0ff66a8",
     "experiments/capability-atlas/structured/result.json": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc",
     "experiments/capability-atlas/ncm/README.md": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395",
-    "experiments/capability-atlas/provider/result.md": "320aaff857f4656ea5936c8706f72632af5c23f22ca613929ee9d132d1ee0d1b"
+    "experiments/capability-atlas/provider/result.md": "320aaff857f4656ea5936c8706f72632af5c23f22ca613929ee9d132d1ee0d1b",
+    "experiments/capability-atlas/verification/family.json": "d97856794b4b98fd1fa1a19fb709ef8a7a52341bc9776e4a1d70eb777b69e70b",
+    "experiments/capability-atlas/decision.md": "9ba80ddc2eba7f633f323b469dc6cc47408d4cd3794a64b752cc20d9fd0f2cad",
+    "experiments/capability-atlas/latent/results.json": "5aa3396b84ebd17ddeea44a51634076ff45b1b85ef708f3126b1f7db9b183433",
+    "experiments/capability-atlas/rust-generation/result.json": "aa7ebbda7b358d276452cf2b4f12b97c96b13e6aff5018a77c92cdcba815e0bc",
+    "experiments/capability-atlas/sequence/transfer/result.json": "96627fad19c7d02b67ff018264ebeedfd6272b55ea84574d0a3a74c08b5cbeae",
+    "experiments/capability-atlas/map.json": "93f0bb6fb7ba2126a2c32c9cdc44fb19dc8f385d363ac248e44813551f517207",
+    "experiments/capability-atlas/fabric-readback.json": "4bf74b95d039b2f267abde7ec9f8a811e3efc7a9cc1eabe6920f028758946176"
   },
   "experiments": [
     {
@@ -1617,7 +1744,7 @@
         "dependencies": "X-26",
         "priority": "Local benchmark program",
         "phase": "local benchmark",
-        "status": "in progress"
+        "status": "complete"
       },
       "origin": "experiments/capability-atlas/protocol.md",
       "sources": [
@@ -1631,7 +1758,14 @@
         "V-CAP-CODE",
         "V-CAP-STRUCT",
         "V-CAP-NCM",
-        "V-CAP-PROVIDER"
+        "V-CAP-PROVIDER",
+        "V-CAP-FAMILY",
+        "V-CAP-ROUTING",
+        "V-CAP-LATENT",
+        "V-CAP-GENERATE",
+        "V-CAP-TRANSFER",
+        "V-CAP-MAP",
+        "V-CAP-READBACK"
       ]
     }
   ]

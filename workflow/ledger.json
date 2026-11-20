@@ -118,13 +118,21 @@
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
-    "state": "in_progress",
+    "state": "complete",
     "work_window": "Shared CPU and separately accounted provider",
     "acceptance": "Cover the frozen native checkpoint panels; join each claim to its design site and weight identity when changed, preserve all attempted outcomes, and independently read back the eleven primary comparisons.",
     "evidence": [
-      "experiments/capability-atlas/protocol.md"
+      "experiments/capability-atlas/protocol.md",
+      "experiments/capability-atlas/decision.md",
+      "experiments/capability-atlas/README.md",
+      "experiments/capability-atlas/verification/family.json",
+      "experiments/capability-atlas/verification/readback.md",
+      "experiments/capability-atlas/map.json",
+      "experiments/capability-atlas/publication.json",
+      "experiments/capability-atlas/fabric-readback.json"
     ],
-    "next_action": "Freeze native outputs and grade each full and matched control arm. Join the results to Fabric’s weight map and the independent family analysis."
+    "next_action": "Prioritize contact-rich planning with a block-goal endpoint, competing legal maze proposals and length-sufficient complete Rust generation under a prospectively supported output interface. Recheck promising effects on disjoint cohorts.",
+    "outcome": "Measured all 19 frozen native task releases and the supplementary trained Text8 Edit Flow. Only the CRAM Sudoku pair-ranking and LeWM logged forecast primary comparisons met both registered criteria. Cross-module maze ranking yielded no gain beyond the strongest constituent on the sampled boards. The map preserves 46 scoped observations."
   },
   {
     "study": "X-15",
