@@ -5,6 +5,7 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+import signal
 from statistics import fmean
 from tempfile import TemporaryDirectory
 
@@ -33,6 +34,28 @@ def rows(data):
     return [json.loads(line) for line in data.splitlines()]
 
 
+def explain_runtime_failure(work, label, output):
+    diagnostics = output / "diagnostics"
+    diagnostics.mkdir(mode=0o700, exist_ok=True)
+    log = work / "run.log"
+    if not log.is_file():
+        return "runtime_error"
+    original = log.read_bytes()
+    write_new(diagnostics / f"{label}.original.log", original)
+    markers = (b"has overflowed its stack", b"fatal runtime error: stack overflow")
+    if b"running " not in original or any(marker not in original for marker in markers):
+        return "runtime_error"
+    binary = work / "test-bin"
+    sandbox = exercism.native.sandbox(mounts=((binary, "/native-test", False),))
+    replay = diagnostics / f"{label}.replay.log"
+    status = exercism.native.run(sandbox + ["/native-test", "--include-ignored", "--test-threads=1"], replay, 10)
+    write_new(diagnostics / f"{label}.replay.json", json_bytes({"exit_code": status}))
+    if (status in {-signal.SIGABRT, 128 + signal.SIGABRT} and b"running " in replay.read_bytes()
+            and all(marker in replay.read_bytes() for marker in markers)):
+        return "stack_overflow"
+    return "runtime_error"
+
+
 def assess_operators(questions, keys, toolchain, output):
     results = []
     with TemporaryDirectory(prefix="native-replay-", dir=output) as directory:
@@ -44,12 +67,15 @@ def assess_operators(questions, keys, toolchain, output):
                     or digest((prefix + target + suffix).encode()) != key["upstream_example_sha256"]
                     or digest(tests.encode()) != key["upstream_tests_sha256"]):
                 raise ValueError(f"upstream reconstruction failed: {ident}")
-            native = {
-                choice: exercism.run_case(prefix + choice + suffix, tests, key["crate"], toolchain,
-                                          Path(directory), f"{index}-{choice_index}")
-                for choice_index, choice in enumerate(choices)
-            }
-            if native[target] != "pass" or set(native.values()) - {"pass", "compile_error", "test_failure"}:
+            native = {}
+            for choice_index, choice in enumerate(choices):
+                label = f"{index}-{choice_index}"
+                status = exercism.run_case(prefix + choice + suffix, tests, key["crate"], toolchain, Path(directory), label)
+                if status == "runtime_error" and choice != target:
+                    status = explain_runtime_failure(Path(directory) / label, label, output)
+                native[choice] = status
+            admitted_statuses = {"pass", "compile_error", "test_failure", "stack_overflow"}
+            if native[target] != "pass" or set(native.values()) - admitted_statuses:
                 raise ValueError(f"failed canonical or indeterminate native grader: {ident}: {native}")
             results.append({"id": ident, "canonical": target, "native": native,
                             "choices": choices, "upstream_tests_sha256": key["upstream_tests_sha256"]})
