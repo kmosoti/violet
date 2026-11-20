@@ -83,6 +83,8 @@ def main():
     parser.add_argument("jar", type=lambda path: Path(path).resolve())
     parser.add_argument("inventory", type=lambda path: Path(path).resolve())
     parser.add_argument("output", type=lambda path: Path(path).resolve())
+    parser.add_argument("--candidate-sha256", required=True)
+    parser.add_argument("--control", choices=("passive", "matched"), required=True)
     args = parser.parse_args()
     for path in (Path(__file__).resolve(), HERE / "scienceworld_bridge.py",
                  ROOT / "experiments/local-benchmarks/run.py"):
@@ -91,6 +93,8 @@ def main():
         ["git", "cat-file", "-e", f"{args.candidate_revision}^{{commit}}"],
         cwd=ROOT, check=True,
     )
+    if sha(args.candidate) != args.candidate_sha256:
+        raise ValueError("controller executable differs from the preregistered build")
     inventory = {
         row["task"]: row
         for row in json.loads(args.inventory.read_bytes())["tasks"]
@@ -118,9 +122,13 @@ def main():
         if len(starts) != 1:
             raise ValueError("paired resets did not yield the same public observation")
     manifest = {
-        "scope": "two official development variations; observation-only heuristic and passive floor",
+        "scope": "two official development variations",
+        "control": {
+            "passive": "passive look-only floor",
+            "matched": "matched public parser and ranking with history disabled",
+        }[args.control],
         "bridge_revision": args.bridge_revision, "candidate_revision": args.candidate_revision,
-        "candidate_sha256": sha(args.candidate), "inventory_sha256": sha(args.inventory),
+        "candidate_sha256": args.candidate_sha256, "inventory_sha256": sha(args.inventory),
         "jar_sha256": sha(args.jar), "comparisons_sha256": sha(args.output / "comparisons.jsonl"),
         "episodes": len(results), "elapsed_seconds": monotonic() - started,
     }
