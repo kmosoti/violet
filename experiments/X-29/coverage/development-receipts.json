@@ -281,6 +281,13 @@
         876406,
         512
       ]
+    },
+    "rwkv7-pile-release-admission": {
+      "artifact_path": "input/rwkv7-pile/inputs.sha256",
+      "sha256": "fd194fcf000a101f14dece7f6de25c1baa8c1e9c8c52d579dc9e76277ab2cab4",
+      "dynamics_adapter_revision": "07806a4b1aeabe9fbfd530e2a0597bc9562992b0",
+      "weights_revision": "baf4769de31464d3d400abaf81222ea32b3db935",
+      "tokenizer_revision": "c292233c833e336628618a88a648727eb3dff0a7"
     }
   }
 }

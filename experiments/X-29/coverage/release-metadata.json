@@ -206,6 +206,37 @@
         }
       ]
     },
+    "RWKV/RWKV7-Goose-Pile-PTH": {
+      "revision": "baf4769de31464d3d400abaf81222ea32b3db935",
+      "source": "https://huggingface.co/RWKV/RWKV7-Goose-Pile-PTH/tree/baf4769de31464d3d400abaf81222ea32b3db935",
+      "files": [
+        {
+          "path": "RWKV-x070-Pile-1.47B-20241210-ctx4096.pth",
+          "bytes": 2930288193,
+          "sha256_lfs": "2b5dc71a921e59d2eaa947c8276d4d5fac873ea12dad47f9f5a8390ff0d8e507"
+        },
+        {
+          "path": "RWKV-x070-Pile-164M-L33-D512-20241218-ctx4096.pth",
+          "bytes": 328874758,
+          "sha256_lfs": "9c2e586c4a09ef4c0f0ba973a84f229dd87d1eb5c27a210401731a04a021f36b"
+        },
+        {
+          "path": "RWKV-x070-Pile-165M-L25-D576-20241218-ctx4096.pth",
+          "bytes": 330455994,
+          "sha256_lfs": "6bf07def143d3cd1a4f0bfef69159563f98f48cd9f4a15767825e4a3efad6b41"
+        },
+        {
+          "path": "RWKV-x070-Pile-168M-20241120-ctx4096.pth",
+          "bytes": 335409434,
+          "sha256_lfs": "5db3e76067028196aa88164a2c81f4083c3f464142ee5395463402566ca29a17"
+        },
+        {
+          "path": "RWKV-x070-Pile-421M-20241127-ctx4096.pth",
+          "bytes": 842414919,
+          "sha256_lfs": "00bcbc502587dfc01f5f37033400c3d8a13c38da4f2c3b72ff7c8dab961a2be5"
+        }
+      ]
+    },
     "RWKV/rwkv-4-169m-pile": {
       "revision": "46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
       "source": "https://huggingface.co/RWKV/rwkv-4-169m-pile/tree/46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
