@@ -231,6 +231,34 @@
         "query_visible": true
       },
       "fabric_receipt_sha256": "0aa416dc4da359fc2e354e0ae1298c51147ffa9340cc51150f082d6d6dd7449f"
+    },
+    "hopfield-pattern": {
+      "source_revision": "d80bb32efb7e59444b2e8e49a7f8bf23b18668f2",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 13.929293,
+      "memory_peak_bytes": 231710720,
+      "worker_receipt_sha256": "fc8b5eff92d7ba1856f4d3b50ee2e82a2cb127f35bbbe7adeba3b9c67a82c20c",
+      "artifact_sha256": {
+        "hopfield-pattern/cases.json": "35a131ac189f5cc55698cd1b4f7a78f0545ff3d05e28a4f0a090224052b0c2f2",
+        "hopfield-pattern/inputs.json": "9f59e4ee505cd57c39a3e9a56b3f9ca203b5fa011ba66ef1fdca2451583e7344",
+        "hopfield-pattern/result.json": "6fe7af7833390e121d5ec9a27ff0f5aa29090efaf07ea5a313b9190453e2b701",
+        "hopfield-pattern/independent-readback.json": "6fa66d43f7cd2a4bac990b47607c1ff59bf75295ec11f83e83f903514cdd8799",
+        "hopfield-pattern/hopfield-predictions.json": "f1185a110c516f76b8f879481e1e11364fb7d04a2b6af99b71d3704b467eeac3",
+        "hopfield-pattern/hopfield_adapted-predictions.json": "70ceaf1ca098caa179153eec82008d5b6ab8f7abc9d6b06a16c24257619f682f",
+        "hopfield-pattern/pooling-predictions.json": "fbd95f2713f5e441520c8d66b79b845e13e5a5493d738147f79fc158357802fb",
+        "hopfield-pattern/pooling_adapted-predictions.json": "513de0d90b38ebe016983311770b6db98213f5d0cb9d9dcdadaf5ac76b4c73c8",
+        "hopfield-pattern/lookup-predictions.json": "43bb8159658ec4788837e8a06ef4c1dabefc475ca64e54bf56a89ae77912b78a",
+        "hopfield-pattern/lookup_adapted-predictions.json": "a65801dd42df66134d1b022d0ad85ada688f973ca0e0beec99d5ab1975d230f6"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-hopfield-pattern",
+        "report_id": "9918c5de-9734-52f2-9808-461b588c2a9d",
+        "canonical_id": "1242",
+        "record_sha256": "8265d7eec17ede977b6065f1af046754639a74f21f5b00298447eb39202392d1",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "a103455ae15aea3fb4366eaf11226953efb3499fe74f917e8717c9b081bd273e"
     }
   },
   "public_input_verification": {

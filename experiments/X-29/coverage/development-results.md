@@ -40,3 +40,21 @@ Both DPFP-1 arms received 512 matched optimizer steps on the authors' generated 
 The delta arm corrected 23 additive misses, all on rewritten keys. Its short-budget CPU fit used 9.36 times the additive arm's wall time. This result concerns replacement in the authored synthetic task at this width and fit allowance. It leaves language transfer and accelerated kernel cost open.
 
 [Official code and task generator](https://github.com/ischlag/fast-weight-transformers/tree/ebe13ea2e6409da91d12d22175f4f6efe8bf2f0a) · [Runner](fast_weight.py)
+
+## Modern Hopfield bit-pattern classification
+
+Eight original held-out bags comprised four positives and four negatives. Six released notebook variants saw the same native fit examples and eight epochs in the same shuffled order. The original notebook schedules 250 epochs. Direct set membership learned the eight patterns exclusive to positive fit bags and classified all eight held-out bags correctly.
+
+| Arm | Correct | Mean binary cross-entropy | CPU fit time |
+| --- | ---: | ---: | ---: |
+| Association | 5/8 | 0.673219 | 0.94 s |
+| Adapted association | 5/8 | 0.676604 | 4.20 s |
+| Pooling | 6/8 | 0.669018 | 0.94 s |
+| Adapted pooling | 6/8 | 0.676403 | 2.37 s |
+| Lookup | 3/8 | 0.767501 | 1.83 s |
+| Adapted lookup | 2/8 | 0.775731 | 1.72 s |
+| Exact set control | 8/8 | — | — |
+
+An independent calculation from the frozen logits recovered the same per-arm exact counts and losses. The worker took 13.93 seconds and peaked at 232 MB. The results cover this eight-epoch fit and balanced public panel. They leave the original 250-epoch comparison open.
+
+[Official notebook](https://github.com/ml-jku/hopfield-layers/blob/f56f929c95b77a070ae675ea4f56b6d54d36e730/examples/bit_pattern/bit_pattern_demo.ipynb) · [Runner](hopfield_pattern.py)
