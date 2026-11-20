@@ -10,7 +10,8 @@ import sys
 import time
 
 VSA = "c031a9c6b4885ab03b28fbfdcd97b6b3693df564"
-SSP = "f3f68570e9488d32ce3e5dfaca6de5b0ccf5e91b"
+SSP = "4d9b333f987d4ddd50668ade1f4027d50adeee6a"
+SSP_MODULE = "vsagym/spaces/sspspace.py"
 TRM = "c01103738605ba39d1430519b1ee0c62f4c707f8"
 RUNTIME = Path("/data/violet/composite-v1/proposals/upstream")
 DATA = Path("/data/violet/public-models/implementations/SamsungSAILMontreal/TinyRecursiveModels") / TRM / "kaggle/combined"
@@ -90,7 +91,7 @@ def command(inputs, case, destination):
         (RUNTIME / "python/cpython-3.12-linux-x86_64-gnu", "/runtime"),
         (RUNTIME / "venv/lib/python3.12/site-packages", "/torch-packages"),
         (inputs / "vsa-py312/lib/python3.12/site-packages", "/vsa-packages"),
-        (inputs / "sspspace-main/sspspace", "/ssp/sspspace"),
+        (inputs / "vsa-gym" / SSP_MODULE, "/ssp/sspspace.py"),
         (inputs / "vsa-c031/src", "/upstream"),
         (Path(__file__).resolve(), "/runner.py"),
         (case, "/case.json"),
@@ -111,11 +112,11 @@ def command(inputs, case, destination):
 def run(inputs, output):
     output.mkdir(mode=0o700)
     vsa_root = inputs / "vsa-c031"
-    ssp_root = inputs / "sspspace-main"
+    ssp_root = inputs / "vsa-gym"
     staged = {
         "vsa_revision": VSA, "ssp_revision": SSP, "task_snapshot": TRM, "task_pins": SPLITS,
         "vsa_sources": git_tree_digests(inputs / "vsa-tree.json", vsa_root, (vsa_root / "src").glob("*.py"), VSA),
-        "ssp_sources": git_tree_digests(inputs / "ssp-tree.json", ssp_root, (ssp_root / "sspspace").glob("*.py"), SSP),
+        "ssp_sources": git_tree_digests(inputs / "vsa-gym-tree.json", ssp_root, (ssp_root / SSP_MODULE,), SSP),
         "runner_sha256": digest(Path(__file__)),
         "vsa_dependencies": sorted(path.name for path in (inputs / "vsa-py312/lib/python3.12/site-packages").glob("*.dist-info")),
         "torch_dependencies": sorted(path.name for path in (RUNTIME / "venv/lib/python3.12/site-packages").glob("torch-*.dist-info")),
