@@ -5,9 +5,13 @@ from pathlib import Path
 B=Path('/data/violet/x29-runs');S=B/'visual-control/cogent-source-release-v1';R=B/'visual-control/descriptive-96-v1';D=B/'custody/cogent-delivery-v1';sha=lambda b:hashlib.sha256(b).hexdigest();manifest=Path(sys.argv[1]).read_bytes();assert sha(manifest)==sys.argv[2];metadata=json.loads(manifest);assert metadata # require separately frozen producer output
 transport=(S/'manifest.json').read_bytes();assert sha(transport)=='4d81e6b37033e79f70380f4334d8841a65d509308fffe15b3664f2dd6db9dcf2';blocks=json.loads(transport)['blocks'];assert len(blocks)==12;mapping=json.loads((D/'visual-map.json').read_bytes());truth={x['id']:x['case'] for x in json.loads((B/'custody/cogent-source-census-v1/private/answers-roots.json').read_bytes())};vocab=set(json.loads((B/'visual-control/dev/prior.json').read_bytes())['answer_vocabulary']);norm=lambda x:x.strip().casefold().removesuffix('.');out={name:collections.defaultdict(lambda:[0,0,0,0]) for name in ('primary','supplementary')};partial=0;allids=set();hashes={}
 for b in blocks:
- name=b['id'];source=S/name;casebytes=(source/'cases.jsonl').read_bytes();assert sha(casebytes)==b['cases_sha256'];cases=[json.loads(x) for x in casebytes.splitlines()];assert len(cases)==8;ids=[x['id'] for x in cases];assert ids==[f'case-{j:02}' for j in range(8)];run=R/'blocks'/name;receipt=json.loads((R/(name+'.worker.json')).read_bytes());promoted=run/'predictions.jsonl';primary=receipt['status']=='passed' and promoted.exists();raw=(promoted if primary else run/'candidate.stdout').read_bytes();hashes[name]=sha(raw);assert not raw or raw.endswith(b'\n');rows=[json.loads(x) for x in raw.splitlines()];assert len(rows)<=8 and [x['id'] for x in rows]==ids[:len(rows)]
+ name=b['id'];source=S/name;casebytes=(source/'cases.jsonl').read_bytes();assert sha(casebytes)==b['cases_sha256'];cases=[json.loads(x) for x in casebytes.splitlines()];assert len(cases)==8;ids=[x['id'] for x in cases];assert ids==[f'case-{j:02}' for j in range(8)];run=R/'blocks'/name;receipt=json.loads((R/(name+'.worker.json')).read_bytes());promoted=run/'predictions.jsonl';primary=receipt['status']=='passed' and promoted.exists();raw=(promoted if primary else run/'candidate.stdout').read_bytes();hashes[name]=sha(raw);assert primary or receipt['status']=='failed'
+ if primary:assert raw.endswith(b'\n');complete=raw
+ elif receipt.get('worker_exit')==124:complete=raw[:raw.rfind(b'\n')+1]
+ else:complete=b''
+ rows=[json.loads(x) for x in complete.splitlines()];assert len(rows)<=8 and [x['id'] for x in rows]==ids[:len(rows)]
  if primary:assert len(rows)==8 and sha(raw)==sha((run/'candidate.stdout').read_bytes())
- else:assert receipt['status']=='failed' and receipt.get('worker_exit')==124;partial+=len(rows)
+ else:partial+=len(rows)
  for i,x in enumerate(cases):
   assert set(x)=={'id','question','image_sha256'};sourceid=mapping[name+'/'+x['id']];assert sourceid not in allids;allids.add(sourceid);t=truth[sourceid];assert t['text']==x['question'];image=(source/(x['id']+'.png')).read_bytes();assert sha(image)==x['image_sha256'];r=rows[i] if i<len(rows) else None
   if r is not None:
