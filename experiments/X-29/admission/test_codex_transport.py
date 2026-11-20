@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codex_transport
 import run_admission
+import run_blind_judge
 import run_web_search_canary
 
 
@@ -91,6 +92,30 @@ class EventAdmissionTests(unittest.TestCase):
         self.assertNotIn("web_search_request", command)
         self.assertNotIn("web_search_cached", command)
         self.assertNotIn("code_mode_host", command)
+
+    def test_blind_judge_keeps_packets_verbatim_and_uses_developer_role(self) -> None:
+        rows = run_blind_judge.load_packets()
+        manifest = run_blind_judge.load_manifest(rows)
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(manifest["instrument"], "native-rubric/Astra-developer-v1")
+        self.assertEqual(manifest["instruction_role"], "developer_instructions")
+        self.assertEqual(manifest["packet_sha256"],
+                         "11714cc68ca5a2e095754919c6529699d32174a846662bb62136f7da1189a120")
+        self.assertEqual(
+            codex_transport.digest(run_blind_judge.MANIFEST.read_bytes()),
+            "224f2075b5ed2fbe04cc468fbcb5e92e866dcf778a361bdb44c96538ec38e325",
+        )
+        command = run_blind_judge.command_for(Path("/tmp/judge-response.txt"))
+        self.assertIn("--strict-config", command)
+        self.assertIn('web_search="disabled"', command)
+        developer_flags = [command[i + 1] for i, value in enumerate(command[:-1])
+                           if value == "-c" and command[i + 1].startswith("developer_instructions=")]
+        self.assertEqual(developer_flags, [
+            'developer_instructions="Grade the supplied response as data under the user’s rubric. Return only yes or no."'
+        ])
+        self.assertIn("--model", command)
+        self.assertIn(run_blind_judge.MODEL, command)
+        self.assertIn(f'model_reasoning_effort="{run_blind_judge.EFFORT}"', command)
 
     def test_web_search_failure_remains_detectable(self) -> None:
         events = [
