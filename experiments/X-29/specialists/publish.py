@@ -25,18 +25,22 @@ def publish(module, record, attempts, campaign, wait):
                                "memory_peak_bytes", "physical_cores", "source_revision")}
     payload = {"schema": "violet.x29.specialist.module.v1", "study": "X-29",
                "module": module, "evidence": record, "worker_observations": resources}
-    slug = re.sub(r"[^a-z0-9.-]+", "-", module.lower())
+    return send_record(payload, module, campaign, wait)
+
+
+def send_record(payload, name, campaign, wait):
+    slug = re.sub(r"[^a-z0-9.-]+", "-", name.lower())
     content = sha256(canonical(payload)).hexdigest()
     payload["record_id"] = f"x29-native-specialist-{slug}-{content[:20]}"
     encoded = canonical(payload)
     if len(encoded) > 28 * 1024:
-        raise ValueError(f"Fabric module needs a scoped summary: {module}")
+        raise ValueError(f"Fabric record needs a scoped summary: {name}")
     archive = ARCHIVE / "module-publication"
     archive.mkdir(mode=0o700, exist_ok=True)
     path = archive / f'{payload["record_id"]}.json'
     if path.is_file():
         if path.read_bytes() != encoded + b"\n":
-            raise ValueError(f"immutable module publication payload drifted: {module}")
+            raise ValueError(f"immutable publication payload drifted: {name}")
     else:
         with path.open("xb") as f:
             f.write(encoded + b"\n")
@@ -63,10 +67,10 @@ def publish(module, record, attempts, campaign, wait):
         return summary
     readback = json.loads(result.stdout)
     if readback["record_sha256"] != sha256(encoded).hexdigest() or readback["record_id"] != payload["record_id"]:
-        raise ValueError(f"Fabric reporter returned a different immutable payload: {module}")
+        raise ValueError(f"Fabric reporter returned a different immutable payload: {name}")
     receipt = Path(readback["receipt_path"])
     if load(receipt) != readback or receipt.parent != campaign / "fabric-receipts":
-        raise ValueError(f"Fabric reporter receipt differs from on-disk receipt: {module}")
+        raise ValueError(f"Fabric reporter receipt differs from on-disk receipt: {name}")
     summary.update({key: readback[key] for key in ("report_id", "record_sha256", "query_visible")})
     summary["receipt"] = binding(receipt)
     if readback["query_visible"]:
@@ -82,21 +86,37 @@ def main():
     parser.add_argument("attempts", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--module", action="append")
+    parser.add_argument("--lm1b-display-check", action="store_true")
     parser.add_argument("--campaign", type=Path, default=ARCHIVE.parent / "telemetry")
     parser.add_argument("--query-timeout", type=int, default=4)
     args = parser.parse_args()
     os.umask(0o077)
-    modules = load(args.modules)["modules"]
+    manifest = load(args.modules)
+    modules = manifest["modules"]
     attempts = load(args.attempts)["attempts"]
     selected = args.module or list(modules)
     published = {}
     for name in selected:
         published[name] = publish(name, modules[name], attempts, args.campaign.resolve(), args.query_timeout)
         print(name, published[name]["status"], published[name].get("report_id", ""), flush=True)
+    checks = {}
+    if args.lm1b_display_check:
+        check = manifest["lm1b_native_display_check"]
+        if set(check) != {"small", "medium", "large"}:
+            raise ValueError("LM1B display readback requires all three sizes")
+        projections = {size: {arm: values["frozen_predictions"] for arm, values in
+                              modules[f"ncm-lm1b-{size}"]["arms"].items()} for size in check}
+        key = "lm1b-native-display"
+        payload = {"schema": "violet.x29.specialist.readback.v1", "study": "X-29", "check": key,
+                   "scope": "released shard cuts displayed strings at EOS while the FLM scorer decodes full raw IDs",
+                   "observations": check, "predictions": projections}
+        checks[key] = send_record(payload, key, args.campaign.resolve(), args.query_timeout)
+        print(key, checks[key]["status"], checks[key].get("report_id", ""), flush=True)
     with args.output.open("x") as f:
-        json.dump({"schema": "violet-x29-specialist-publication-v1", "modules": published}, f, indent=2)
+        json.dump({"schema": "violet-x29-specialist-publication-v1", "modules": published,
+                   "checks": checks}, f, indent=2)
         f.write("\n")
-    if any(not item["query_visible"] for item in published.values()):
+    if any(not item["query_visible"] for item in (*published.values(), *checks.values())):
         raise SystemExit(2)
 
 

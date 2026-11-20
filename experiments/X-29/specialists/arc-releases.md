@@ -3,7 +3,7 @@
 Both ARC-AGI-2 checkpoints contain a learned puzzle-indexed table inside the
 released state dictionary. A bounded 16,384-byte read of each checkpoint
 exposes the ZIP's first pickle entry. The [metadata reader](arc-release-metadata.py)
-inspects opcodes without deserializing the model or loading its tensor data.
+inspects only pickle opcodes in the archive metadata.
 The release listings separately identify the full checkpoint digests.
 [ARC release records](arc-releases.json)
 

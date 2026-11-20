@@ -4,7 +4,7 @@ Violet asks three distinct questions about a proposed intelligence module. What 
 
 The [research pivots](research-pivots.md) connect measured capabilities to potential jobs in a composite system and identify what would overturn each choice.
 
-The [scientific decision](scientific-decision.md) gives the adoption status of each hypothesis, the strongest competing explanation and the next comparison that could change that judgment.
+The frozen statistical decision retained the incumbent on all three proposed changes. Each family failed a required control. A family value of 1 records an unavailable or ineligible comparison under the charter. [Final machine decision](runs/final-native/README.md) · [Scientific interpretation and competing explanations](scientific-decision.md)
 
 ## Measurements and decisions
 

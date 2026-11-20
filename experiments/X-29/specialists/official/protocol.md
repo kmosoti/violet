@@ -10,8 +10,8 @@ from both candidate arms. Compare the released default generation settings
 with the authors' documented classifier-free guidance value 1.0. Both arms
 use the same batch size and same case IDs. Record the actual 96-token prefix
 width and original source token counts. The offline merge uses corpus BLEU,
-lowercase BLEU, chrF and whitespace word-count ratio. The eight-row public
-pilot provides descriptive scores and is not the reported full test result.
+lowercase BLEU, chrF and whitespace word-count ratio. Report these descriptive
+scores for the eight public rows.
 
 LM1B Small is an unconditional generator. Use one sample under each of its
 five published evaluation seeds, retaining each full 128-token decoder
@@ -20,9 +20,8 @@ disables both frequency and adjacency decoding penalties while holding
 temperature, code sampling, level-zero prior and endpoint fixed. Score the
 raw streams using the authors' FLM protocol and the pinned GPT-2 Large
 release. Report generative perplexity and unigram entropy by seed and
-their aggregate. This samples the official generation configuration with
-one draw per seed. It does not estimate perplexity on LM1B validation
-documents or reproduce the published 256 draws per seed.
+their aggregate. The denominator is five generated strings, one per seed.
+The full upstream generation setting uses 256 draws per seed.
 
 The candidate consumes only its pinned config, checkpoint files, tokenizer
 and WMT14 source-only slice. Only the separate grading worker receives the

@@ -115,6 +115,7 @@ def main():
     mounts.extend((Path("/usr/lib64") / name, f"/lib64/{name}") for name in LIBS)
     env = {
         "PYTHONPATH": "/upstream:/runtime/dependencies:/runtime/torchvision:/runtime/packages:/runtime/pillow",
+        "PATH": "/runtime/python/bin",
         "HOME": "/out",
         "PYTHONNOUSERSITE": "1",
         "CUDA_VISIBLE_DEVICES": "",
