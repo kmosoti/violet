@@ -83,3 +83,24 @@ representation under the staged dependency. Exact historical dependency
 identity remains unresolved.
 
 [Released solver](https://github.com/ijoffe/ARC-VSA-2025/tree/c031a9c6b4885ab03b28fbfdcd97b6b3693df564) · [Protocol and dependency compatibility](protocol.md#arc-vsa) · [Query-visible receipts](development-receipts.json)
+
+## RWKV-7 Pile state carry
+
+The original 164M checkpoint's 50,304-logit output was measured after
+64 prefix tokens and 32 fixed suffix tokens on each of eight WikiText-2
+test articles. The native tokenizer is the released GPT-NeoX-20B tokenizer.
+
+| Arm | Exact next token | Mean target NLL |
+| --- | ---: | ---: |
+| Carried prefix state | 5/8 | 1.575608 |
+| Reset before the suffix | 4/8 | 3.429088 |
+| Uninterrupted 96-token pass | 5/8 | 1.575611 |
+
+Carry reduced target NLL on six of eight articles. Carried and
+uninterrupted runs had the same top token on all eight, with maximum
+absolute logit variation of 0.00006104. Independent recomputation directly
+from the frozen logits recovered each exact match and likelihood. The
+single-worker CPU run took 16.21 seconds and peaked at 1.398 GB. These are
+within-checkpoint results on native tokenizations of eight public texts.
+
+[Checkpoint](https://huggingface.co/RWKV/RWKV7-Goose-Pile-PTH/tree/baf4769de31464d3d400abaf81222ea32b3db935) · [Protocol](protocol.md#rwkv-7-pile-state-carry) · [Query-visible receipts](development-receipts.json)

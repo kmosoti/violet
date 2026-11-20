@@ -280,6 +280,30 @@
         "query_visible": true
       },
       "fabric_receipt_sha256": "f100cf2dfeb0246dcc1485444cce7016fd52ec2cdaec63663ef61677fd01f79a"
+    },
+    "rwkv7-pile": {
+      "source_revision": "826b0b0fc9d90c216f440f13d246321059b2d7fd",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 16.213811,
+      "memory_peak_bytes": 1397518336,
+      "worker_receipt_sha256": "9f6a92a6945dedd7befe808c2e54925246a98a6a0c9c4501415eca5306ba22c4",
+      "artifact_sha256": {
+        "input/rwkv7-pile/inputs.sha256": "fd194fcf000a101f14dece7f6de25c1baa8c1e9c8c52d579dc9e76277ab2cab4",
+        "rwkv7-pile/pile-input.json": "310e7fb5e26d80391e4f62631622832d0f7ec8eb0e2717dff1816c4840880270",
+        "rwkv7-pile/pile-key.json": "c12ee6c986a664834e48bf6dc96ffd5c1fb475cee76649c10296cd4e95b6310d",
+        "rwkv7-pile/predictions.json": "ac723adcedcb74e34e6c3a9dff0dad6eb76630dae41be0b000274401dea18910",
+        "rwkv7-pile/result.json": "c59781f920fc1158746162e60941f10feefdead407382720dfb6a46dc48d7250",
+        "rwkv7-pile/independent-readback.json": "f3a96a3f1648032f8a11bec7ea0e989bea82c5f9452a1a605d02c6e6642aca33"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-rwkv7-pile",
+        "report_id": "f7e153b2-4af6-5fcf-8d04-07cc8b7ede78",
+        "canonical_id": "1471",
+        "record_sha256": "d2c22745c490df78f4d93ba3eba85dd7157bf35a6bb4ddd061403a49700b4522",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "8c2f2cd653c43e875f75497b499d5ece9c6a4417d4cc4adf0595e3af442aaa7b"
     }
   },
   "public_input_verification": {
