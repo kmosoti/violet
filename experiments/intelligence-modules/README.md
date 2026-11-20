@@ -10,6 +10,29 @@ On the 16 public XSum articles the NCM adapter matched every native summary, inc
 
 GPT-2 and Mamba-130M ran concurrently inside one CPU worker. Their uninstrumented forward calls overlapped for 1.166 seconds and the measured worker peak was 2,024,177,664 bytes. Each model's complete output scores were bit-identical with and without the hooks on the tested prefix. GPT-2 used 512 token positions and Mamba used 517 for the same text. The full weight inventory includes stored buffers and separately serialized copies, so its element totals can exceed a model card's trainable parameter count. [Concurrent observation design](observability.md)
 
+## What fits on disk
+
+The sizes below were measured from the native checkpoint containers, in decimal MB. They include stored tensors and buffers. Inference also needs activations, temporary workspace, framework memory and sometimes a different precision. Use the measured worker peak when deciding what to run together. [Weight and computation map](observations/README.md)
+
+| Released module | Weight MB | What Violet asks it to do |
+| --- | ---: | --- |
+| NCM XSum | 653.98 | Generate a news summary from an article prefix. |
+| NCM TinyStories | 578.02 | Generate a story from a fixed random seed. |
+| NCM Sudoku-Easy | 162.38 | Infer a completed grid from the clues. |
+| LeWM PushT | 72.29 | Predict an observation’s future embedding from images and actions. |
+| CRAM | 2.14 across three checkpoints | Score proposed puzzle states using learned energies. |
+| EBR | 85.13 across three checkpoints | Score candidate states with its task-specific energy networks. |
+| TRM | 49.22 across two checkpoints | Refine a puzzle prediction through repeated updates. |
+| HRM Maze-Hard | 109.10 | Refine a maze solution under a bounded update schedule. |
+| Open-dCoder | 1,260.37 | Score Rust repair choices using masked positions. |
+| Coconut PrOntoQA | 806.63 | Produce a Boolean answer after latent reasoning steps. |
+| CODI GPT-2 | 406.40 | Produce a numerical answer after compressed reasoning steps. |
+| GPT-2 | 548.11 | Estimate the next-token probabilities of public news text and supply base-model controls. |
+| Qwen Coder Instruct | 988.10 | Score Rust operator completions in the retained executable coding task. |
+| Mamba-130M | 516.57 | Estimate next-token probabilities using a state-space model. |
+
+For example, the stored CRAM Maze-Unique checkpoint contains 18 values. The XSum NCM bundle contains 163,436,177 stored elements across its tokenizer and generator. On a Sudoku example, the NCM generator chose among 16 codes at its first scale, progressively expanded to 89 decoder positions and used 12 deterministic selections. A negative infinity inside NCM’s stored attention mask blocks an attention connection. The inventory locates each such value at its named mask. Task scores and traces are linked at the level of the individual checkpoint. [Calculation map](observations/README.md)
+
 ## How to read a measurement
 
 * **Adapter parity** means the native program and Violet's adapter produced the same output under matched settings. A wrong answer can have perfect parity.
