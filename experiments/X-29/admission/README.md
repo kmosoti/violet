@@ -23,3 +23,16 @@ The CLI itself does not expose a hard final-token cap. Enforce the registered su
 These calls consume the signed-in ChatGPT plan quota. The harness must not fall back to API-key billing, increase spend, or automatically retry. A rejected or indeterminate attempt is journaled and its planned call reservation is retained. A quota response stops the block; resume only after the same subscription window is available, using only previously unattempted call IDs and preserving completed paired rows. The source/candidate comparison remains blocked until the PI freezes the panel, budget, and independent key custody.
 
 `run_admission.py reserve` creates the seven-call append-only reservation journal under `/data/violet/x29-runs/admission/public-h3-dev-v1/`. `run_admission.py run` executes reserved IDs in order with an archive lock. Each ID gets at most one invocation: a durable `attempt_started` journal row is written before launch, so an interrupted, rejected, or indeterminate attempt is never retried. After a quota response, resume only when the same subscription window is available, passing `--subscription-window-available`; completed call IDs are skipped and the remaining reservations stay visible. The runner uses a fresh empty request directory, a sanitized child environment, explicit model and reasoning settings, read-only sandbox, ephemeral session and disabled shell/browser/computer/app features. Inspect the private per-call JSONL events and receipts; only synthetic prompts and images are admitted.
+
+`run_manifest.py` handles later source-bound native panels independently from the seven synthetic admission calls. The checked manifests in `manifests/` bind each host-side ID to the external projection digest and exact prompt/image digest. Reserve every row before execution, then dispatch serially through the shared included-subscription lock:
+
+```sh
+python3 -B experiments/X-29/admission/run_manifest.py reserve \
+  experiments/X-29/admission/manifests/h2-native-public-dev-v1.json \
+  --archive /data/violet/x29-runs/admission/h2-native-dev-v1
+python3 -B experiments/X-29/admission/run_manifest.py run \
+  experiments/X-29/admission/manifests/h2-native-public-dev-v1.json \
+  --archive /data/violet/x29-runs/admission/h2-native-dev-v1
+```
+
+The H2 manifest contains only the frozen public development projection and prompt contract; it keeps labels out of the request and preserves raw delivered text for independent grading. The H1 manifest binds the frozen public flat development prompts and original image bytes. Receipts never count as scores; custody grades them separately. A call ID that reaches `attempt_started` is never repeated, even if no result file survived.

@@ -26,6 +26,7 @@ STUDY = HERE / "hosted-calls.json"
 FIXTURE = HERE / "public-h3-dev"
 CODEX = Path("/home/kmosoti/.local/bin/codex")
 ARCHIVE_ROOT = Path("/data/violet/x29-runs/admission")
+DISPATCH_LOCK = ARCHIVE_ROOT / ".subscription-dispatch.lock"
 EXPECTED_VERSION = "codex-cli 0.167.1"
 MODEL = "gpt-6-luna"
 EFFORT = "low"
@@ -72,6 +73,17 @@ def write_private(path: Path, data: bytes) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def acquire_dispatch_lock() -> int:
+    DISPATCH_LOCK.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd = os.open(DISPATCH_LOCK, os.O_WRONLY | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        os.close(fd)
+        raise RuntimeError("another native admission block holds the subscription dispatcher") from exc
+    return fd
 
 
 def read_journal(path: Path) -> list[dict]:
@@ -368,13 +380,7 @@ def run(args: argparse.Namespace) -> None:
     spec = study_data()
     report = preflight()
     archive = args.archive.resolve()
-    lock_path = archive / ".admission.lock"
-    lock_fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT, 0o600)
-    try:
-        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError as exc:
-        os.close(lock_fd)
-        raise RuntimeError("another admission process holds the archive lock") from exc
+    lock_fd = acquire_dispatch_lock()
     journal = archive / "reservations.jsonl"
     rows = read_journal(journal)
     reserved = {row.get("call_id") for row in rows if row.get("event") == "reserved"}
