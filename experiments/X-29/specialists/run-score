@@ -78,17 +78,8 @@ case "$job" in
     sequence)
         ready gpt2
         ready mamba-130m
-        stage="$scores/sequence-inputs"
-        mkdir -m 700 -p "$stage"
-        for name in inputs.json shard-1.jsonl shard-2.jsonl; do link "$atlas/sequence/$name" "$stage/$name"; done
-        for name in gpt2 mamba; do
-            for suffix in 1 2 replay; do
-                link "$atlas/sequence/$name-$suffix" "$stage/$name-$suffix"
-                link "$atlas/sequence/$name-$suffix.worker.json" "$stage/$name-$suffix.worker.json"
-            done
-        done
         command=(rustup run 1.100.0 cargo run --offline --locked --manifest-path "$study/sequence/verify/Cargo.toml"
-            --target-dir "$scores/sequence-target" -- "$stage" "$study/sequence/inputs.json"
+            --target-dir "$scores/sequence-target" -- "$atlas/sequence" "$study/sequence/inputs.json"
             "$registry/baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e" "$registry/module-survey-01/other/mamba-1e76775f")
         ;;
     w25)
