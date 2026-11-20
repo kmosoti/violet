@@ -16,6 +16,8 @@ Build the Rust 1.100.0 pager with the checked-in lockfile. Pass it the answer-fr
 
 The pinned official evaluator scores text through an OpenAI-compatible completion model under the source question-type and abstention rubric. An official QA score requires a separately qualified independent blind scorer and the frozen comparison. Record adapter, baseline, and reset diagnostics separately.
 
+The bounded development admission reconstructed 2,942 chronological turns across six independently selected histories in both representations. Page counts were 23, 21, 22, 22, 23, and 22 in committed input order. The largest paired page occupied 27,646 bytes within the 27,648-byte page allowance. The first two histories require 44 ingestion calls and two reset queries per arm. The admission manifest SHA-256 is `a11c7a92c4c9f33234d5388c9aa96db9d5a28beeefe96dc59178a40a342b89bc`. The worker peaked at 46,592,000 host bytes.
+
 ## ScienceWorld
 
 `scienceworld_bridge.py` starts the exact JAR with no simplifications or gold-path generation. Before each action it emits step, public task instruction, exact latest observation, previous action, and observed reward, in an array or object. It receives one UTF-8 JSON line of the form `{"action":"look around"}`. The bridge charges each submitted attempt and limits the request to 32 KiB, reply to 8 KiB, step count to 50, and call duration to 120 seconds within the episode limit. The trusted host retains raw native scores and trajectories. The candidate receives observations and responds through pipes inside its offline sandbox.
