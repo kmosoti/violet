@@ -74,7 +74,9 @@ The instrumentation records the pre-step and post-step masses in the order
 `00, 01, 0M, 10, 11, 1M, M0, M1, MM`, where `M` is a mask. It also records both
 coordinate kernels at `MM`, with categories `0, 1, M`. The endpoint masses and
 sample counts must equal the original frozen output before the grader accepts
-the trace.
+the trace. Across 261 checked steps, total variation error against the analytic
+state masses and kernels was below `2.75e-16`. Every empirical terminal
+histogram was within 0.007161 total variation of its exact finite-step law.
 
 ## Prior standalone results and control qualifications
 
@@ -108,12 +110,13 @@ admission rules accepted the two valid requests. Typed admission blocked all
 
 The native candidate revisions are `9e6c6aec6e78fca0a217714775c953d214f067d3`
 for text and `3116e221d4ac40a845a093f28136ef83c797bb1b` for finite controls.
-The instrumented flow run and grader use
-`9cfabd38776c0312aac4dd4e88d402eca475868f`. The archive lives under
+The instrumented flow run uses `9cfabd38776c0312aac4dd4e88d402eca475868f`.
+The grader uses `bbffb85896d08203e60a3a4279f355bfd8605574`. The archive lives under
 `/data/violet/public-models/module-survey-01/other`. Each run directory contains
 the mounted input stream, the frozen prediction stream, and an identity record.
 Sibling worker receipts record host memory, configuration and elapsed time.
 XSum source text and model weights stay outside the repository.
 
 [Candidate runner](run.py) · [Pinned Rust build](controls/Cargo.lock) ·
-[Independent formulas and deterministic scoring](grade.py)
+[Independent formulas and deterministic scoring](grade.py) · [Scores](result.json) ·
+[Runtime map](runtime.json)
