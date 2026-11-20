@@ -13,7 +13,6 @@ import time
 from unittest.mock import patch
 
 
-ROOT = Path(__file__).resolve().parents[3]
 MODELS = ("xsum", "tinystories", "sudoku")
 KINDS = {"xsum": ("summary", "text"), "tinystories": ("story", "text"),
          "sudoku": ("sudoku_solution", "cells")}
@@ -32,7 +31,8 @@ def write_json(path, data):
 
 
 def launch():
-    sys.path.insert(0, str(ROOT / "experiments/intelligence-modules/ncm"))
+    root = Path(__file__).resolve().parents[3]
+    sys.path.insert(0, str(root / "experiments/intelligence-modules/ncm"))
     from sandbox import DEFAULT_REGISTRY, DEFAULT_RUNTIME, GPT2_REVISION, NCM_REVISION
     from sandbox import PUBLIC_REVISION, WEIGHTS, isolated_command
 
@@ -54,7 +54,7 @@ def launch():
                     "models", "tokenization", "utils", "config/eval", "scripts/eval_shard.py"],
                    check=True)
     checkpoint = args.registry / "baselines" / bundle / PUBLIC_REVISION
-    catalog = json.loads((ROOT / "experiments/public-models/catalog.json").read_text())
+    catalog = json.loads((root / "experiments/public-models/catalog.json").read_text())
     entry = next(entry for entry in catalog["bundles"] if entry["id"] == bundle)
     assert entry["revision"] == PUBLIC_REVISION
     import_record = json.loads((checkpoint / "violet-import.json").read_text())
