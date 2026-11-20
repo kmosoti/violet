@@ -16,16 +16,19 @@ fn main() {
         .collect();
     assert_eq!(byid.len(), selected.len());
     let mut arms = serde_json::Map::new();
-    for arm in ["causal", "association", "prior"] {
+    let choices:Vec<&str> = if pred.first().is_some_and(|x|x.get("direct").is_some()) {vec!["direct"]} else {vec!["causal", "association", "prior"]};
+    for arm in choices {
         let mut n = 0;
         let mut correct = 0;
         let mut invalid = 0;
+        let mut yes = 0; let mut no = 0; let mut gold_yes = 0;
         let mut by_rung: BTreeMap<String, (u64, u64)> = BTreeMap::new();
         for (i, key) in selected.iter().enumerate() {
             let id = format!("dev-{i:03}");
             let result = byid.get(id.as_str()).expect("missing result");
             let got = result[arm].as_str().unwrap_or("");
             let truth = key["answer"].as_str().unwrap();
+            if got == "yes" {yes+=1;} if got=="no" {no+=1;} if truth=="yes" {gold_yes+=1;}
             let rung = key["rung"].as_str().unwrap().to_owned();
             let val = by_rung.entry(rung).or_default();
             val.1 += 1;
@@ -39,7 +42,7 @@ fn main() {
         }
         arms.insert(
             arm.into(),
-            json!({"scored":n,"correct":correct,"invalid":invalid,"rungs":by_rung}),
+            json!({"scored":n,"correct":correct,"invalid":invalid,"rungs":by_rung,"yes_predictions":yes,"no_predictions":no,"gold_yes":gold_yes}),
         );
     }
     println!(

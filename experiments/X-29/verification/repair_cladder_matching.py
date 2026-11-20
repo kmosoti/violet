@@ -11,7 +11,7 @@ def put(p,b):
  with os.fdopen(fd,'wb') as f:f.write(b);f.flush();os.fsync(f.fileno())
 os.umask(0o077); qraw=(SRC/'cladder-v1-q-balanced.json').read_bytes();mraw=(SRC/'cladder-v1-meta-models.json').read_bytes()
 if sha(qraw)!='7ca1e3c0aa3d0e3ab7f0a31d469c9a7ce738526c7a78b2e5649d17670c27b699' or sha(mraw)!='f288ed9046a1ef5e39c0dbf6b971b8a3a485887130b7831dc5da4fe2af5d64b5':raise SystemExit('source hash mismatch')
-old=json.loads((OLD/'private.json').read_bytes());excluded=set(old['partitions']['development'])|set(old['partitions']['repair']);key=os.urandom(32);qs=json.loads(qraw);models={m['model_id']:m for m in json.loads(mraw)}
+old=json.loads((OLD/'private.json').read_bytes());excluded=set(old['partitions']['development'])|set(old['partitions']['repair']);key=Path('/data/violet/x29-runs/custody/cladder-match-v1.key').read_bytes();assert sha(key)=='2900e653d09cbcbb182965ee42e01319235d92e5030c3eb2c77c8e5c3ac8b6a0';qs=json.loads(qraw);models={m['model_id']:m for m in json.loads(mraw)}
 by_model=collections.defaultdict(list)
 for q in qs:
  m=q['meta'];
