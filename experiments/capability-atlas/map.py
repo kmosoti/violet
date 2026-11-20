@@ -242,6 +242,71 @@ def publish(atlas, campaign, supporting, embedded):
     return dict(overview=submit('overview', body), modules=links, evidence=evidence, atlas_sha256=digest)
 
 
+def verify_publication(atlas, publication, campaign, prior_directory):
+    config = read(Path('/data/violet/composite-v1/fabric/env'))
+    checked = set()
+
+    def fetch(ref):
+        path = campaign / 'map-records' / (ref['record_id'].rsplit('.', 1)[1] + '.json')
+        value = read(path)
+        if reference(value) != {k: ref[k] for k in OVERVIEW}:
+            raise ValueError(f'local record differs from publication at {path}')
+        receipt = fabric['receipt_for'](campaign, ref)
+        fabric['live_record'](config, ref, receipt, value)
+        checked.add(ref['report_id'])
+        return value
+
+    overview = fetch(publication['overview'])
+    if (overview['modules'] != publication['modules'] or overview['evidence'] != publication['evidence']
+            or overview['atlas_sha256'] != sha256(canonical(atlas)).hexdigest()):
+        raise ValueError('published overview differs from the compiled map')
+    prior = Inventory(prior_directory)
+    prior_campaign = prior_directory.parents[4]
+
+    def check_prior(ref):
+        fabric['live_record'](config, ref, fabric['receipt_for'](prior_campaign, ref), prior.get(ref))
+        checked.add(ref['report_id'])
+
+    check_prior(atlas['parent'])
+    for module, link in zip(atlas['modules'], overview['modules'], strict=True):
+        if module['observations']:
+            body = fetch(link)
+            del body['record_id']
+            if body != {'schema': atlas['schema'], **module}:
+                raise ValueError(f'published module differs at {module["module"]}')
+        elif any(link[k] != v for k, v in module['original_module'].items()):
+            raise ValueError(f'historical module link differs at {module["module"]}')
+        else:
+            check_prior(link)
+    pages = 0
+    for entry in overview['evidence']:
+        manifest = fetch(entry)
+        if manifest['source'] != entry['source']:
+            raise ValueError('document source identity mismatch')
+        contents = []
+        offset = 0
+        for group_ref in manifest['groups']:
+            group = fetch(group_ref)
+            if group['source'] != entry['source'] or group['first_page'] != len(contents):
+                raise ValueError('document group order mismatch')
+            for page_ref in group['pages']:
+                page = fetch(page_ref)
+                if (page['source'] != entry['source'] or page['page'] != len(contents)
+                        or page['start_character'] != offset):
+                    raise ValueError('document page order mismatch')
+                contents.append(page['text'])
+                offset += len(page['text'])
+        source = ROOT / entry['source']['path']
+        if (len(contents) != entry['page_count'] or manifest['page_count'] != len(contents)
+                or file_ref(source) != entry['source']
+                or ''.join(contents).encode('utf-8') != source.read_bytes()):
+            raise ValueError(f'published content does not reassemble to {source}')
+        pages += len(contents)
+    return dict(overview=publication['overview'], modules=len(atlas['modules']),
+                documents=len(overview['evidence']), evidence_pages=pages, live_records=len(checked),
+                exact_document_reassembly=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prior-records', type=Path, default=PARENT)
@@ -255,6 +320,10 @@ def main():
     stage.add_argument('--campaign', default=ARCHIVE, type=Path)
     stage.add_argument('--receipt', required=True, type=Path)
     stage.add_argument('evidence', nargs='+', type=Path)
+    verify = action.add_parser('verify-publication', help='query Fabric and reassemble published documents')
+    verify.add_argument('--campaign', default=ARCHIVE, type=Path)
+    verify.add_argument('--receipt', default=HERE / 'publication.json', type=Path)
+    verify.add_argument('--proof', required=True, type=Path)
     send = action.add_parser('publish')
     send.add_argument('--campaign', default=ARCHIVE, type=Path)
     send.add_argument('--receipt', required=True, type=Path)
@@ -282,6 +351,8 @@ def main():
         raise ValueError('tracked atlas differs from its sources')
     if args.action == 'publish':
         save(args.receipt, publish(atlas, args.campaign, args.supporting, args.embed))
+    elif args.action == 'verify-publication':
+        save(args.proof, verify_publication(atlas, read(args.receipt), args.campaign, args.prior_records))
     print(dict(Counter(m['kind'] for m in atlas['modules'])))
 
 
