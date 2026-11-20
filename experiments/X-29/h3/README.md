@@ -77,6 +77,10 @@ All five variants ingested the same 133 complete pages in order and answered all
 
 Across the 30 trajectories, serialized state ranged from 29,117 to 32,137 bytes. The lexical ranker scanned the retained journal and returned one evidence excerpt of at most 4 KiB. Its delivered excerpt limit did not cap the ranker's read of the stored journal. The result SHA-256 is `b3a12f2dfdff4a28d6fbc494fe3d3372a9c55184f05163a2c3a223ad53cc5460`. The terminal worker used 1.265 seconds and peaked at 25,604,096 bytes. FabricO11y canonical row 1243 is report `fc3d2f0b-48db-5c0a-85c3-9859e15a0987`. Independent adjudication uses all six questions and masks variant identity.
 
+### Inline-state development sensitivity
+
+The local inline-state sensitivity uses the two official public development roots selected for the hosted transport block, `root-000` and `root-001`, with 23 and 21 full pages respectively followed by one question each. It keeps all five local variants and the frozen page manifest above. The durable state limit is 4,096 bytes, including serialization overhead, and the final ranker can directly read at most that persisted state after restart. The separate 32 KiB local panel remains the reference for the original memory capacity. Use `--grounded --inline-development` to reproduce the capacity sensitivity. Hosted matching requires independently verifying what state is actually retained and visible across calls.
+
 ### Native replay
 
 Use the frozen candidate revision, inventory, JVM Python environment, and official simulator JAR identifiers above. Keep the native source page tree and the candidate outputs in separate directories. The task scripts launch each candidate in a fresh offline sandbox.
