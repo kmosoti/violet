@@ -8,15 +8,20 @@ This result measures the contribution of the trained model's configured updates 
 
 ## From-scratch local-learning probes
 
-The eight untouched MNIST images gave 2/8 correct for centered equilibrium propagation and backpropagation through the same 20-step native free-forward model. The initial model gave 1/8. Mean half-squared error was 0.432937 for centered equilibrium propagation, 0.431517 for backpropagation, and 0.481806 before fitting. Both fits used the same 1,024 exposures over four passes and initialization, with the prospectively chosen rule-specific rates. This yields a small loss reduction under each learning rule. Accuracy on eight images leaves relative generalization unresolved.
+The eight untouched MNIST images gave 2/8 correct for centered equilibrium propagation and backpropagation through the same 20-step native free-forward model. The initial model gave 1/8. Mean half-squared error was 0.432937 for centered equilibrium propagation, 0.431517 for backpropagation, and 0.481806 before fitting. Both fits started from the same initialization and saw four passes through the same 1,024 images, with the prospectively chosen rule-specific rates. This yields a small loss reduction under each learning rule. Accuracy on eight images leaves relative generalization unresolved.
 
 The author BDH-GPU architecture reduced held-out Tiny Shakespeare loss from 8.007046 to 5.054637 bits per byte after its 15,360 training targets. Its same-exposure smoothed bigram comparator scored 3.874984 bits per byte on the identical 512 test targets. Independent grading re-counted the training bigram transitions and checked the suffix projection. This comparison uses the native author model with a 40,960-parameter CPU downsizing. The comparator win limits evidence for this fit and budget. [Prospective protocols and source revisions](local-learning/protocol.md)
 
-One two-physical-core Violet worker ran both toy families and the independent readout checker in 8.370917 command seconds, with 292,491,264 bytes peak cgroup memory. Candidate and scorer files in the worker source revision were byte-equal to their separately frozen versions.
+On a two-physical-core allocation, one Violet worker ran both toy families and the independent readout checker in 8.370917 command seconds, with 292,491,264 bytes peak cgroup memory. Candidate and scorer files in the worker source revision were byte-equal to their separately frozen versions.
 
 ## Archived evidence
 
 Archive root is `/data/violet/x29-runs/plasticity`.
+
+| Probe | Prospective protocol commit | Candidate commit | Score reader commit |
+| --- | --- | --- | --- |
+| TTT-Linear | `fcfa7940986e7e94303d2a51e190151af8ae4e11` | `913e8e44ae2fc5037079f585353511051d4b417d` | `87019e13d20a6f961d4fcdb278e25d759a02504b` |
+| Centered equilibrium propagation and BDH-GPU | `f376c5007746f6378240c087205c9f0177b1d42f` | `e245635c4c463a42f5bc834e64a780a859669fd1` | `7306647cb21e236cfefa9c132414efb905310241` |
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -26,3 +31,5 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | TTT `ttt-score.worker.json` | `ec1736fa17c83bd4920ecd0ba7e8bc1fa4e78c5548ef9914f160a6b4e926c02b` |
 | Toy `toy-summary.json` | `9eb5353f156889d5e43b385bbd1b562be32e0fe3405018f26b3bf3ea6cc5b523` |
 | Toy `toy-fit.worker.json` | `f36393a89e651e8770f3b64f76f403a976a40f7baa01c22602828fb1cdd458e2` |
+| EqProp `toy-eqprop/predictions.json` | `1077ca11cd379bb6aa0105e91db54044b96ae50d2ff3804ca7d68e737fff1ecf` |
+| BDH `toy-bdh/predictions.json` | `1490d100218cd99c42f61ce2272f199b0636154088d41a23cb235099769ef54e` |
