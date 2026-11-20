@@ -120,13 +120,16 @@ def compile_map(directory):
             row['bindings'] = bindings
         modules.append({'module': name, 'kind': module['module_kind'], 'bundle': module['bundle_id'],
                         'implementation': module.get('identity', {}).get('implementation'),
-                        'design': module['calculation']['description'], 'native_question': module['task'],
+                        'design': module['calculation']['description'], 'prior_task': module['task'],
                         'input': module['input'], 'output': module['output'],
                         'original_module': {k: link[k] for k in OVERVIEW},
                         'checkpoints': files, 'observations': rows})
     if claims:
         raise ValueError(f'unmapped modules: {sorted(claims)}')
-    return dict(schema='violet.capability-atlas/v1', parent=OVERVIEW, modules=modules)
+    return dict(schema='violet.capability-atlas/v1', parent=OVERVIEW,
+                protocol=file_ref(HERE / 'protocol.md'),
+                claim_sources=[file_ref(HERE / lane / 'claims.json') for lane in LANES],
+                modules=modules)
 
 
 def save(path, value):
