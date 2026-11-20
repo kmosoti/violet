@@ -1,7 +1,7 @@
 //! Agreement on Rust operators and PrOntoQA Boolean answers.
 //!
-//! A null answer defers the case. Numeric review requires a defined exact numeric
-//! equivalence and is outside the supported ports.
+//! A null PrOntoQA answer defers the case. Rust replies must name one of the
+//! case's two operators. Numeric review requires a defined exact equivalence.
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -66,9 +66,6 @@ impl ChoicePort {
             },
             Self::RustOperator => {
                 let operator = reply.prediction.get("operator").ok_or_else(invalid)?;
-                if operator.is_null() {
-                    return Ok(None);
-                }
                 if !request
                     .case
                     .get("choices")
@@ -112,7 +109,7 @@ mod tests {
     }
 
     #[test]
-    fn joins_shuffled_batches_in_case_order_and_defers_nulls_or_disagreement() {
+    fn joins_shuffled_batches_in_case_order_and_defers_disagreement() {
         let catalog = Catalog::from_json(CONTRACTS).unwrap();
         let arithmetic = ["+", "-"];
         let comparison = ["==", "!="];
@@ -123,20 +120,17 @@ mod tests {
                 vec![
                     operator_case("add", arithmetic),
                     operator_case("compare", comparison),
-                    operator_case("missing", arithmetic),
-                    operator_case("both-null", comparison),
+                    operator_case("subtract", arithmetic),
                 ],
                 vec![
                     operator_reply("compare", Some("==")),
-                    operator_reply("both-null", None),
-                    operator_reply("missing", None),
+                    operator_reply("subtract", Some("-")),
                     operator_reply("add", Some("+")),
                 ],
                 vec![
-                    operator_reply("missing", Some("-")),
+                    operator_reply("subtract", Some("-")),
                     operator_reply("add", Some("+")),
                     operator_reply("compare", Some("!=")),
-                    operator_reply("both-null", None),
                 ],
             )
             .unwrap();
@@ -145,8 +139,7 @@ mod tests {
             json!([
                 {"id":"add","status":"accept","decision":"+"},
                 {"id":"compare","status":"defer","proposer":"==","reviewer":"!="},
-                {"id":"missing","status":"defer","proposer":null,"reviewer":"-"},
-                {"id":"both-null","status":"defer","proposer":null,"reviewer":null}
+                {"id":"subtract","status":"accept","decision":"-"}
             ])
         );
     }
@@ -178,6 +171,7 @@ mod tests {
         for (id, operation, expected) in [
             ("a", Some("=="), "outside the allowed choices for a"),
             ("stale", Some("+"), "missing a"),
+            ("a", None, "rust_operator_prediction /operator"),
         ] {
             let error = catalog
                 .review(
@@ -190,6 +184,22 @@ mod tests {
                 .unwrap_err();
             assert!(error.contains(expected), "{error}");
         }
+    }
+
+    #[test]
+    fn checks_a_single_side_before_joining_ordered_choices() {
+        let catalog = Catalog::from_json(CONTRACTS).unwrap();
+        let cases = [operator_case("a", ["+", "-"])];
+        let replies = || vec![operator_reply("a", Some("-"))];
+        let left = catalog
+            .review_choices(PROPOSER, REVIEWER, PROPOSER, &cases, replies())
+            .unwrap();
+        assert_eq!(left, vec![Some(Choice::Operator(RustOperator::Subtract))]);
+        let wrong = catalog
+            .review_choices(PROPOSER, REVIEWER, "opendcoder", &cases, replies())
+            .unwrap_err();
+        assert!(wrong.contains("not in the review pair"), "{wrong}");
+        assert!(join_review_choices(&cases, left, vec![]).is_err());
     }
 
     #[test]
@@ -267,6 +277,27 @@ impl Catalog {
         self.review_port(proposer, reviewer).map(|_| ())
     }
 
+    /// Validate one module's replies and return its choices in source case order.
+    pub fn review_choices(
+        &self,
+        proposer: &str,
+        reviewer: &str,
+        side_module: &str,
+        requests: &[Request],
+        replies: Vec<Reply>,
+    ) -> Outcome<Vec<Option<Choice>>> {
+        let port = self.review_port(proposer, reviewer)?;
+        if side_module != proposer && side_module != reviewer {
+            return Err(format!("{side_module} is not in the review pair"));
+        }
+        let replies = finish(self.batch(side_module, requests.to_vec())?, replies)?;
+        requests
+            .iter()
+            .zip(replies)
+            .map(|(case, reply)| port.choice(side_module, case, reply))
+            .collect()
+    }
+
     /// Validate both independent reply batches, then emit review decisions in case order.
     pub fn review(
         &self,
@@ -276,26 +307,32 @@ impl Catalog {
         left: Vec<Reply>,
         right: Vec<Reply>,
     ) -> Outcome<Vec<Review>> {
-        let port = self.review_port(proposer, reviewer)?;
-        let left = finish(self.batch(proposer, requests.clone())?, left)?;
-        let right = finish(self.batch(reviewer, requests.clone())?, right)?;
-        requests
-            .into_iter()
-            .zip(left.into_iter().zip(right))
-            .map(|(case, (left, right))| {
-                let left = port.choice(proposer, &case, left)?;
-                let right = port.choice(reviewer, &case, right)?;
-                let outcome = match (left, right) {
-                    (Some(left), Some(right)) if left == right => {
-                        ReviewOutcome::Accept { decision: left }
-                    }
-                    (proposer, reviewer) => ReviewOutcome::Defer { proposer, reviewer },
-                };
-                Ok(Review {
-                    id: case.id,
-                    outcome,
-                })
-            })
-            .collect()
+        let left = self.review_choices(proposer, reviewer, proposer, &requests, left)?;
+        let right = self.review_choices(proposer, reviewer, reviewer, &requests, right)?;
+        join_review_choices(&requests, left, right)
     }
+}
+
+/// Join the two ordered results from `review_choices` for the same request batch.
+pub fn join_review_choices(
+    requests: &[Request],
+    proposer: Vec<Option<Choice>>,
+    reviewer: Vec<Option<Choice>>,
+) -> Outcome<Vec<Review>> {
+    if proposer.len() != requests.len() || reviewer.len() != requests.len() {
+        return Err("request and review choice counts differ".into());
+    }
+    Ok(requests
+        .iter()
+        .zip(proposer.into_iter().zip(reviewer))
+        .map(|(case, (proposer, reviewer))| Review {
+            id: case.id.clone(),
+            outcome: match (proposer, reviewer) {
+                (Some(left), Some(right)) if left == right => {
+                    ReviewOutcome::Accept { decision: left }
+                }
+                (proposer, reviewer) => ReviewOutcome::Defer { proposer, reviewer },
+            },
+        })
+        .collect())
 }
