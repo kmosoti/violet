@@ -44,3 +44,24 @@ flock "$archive/module-survey-01/cpu.lock" workflow/run-cpu --receipt "$output.w
 all typed views to the immutable native outputs and identifies disagreements.
 Archive `solver.jsonl`, `qwen/`, `dcoder.jsonl`, and `identity.json` with the
 worker receipt before independent scoring.
+
+## Call either module from a coordinator
+
+`models_adapter.py` consumes a typed `rust_operator_case` JSONL shard and emits
+`predictions.jsonl` under the fresh destination with one typed
+`rust_operator_prediction` per ID. It also writes native logits and an identity
+binding the staged model, the incoming shard, and the predictions. Supply
+between one and 64 distinct cases per call. A shard that cannot map an
+Open-dCoder operator pair to one native token fails with the implicated ID.
+
+```sh
+/usr/bin/python3 -B experiments/inference-cpu/composition/models_adapter.py \
+  qwen-coder-instruct typed-cases.jsonl native-qwen
+/usr/bin/python3 -B experiments/inference-cpu/composition/models_adapter.py \
+  opendcoder-rust-operator typed-cases.jsonl native-dcoder
+```
+
+Run these commands inside the shared bounded CPU worker. `--archive` and
+`--venv` override the staged model root and Python environment. Each command
+loads only the requested model. The historical replay and independent grader
+handle the archived reference and tests.
