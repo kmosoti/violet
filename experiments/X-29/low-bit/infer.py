@@ -28,8 +28,8 @@ def model_and_tokenizer(arm):
         model = AutoModelForCausalLM.from_pretrained(model_path, local_files_only=True, dtype=torch.bfloat16)
         return model.eval(), tokenizer
 
-    from quantization.modules import LittleBitLinear
     from quantization.utils.quant_util import _load_and_process_state_dict, apply_littlebit_patch
+    from quantization.modules import LittleBitLinear
 
     config = AutoConfig.from_pretrained(model_path, local_files_only=True)
     options = SimpleNamespace(
@@ -94,6 +94,11 @@ def run(arm, cases, out):
         if server:
             wait_for_server(server)
         load_seconds = time.monotonic() - import_started
+        (out / "runtime.json").write_text(json.dumps({
+            "arm": arm, "model_tokenizer_load_s": startup, "ready_s": load_seconds,
+            "python_packages": {name: metadata.version(name)
+                                for name in ("torch", "transformers", "safetensors", "accelerate")},
+        }, indent=2) + "\n")
         with (out / "outputs.jsonl").open("x") as output:
             for index, case in enumerate(cases):
                 text = tokenizer.apply_chat_template(
@@ -102,8 +107,9 @@ def run(arm, cases, out):
                 )
                 start = time.monotonic()
                 if server:
+                    token_ids = tokenizer(text, add_special_tokens=False)["input_ids"]
                     result = request("POST", "completion", {
-                        "prompt": text, "n_predict": LIMIT, "temperature": 0,
+                        "prompt": token_ids, "n_predict": LIMIT, "temperature": 0,
                         "cache_prompt": False, "seed": 0, "stop": ["<|eot_id|>"],
                     })
                     decoded = result["content"]
@@ -128,11 +134,6 @@ def run(arm, cases, out):
                     "engine_timing": timing,
                 }, ensure_ascii=False) + "\n")
                 output.flush()
-        (out / "runtime.json").write_text(json.dumps({
-            "arm": arm, "model_tokenizer_load_s": startup, "ready_s": load_seconds,
-            "python_packages": {name: metadata.version(name)
-                                for name in ("torch", "transformers", "safetensors", "accelerate")},
-        }, indent=2) + "\n")
     finally:
         if server:
             server.terminate()
