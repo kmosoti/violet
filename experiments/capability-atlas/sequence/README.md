@@ -22,7 +22,8 @@ Mamba loss on eight of eight. The Rust replay reads both original
 Safetensors and independently reproduces the SHA-256 of the original,
 zeroed and signed-permutation sham matrices. Restoration reproduced the
 original matrix hash and all native scores in each process. A fresh-process
-replay repeated all four states for four articles per model.
+replay reproduced all scores, token hashes and state hashes across
+four articles per model.
 
 - **GPT-2** stored `h.5.attn.c_proj.weight` and loaded it at
   `transformer.h.5.attn.c_proj.weight`. The edit covered all 589,824
