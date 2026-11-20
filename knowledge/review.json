@@ -972,6 +972,24 @@
       "year": 2026,
       "scope": "270 restricted-language utterances from 20 independently generated finite causal parent models.",
       "caveat": "30 of 80 prospective reversals existed. Natural-language identification requires its own evidence."
+    },
+    {
+      "id": "V-X29-RULE-NATIVE",
+      "title": "Native rule transfer across grammar, puzzles and raw images",
+      "url": "experiments/X-29/knowledge/rule-native.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Native rule transfer across grammar, puzzles and raw images.",
+      "caveat": "CoGenT used its separately admitted original image channel; its generation parents were unavailable."
+    },
+    {
+      "id": "V-X29-MEMORY-GRADED",
+      "title": "Calibrated semantic grade on 60 native memory histories",
+      "url": "experiments/X-29/knowledge/memory-native-graded.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Calibrated semantic grade on 60 native memory histories.",
+      "caveat": "Alternative judge using the source question-type rubric; eight history components."
     }
   ],
   "findings": [
@@ -2245,7 +2263,9 @@
         "V-X29-CAUSAL-CONSTANT",
         "V-X29-MEMORY-NATIVE",
         "V-X29-SCIENCEWORLD-NATIVE",
-        "V-X29-CAUSAL-FINITE"
+        "V-X29-CAUSAL-FINITE",
+        "V-X29-RULE-NATIVE",
+        "V-X29-MEMORY-GRADED"
       ]
     }
   ]

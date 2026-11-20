@@ -70,12 +70,17 @@ for size in medium large; do
     if ((estimated >= limit || free <= required + 5000000000)); then
         admitted=false
     fi
-    (
-        set -o noclobber
-        printf '{"admitted":%s,"small_worker_peak_bytes":%s,"estimate_bytes":%s,"worker_cap_bytes":%s,"workspace_free_bytes":%s,"generator_bytes":%s}\n' \
-            "$admitted" "$peak" "$estimated" "$limit" "$free" "$new_bytes" \
-            > "$archive/official/scale-$size-admission.json"
-    )
+    gate="$archive/official/scale-$size-admission.json"
+    if [[ -f "$gate" ]] && ! jq -e --argjson current "$admitted" '.admitted == $current' "$gate" >/dev/null; then
+        gate="$archive/official/scale-$size-$(date -u +%Y%m%dT%H%M%S%NZ)-admission.json"
+    fi
+    if [[ ! -f "$gate" ]]; then
+        (
+            set -o noclobber
+            printf '{"admitted":%s,"small_worker_peak_bytes":%s,"estimate_bytes":%s,"worker_cap_bytes":%s,"workspace_free_bytes":%s,"generator_bytes":%s}\n' \
+                "$admitted" "$peak" "$estimated" "$limit" "$free" "$new_bytes" > "$gate"
+        )
+    fi
     if [[ "$admitted" == false ]]; then
         printf 'LM1B %s missed the measured memory or disk gate\n' "$size" >&2
         continue
@@ -85,8 +90,17 @@ for size in medium large; do
         continue
     fi
     for arm in release no-penalties; do
-        if "$runner" infer "lm1b-$size" "$arm"; then
-            "$runner" score "lm1b-$size" "$arm" || printf 'LM1B %s %s grading failed\n' "$size" "$arm" >&2
+        task="lm1b-$size"
+        infer="official-infer-$task-$arm"
+        score="official-score-$task-$arm"
+        if passed_receipt "$score" >/dev/null; then
+            continue
         fi
+        if ! candidate=$(passed_receipt "$infer"); then
+            "$runner" infer "$task" "$arm" || continue
+            candidate=$(passed_receipt "$infer")
+        fi
+        "$runner" score "$task" "$arm" "$score" "$(basename "$candidate" .json)" ||
+            printf 'LM1B %s %s grading failed\n' "$size" "$arm" >&2
     done
 done

@@ -85,14 +85,14 @@
       }
     },
     {
-      "id": "clm_daa4cbe283684ec5ba321c48ea34629f",
-      "text": "On 60 enrolled LongMemEval S histories, all five policies returned the same answer and evidence on every question. The harness reported restoration on 300 trajectories. Each policy admitted four structured bindings and no final query used one. For each retained journal scanned, the harness calculated a serialized size of 29,491\u201332,588 bytes, above the registered 4,096-byte allowance on all 300 trajectories. Physical memory I/O was uninstrumented. Absolute semantic accuracy requires separate grading.",
+      "id": "clm_d3cc28ebb835494596bcc0c6b5b94ce8",
+      "text": "On 60 LongMemEval S histories, all five policies returned identical answers and evidence. Each policy recorded four structured binding updates and used none in a final answer. The harness reported restoration on 300 trajectories and computed 29,491\u201332,588 serialized bytes for each retained journal scanned, over its 4,096-byte allowance. With 12/12 calibration controls and 15/15 study repeats passed, the independent alternative Astra-high judge scored every policy 1/60; this is a descriptive grade on eight shared-session components.",
       "reviewer": "x29-terra",
       "query": "\"LongMemEval\" AND \"60\" AND \"300\"",
       "evidence": {
-        "evd_1f4fd7e8c097476aa501523016356887": {
-          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-native.md",
-          "sha256": "4d299f5dee42fc40c38296da0cdb7922745b797026cb07428322761961c51d6b"
+        "evd_b430f30f6eae444eb525c7df81cff82e": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-native-graded.md",
+          "sha256": "55792e88601a56e3aeaf2454276eeba2aa044c5f8f35aa6e805233a7226a7b7a"
         }
       }
     },
@@ -129,6 +129,18 @@
         "evd_a9ad39efd50e49999f167322faf85af7": {
           "path": "Sources/Labs/violet/experiments/X-29/knowledge/symbol-restart.md",
           "sha256": "f26bfe3317f71678a02dee4a9343cb443c8821699600c7a056b0cc05d0397eeb"
+        }
+      }
+    },
+    {
+      "id": "clm_87d17e713cf14ad6856a013e231619f1",
+      "text": "On native source tasks the selected Rust rule module scored 83/84 COGS logical forms with rules enabled versus 58/84 disabled, 0/32 versus 1/32 complete ConceptARC tasks, and 31/96 versus 36/96 raw CoGenT image questions. The direct local control tied the disabled scores. Every CoGenT PNG exceeded 32 KiB, and source parent independence was unavailable. The measured advantage is scoped to this COGS parser.",
+      "reviewer": "x29-terra",
+      "query": "\"COGS\" AND \"83\" AND \"58\"",
+      "evidence": {
+        "evd_bdfc0b9c7a2c41a49e2fa6f646896e35": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/rule-native.md",
+          "sha256": "0d27780e1405066a1d4d12e96b691a4b07776233a079d2a24158d8de19b291ac"
         }
       }
     },
@@ -202,6 +214,15 @@
       "previous_text": "On 14 public CLadder development questions, independent grading gave the prose-to-causal-model operator 13 correct and its association-only control 10 correct on the same evidence, counting invalid answers in both denominators.",
       "previous_revision": 3,
       "query": "\"CLadder\" AND \"13\""
+    },
+    {
+      "id": "rel_8f86c89ae5704d00834d9667b8c87bcd",
+      "from": "clm_d3cc28ebb835494596bcc0c6b5b94ce8",
+      "to": "clm_daa4cbe283684ec5ba321c48ea34629f",
+      "kind": "supersedes",
+      "previous_text": "On 60 enrolled LongMemEval S histories, all five policies returned the same answer and evidence on every question. The harness reported restoration on 300 trajectories. Each policy admitted four structured bindings and no final query used one. For each retained journal scanned, the harness calculated a serialized size of 29,491\u201332,588 bytes, above the registered 4,096-byte allowance on all 300 trajectories. Physical memory I/O was uninstrumented. Absolute semantic accuracy requires separate grading.",
+      "previous_revision": 3,
+      "query": "\"LongMemEval\" AND \"60\" AND \"300\""
     },
     {
       "id": "rel_fa19beefd0684f218c75423b0d62d7a8",

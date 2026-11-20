@@ -205,9 +205,13 @@ def main():
                     record[field] = {"status": "reporter_failed", "log": binding(log)}
         values[name] = record
     if args.output:
+        scale_admission = {
+            p.stem: {"artifact": binding(p), **load(p)}
+            for p in sorted((ARCHIVE / "official").glob("scale-*-admission.json"))
+        }
         with args.output.open("x") as output:
             json.dump({"schema": "violet-x29-specialist-evidence-v1", "attempts": values,
-                       "queue": queue_history()}, output, indent=2)
+                       "queue": queue_history(), "scale_admission": scale_admission}, output, indent=2)
             output.write("\n")
     for error in failures:
         print(error, flush=True)

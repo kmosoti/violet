@@ -6,15 +6,17 @@ Use the ordered [study ledger](ledger.json) to choose the next decision. Each ro
 
 | Role | Responsibility | Output |
 | --- | --- | --- |
-| GPT-6.2 Astra · principal investigator | Use `gpt-6.2-astra` at `xhigh`. Freeze the hypothesis, estimand, costs and stop conditions. Select a specialist for each task and decide promotion against independent evidence. | Preregistration, scoped decision and next eligible study |
+| GPT-6.2 Astra · principal investigator | Consult `gpt-6.2-astra` at `xhigh` when uncertainty could change the decision or a new algorithm, concept, solution or optimization is needed. Specify the hypothesis, evidence and budget for a decisive comparison. | Preregistration, scoped decision and next eligible study |
 | GPT-6 Luna · independent specification | Use `gpt-6-luna` to derive expected behavior, build public development fixtures and identify counterexamples from a specification. | Dated fixture with provenance and a separate development key |
 | GPT-6.2 Sol · implementation | Use `gpt-6.2-sol` for the smallest reference, model or adapter that answers the frozen question. | Pinned candidate and worker receipt |
 | GPT-6.1 Terra · verification | Use `gpt-6.1-terra` to own hidden inputs, replay frozen outputs and check bounds, scores and counterexamples. | Independent evidence tied to revision and hashes |
 
-1. Astra selects an eligible study and records the comparison, baseline, falsifier and budget before a run. The agent models assist research through their provider. All scored model inference, compiled programs and grading run on Fedora.
+For an xhigh consultation, give Astra one decision to resolve, the precise source revisions or result rows, the strongest competing explanations, and any fixed constraints or budget. Request a concrete output such as an algorithm, a counterexample or the smallest experiment that distinguishes the alternatives, with its success and stop conditions. A periodic evidence snapshot can be recorded and verified automatically. A new xhigh call needs a scientific or engineering question that the snapshot changes.
+
+1. Sol selects eligible work under the frozen plan and records the comparison, baseline, falsifier and budget. Escalate a consequential unresolved design decision to Astra. The agent models assist research through their provider. All scored model inference, compiled programs and grading run on Fedora.
 2. Commit development fixtures before candidate changes. A new confirmatory cohort uses fresh families and a separate local grading directory. Candidate processes receive only their declared projection. Freeze predictions before opening the evaluator.
 3. Use one foreground worker for research commands, including builds. Checkpoint at bounded intervals. Record a stop or interruption and the last valid checkpoint. A restored run must match the pinned corpus, revision, RNG and scorer.
-4. Terra independently checks the pinned result. Astra records the scoped decision. Use `pilot_verified` for reproduced partial evidence, `complete` when the protocol criterion is met, `not_promoted` for a finished comparison that missed it, and `inconclusive` when the evidence cannot distinguish the alternatives. Update the ledger, rebuild the knowledge index and commit them together.
+4. Terra independently checks the pinned result. Sol records decisions implied by a frozen criterion. Record Astra’s rationale when the work required a scientific consultation. Use `pilot_verified` for reproduced partial evidence, `complete` when the protocol criterion is met, `not_promoted` for a finished comparison that missed it, and `inconclusive` when the evidence cannot distinguish the alternatives. Update the ledger, rebuild the knowledge index and commit them together.
 
 ## Version control and local evidence
 
