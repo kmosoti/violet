@@ -65,11 +65,13 @@ def main():
     if args.phase == "admit":
         return python("grade.py", args.roster, args.stage, output / "admission.json")
     if args.phase == "infer":
-        if not single(args.admission / "admission.json")["admitted"]:
-            raise ValueError("stage failed frozen physics admission")
         source = args.stage / "candidate.jsonl"
         source_sha = digest(source)
         receipt = single(args.stage / "projections.jsonl")
+        admission = json.loads((args.admission / "admission.json").read_text())
+        if (not admission["admitted"] or admission["roster"] != args.roster
+                or admission["oracle_sha256"] != receipt["sha256"]["oracle.jsonl"]):
+            raise ValueError("candidate roster lacks matching frozen physics admission")
         if receipt["roster"] != args.roster or receipt["sha256"][source.name] != source_sha:
             raise ValueError("candidate archive and frozen receipt disagree")
         write(output / "pins.json", checked_pins())

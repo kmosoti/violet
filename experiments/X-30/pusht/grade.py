@@ -98,7 +98,9 @@ def admission(archive, roster, receipt):
     admitted = min(movers + mirror_movers) >= 2
     if roster == "held":
         admitted = admitted and statistics.median(ranges) > 0.05 and statistics.median(mirror_ranges) > 0.05
-    return keys, {"admitted": admitted, "n_roots": len(keys), "moving_branches_min": min(movers),
+    return keys, {"admitted": admitted, "roster": roster,
+                  "oracle_sha256": receipt["sha256"]["oracle.jsonl"],
+                  "n_roots": len(keys), "moving_branches_min": min(movers),
                   "moving_mirror_branches_min": min(mirror_movers),
                   "median_iou_range": statistics.median(ranges),
                   "median_mirror_iou_range": statistics.median(mirror_ranges)}
