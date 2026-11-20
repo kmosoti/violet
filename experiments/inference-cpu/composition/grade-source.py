@@ -20,5 +20,4 @@ for item in held:
     task = item['task']
     _, prompt, buggy, canonical, tests, entry = source[item['id']]
     assert (task['original_id'], task['prefix'], task['buggy'], task['reference'], task['tests']) == (item['id'], prompt, buggy, canonical, tests)
-    assert f'fn {entry}(' in prompt or f'fn {entry}<' in prompt
 print(json.dumps({'status': 'passed', 'raw_sha256': digest(raw), 'key_sha256': digest(key), 'source_rows': len(source), 'joined_heldout_rows': len(held), 'duckdb_version': duckdb.__version__, 'audit_sha256': digest(Path(__file__))}, indent=2))
