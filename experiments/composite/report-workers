@@ -10,6 +10,11 @@ from coordinator import HERE
 # Only these run-owned locations contain worker receipts. Do not traverse models,
 # benchmark repositories, credentials or private evaluation inputs.
 LOCATIONS = (".", "proposals", "proposals/data-pivot", "proposals/loss-mechanism", "providers", "transfer/receipts", "custody", "custody/data-pivot", "custody/attribution", "replay")
+SURVEY_LOCATIONS = (
+    "core", "checks", "ncm", "other", "provider", "puzzles", "latents", "latents/runs",
+    "verification", "observations/weights", "observations/runtime", "observations/coding",
+    "observations/fabric",
+)
 TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
 
 
@@ -17,18 +22,28 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("archive", type=Path)
     p.add_argument("--recheck", action="store_true", help="repeat query verification for visible receipts")
+    p.add_argument("--study", choices=("x23", "x26"), default="x23")
     a = p.parse_args()
     archive = a.archive.resolve()
-    candidates = {p for folder in LOCATIONS for p in (archive / folder).glob("*worker*.json")}
-    candidates.update((archive/"scoring").glob("*/attempt-*/worker.json"))
+    if a.study == "x26":
+        label = "X-26 standalone intelligence modules"
+        candidates = {p for folder in SURVEY_LOCATIONS for p in (archive / folder).glob("*worker*.json")}
+        candidates.update((archive / "grader-private").glob("*-receipt.json"))
+        candidates.update((archive / "core").glob("*-receipt.json"))
+    else:
+        label = "X-23 composite research"
+        candidates = {p for folder in LOCATIONS for p in (archive / folder).glob("*worker*.json")}
+        candidates.update((archive/"scoring").glob("*/attempt-*/worker.json"))
     tally = {"visible": 0, "pending": 0}
     for receipt in sorted(candidates):
         data = read(receipt)
+        if a.study == "x26" and "runner_sha256" not in data:
+            continue
         if data.get("status") not in TERMINAL or "service_exit" not in data:
             tally["pending"] += 1
             continue
         rel = receipt.relative_to(archive).as_posix()
-        slug = "x23-" + digest(rel.encode())[:24]
+        slug = a.study + "-" + digest(rel.encode())[:24]
         marker = archive / "worker-exports" / (slug + ".json")
         identity = {"receipt_sha256":digest(receipt.read_bytes()), "relative_receipt": rel}
         if marker.exists():
@@ -37,7 +52,7 @@ def main():
             if not a.recheck:
                 tally["visible"] += 1
                 continue
-        cmd = [HERE.parents[1]/"workflow/report-run", receipt, "--study", "X-23 composite research",
+        cmd = [HERE.parents[1]/"workflow/report-run", receipt, "--study", label,
                "--run-id", slug, "--campaign-dir", archive]
         run = subprocess.run(cmd, stdout=subprocess.PIPE, text=True)
         if run.returncode == 2:
