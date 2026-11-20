@@ -11,7 +11,7 @@ Violet tests a specialist by giving it a question it was built to answer. For a 
 
 ## What the map covers
 
-The frozen study covers 14 public release bundles. Several contain distinct task-trained models, and NCM stores its generator and tokenizer separately. Across 19 native module entries that makes 22 released weight files and 2,686 named tensors and buffers. The original inventory also records deterministic controls, old weight edits, hosted services and an analytic flow model. Each has its own entry and provenance. A separate 15th public release, the trained Text8 Edit Flow, adds 122 named inference tensors and 180,408,323 parameters. [Released weights and prior measurements](../intelligence-modules/README.md) · [Text8 release and intervention](editflow/README.md) · [Roadmap concepts and missing measurements](concepts/README.md)
+The frozen study covers 14 public release bundles. Several contain distinct task-trained models, and NCM stores its generator and tokenizer separately. Across 19 native module entries that makes 22 released weight files and 2,686 named tensors and buffers. The original inventory also records deterministic controls, old weight edits, hosted services and an analytic flow model. Each has its own entry and provenance. A separate 15th public release, the trained Text8 Edit Flow, adds 122 named inference tensors and 180,408,323 parameters. [Per-model checkpoint sizes](weights.md) · [Released weights and prior measurements](../intelligence-modules/README.md) · [Text8 release and intervention](editflow/README.md) · [Roadmap concepts and missing measurements](concepts/README.md)
 
 | Specialist | What it receives and produces | What the experiment changes |
 |---|---|---|
@@ -41,7 +41,7 @@ python3 experiments/capability-atlas/map.py find h.5.attn.c_proj.weight
 
 On the research workstation, run `python3 experiments/capability-atlas/map.py check` to reconstruct every binding against the pinned tensor inventory and compare it to the committed map. The original [Fabric query interface](../intelligence-modules/observations/README.md) also searches tensors which were inventoried but never edited in this campaign.
 
-The workstation publishes completed evidence files as immutable pages. Astra can read these while other modules still run. The [interim pivot](pivots.json) records the observations available at its own cutoff. The final overview links the original pages, the paired statistical decisions and the historical weight inventory by report ID and digest. Each submission checks the canonical FabricO11y readback.
+The workstation publishes completed evidence files as immutable pages in FabricO11y `v0.1.0-alpha.2`. Astra can read these while other modules still run. The interim pivot records the observations available at its own cutoff. The final overview links the original pages, the paired statistical decisions and the historical weight inventory by report ID and digest. Each submission checks the canonical readback. [Interim pivot](pivots.json) · [Fabric release](https://github.com/kmosoti/FabricO11y/releases/tag/v0.1.0-alpha.2)
 
 ```bash
 python3 experiments/capability-atlas/map.py stage-evidence --receipt /data/violet/public-models/capability-atlas-01/reviewed-documents.json experiments/capability-atlas/backbones/result.json
