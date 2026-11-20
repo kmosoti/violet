@@ -143,6 +143,10 @@ def open_journal(path, writable):
                 seq INTEGER PRIMARY KEY, source TEXT NOT NULL, start_ms INTEGER NOT NULL,
                 end_ms INTEGER NOT NULL, digest TEXT NOT NULL, event_end INTEGER NOT NULL,
                 UNIQUE(source,start_ms))''')
+            connection.execute('''CREATE TABLE journal_head(
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+                events INTEGER NOT NULL, digest TEXT NOT NULL)''')
+            connection.execute('INSERT INTO journal_head VALUES (1,0,?)', (ZERO,))
             connection.execute(f'PRAGMA user_version={SCHEMA}')
         elif version != SCHEMA:
             raise ValueError('unsupported journal version')
@@ -173,7 +177,10 @@ def replay(connection, core, objects):
         if core({'command': 'event', 'event': event})['admission'] != 'appended':
             raise ValueError('duplicate ID in persisted history')
         head = chain
+    if connection.execute('SELECT events,digest FROM journal_head').fetchall() != [(seq, head)]:
+        raise ValueError('journal head disagrees with replay')
     current = 0
+    previous_event_end = 0
     window_source, previous_end = None, 0
     for wseq, source, start, end, sha, event_end in connection.execute(
         'SELECT seq,source,start_ms,end_ms,digest,event_end FROM windows ORDER BY seq'
@@ -188,21 +195,18 @@ def replay(connection, core, objects):
         window = strict_json(body)
         if (source, start, end) != (window['source'], window['start_ms'], window['end_ms']):
             raise ValueError('window index disagrees with stored source')
-        window_seq = connection.execute(
-            'SELECT event_end FROM windows WHERE seq=?', (current - 1,)
-        ).fetchone()
         expected = make_events(window, sha)
         # Reviews may be appended between windows. Window event ranges are
         # identified by their end and number of original observation/proposal rows.
         lower = event_end - len(expected)
-        if lower < (window_seq[0] if window_seq else 0):
+        if lower < previous_event_end:
             raise ValueError('window event ranges overlap')
         actual = connection.execute(
             'SELECT payload FROM events WHERE seq>? AND seq<=? ORDER BY seq', (lower, event_end)
         )
         if [row[0] for row in actual] != [encode(event) for event in expected]:
             raise ValueError('window index points at different stored events')
-        window_source, previous_end = source, end
+        window_source, previous_end, previous_event_end = source, end, event_end
     return seq, head
 
 
@@ -216,6 +220,7 @@ def append(connection, core, seq, head, event):
     head = digest(bytes.fromhex(head) + payload)
     seq += 1
     connection.execute('INSERT INTO events VALUES (?,?,?,?)', (seq, event['id'], payload, head))
+    connection.execute('UPDATE journal_head SET events=?,digest=? WHERE singleton=1', (seq, head))
     return seq, head
 
 

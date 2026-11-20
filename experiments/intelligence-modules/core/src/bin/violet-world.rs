@@ -9,6 +9,7 @@ use violet_modules::world::{Event, Query, World};
 enum Command {
     Event { event: Event },
     Query { query: Query },
+    Snapshot,
 }
 
 fn handle(world: &mut World, line: &str) -> Result<Value, String> {
@@ -17,6 +18,7 @@ fn handle(world: &mut World, line: &str) -> Result<Value, String> {
             .apply(event)
             .map(|admission| json!({ "admission": admission })),
         Command::Query { query } => world.view(&query).map(|view| json!({ "view": view })),
+        Command::Snapshot => Ok(json!({ "snapshot": world.snapshot() })),
     }
 }
 

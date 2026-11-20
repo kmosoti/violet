@@ -1,6 +1,7 @@
 //! Evidence and belief transitions for a timecoded world. The host owns I/O and verifier identity.
 use crate::Outcome;
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn is_digest(value: &str) -> bool {
@@ -293,6 +294,18 @@ impl World {
                 }
             })
             .collect()
+    }
+
+    /// Stable readback for independent replay. The durable host replays the original ordered log.
+    pub fn snapshot(&self) -> Value {
+        let bindings: Vec<_> = self.by_binding.iter().collect();
+        json!({
+            "events": self.events,
+            "last_observed_ms": self.last_observed_ms,
+            "bindings": bindings,
+            "review_by_proposal": self.review_by_proposal,
+            "successor": self.successor,
+        })
     }
 
     /// Evaluate already received history at an effective world time. Status and entire provenance
