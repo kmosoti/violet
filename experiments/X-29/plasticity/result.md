@@ -20,7 +20,7 @@ On a two-physical-core allocation, one Violet worker ran both toy families and t
 
 ## Released e-prop numerical examples
 
-The alias-corrected author factorization graph had a maximum squared error of 1.168251e-14 relative to the reference maximum absolute value, with rotated rows yielding 1.0. The comparator is BPTT and the factorization uses its exact learning signal. The separate symmetric graph produced all-zero gradients on both sides at seed 1337, leaving that run's symmetric comparison uninformative. The held-out training accuracy of e-prop has no observation in this check. [Frozen numerical protocol and follow-up seeds](eprop/protocol.md)
+The alias-corrected author factorization graph had a maximum squared error of 1.168251e-14 relative to the reference maximum absolute value, with rotated rows yielding 1.0. The comparator is BPTT and the factorization uses its exact learning signal. The separate symmetric graph produced all-zero gradients on both sides at seed 1337, leaving that run's symmetric comparison uninformative. All six fixed follow-up seeds had a nonzero symmetric reference. Their explicit eligibility-trace gradients matched stop-gradient autodiff with normalized maximum squared error at most 1.431037e-14, while the rotated-row errors were at least 1.0. The two-core TensorFlow 1.15.5 worker took 13.413578 seconds and peaked at 631,726,080 cgroup bytes. Training-task performance remains open. [Frozen numerical protocol and follow-up seeds](eprop/protocol.md)
 
 ## Retained attempts
 
@@ -36,6 +36,7 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | --- | --- | --- | --- |
 | TTT-Linear | `fcfa7940986e7e94303d2a51e190151af8ae4e11` | `913e8e44ae2fc5037079f585353511051d4b417d` | `87019e13d20a6f961d4fcdb278e25d759a02504b` |
 | TTT-MLP | `2d5cc16127e0bb372bd8c104450349d71854d695` | `86a1462573101f1ca88e4b57c26ad5455652162d` | `86a1462573101f1ca88e4b57c26ad5455652162d` |
+| E-prop follow-up | `2568eaef99b0d51d583378615e764dce7f9a268a` | `77d7aa9439a9e2f0f2b7b2cecd13cc1a124c2879` | `77d7aa9439a9e2f0f2b7b2cecd13cc1a124c2879` |
 | Centered equilibrium propagation and BDH-GPU | `f376c5007746f6378240c087205c9f0177b1d42f` | `e245635c4c463a42f5bc834e64a780a859669fd1` | `7306647cb21e236cfefa9c132414efb905310241` |
 
 | Artifact | SHA-256 |
@@ -57,3 +58,6 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | MLP `ttt-mlp/predictions.jsonl` | `1574a3cc755acdb393b771288a16178d909c6cffc83a7a9484f32c054a859e67` |
 | MLP `ttt-mlp/identity.json` | `2cee2e2808a8316849cf0633a5f45e6c514d714e5524d4cf09108e07ac7e91c6` |
 | MLP `ttt-mlp/worker-r2.json` | `235ebd4371a7c840233bbcc65ca44549ad90e76119f5810c7f35d525a53c513d` |
+| E-prop follow-up `eprop-followup.worker.json` | `df9035e05a0874986fc1cfe7fc57fa8a5519d90bc9934a28d5824c51144ef445` |
+| E-prop follow-up `eprop-followup-raw.json` | `ad4afe1cc9310761b5abf62aeba7dba1fa0014ca482a90828a2c0ff37551bbfe` |
+| E-prop follow-up `eprop-followup-summary.json` | `1464616c32f1fbfe8a66833735ada2393fa1dd3b93ebc521fadf3b5427f24f02` |
