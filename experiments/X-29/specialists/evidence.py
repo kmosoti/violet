@@ -141,16 +141,35 @@ def fabric(name, worker, values, wait, signed):
     archive = ARCHIVE / ("fabric-signed" if signed else "fabric")
     state = archive / "state"
     archive.mkdir(mode=0o700, exist_ok=True)
+    log = archive / f"{name}.log"
+    label = f"x29-specialists-{name}"
+    campaign = ARCHIVE.parent / "telemetry"
+    if signed and log.is_file():
+        try:
+            previous = json.loads(log.read_text().splitlines()[0])
+        except (IndexError, ValueError):
+            previous = {}
+        if previous.get("query_visible"):
+            receipt = Path(previous["receipt_path"])
+            record = load(campaign / "worker-records" / f"{label}.json")
+            for current, stored in (("worker", "receipt"), ("dataset", "dataset"),
+                                    ("evaluator", "evaluator"), ("result", "result")):
+                wanted = values[current]["sha256"] if values[current] else None
+                if record.get(f"{stored}_sha256") != wanted:
+                    raise ValueError(f"signed worker evidence conflicts with current input: {name}")
+            if load(receipt) != previous:
+                raise ValueError(f"signed local receipt changed after canonical readback: {name}")
+            return "reported"
     command = [str(ROOT / "workflow/report-run"), str(worker), "--study", "X-29 native specialists",
-               "--run-id", f"x29-specialists-{name}", "--arm", name,
+               "--run-id", label, "--arm", name,
                "--state-dir", str(state), "--query-timeout", str(wait)]
     if signed:
-        command.extend(("--campaign-dir", str(ARCHIVE.parent / "telemetry")))
+        command.extend(("--campaign-dir", str(campaign)))
     for kind in ("dataset", "evaluator", "result"):
         if values[kind] is not None:
             command.extend((f"--{kind}-sha256", values[kind]["sha256"]))
     result = run(command, text=True, capture_output=True, check=False)
-    (archive / f"{name}.log").write_text(result.stdout + result.stderr)
+    log.write_text(result.stdout + result.stderr)
     if result.returncode not in (0, 2):
         raise ValueError(f"Fabric reporter rejected {name}: {result.stderr.strip()}")
     observation = json.loads(result.stdout)
@@ -182,7 +201,7 @@ def main():
                         receipt["receipt"] = binding(Path(receipt.pop("receipt_path")))
                         receipt["status"] = "reported" if receipt["query_visible"] else "pending_query"
                     record[field] = receipt
-                except (IndexError, ValueError):
+                except (IndexError, KeyError, ValueError):
                     record[field] = {"status": "reporter_failed", "log": binding(log)}
         values[name] = record
     if args.output:

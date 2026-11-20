@@ -1,4 +1,4 @@
-# Official WMT14 and LM1B Small
+# Official WMT14 and LM1B
 
 The [protocol](protocol.md) uses the authors' pinned [inference and evaluation
 source](https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203).
@@ -40,5 +40,4 @@ runner=experiments/X-29/specialists/official/run
 The per-arm reports retain hashes for sources, tokenizers, frozen inputs and
 predictions. They also record checkpoint sizes, parameters and official scores.
 The [scale runner](run-scale) stages Medium and Large after the Small scores
-pass and the observed Small memory leaves headroom. The main [module evidence](../model-evidence.json) includes these identities
-and scores with task scope.
+pass and the observed Small memory leaves headroom. The [module evidence](../model-evidence.json) includes these identities and scores with task scope.
