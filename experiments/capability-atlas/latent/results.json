@@ -453,8 +453,7 @@
   },
   "independent_readbacks_sha256": {
     "latent-text-01.json": "60d91e479bf52f933c00c3afc709abd691fd4dcdbaf195c77c31435af0d27a36",
-    "pusht.json": "b1b2d74d33ddeaffe09b5adbb8eac438fcf580ca54199844212726c39f604a45",
-    "disjoint.json": "e38bebaede4909ef1201e915b58a7ef3f5d22ec04b78a0d25549cf5fed843e6a"
+    "pusht.json": "b1b2d74d33ddeaffe09b5adbb8eac438fcf580ca54199844212726c39f604a45"
   },
   "action_normalization": {
     "action_mean": [
