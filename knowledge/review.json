@@ -1008,6 +1008,15 @@
       "year": 2026,
       "scope": "Primary and supplementary readback keep all 96 original enrolled cases.",
       "caveat": "Raw images exceeded 32 KiB, parent independence unavailable, crossed-image gate failed."
+    },
+    {
+      "id": "V-X30-PROTOCOL",
+      "title": "Violet X-30 episode representations and verified decisions",
+      "url": "experiments/X-30/README.md",
+      "kind": "study record",
+      "scope": "Episode perception, action selection from programmatic visual views, and operative memory corrections.",
+      "caveat": "Record the evidence boundary and admission status of each lane.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2303,6 +2312,28 @@
         "V-X29-MEMORY-GRADED",
         "V-X29-MEMORY-QUERY",
         "V-X29-RAW-VISION"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-30",
+        "family": "Composite observation, representation, and action",
+        "question": "Do episode evidence, different rendered views and verified corrections improve decisions after an independent check?",
+        "baseline": "Prior knowledge, transcript, flat multimodal observations, native pixels, pixel geometry and a guarded timestamp journal.",
+        "treatment": "Source-bound world-state events, rendered specialist projections and independently verified corrections.",
+        "controls": "Matched evidence and budget, modality removal, ordered and reversed clips, distinct simulator goals, altered rendering, correction and restart.",
+        "metrics": "Grounded evidence and transfer pairs, terminal goal overlap, correct corrections, precision, resource cost and replay identity.",
+        "decision_gate": "Scope adoption to independently checked action or answer gains with matched information, eligible holdouts and the registered size or resource thresholds.",
+        "falsifier": "The stronger matched comparison reproduces the improvement or evidence removal and intervention fail to influence the decision.",
+        "device": "Bounded Fedora CPU, existing gated GPU route if qualified.",
+        "dependencies": "X-29",
+        "priority": "Local research program",
+        "phase": "implementation and qualification",
+        "status": "in progress"
+      },
+      "origin": "experiments/X-30/README.md",
+      "sources": [
+        "V-X30-PROTOCOL"
       ]
     }
   ]

@@ -204,6 +204,21 @@
     "outcome": "The frozen Rust decision returned failed_control on H1, H2 and H3. The native grammar gain, full-table causal calculation, video controls, and equal native memory/action outcomes support task-specific module roles. The separate 96-image visual diagnostic preserved its missing cases and failed competence gate."
   },
   {
+    "study": "X-30",
+    "prerequisites": [
+      "X-29"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "One bounded four-core worker, 16 GB RAM and 12 cumulative worker-hours",
+    "acceptance": "Independent evidence for the full episodes, rendered PushT action choices, and paired memory corrections under their registered input and decision gates.",
+    "evidence": [
+      "experiments/X-30/README.md"
+    ],
+    "next_action": "Admit local episode media, qualify matching source and scoring contracts, and independently verify correction and PushT controls."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"
