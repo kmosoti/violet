@@ -258,8 +258,8 @@
           "rank_rule": "one plus the number of strictly closer encoded targets",
           "true_target_rank_one_count_including_ties": 2,
           "mean_reciprocal_rank": 0.25499751984126984,
-          "random_rank_expected_rank_one_count": 1,
-          "random_rank_expected_mean_reciprocal_rank": 0.21129556207681208,
+          "random_target_label_expected_rank_one_count": 2.0,
+          "random_target_label_expected_mean_reciprocal_rank": 0.24448008588633588,
           "prediction_to_own_target_mean_mse": 0.0026945700180651204,
           "prediction_to_next_episode_target_mean_mse": 0.002717547653810454
         }

@@ -35,10 +35,15 @@ def main():
     rank = []
     native_own = []
     native_rotated = []
+    random_hits = []
+    random_rr = []
     for index, forecast in enumerate(forecasts):
         errors = [mse(forecast, target) for target in targets]
         own_error = errors[index]
-        rank.append(1 + sum(error < own_error for error in errors))
+        candidate_ranks = [1 + sum(other < error for other in errors) for error in errors]
+        rank.append(candidate_ranks[index])
+        random_hits.append(mean(item == 1 for item in candidate_ranks))
+        random_rr.append(mean(1 / item for item in candidate_ranks))
         native_own.append(own_error)
         native_rotated.append(errors[(index + 1) % len(targets)])
     print(json.dumps({
@@ -52,8 +57,8 @@ def main():
             "rank_rule": "one plus the number of strictly closer encoded targets",
             "true_target_rank_one_count_including_ties": rank.count(1),
             "mean_reciprocal_rank": mean(1 / item for item in rank),
-            "random_rank_expected_rank_one_count": 1,
-            "random_rank_expected_mean_reciprocal_rank": mean(1 / item for item in range(1, len(rank) + 1)),
+            "random_target_label_expected_rank_one_count": sum(random_hits),
+            "random_target_label_expected_mean_reciprocal_rank": mean(random_rr),
             "prediction_to_own_target_mean_mse": mean(native_own),
             "prediction_to_next_episode_target_mean_mse": mean(native_rotated),
         },
