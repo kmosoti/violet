@@ -8,7 +8,7 @@ import re
 import subprocess
 
 NATIVE = [
-    ("ncm-xsum", "public/xsum-16.jsonl", "ncm/xsum/predictions.jsonl", "ncm/xsum.lock.json", 16),
+    ("ncm-xsum", "public/xsum-16-prefix512.jsonl", "ncm/xsum/predictions.jsonl", "ncm/xsum.lock.json", 16),
     ("ncm-xsum", "public/rust-quantifiers-6.jsonl", "ncm/xsum-quantifiers/predictions.jsonl",
      "ncm/xsum-quantifiers.lock.json", 6),
     ("ncm-tinystories", "public/tinystories-42.jsonl", "ncm/tinystories-02/predictions.jsonl",
@@ -98,6 +98,22 @@ def verified_replay(binary, module, cases, predictions, count, receipt):
     check(result["cases"]["sha256"] == input_hash and result["predictions"]["sha256"] == output_hash,
           f"{module}: native identity and replay bytes differ")
     return result
+
+
+def project_ncm_direct(binary, archive, work):
+    for label, module, cases, count in [
+        ("xsum-direct", "ncm-xsum", "public/xsum-16.jsonl", 16),
+        ("tinystories-direct", "ncm-tinystories", "public/tinystories-42.jsonl", 1),
+    ]:
+        cases = archive / cases
+        native = archive / f"ncm/{label}/native.jsonl"
+        receipt = archive / f"ncm/{label}.lock.json"
+        identity, source = load(receipt), artifact(native)
+        check(identity["input_sha256"] == artifact(cases)["sha256"]
+              and identity["prediction_sha256"] == source["sha256"], f"{label}: native files changed")
+        predictions = save(work / f"{label}.predictions.jsonl", packed(
+            {"id": row["id"], "prediction": row["prediction"]} for row in json_lines(native.read_bytes())))
+        yield {**replay(binary, module, cases, predictions, count, receipt), "source_projection": source}
 
 
 def project_control(binary, archive, work):
@@ -200,7 +216,8 @@ def negative_checks(binary, archive, work):
 def invoke_evidence(archive, receipt, binary, build_receipt):
     worker = load(receipt)
     build = load(build_receipt)
-    check(worker["status"] == "passed" and build["status"] == "passed", "fresh TinyStories invocation failed")
+    check(worker["status"] == "passed" and build["status"] == "passed"
+          and Path(worker["command"][0]) == binary, "fresh TinyStories invocation failed or used a different binary")
     attempt = Path(worker["command"][4])
     paths = {
         "source": archive / "public/tinystories-42.jsonl",
@@ -235,11 +252,13 @@ def main():
     work.mkdir(mode=0o700)
     results = [verified_replay(binary, name, archive / cases, archive / replies, count, archive / receipt)
                for name, cases, replies, receipt, count in NATIVE]
+    results.extend(project_ncm_direct(binary, archive, work))
     prefix = archive / "public/xsum-16-prefix512.jsonl"
     lead = ({"id": row["id"], "prediction": {"kind": "summary", "text": re.split(
         r"(?<=[.!?])\s+", row["case"]["text"].strip(), maxsplit=1)[0]}}
         for row in json_lines(prefix.read_bytes()))
-    results.append(replay(binary, "lead-sentence", prefix, save(work / "lead.predictions.jsonl", packed(lead)), 16))
+    lead_replay = replay(binary, "lead-sentence", prefix, save(work / "lead.predictions.jsonl", packed(lead)), 16)
+    results.append({**lead_replay, "splitter_source_revision": "d2c0c3706ed2867686cb910d88ef7fb20e7b4062"})
     results.extend(project_control(binary, archive, work))
     skipped = []
 
@@ -280,9 +299,11 @@ def main():
 
     build = load(args.build_receipt)
     check(build["status"] == "passed", "CLI binary build did not pass")
+    controller_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     record = {"schema": "violet/x26-module-conformance/v1", "status": "passed",
               "source_revision": build["source_revision"], "build": artifact(args.build_receipt),
               "binary": artifact(binary), "controller": artifact(Path(__file__).resolve()),
+              "controller_revision": controller_revision,
               "replay_count": len(results), "total_replies": sum(row["count"] for row in results),
               "module_counts": dict(Counter(row["module"] for row in results)), "replays": results,
               "excluded_attempts": skipped, "sudoku_route": route_sudoku(binary, archive, work),
