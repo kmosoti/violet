@@ -9,7 +9,7 @@ for item in manifest:
  for x in rows:
   i=x['id'];mode=x['mode'];assert i in keys and mode in ('ordered','frame_7_repeated') and (i,mode) not in allrows and x['source_video_sha256']==keys[i]['video_sha256']==clips[i]['video_sha256'];pred=x['predicted'];assert len(pred)==len(set(pred))==5 and all(type(z)is int and 0<=z<174 for z in pred);frames=x['frame_indices'];assert len(frames)==2 and all(len(y)==16 for y in frames) and all(type(j)is int and 0<=j<clips[i]['decoded_frames'] for y in frames for j in y);assert len(x['pixel_sha256'])==6 and len(x['feature_sha256'])==3
   if mode=='frame_7_repeated':assert all(j==clips[i]['control_frame'] for y in frames for j in y)
-  else:assert all(all(y[j]<=y[j+1] for j in range(15)) for y in frames)
+  else:assert len({j for y in frames for j in y})>1 and all(all(y[j]<=y[j+1] for j in range(15)) for y in frames)
   allrows[i,mode]=x
 stats={mode:{'n':0,'top1':0,'top5':0} for mode in ('ordered','frame_7_repeated')};pairs={'same_source':0,'same_anchor':0,'different_raw_frames':0,'different_transformed_pixels':0,'different_features':0}
 for i,k in keys.items():
