@@ -90,19 +90,9 @@ impl Controller {
 
     fn perceive(&mut self, step: u64, text: &str, previous: Option<&str>) {
         let lower = text.to_lowercase();
-        if let Some(first) = lower.lines().next() {
-            for prefix in [
-                "this room is called the ",
-                "this outside location is called the ",
-            ] {
-                if let Some((name, _)) = first
-                    .strip_prefix(prefix)
-                    .and_then(|rest| rest.split_once('.'))
-                {
-                    self.room = Some(name.to_owned());
-                    self.record(step, name, "location-visited", "yes");
-                }
-            }
+        if let Some(name) = observed_room(&lower) {
+            self.room = Some(name.to_owned());
+            self.record(step, name, "location-visited", "yes");
         }
         let Some(room) = self.room.clone() else {
             return;
@@ -224,6 +214,20 @@ impl Controller {
     }
 }
 
+fn observed_room(observation: &str) -> Option<&str> {
+    let first = observation.trim().lines().next()?;
+    [
+        "this room is called the ",
+        "this outside location is called the ",
+        "you move to the ",
+    ]
+    .iter()
+    .find_map(|prefix| {
+        let (name, _) = first.strip_prefix(prefix)?.split_once('.')?;
+        valid_label(name).then_some(name)
+    })
+}
+
 fn valid_label(text: &str) -> bool {
     !text.is_empty()
         && text.len() <= 72
@@ -281,4 +285,22 @@ fn main() -> io::Result<()> {
         stdout.flush()?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::observed_room;
+
+    #[test]
+    fn records_reported_destination_without_a_second_look() {
+        assert_eq!(observed_room("you move to the hallway."), Some("hallway"));
+        assert_eq!(
+            observed_room("this room is called the kitchen. in it, you see:"),
+            Some("kitchen")
+        );
+        assert_eq!(
+            observed_room("it's not clear how to get there from here."),
+            None
+        );
+    }
 }
