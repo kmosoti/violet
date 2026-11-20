@@ -8,6 +8,6 @@ The local service used the signed FabricO11y `v0.1.0-alpha.2` Fedora package, SH
 
 Run `python3 -B knowledge/publish_map.py REVISION CAMPAIGN --publish` from this study's directory, saving its stdout to a JSON file. Run `python3 -B knowledge/fabric_readback.py FILE CAMPAIGN/fabric-receipts` to match every receipt to the pinned revision and payload. A partial query or missing record fails the check. [Publisher](../../knowledge/publish_map.py) · [Readback verifier](../../knowledge/fabric_readback.py)
 
-Ten additional records bind the nine independently reviewed findings and the CLadder supersession to exact FabricO11y query results. These IDs permit a reader to reconstruct which finding replaced the original public-development result. [Knowledge record IDs and hashes](knowledge.json)
+The [knowledge record manifest](knowledge.json) binds each current independently reviewed finding and the CLadder supersession to an exact FabricO11y query result. The claim manifest hash identifies the reviewed knowledge revision.
 
 To refresh the finding manifest from independently reviewed claims, run `python3 -B knowledge/publish_findings.py CAMPAIGN` from the study directory. It verifies each returned canonical digest and complete query coverage before emitting the updated manifest. [Finding publisher](../../knowledge/publish_findings.py)

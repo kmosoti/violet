@@ -32,13 +32,16 @@ confirmation request belongs to the independent custodian, with source roots
 and shared templates from development excluded as required by the frozen
 protocol.
 
-For the second gate, the public valA image range reserved by the independent
-custodian is supplied to `stage_pairs.py`. The sealed selection sorts exact
-question strings by functional program signature and then text, choosing the
-lexically earliest available pair of image indices with different answers.
-The second pair uses a distinct signature and different image indices. Each
-candidate input keeps the exact source question in both members of the pair.
-Case IDs, image digests and question files remain separate from key files.
-Admission requires four exact predictions, two within each pair, and distinct
-preprocessed pixel-tensor digests per pair. The four decisions form a separate
-intervention result.
+The reserved public valA range contained no identical native question strings
+from different images with distinct answers. The second gate therefore crosses
+an exact original question with a second original image from the same range.
+The pinned official CLEVR program engine must reproduce the question’s original
+answer and give a different valid answer on the crossed image. Source programs
+and official scene metadata stay in the grader. `stage_pairs.py` selects the
+first eligible functional program signature, exact question text, original
+question ID and crossed image ID in that order. Each pair uses a different
+signature and disjoint original images. The sealed model uses the same weights,
+exact question and prompt for both images. Admission requires four exact
+predictions and two different pixel-tensor digests per pair. These four decisions
+measure the crossed-image intervention and remain separate from the original
+public development score.

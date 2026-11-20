@@ -4,6 +4,8 @@ Violet asks three distinct questions about a proposed intelligence module. What 
 
 The [research pivots](research-pivots.md) connect measured capabilities to potential jobs in a composite system and identify what would overturn each choice.
 
+The [scientific decision](scientific-decision.md) gives the adoption status of each hypothesis, the strongest competing explanation and the next comparison that could change that judgment.
+
 ## Measurements and decisions
 
 - LeWM improved recorded future-state prediction on 24 of 24 PushT clips. It ranked the recorded plan first, counting tied first ranks, on two. CRAM ranked the valid graph coloring ahead of its supplied corruption on 32 of 32 pairs. Terra independently recomputed these results from frozen outputs. [Native checkpoint evidence](knowledge/native-replay.md)
@@ -28,3 +30,5 @@ The architecture register covers all seven layers and local checkpoint variants.
 ## Source audit
 
 The audit reads primary evidence and states what the reported metric, system boundary or intervention supports. [Compute, representations and inference](audit/compute-representation.md) · [Objectives and memory](audit/objectives-memory.md) · [Agency and physical computing](audit/agency-substrates.md)
+
+On four public Something-Something V2 clips, the V-JEPA 2 classifier put the correct action in its top five on all four with ordered video and on none with a single frame repeated. The control changed both motion and how much of the scene was visible across frames. [Verified video finding](knowledge/video-motion.md)

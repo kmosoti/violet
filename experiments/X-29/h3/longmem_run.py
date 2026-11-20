@@ -24,6 +24,8 @@ INLINE_DEVELOPMENT_ROOTS = (("root-000", 23), ("root-001", 21))
 @dataclass
 class Peer:
     process: subprocess.Popen
+    request_bytes: int = 0
+    response_bytes: int = 0
 
     def exchange(self, request, *, administration=False, snapshot=False):
         wire = packed(request) + b"\n"
@@ -46,6 +48,8 @@ class Peer:
                 data += chunk
                 if len(data) > limit or data.count(b"\n") > 1:
                     raise ValueError("candidate answer exceeds the protocol frame")
+        self.request_bytes = len(wire)
+        self.response_bytes = len(data)
         return json.loads(data)
 
 
@@ -68,7 +72,7 @@ def run_session(binary, policy, callback, additional_args=()):
                 proc.kill()
 
 
-def execute(binary, policy, root, representation, state_cap, expected_pages=None):
+def execute(binary, policy, root, representation, state_cap, expected_pages=None, account=False):
     page_paths = sorted((root / representation).glob("page-*.json"))
     if not page_paths:
         raise ValueError("no public pages for the requested projection")
@@ -84,6 +88,8 @@ def execute(binary, policy, root, representation, state_cap, expected_pages=None
             response = peer.exchange({"op": "ingest", "page": page, "records": entries})
             if response.get("status") != "ingested":
                 raise ValueError("candidate failed a public page update")
+            if account:
+                response.update(request_bytes=peer.request_bytes, response_bytes=peer.response_bytes)
             receipts.append(response)
         saved = peer.exchange({"op": "snapshot"}, administration=True, snapshot=True)["state"]
         if len(packed(saved)) > state_cap:
@@ -102,10 +108,12 @@ def execute(binary, policy, root, representation, state_cap, expected_pages=None
         reopened = peer.exchange({"op": "snapshot"}, administration=True, snapshot=True)["state"]
         if packed(reopened) != packed(state):
             raise ValueError("candidate restart changed its serialized state")
-        return peer.exchange({"op": "query", **question})
+        answer = peer.exchange({"op": "query", **question})
+        return answer, peer.request_bytes, peer.response_bytes
 
-    answer = run_session(binary, policy, query, additional_args=executable_args)
-    return {
+    answer, query_bytes, answer_bytes = run_session(binary, policy, query, additional_args=executable_args)
+    bytes_on_disk = len(packed(state))
+    row = {
         "root": root.name,
         "policy": policy,
         "representation": representation,
@@ -113,9 +121,24 @@ def execute(binary, policy, root, representation, state_cap, expected_pages=None
         "query_sha256": sha256(packed(question)).hexdigest(),
         "ingestion": per_page,
         "serialized_state_sha256": sha256(packed(state)).hexdigest(),
-        "serialized_state_bytes": len(packed(state)),
+        "serialized_state_bytes": bytes_on_disk,
         "result": answer,
     }
+    if account:
+        # The fixed local answer process receives the entire saved capsule at
+        # restore. Its fallback ranks over this retained array in-process.
+        searched = None if "grounded_slot" in answer else len(packed(state["turns"]))
+        row["read_write_accounting"] = {
+            "serialized_state_write_bytes": bytes_on_disk,
+            "serialized_state_restore_read_bytes": bytes_on_disk,
+            "retained_journal_rank_scan_serialized_bytes": searched,
+            "visible_state_read_cap_bytes": INLINE_STATE_LIMIT,
+            "entire_restored_state_within_visible_cap": bytes_on_disk <= INLINE_STATE_LIMIT,
+            "query_request_wire_bytes": query_bytes,
+            "delivered_answer_wire_bytes": answer_bytes,
+            "delivered_hypothesis_json_bytes": len(packed(answer["hypothesis"])),
+        }
+    return row
 
 
 def main():

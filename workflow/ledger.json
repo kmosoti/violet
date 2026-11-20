@@ -188,9 +188,12 @@
       "experiments/X-29/research-pivots.md",
       "experiments/X-29/coverage/README.md",
       "experiments/X-29/knowledge/claims.json",
-      "experiments/X-29/runs/fabric-map/knowledge.json"
+      "experiments/X-29/runs/fabric-map/knowledge.json",
+      "experiments/X-29/scientific-decision.md",
+      "experiments/X-29/runs/native-custody-status/README.md",
+      "experiments/X-29/runs/fabric-map/current.json"
     ],
-    "next_action": "Complete matched panels, reconcile the coverage map and record the PI decision for each adoption gate.",
+    "next_action": "Run and independently grade enrolled native cohorts. Use newly released grades and changed gates at the next Astra review checkpoint.",
     "outcome": "Independent scores, architecture-specific results and a reviewed CLadder supersession are available. Original charter adoption remains open pending matched evidence and independent adjudication."
   },
   {

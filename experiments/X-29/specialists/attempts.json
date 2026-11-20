@@ -1,0 +1,1933 @@
+{
+  "schema": "violet-x29-specialist-evidence-v1",
+  "attempts": {
+    "cram-graph": {
+      "status": "passed",
+      "source_revision": "d8bd56c59bb3a45ba524db385e7f540f5605daff",
+      "memory_peak_bytes": 164687872,
+      "elapsed_seconds": 1.317666,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/cram-graph.json",
+        "sha256": "40a310ce6c5adabc649ac7abfaff084db10c01d3de49582419118072ff346ccf"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/structured/fixture-01/graph.cram.pairs.jsonl",
+        "sha256": "ecb6280beed7970e0096a3e19899dd71a93c252a2d9bb8033ee88155689cb67e"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/structured/analyze.py",
+        "sha256": "91abced2b5996df5d66ef43e2f769f3fa87b4d0637e5d149bfd783766e9de477"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/cram-graph.json",
+        "sha256": "2db39954f62d2a79b4067c3d5db4a15bbf7f0aa6fd91203c351314f485531006"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "40a310ce6c5adabc649ac7abfaff084db10c01d3de49582419118072ff346ccf",
+        "run_id": "ef8514b6-61c8-50e9-9130-8a1a156453e6",
+        "status": "reported"
+      }
+    },
+    "dcoder": {
+      "status": "passed",
+      "source_revision": "80ad20ffd7a21f8a2e6f18a28a49794eeef1e175",
+      "memory_peak_bytes": 4161912832,
+      "elapsed_seconds": 145.660599,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/dcoder.json",
+        "sha256": "e3ac462818c887a20b69e500fed987c8dd8f7812100b04b57a38b8a327a6b1a0"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/coding/cohort/cases.jsonl",
+        "sha256": "cd8f8d85fc0ae715a5db1dde53d6de417a0185943d52a5f7c37a05343b8af0bb"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/coding/grade.py",
+        "sha256": "1f0b05caa3d99ff146ef071795b177c9323774d27061dffe110d7545cfc0fdb7"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/dcoder/native-raw.jsonl",
+        "sha256": "2e4bce166746396366e0110d2f753e4a62d79591e743e63d7d99fe02a36abdf0"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "e3ac462818c887a20b69e500fed987c8dd8f7812100b04b57a38b8a327a6b1a0",
+        "run_id": "db0d5cee-5056-5cdf-a6c1-f4445b4da2d2",
+        "status": "reported"
+      }
+    },
+    "ebr-graph": {
+      "status": "passed",
+      "source_revision": "d8bd56c59bb3a45ba524db385e7f540f5605daff",
+      "memory_peak_bytes": 334819328,
+      "elapsed_seconds": 11.276212,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/ebr-graph.json",
+        "sha256": "298c9cb3b8636239a30eb0a191fae960f23ebd1a67117c623573c27efd8ee33f"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/structured/fixture-01/graph.cases.jsonl",
+        "sha256": "45cabdb918e1d7ad2022ce5ae9e7a4b20d5b11dd1a06a25614a1af29382e7357"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/structured/analyze.py",
+        "sha256": "91abced2b5996df5d66ef43e2f769f3fa87b4d0637e5d149bfd783766e9de477"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/ebr-graph.json",
+        "sha256": "48dee61933c11afa3e0314a6a0eb84bf75622ce326c160a0c360a97c0220a061"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "298c9cb3b8636239a30eb0a191fae960f23ebd1a67117c623573c27efd8ee33f",
+        "run_id": "5d302358-0f81-5529-a19c-dd68f19ee8e2",
+        "status": "reported"
+      }
+    },
+    "editflow": {
+      "status": "passed",
+      "source_revision": "c3e9bc367257a003fe085b8827f61d69c4f2b09a",
+      "memory_peak_bytes": 2443014144,
+      "elapsed_seconds": 80.337479,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/editflow.json",
+        "sha256": "e35f5ead83523da74aedbbf87d719dbeccad80dbf2754d6538a88551c56878da"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "native/editflow/cases.jsonl",
+        "sha256": "4c321c642c6fe32c44987680c736af2a4762860aa9af5f9d8ef8bbc092c1ffbe"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/editflow/grade.rs",
+        "sha256": "c8b655296c638cc8b9eb8aede19fe8d9bab5f061bdfe5a223c20a98b186a122d"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/editflow/readback.json",
+        "sha256": "8e054cc81b39298bfa39f33e506f55a9b61b699d48ffb36401d1801e98620def"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "e35f5ead83523da74aedbbf87d719dbeccad80dbf2754d6538a88551c56878da",
+        "run_id": "ab3d1c4f-27f4-5817-b6fd-42dfc399c63b",
+        "status": "reported"
+      }
+    },
+    "gpt2": {
+      "status": "passed",
+      "source_revision": "d8bd56c59bb3a45ba524db385e7f540f5605daff",
+      "memory_peak_bytes": 1066524672,
+      "elapsed_seconds": 12.873673,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/gpt2.json",
+        "sha256": "abb995332351d0cd848250dbffaae71d187bc305534fee5772ff270e7dd6dad6"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/sequence/shard-1.jsonl",
+        "sha256": "aa2d2fb2c274823c29adef51c2588fec27457b04c5ba0fddd31fa38464c09025"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/sequence/verify/src/main.rs",
+        "sha256": "71c5b01ee7db786d3a2cfdcd183ea76b2730ae13409da1005498d05396fb1dd8"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/sequence/gpt2/predictions.jsonl",
+        "sha256": "70ab5c96930a4d000cbd38ee1a845a08f7b364f5193f4e4e86f735f7fc346379"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "abb995332351d0cd848250dbffaae71d187bc305534fee5772ff270e7dd6dad6",
+        "run_id": "ef2ee4d2-4884-5b10-bb5c-be719c47f752",
+        "status": "reported"
+      }
+    },
+    "gsm8k-batch": {
+      "status": "failed",
+      "source_revision": "97826f2ac09083e0f0eb7a0ba76a05bd064120f1",
+      "memory_peak_bytes": 1210556416,
+      "elapsed_seconds": 136.74813,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/gsm8k-batch.json",
+        "sha256": "bb5b0098676daeaa3d17852eac11f4eca1352e713d2184b930982ff1b81a0fe0"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/gsm8k-chunk-00.jsonl",
+        "sha256": "1869348e1909653b56f5d423adf2ec32c739f8258ec26f29805c89b27ada4e96"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": null,
+      "failure_logs": [],
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "bb5b0098676daeaa3d17852eac11f4eca1352e713d2184b930982ff1b81a0fe0",
+        "run_id": "9a1d11f9-e284-53dc-9a24-8a16fe1a6016",
+        "status": "reported"
+      }
+    },
+    "gsm8k-first": {
+      "status": "passed",
+      "source_revision": "058a56e12f92cb2b62c56e394aabff1814e4c819",
+      "memory_peak_bytes": 2017124352,
+      "elapsed_seconds": 84.916577,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/gsm8k-first.json",
+        "sha256": "52a0044c5f42c72415015e4761ab3ec13ae129cecf6612de961f42d8acbd5e32"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "native/gsm8k-first.cases.jsonl",
+        "sha256": "b0530d6dc7e5d44866fc1ce31a4ae465ed74540be045a27a79ceda8bd699a9b8"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/gsm8k-first.predictions.jsonl",
+        "sha256": "902b570113646043c6f45e1de3b7d3311e6c620a421924d27a8b9a6edf30a826"
+      }
+    },
+    "latent-weights": {
+      "status": "passed",
+      "source_revision": "97826f2ac09083e0f0eb7a0ba76a05bd064120f1",
+      "memory_peak_bytes": 1565683712,
+      "elapsed_seconds": 4.317062,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/latent-weights.json",
+        "sha256": "bb0132d405f81e1eca796e6024128461641313d877c7ae9033e5d136cc224aa2"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/model-inputs.sha256",
+        "sha256": "dbd13376a9a7da7596acbd046886126efe12feae446878c77e4dda9c9a6beabe"
+      },
+      "evaluator": null,
+      "result": {
+        "scope": "x29-local",
+        "path": "logs/latent-weights.log",
+        "sha256": "5c0827b3667a8c2b30d49f5a683fde06dabe330fc7db1b4e8b3fc2d57947bce8"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "bb0132d405f81e1eca796e6024128461641313d877c7ae9033e5d136cc224aa2",
+        "run_id": "52362690-66d7-593d-8270-f9e71e6e2a0c",
+        "status": "reported"
+      }
+    },
+    "mamba-130m": {
+      "status": "passed",
+      "source_revision": "d8bd56c59bb3a45ba524db385e7f540f5605daff",
+      "memory_peak_bytes": 1081753600,
+      "elapsed_seconds": 37.997251,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/mamba-130m.json",
+        "sha256": "009f15df55586a074f4777a64c7e14efc12312fd60e445e5958809c0230a9f00"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/sequence/shard-1.jsonl",
+        "sha256": "aa2d2fb2c274823c29adef51c2588fec27457b04c5ba0fddd31fa38464c09025"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/sequence/verify/src/main.rs",
+        "sha256": "71c5b01ee7db786d3a2cfdcd183ea76b2730ae13409da1005498d05396fb1dd8"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/sequence/mamba-130m/predictions.jsonl",
+        "sha256": "72afca0eaf1f3479ea4369dfe3274b6ea146408a545bf64d5a8e8a07160965bd"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "009f15df55586a074f4777a64c7e14efc12312fd60e445e5958809c0230a9f00",
+        "run_id": "1e200a84-8b11-539a-8050-6a55ca851aec",
+        "status": "reported"
+      }
+    },
+    "official-infer-wmt14-guided": {
+      "status": "passed",
+      "source_revision": "058a56e12f92cb2b62c56e394aabff1814e4c819",
+      "memory_peak_bytes": 3471437824,
+      "elapsed_seconds": 25.826214,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-infer-wmt14-guided.json",
+        "sha256": "8881c0b0ba1a84e48fbb0f8d1909227d75c00ae276faaca313047cde18b82a03"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/fixtures/wmt14-cases.json",
+        "sha256": "11816ce1a941089730cd66814921697823f0e1e51de1d88ffa02998d1b747022"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/inside.py",
+        "sha256": "02f2fe617f9f8487d5a242ca5042002ec338310e6bdd87b32f153643e5fe329f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/official-infer-wmt14-guided/outputs.json",
+        "sha256": "af9cbf5232e4a73cc114c308faa24153fdc30160021f8baaf9ebc30cca7546d1"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": false,
+        "receipt_sha256": "8881c0b0ba1a84e48fbb0f8d1909227d75c00ae276faaca313047cde18b82a03",
+        "run_id": "b857864a-bccb-5b13-9b66-a214fa5c3f70",
+        "status": "pending_query"
+      }
+    },
+    "official-infer-wmt14-release": {
+      "status": "passed",
+      "source_revision": "e708be02a88851bd839e48484b6c7098a34e32fe",
+      "memory_peak_bytes": 3249381376,
+      "elapsed_seconds": 16.329596,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-infer-wmt14-release.json",
+        "sha256": "53c422c806c2a002d65453384c3d428419c7dfb13a363aac76fbe5fc380c6f34"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/fixtures/wmt14-cases.json",
+        "sha256": "11816ce1a941089730cd66814921697823f0e1e51de1d88ffa02998d1b747022"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/inside.py",
+        "sha256": "02f2fe617f9f8487d5a242ca5042002ec338310e6bdd87b32f153643e5fe329f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/official-infer-wmt14-release/outputs.json",
+        "sha256": "a7647c7566961d6fe583f9d7615a8d462c2eefa38caf1332546bdfc29c74cca9"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": false,
+        "receipt_sha256": "53c422c806c2a002d65453384c3d428419c7dfb13a363aac76fbe5fc380c6f34",
+        "run_id": "79b28e05-2749-5564-a069-41d90c79f3f8",
+        "status": "pending_query"
+      }
+    },
+    "official-stage": {
+      "status": "passed",
+      "source_revision": "f6b38a70e37afd5b42f1b09efee98cbaf71ba583",
+      "memory_peak_bytes": 22974464,
+      "elapsed_seconds": 0.063841,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-stage.json",
+        "sha256": "1bb8ba00631f2f0d164bb18aa437cfe7497ff51db527ba407f1d71fbd1bcf4c9"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/input/wmt14-sources.pickle",
+        "sha256": "62254653c32ce9e8b93576797597381babaab301b10ee0a2a3babec89576ea43"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/drive.py",
+        "sha256": "86d0ae131272b22ab1986899a0019fed5c694a8279c2732b0a3b6fe77e5d02f6"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/fixtures/fixtures.json",
+        "sha256": "41401333a17ec949d58f743b33da99afa663ddf003b88b8553b02c17f55af1a6"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "1bb8ba00631f2f0d164bb18aa437cfe7497ff51db527ba407f1d71fbd1bcf4c9",
+        "run_id": "62cd420a-5843-593f-96d9-495d829726dc",
+        "status": "reported"
+      }
+    },
+    "prontoqa_boolean": {
+      "status": "passed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 3093286912,
+      "elapsed_seconds": 172.800078,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/prontoqa_boolean.json",
+        "sha256": "4f600428f3700825d577c839a2ad4c54efebfe03ee2466c2c073a64ad219e6d1"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/prontoqa_boolean.cases.jsonl",
+        "sha256": "1ffc05234f1339f340e7ddbb39d606208f574ecb3ae25aa7a4442f2af73e9faf"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/prontoqa_boolean.predictions.jsonl",
+        "sha256": "57fae02ba6003eceea0c1ee98dcdb7e11a07f074759440864a57e8b2e62dd5c7"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "4f600428f3700825d577c839a2ad4c54efebfe03ee2466c2c073a64ad219e6d1",
+        "run_id": "82bac2f0-ddc4-597d-9185-9b49dde39ffc",
+        "status": "reported"
+      }
+    },
+    "pusht-encode": {
+      "status": "passed",
+      "source_revision": "d8bd56c59bb3a45ba524db385e7f540f5605daff",
+      "memory_peak_bytes": 413032448,
+      "elapsed_seconds": 3.765974,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/pusht-encode.json",
+        "sha256": "f60095c502a8326e40c783d42a001f2a8aed333ac24d2eaf9c3da44f27a0b723"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/pusht.refs.jsonl",
+        "sha256": "1f98b3770d07022d662f6698cc1bf4eafc9fcb391d5b9af1ec369f06065d7b2b"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/pusht-encode.predictions.jsonl",
+        "sha256": "63064870402051f4b4ce70c6aeace0d1ad6c47389bd50376bbb6a720541bec55"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "f60095c502a8326e40c783d42a001f2a8aed333ac24d2eaf9c3da44f27a0b723",
+        "run_id": "872245b6-8013-5d81-b75c-07a484fae4d8",
+        "status": "reported"
+      }
+    },
+    "pusht": {
+      "status": "passed",
+      "source_revision": "d8bd56c59bb3a45ba524db385e7f540f5605daff",
+      "memory_peak_bytes": 812613632,
+      "elapsed_seconds": 6.718299,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/pusht.json",
+        "sha256": "2e29169df252e911967038fd1402faadcebb8617313234ed6aef594f5d8d30a5"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/pusht.cases.jsonl",
+        "sha256": "30b8ffcabeedec84cd36acab9e01fb5cc39ec7ad9caae1f78fba6b403a5cc1a6"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/pusht.predictions.jsonl",
+        "sha256": "4a3622d82eb978d958bc15a4f810b0134f9b8edc85a1431042a9927987e40afc"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "2e29169df252e911967038fd1402faadcebb8617313234ed6aef594f5d8d30a5",
+        "run_id": "1e330e18-1679-569d-9a8f-5a2386b72001",
+        "status": "reported"
+      }
+    },
+    "score-coding-archived": {
+      "status": "passed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 525844480,
+      "elapsed_seconds": 10.446047,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-coding-archived.json",
+        "sha256": "8af3a6ce563476934bb1c953bd487367dbdac3446846c52eff28c6bc3dafa72e"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/coding/cohort/cases.jsonl",
+        "sha256": "cd8f8d85fc0ae715a5db1dde53d6de417a0185943d52a5f7c37a05343b8af0bb"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/coding/grade.py",
+        "sha256": "1f0b05caa3d99ff146ef071795b177c9323774d27061dffe110d7545cfc0fdb7"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-coding-archived/result.json",
+        "sha256": "24bf685f59c41bc88395e04c1117a0bb48112f963f007720142f4073332c82cf"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "8af3a6ce563476934bb1c953bd487367dbdac3446846c52eff28c6bc3dafa72e",
+        "run_id": "0b78cf7a-907c-5967-b0c8-53ecdcb09ab2",
+        "status": "reported"
+      }
+    },
+    "score-coding": {
+      "status": "passed",
+      "source_revision": "90c625e0b2d8d59e12e1ef58283742072ff277ce",
+      "memory_peak_bytes": 633769984,
+      "elapsed_seconds": 10.172786,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-coding.json",
+        "sha256": "146a406e4d214117247a9b2d6af1e8fe43ff441381d64d3352874c210ca88a3d"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/coding/cohort/cases.jsonl",
+        "sha256": "cd8f8d85fc0ae715a5db1dde53d6de417a0185943d52a5f7c37a05343b8af0bb"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/coding/grade.py",
+        "sha256": "1f0b05caa3d99ff146ef071795b177c9323774d27061dffe110d7545cfc0fdb7"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-coding/result.json",
+        "sha256": "f9a64aa7160cd0cdb48c7e4ce61299474325ce462172c51785712e0322f0899f"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "146a406e4d214117247a9b2d6af1e8fe43ff441381d64d3352874c210ca88a3d",
+        "run_id": "590001eb-f6be-59b2-9b56-d62566dc7ba2",
+        "status": "reported"
+      }
+    },
+    "score-latent-archived-retry1": {
+      "status": "passed",
+      "source_revision": "f6b38a70e37afd5b42f1b09efee98cbaf71ba583",
+      "memory_peak_bytes": 38686720,
+      "elapsed_seconds": 0.265793,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-latent-archived-retry1.json",
+        "sha256": "c10b6c42b88b713c493bb791e9bc2c258a59863d9c4e25d9348e292a72b275df"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/inputs.json",
+        "sha256": "25b895ca41351f28ba969bb9ce6529f9d7cc85fe1789a22707e1bc4e04eef10e"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/latent-archived-inputs/scores-codi-48.json",
+        "sha256": "6328ca33f4584ec5c67c2e809d1cff298765b84c72c602a5d012d04742cc0cdb"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "c10b6c42b88b713c493bb791e9bc2c258a59863d9c4e25d9348e292a72b275df",
+        "run_id": "342295e1-38cb-53e8-bd4f-8804f79ee2ac",
+        "status": "reported"
+      }
+    },
+    "score-latent-archived": {
+      "status": "failed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 306421760,
+      "elapsed_seconds": 4.72141,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-latent-archived.json",
+        "sha256": "f06736012b96a593b654af639ed8d2fa8e78af7d327e7e47d44d4cc5604e8ac6"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/latent/inputs.json",
+        "sha256": "25b895ca41351f28ba969bb9ce6529f9d7cc85fe1789a22707e1bc4e04eef10e"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/latent/src/main.rs",
+        "sha256": "00c4d4aed6c646365126b5a255f4a0acac3815f2a68e0a85d86b1c68156a0838"
+      },
+      "result": null,
+      "failure_logs": [
+        {
+          "scope": "x29-local",
+          "path": "logs/score-latent-archived.stderr",
+          "sha256": "579050e0efe7a9b4eea520cd3b55c40c6b089501446a017b00baee1bc84f68b8"
+        }
+      ],
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "f06736012b96a593b654af639ed8d2fa8e78af7d327e7e47d44d4cc5604e8ac6",
+        "run_id": "02575875-86f4-51ce-97d4-d52eb492153b",
+        "status": "reported"
+      }
+    },
+    "score-rust-body-archived": {
+      "status": "passed",
+      "source_revision": "97826f2ac09083e0f0eb7a0ba76a05bd064120f1",
+      "memory_peak_bytes": 50016256,
+      "elapsed_seconds": 0.567043,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-rust-body-archived.json",
+        "sha256": "cd5413e5d0325a370193ef995e5502effb5fc3c1956cb70bd246cf755aee9d2f"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/rust-generation/cohort/public.jsonl",
+        "sha256": "7042ba1df7514d72e6edc827c672d71f68a8550449941b68837bf6b5dbaae656"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/rust-generation/grade.py",
+        "sha256": "68d52cd65f59758cbf9c61aee34399bbd9be8aec0fd384ff5dc3f8738f6cfacf"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-rust-body-archived/result.json",
+        "sha256": "2a4812de42c1a96abf7d04b24dbeb244afd52bf449d9b837904c956501bfb154"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "cd5413e5d0325a370193ef995e5502effb5fc3c1956cb70bd246cf755aee9d2f",
+        "run_id": "6d78f60f-b2c1-5b3e-ba75-1769820e9a27",
+        "status": "reported"
+      }
+    },
+    "score-rust-definition-archived": {
+      "status": "passed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 68943872,
+      "elapsed_seconds": 0.465134,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-rust-definition-archived.json",
+        "sha256": "fc8361a2d715b5be7cc90a453491932852dc9b5a89e667a1ccd663d4439e4cd7"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/rust-generation/cohort/public.jsonl",
+        "sha256": "7042ba1df7514d72e6edc827c672d71f68a8550449941b68837bf6b5dbaae656"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/rust-generation/replay_definition.py",
+        "sha256": "e86d9536a59dc58e883aa3df227a7f09d06f4ce2a98a0a3794fe890ba8caea11"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-rust-definition-archived/result.json",
+        "sha256": "ee59f2fae98d4cbb0d19fed26555d0076178d4c5ee8d52af473fcb3cab6ac80f"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "fc8361a2d715b5be7cc90a453491932852dc9b5a89e667a1ccd663d4439e4cd7",
+        "run_id": "6a69e24b-80af-57a0-96a5-18f474952bd2",
+        "status": "reported"
+      }
+    },
+    "score-sequence-retry1": {
+      "status": "passed",
+      "source_revision": "97826f2ac09083e0f0eb7a0ba76a05bd064120f1",
+      "memory_peak_bytes": 56668160,
+      "elapsed_seconds": 3.204038,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-sequence-retry1.json",
+        "sha256": "7c38bd5cd7a735182eb5488ed71effcd648895bb62aa4214fe2be9057a2d08cf"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/sequence/inputs.json",
+        "sha256": "d26598c475fa7dd36287db8a34dfcda059f2a90abccc569bc67d8ddb027e4221"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/sequence/verify/src/main.rs",
+        "sha256": "71c5b01ee7db786d3a2cfdcd183ea76b2730ae13409da1005498d05396fb1dd8"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "logs/score-sequence-retry1.log",
+        "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "7c38bd5cd7a735182eb5488ed71effcd648895bb62aa4214fe2be9057a2d08cf",
+        "run_id": "785b2c90-a118-5ad1-84d2-8ebdb7942c13",
+        "status": "reported"
+      }
+    },
+    "score-sequence": {
+      "status": "failed",
+      "source_revision": "c3e9bc367257a003fe085b8827f61d69c4f2b09a",
+      "memory_peak_bytes": 295653376,
+      "elapsed_seconds": 6.408015,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-sequence.json",
+        "sha256": "9a909e45c73f44a729c35e62ab8f979cc1c466922804b8be38f4157ca4910dd4"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/sequence/inputs.json",
+        "sha256": "d26598c475fa7dd36287db8a34dfcda059f2a90abccc569bc67d8ddb027e4221"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/sequence/verify/src/main.rs",
+        "sha256": "71c5b01ee7db786d3a2cfdcd183ea76b2730ae13409da1005498d05396fb1dd8"
+      },
+      "result": null,
+      "failure_logs": [
+        {
+          "scope": "x29-local",
+          "path": "logs/score-sequence.stderr",
+          "sha256": "f73cf04bd40c533ad00f8cfa5e80c2dc00108883fb5026f219e351ac82005002"
+        }
+      ],
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "9a909e45c73f44a729c35e62ab8f979cc1c466922804b8be38f4157ca4910dd4",
+        "run_id": "577f4147-a378-5d44-9ede-1f238fa5387e",
+        "status": "reported"
+      }
+    },
+    "score-structured": {
+      "status": "passed",
+      "source_revision": "b03c594ba62208109ddf15572c9e6f6b05234f5d",
+      "memory_peak_bytes": 22274048,
+      "elapsed_seconds": 0.114251,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-structured.json",
+        "sha256": "dfa60187a438aad915322499a90f0638d4698a4d1afd76d2bb07b5da8946ff78"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/structured/fixture-01/fixture.json",
+        "sha256": "dc2fb81f7dac56de26e17ba84407cab342090117c6e5de9d6b425fc5a68123d4"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/structured/analyze.py",
+        "sha256": "91abced2b5996df5d66ef43e2f769f3fa87b4d0637e5d149bfd783766e9de477"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-structured/result.json",
+        "sha256": "cd67fbf4d48d922efc8b8a1d12e8af8acaeaf948cae0946d20a402a5ea4cb3fb"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "dfa60187a438aad915322499a90f0638d4698a4d1afd76d2bb07b5da8946ff78",
+        "run_id": "57077aec-9c3f-5e64-b583-b3c3122fc210",
+        "status": "reported"
+      }
+    },
+    "score-w25": {
+      "status": "passed",
+      "source_revision": "b03c594ba62208109ddf15572c9e6f6b05234f5d",
+      "memory_peak_bytes": 535977984,
+      "elapsed_seconds": 10.809671,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-w25.json",
+        "sha256": "e56c61748edd9d3d76b988206b5a5dcffa361dbf7413613b6ed2f861b83cd88d"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "wsp-rust-01/exercism/heldout.jsonl",
+        "sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/public-models/wsp-rust/grade_exercism.py",
+        "sha256": "162601172d0b6c681086610d8f65a3946d239f1bea4fa9fd75e095c42bf0a937"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-w25/scores.json",
+        "sha256": "d3109f01e23dd58de4d2240548e4f5e9a25de521e830322b737d3551a82f2ca7"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "e56c61748edd9d3d76b988206b5a5dcffa361dbf7413613b6ed2f861b83cd88d",
+        "run_id": "3ae0d987-60e5-5cb1-ab5d-b98d558ad7df",
+        "status": "reported"
+      }
+    },
+    "score-xsum": {
+      "status": "passed",
+      "source_revision": "97826f2ac09083e0f0eb7a0ba76a05bd064120f1",
+      "memory_peak_bytes": 83951616,
+      "elapsed_seconds": 0.431952,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/score-xsum.json",
+        "sha256": "41a4087321862ede324325260284128e32cb786456e6530e95e97bad40fc2786"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/ncm/panels/cases/xsum.jsonl",
+        "sha256": "b875c601d3de206791789d2136d1cfe64301ca785f4e904315eb0049dbc34d8d"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/intelligence-modules/evaluation/score_xsum.py",
+        "sha256": "4cbe9ef1c869235c5b9be8a0c7a778dac98f034b7abb87e6e55237eafc7c139a"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "scores/score-xsum.json",
+        "sha256": "624883708f293e2f6c0587334f166994302088d256ea6af3dffe10c3f1207969"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "41a4087321862ede324325260284128e32cb786456e6530e95e97bad40fc2786",
+        "run_id": "26bab511-0bf4-5843-9288-3365e63cf765",
+        "status": "reported"
+      }
+    },
+    "tinystories": {
+      "status": "passed",
+      "source_revision": "c3e9bc367257a003fe085b8827f61d69c4f2b09a",
+      "memory_peak_bytes": 1599164416,
+      "elapsed_seconds": 27.426077,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/tinystories.json",
+        "sha256": "f838ac6a4d751c0b9b1ff6a5d994cd8345426a17c34cdcc44b16f8662a6229f3"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/ncm/panels/cases/tinystories.jsonl",
+        "sha256": "0a9f82ea27d3c2e8a623db2e84db752965c27d93fbc7bf6e4cafb04b298a504d"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/ncm/atlas.py",
+        "sha256": "fb108b103e121ded9390b0f63e929db967b9458bb1c5b48b83a30d909398f84e"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/tinystories/outputs.json",
+        "sha256": "5d36ddf121e3f35e824dbe89babd27870b9454b8dab9f3634aba2fdb692c5a64"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "f838ac6a4d751c0b9b1ff6a5d994cd8345426a17c34cdcc44b16f8662a6229f3",
+        "run_id": "6013dcf9-4b3f-5dff-9dea-85e2af80d1cf",
+        "status": "reported"
+      }
+    },
+    "trm-pencil": {
+      "status": "passed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 451121152,
+      "elapsed_seconds": 28.454744,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/trm-pencil.json",
+        "sha256": "d1b82a2a65b02d311b071748651a47b388ad26afbcd344be67828b818c380a3a"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/structured/fixture-01/pencil.cases.jsonl",
+        "sha256": "31c5d01d082915012cc35a10538e30f4fcb5b187dc55067bed4713c2137423b6"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/capability-atlas/structured/analyze.py",
+        "sha256": "91abced2b5996df5d66ef43e2f769f3fa87b4d0637e5d149bfd783766e9de477"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/trm-pencil.json",
+        "sha256": "213a6cafd625cce49c14f366ca2a6c679315ffbf560010752dffb5849efb78e7"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "d1b82a2a65b02d311b071748651a47b388ad26afbcd344be67828b818c380a3a",
+        "run_id": "47edddbb-89c4-5447-9456-731bb91fca5f",
+        "status": "reported"
+      }
+    },
+    "w25-baseline": {
+      "status": "passed",
+      "source_revision": "31b9042bc94fb798145e1b89d5b942f86f1d19b0",
+      "memory_peak_bytes": 3605803008,
+      "elapsed_seconds": 31.340473,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/w25-baseline.json",
+        "sha256": "d307b1365295c4795bf40669d0d2ef69eab5fabc0ff129254795c5c42f9b040d"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "wsp-rust-01/exercism/heldout.jsonl",
+        "sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/public-models/wsp-rust/grade_exercism.py",
+        "sha256": "162601172d0b6c681086610d8f65a3946d239f1bea4fa9fd75e095c42bf0a937"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/w25-baseline/predictions.jsonl",
+        "sha256": "f8dce684ce18a7f735842901e92058cc59e5c87da55b49cae5d485b6775efefe"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "d307b1365295c4795bf40669d0d2ef69eab5fabc0ff129254795c5c42f9b040d",
+        "run_id": "40564bd4-74d8-5cf7-ae13-1336fd523788",
+        "status": "reported"
+      }
+    },
+    "w25-restore-build": {
+      "status": "passed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 50671616,
+      "elapsed_seconds": 0.31476,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/w25-restore-build.json",
+        "sha256": "c644f5d4a3d474b43b21100e5a9efd0e6c246d1315bb1d371c6623212e8d3d4b"
+      },
+      "dataset": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/restore-wsp.rs",
+        "sha256": "ecb99446832e927791a1dc1de08cf8a1d32b3ec9faefcd762d4c1f6ffb725b3f"
+      },
+      "evaluator": null,
+      "result": {
+        "scope": "x29-local",
+        "path": "native/restore-wsp",
+        "sha256": "d10b2689e8c8f6f01cc4f0bb8f915c096eed9e66fa06417d620ef936b7334764"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "c644f5d4a3d474b43b21100e5a9efd0e6c246d1315bb1d371c6623212e8d3d4b",
+        "run_id": "354c6130-6171-5977-adab-c4625f68d3a0",
+        "status": "reported"
+      }
+    },
+    "w25-restore": {
+      "status": "passed",
+      "source_revision": "5010200af9bcf212250a848ab828ee034da10ad3",
+      "memory_peak_bytes": 1780400128,
+      "elapsed_seconds": 7.92077,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 1,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 1,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/w25-restore.json",
+        "sha256": "706467d3ec71c1e6a25540d9de72bc891b0dc9f7f176901616e1637e7c664565"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "wsp-rust-01/fit/target.bin",
+        "sha256": "f2016366beda12e2f53ff2a525c6162ec6820ef83939dc689296f78522870100"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/restore-wsp.rs",
+        "sha256": "ecb99446832e927791a1dc1de08cf8a1d32b3ec9faefcd762d4c1f6ffb725b3f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "logs/w25-restore.log",
+        "sha256": "5789cde3752af3e6249e85b1f42a6fca3d1eb8622d539937c5aee91a776a2d3e"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "706467d3ec71c1e6a25540d9de72bc891b0dc9f7f176901616e1637e7c664565",
+        "run_id": "e22d2877-d44d-550d-ad67-737840a2e808",
+        "status": "reported"
+      }
+    },
+    "w25-restored": {
+      "status": "passed",
+      "source_revision": "7b6006196cb510e38f443e2af397de174250cb57",
+      "memory_peak_bytes": 3174723584,
+      "elapsed_seconds": 30.342393,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/w25-restored.json",
+        "sha256": "ad0fb8ee4825b3cd4de16f3fb06b991eddf5a0ae25fdd21b13ec789ca854185e"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "wsp-rust-01/exercism/heldout.jsonl",
+        "sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/public-models/wsp-rust/grade_exercism.py",
+        "sha256": "162601172d0b6c681086610d8f65a3946d239f1bea4fa9fd75e095c42bf0a937"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/w25-restored/predictions.jsonl",
+        "sha256": "f8dce684ce18a7f735842901e92058cc59e5c87da55b49cae5d485b6775efefe"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "ad0fb8ee4825b3cd4de16f3fb06b991eddf5a0ae25fdd21b13ec789ca854185e",
+        "run_id": "a9010d8c-3a2c-5c73-a6b7-33930bc1f749",
+        "status": "reported"
+      }
+    },
+    "w25-sham": {
+      "status": "passed",
+      "source_revision": "97826f2ac09083e0f0eb7a0ba76a05bd064120f1",
+      "memory_peak_bytes": 3612823552,
+      "elapsed_seconds": 32.343921,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/w25-sham.json",
+        "sha256": "cfead2abcf1feabfb497e1ca42545e3dfef55f2016c095bfa0ec6dec3f733d50"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "wsp-rust-01/exercism/heldout.jsonl",
+        "sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/public-models/wsp-rust/grade_exercism.py",
+        "sha256": "162601172d0b6c681086610d8f65a3946d239f1bea4fa9fd75e095c42bf0a937"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/w25-sham/predictions.jsonl",
+        "sha256": "f8dce684ce18a7f735842901e92058cc59e5c87da55b49cae5d485b6775efefe"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "cfead2abcf1feabfb497e1ca42545e3dfef55f2016c095bfa0ec6dec3f733d50",
+        "run_id": "fa6f2e00-68f2-5d41-bda4-b2556e8c601f",
+        "status": "reported"
+      }
+    },
+    "w25-target": {
+      "status": "passed",
+      "source_revision": "c3e9bc367257a003fe085b8827f61d69c4f2b09a",
+      "memory_peak_bytes": 3453747200,
+      "elapsed_seconds": 38.406596,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/w25-target.json",
+        "sha256": "092cdbc8839f65750ea6b8fc3bdd580ff8e4e9a5dd933394b6ae1d64b51ccc5c"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "wsp-rust-01/exercism/heldout.jsonl",
+        "sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/public-models/wsp-rust/grade_exercism.py",
+        "sha256": "162601172d0b6c681086610d8f65a3946d239f1bea4fa9fd75e095c42bf0a937"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/w25-target/predictions.jsonl",
+        "sha256": "64273fa41e17532088551ce0a238fd9bf6bf567fe82018bd5638917a3ebc9fa2"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "092cdbc8839f65750ea6b8fc3bdd580ff8e4e9a5dd933394b6ae1d64b51ccc5c",
+        "run_id": "d3a81fd7-55c4-5c0e-bab2-fa6722936dc4",
+        "status": "reported"
+      }
+    },
+    "xsum": {
+      "status": "passed",
+      "source_revision": "31b9042bc94fb798145e1b89d5b942f86f1d19b0",
+      "memory_peak_bytes": 2261450752,
+      "elapsed_seconds": 122.899616,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 6,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 6,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/xsum.json",
+        "sha256": "052cd508f451d063ed25c16cc64048f9cc7324b29be53e42cde918ee6bf5ce56"
+      },
+      "dataset": {
+        "scope": "local-registry",
+        "path": "capability-atlas-01/ncm/panels/cases/xsum.jsonl",
+        "sha256": "b875c601d3de206791789d2136d1cfe64301ca785f4e904315eb0049dbc34d8d"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/intelligence-modules/evaluation/score_xsum.py",
+        "sha256": "4cbe9ef1c869235c5b9be8a0c7a778dac98f034b7abb87e6e55237eafc7c139a"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "native/xsum/outputs.json",
+        "sha256": "ad021943ffe47344b49944086c85616140c2cd40653284fdfb57798edb0b06f5"
+      },
+      "fabric": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "052cd508f451d063ed25c16cc64048f9cc7324b29be53e42cde918ee6bf5ce56",
+        "run_id": "73007790-03a3-5d7e-aa3a-4be787463e3e",
+        "status": "reported"
+      }
+    }
+  },
+  "queue": {
+    "pre_admission": {
+      "gsm8k-first-coordinator-deferral": {
+        "status": "deferred_by_coordinator",
+        "event": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/gsm8k-first-coordinator-deferral.json",
+          "sha256": "b9ff57533d0f456b54de13588fd73d90857abca1bb6540d39f35cfb22028651d"
+        },
+        "log": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/gsm8k-first-coordinator-deferral.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "official-infer-wmt14-guided-interrupted": {
+        "status": "queue_interrupted_before_worker",
+        "event": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/official-infer-wmt14-guided-interrupted.json",
+          "sha256": "6550d10f63e4164b25645d54be0b4527b3df3acc366b8d04c46a10325c660979"
+        },
+        "log": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/official-infer-wmt14-guided-interrupted.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "official-infer-wmt14-release-coordinator-deferral": {
+        "status": "deferred_by_coordinator",
+        "event": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/official-infer-wmt14-release-coordinator-deferral.json",
+          "sha256": "3d287960f263576408d6c1ae980ea15909a95936d6ae7aa8077d7a698a81f72a"
+        },
+        "log": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/official-infer-wmt14-release-coordinator-deferral.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "gsm8k-first-wait600": {
+        "status": "lock_wait_timed_out",
+        "wait_seconds": 600,
+        "log": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/gsm8k-first-wait600.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": null
+      },
+      "score-latent-archived-retry1-wait600": {
+        "status": "lock_wait_timed_out",
+        "wait_seconds": 600,
+        "log": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/score-latent-archived-retry1-wait600.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/score-latent-archived-retry1-wait600.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "score-w25-wait600": {
+        "status": "lock_wait_timed_out",
+        "wait_seconds": 600,
+        "log": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/score-w25-wait600.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "scope": "x29-local",
+          "path": "queue-deferrals/score-w25-wait600.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "resumption_plan": {
+      "scope": "x29-local",
+      "path": "queue-deferrals/resume-plan.txt",
+      "sha256": "d0d7f6db1d6866ea3cfac641a72ebe7ee7d6f71d752740fd2a6db32acc1c198a"
+    }
+  }
+}

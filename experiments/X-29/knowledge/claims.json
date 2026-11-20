@@ -97,6 +97,18 @@
       }
     },
     {
+      "id": "clm_88502e7ab61a40e88e1789e7779a5ef0",
+      "text": "On four public Something-Something V2 validation clips, the released V-JEPA 2 encoder and head put the correct action first on three and in the first five on all four with ordered video. With one frame repeated, none of the four correct labels was in the first five. This comparison changes motion and available frame content together.",
+      "reviewer": "x29-terra",
+      "query": "\"V-JEPA\" AND \"clips\" AND \"ordered\"",
+      "evidence": {
+        "evd_ab218e534e3142f4aa13d84dde7d85e9": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/video-motion.md",
+          "sha256": "33c613e887f4ed6e4777b930c39eb0e19cae7f6ca2ba8fc43ab8cca1641b5420"
+        }
+      }
+    },
+    {
       "id": "clm_d39708dcdd5349fa96502f7a69f39331",
       "text": "In V-JEPA Table 2 the authors held batch size at 3,072 and training at 90,000 updates while comparing pretraining corpora. For ViT-L/16, K710 alone and the three-source mixture scored 75.8% versus 73.7% on Kinetics-400 and 63.2% versus 66.2% on Something-Something v2.",
       "reviewer": "x29-terra",

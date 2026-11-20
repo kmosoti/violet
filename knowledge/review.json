@@ -900,6 +900,33 @@
       "year": 2026,
       "scope": "Restoration and Rust operator judgments.",
       "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-DECISION",
+      "title": "Scientific decision and comparison gates",
+      "url": "experiments/X-29/scientific-decision.md",
+      "kind": "study record",
+      "year": 2026,
+      "scope": "Scientific decision and comparison gates.",
+      "caveat": "The linked source states its evidence cutoff and scope."
+    },
+    {
+      "id": "V-X29-CAPACITY",
+      "title": "Reading the same conversation at two capacities",
+      "url": "experiments/X-29/knowledge/memory-capacity.md",
+      "kind": "study record",
+      "year": 2026,
+      "scope": "Reading the same conversation at two capacities.",
+      "caveat": "The linked source states its evidence cutoff and scope."
+    },
+    {
+      "id": "V-X29-VIDEO",
+      "title": "Released video classifier with temporal control",
+      "url": "experiments/X-29/knowledge/video-motion.md",
+      "kind": "study record",
+      "year": 2026,
+      "scope": "Released video classifier with temporal control.",
+      "caveat": "The linked source states its evidence cutoff and scope."
     }
   ],
   "findings": [
@@ -2165,7 +2192,10 @@
         "V-X29-H3",
         "V-X29-SONAR",
         "V-X29-TTT",
-        "V-X29-WSP"
+        "V-X29-WSP",
+        "V-X29-DECISION",
+        "V-X29-CAPACITY",
+        "V-X29-VIDEO"
       ]
     }
   ]
