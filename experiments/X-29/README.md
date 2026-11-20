@@ -10,9 +10,20 @@ The [research pivots](research-pivots.md) connect measured capabilities to poten
 - The statistical decision depends on the number of independent families. Under the registered 25% tie rate and 70% win probability among other families, a single sign comparison reaches the first Holm cutoff about 7% of the time with ten families. These assumptions describe sensitivity. [Power calculation](runs/design-power/README.md)
 - The three decisions concern explicit rule execution, causal inference, and persistent symbolic revision. The [design](design.md) records the allowed comparisons. The [X-28 charter](../reasoning-expedition/decision-charter.md) fixes their adoption gates.
 
+## What changed when the mechanism changed
+
+| Question | Observed on public development data | Interpretation for Violet |
+| --- | --- | --- |
+| Can rules operate directly on a picture? | On 16 CoGenT questions the first rule engine scored 4/16 with pixels and 16/16 when given the benchmark's object descriptions. On the matched eight-picture public subset Luna scored 7/8 and the rule engine scored 0/8. [Rule grades](h1/runs/r1/README.md) | Perception is a separate candidate module. Preserve its object identities and uncertainty so the executor can be checked independently. |
+| Do causal operations beat an ordinary answer? | The causal operator scored 13/14, an association-only version 10/14, and a constant Yes answer 12/14. Luna's single valid answer was wrong and its other 13 responses violated the frozen answer format. [Independent causal comparison](knowledge/causal-comparison.md) | Class balance, baseline competence and transport all affect what can be inferred about causality. |
+| Does a structured memory change what an agent does? | A source-guarded journal matched the symbol-enabled designs on 12/12 synthetic cases from one template. In six full LongMemEval development histories, the parser admitted zero structured facts. All five variants returned the same answers and evidence at the same capacity. [Restart chronology](knowledge/symbol-restart.md) · [Native memory](knowledge/memory-capacity.md) | Retrieval, grounding and acting on a correction are three separately testable steps. Here a simple guard explained the toy success and the common reader explained the native tie. |
+| Does changing weights improve the coding decision? | Targeted, sham, original and restored weights each produced 22/30 expected Rust operator choices. Restoring the baseline also recovered its exact prediction bytes. [Weight intervention](knowledge/weight-operator.md) | The edit and rollback path works for this output comparison. A coding improvement needs a new disjoint, compile-checked comparison. |
+
+The first formal family decision used the independent evidence released by 07:21 UTC on 20 November. Under the charter a missing required comparison receives a probability value of 1. That value records unavailable evidence and carries no estimate of a model's accuracy. Later local and hosted development measurements retain their own outcome and cutoff. [First formal decision](runs/initial-family-status/README.md)
+
 ## Evidence register
 
-The architecture register covers all seven layers and local checkpoint variants. The first 176 rows have exact FabricO11y query receipts. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
+The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `9b3f7e48` have exact FabricO11y query receipts. That cutoff includes 33 measured entries and 30 entries with prior Violet evidence. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
 
 ## Source audit
 

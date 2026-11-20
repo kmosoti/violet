@@ -1,0 +1,1280 @@
+{
+  "source_commit": "9b3f7e48fe11a151956b570af5c724f402ab9e48",
+  "verified_query_receipts": 182,
+  "modules": [
+    {
+      "architecture": "BitNet b1.58 original",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "f99c6255-faf4-5523-a6d3-825f98dabae6",
+      "record_sha256": "b3c971a39e7be8fbd13bad02dba1ebb1aeb62347fa776d30906237734c7757c9",
+      "canonical_id": "1266"
+    },
+    {
+      "architecture": "BitNet b1.58 2B4T",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "42992471-30de-56bb-bafc-406ddb0048ad",
+      "record_sha256": "3e4029e52f653e62863ffc5264574c890b52b36d56711a522911b6bff4727eaa",
+      "canonical_id": "1267"
+    },
+    {
+      "architecture": "LittleBit",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "f64360b6-e2a5-52d8-8614-5b6f6bf9f6ee",
+      "record_sha256": "c4cd91609b321d42d676ace8c1090be0995d2c916a91cde0e3b599197a7e8a3f",
+      "canonical_id": "1268"
+    },
+    {
+      "architecture": "LittleBit-2 Joint-ITQ",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "b29bb9b0-d067-5c89-b3f8-f031adf61dbe",
+      "record_sha256": "ada0501ab60d9b140a22b00dc2a49c40c33b434d15a45ee51df4a31336799be7",
+      "canonical_id": "1269"
+    },
+    {
+      "architecture": "LittleBit-2 Qwen3-8B derivative",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "fccf1310-55e7-537c-aa46-d5451f315e03",
+      "record_sha256": "2fc1c047b4fee9cebf01bb8a3e2ec4a6fc38611f9325e1d428d22100317962e6",
+      "canonical_id": "1270"
+    },
+    {
+      "architecture": "Plate HRR",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "af95f26f-45a0-58b3-9367-8bcb285a83ee",
+      "record_sha256": "42d5d2404a65fa7bb6eb2459b86361e27f188f7c6f08f38bac414358592a1ed5",
+      "canonical_id": "1271"
+    },
+    {
+      "architecture": "ARC-VSA `ObjObjSolver`",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "6141fe04-fb37-5d11-86a7-475796b56b56",
+      "record_sha256": "8c90095cdf908f64ae4c1611b52a959bba5528a3d9db1d85dd9e6c4fe202b09f",
+      "canonical_id": "1272"
+    },
+    {
+      "architecture": "Switch-Base 8 experts",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "392419b5-a0f5-5179-8312-320e01e699c0",
+      "record_sha256": "2524ac8f0975ab138798b57de0019431ca96420e8b0bc2c5c2568ce9ff532234",
+      "canonical_id": "1273"
+    },
+    {
+      "architecture": "Dense T5 v1.1 Base",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "2da722e5-3023-560d-abc6-5072cf54f8d6",
+      "record_sha256": "8d3399a541cfb0e43dfe474a3a63865624ee5862efa92d896aa981869031fa13",
+      "canonical_id": "1274"
+    },
+    {
+      "architecture": "Switch-Base 64 experts",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "f4c550c8-2966-5b12-821c-288a4e886d36",
+      "record_sha256": "9de5b4510b06d5e24ad4f8bd23852492872ad8bb9140a7509700a8905f8dad27",
+      "canonical_id": "1275"
+    },
+    {
+      "architecture": "DeepSeekMoE research fine-grained routing",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "92b2d88a-0904-5b54-97df-ccbc889772f3",
+      "record_sha256": "5240da4e32ce0793128959bce6efb40d2b468857b516da4c94c5d73eefa9be1a",
+      "canonical_id": "1276"
+    },
+    {
+      "architecture": "DeepSeekMoE 16B Base",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "4c6d84c0-31f3-51e7-933b-b125a11f2c5a",
+      "record_sha256": "314138b90a41d2922f2a32920be61cf3146daa2958b8bd8e12eec00a6a2d79b5",
+      "canonical_id": "1277"
+    },
+    {
+      "architecture": "DeepSeekMoE 16B Chat",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "dd7f2df6-b9e0-53ce-b201-00c3f0242908",
+      "record_sha256": "e581f83ebca080453dfea350e3f980ea6b4a396f3482fa45632f500916ef1668",
+      "canonical_id": "1278"
+    },
+    {
+      "architecture": "Engram-27B",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "7eadbe58-e2d4-5b14-b32c-51df58650fd7",
+      "record_sha256": "aa0c539d4a76de186f8426b037f9a753e335b3b148a6b5df2cd368027a672fbc",
+      "canonical_id": "1279"
+    },
+    {
+      "architecture": "Engram-40B",
+      "source_path": "experiments/X-29/coverage/01-compute.md",
+      "report_id": "ec5ca2ae-f3d8-57dc-9fbd-1a3db308f81d",
+      "record_sha256": "9b426beb14ea5a7e99744f6fcfd03e69c2b3659c41eaf26068afd672d38b6eb2",
+      "canonical_id": "1280"
+    },
+    {
+      "architecture": "NCM XSum",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "a19742b8-72f6-52f3-b08c-b67e67a41185",
+      "record_sha256": "3a91e9a7d850b4e4042e53c03a07a189d4475d71740f10f582365bdff718fcc6",
+      "canonical_id": "1281"
+    },
+    {
+      "architecture": "NCM TinyStories",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "06f06067-6a80-5284-8269-54c69c4851d2",
+      "record_sha256": "b39b6877e24472cfbca39045a7668f38e83657d379dac1f47edfb38b55b8cc04",
+      "canonical_id": "1282"
+    },
+    {
+      "architecture": "NCM Sudoku Easy",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "6fed200c-723e-5ae1-a07d-a0b766ca4d32",
+      "record_sha256": "a6c3c2d64ad0cfcff56e8b62a8ce1bfe9371d68007d53bec18272f8bf6283837",
+      "canonical_id": "1283"
+    },
+    {
+      "architecture": "NCM Sudoku Medium",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "eb980e5d-023e-5bb1-b932-d3dedf077ab4",
+      "record_sha256": "3a0b996ddacc30ab1908261f91f561460bb687a34074820bea7ccce49a371c87",
+      "canonical_id": "1284"
+    },
+    {
+      "architecture": "NCM Sudoku Hard",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "3378fe8d-6f42-5d0a-a22c-4c031c0771f6",
+      "record_sha256": "ca0c2ee657f179e6a3d8a96d5e66304edfe0113d0e8c49187329af2faa36570d",
+      "canonical_id": "1285"
+    },
+    {
+      "architecture": "NCM WMT14 German\u2013English",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "4bcf7baa-7db4-583c-99ba-6d8b0adfcbf1",
+      "record_sha256": "d1c93c8d6513dee0e36fe8e398e90abdc2346c22186918ed2f0fe7954bf3456e",
+      "canonical_id": "1286"
+    },
+    {
+      "architecture": "NCM LM1B Small",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "3d31960c-4ac4-5dd7-8979-378fe4894de8",
+      "record_sha256": "f45adc11c4a070647cab42b78e6c352b6bd5770469ef2fb2f12c13099f507ce6",
+      "canonical_id": "1287"
+    },
+    {
+      "architecture": "NCM LM1B Medium",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "86a7da60-186e-591c-83ee-d21fd6872f23",
+      "record_sha256": "62415afcf15e2366de91ace227bf64dad51fb81149b0344ca03fcd1e7719d3a2",
+      "canonical_id": "1288"
+    },
+    {
+      "architecture": "NCM LM1B Large",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "466887b0-169d-557d-87f6-0171ae27720f",
+      "record_sha256": "67ffd62d56547e866f9f2234531edf64b634a5ffb408fdb2ad47fa25d7165e91",
+      "canonical_id": "1289"
+    },
+    {
+      "architecture": "NCM OpenWebText",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "05c52104-2a0c-5e8a-bede-87fec0353ae6",
+      "record_sha256": "baf7472c40c694cb9e5163bbcc6775e0be1a03da4651ef0d41f76df70871c7b8",
+      "canonical_id": "1290"
+    },
+    {
+      "architecture": "Meta LCM Base MSE",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "b2e56a50-e4ab-57cb-b14b-977be7e1b0a1",
+      "record_sha256": "6ae6932e2eca0c2d15b9dcdb6b2bde5fedf4aa3a77a2b3cc1114485412be0712",
+      "canonical_id": "1291"
+    },
+    {
+      "architecture": "Meta LCM Two-Tower 7B IT",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "b54c8b66-7072-5124-b43a-19ae126c8280",
+      "record_sha256": "c87dfcad19c5f871c66090de5c52bff888073a60ce1fc6ad2bc5283a495b5da0",
+      "canonical_id": "1292"
+    },
+    {
+      "architecture": "Meta LCM Quant-LCM",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "e1f6e253-9bf5-5e18-8a53-76958e917da4",
+      "record_sha256": "855081375ea43ea87a919bae663b9f7c82a243bfb920a0a6d6c58cfba0d6eb1d",
+      "canonical_id": "1293"
+    },
+    {
+      "architecture": "SONAR text encoder and decoder",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "fc29ed7b-dac3-5fad-8fb9-88562b2ad63f",
+      "record_sha256": "20cb3be4370b50c3fb477058f4b3f697bbf84eaae8c72e688d55b509f8fcd09b",
+      "canonical_id": "1294"
+    },
+    {
+      "architecture": "SONAR speech encoder",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "2cf4b9b1-1196-56e5-8948-180d97e8fed1",
+      "record_sha256": "749f6dbf3cf43f017dc154817b99289712c09314bb90379f1dc4eeaa75cb657c",
+      "canonical_id": "1295"
+    },
+    {
+      "architecture": "BLT 7B",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "b6e17f65-9302-5dc9-a357-7f0520166754",
+      "record_sha256": "3172f64ec7cde2be3343191b52a08549f0a854e5efeed6e7cc72df7dc650e967",
+      "canonical_id": "1296"
+    },
+    {
+      "architecture": "BLT 1T/8B matched study",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "5c883ab1-ebfd-5710-9f75-281252fd6d1a",
+      "record_sha256": "b146a39c181b92d3b709983874fab175e5dcd68567f532f560b94a3626b068f4",
+      "canonical_id": "1297"
+    },
+    {
+      "architecture": "H-Net 1-stage Large",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "68f2b7d8-7a40-5392-99d5-07921200ade1",
+      "record_sha256": "18da24ad3a6f93b66d7043d52ebf956f81a7cf77baab0271605bde96072cbe94",
+      "canonical_id": "1298"
+    },
+    {
+      "architecture": "H-Net 2-stage Large",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "d6ff62b6-2048-52d3-b977-f552a3ddcd4f",
+      "record_sha256": "1052a50a08c2ec117924dc1aff18fee27ef0c7691a5560114ab60fd42ecb380b",
+      "canonical_id": "1299"
+    },
+    {
+      "architecture": "H-Net 1-stage XL",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "d29ede5a-6e36-5009-9b6d-69cd6ca634af",
+      "record_sha256": "9d7e06568a623845dff07c04b6e5af68ab30050cdbfed48d715c45730eb452b7",
+      "canonical_id": "1300"
+    },
+    {
+      "architecture": "H-Net 2-stage XL",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "f10e6fdd-4ff0-5d37-92f9-98d7afd6a6e6",
+      "record_sha256": "3a78b87f17b968559d08e749c21e3a766cb2f21af68a6246ae20ee146d6a681a",
+      "canonical_id": "1301"
+    },
+    {
+      "architecture": "H-Net 2-stage XL Chinese",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "2921ba51-dc75-5c6a-951a-68e2c7af8328",
+      "record_sha256": "754efb2a6dd8f85bb9cfe77c9716f4a310a87f7632a298403a66b21e715223f8",
+      "canonical_id": "1302"
+    },
+    {
+      "architecture": "H-Net 2-stage XL Code",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "ac466d1f-ff3f-5029-9968-6dfe53b3e1b1",
+      "record_sha256": "2b11ff8e2584dcc5ef85e031cccdfa289c126aa0f58c13b9cf0dab6a589d48d3",
+      "canonical_id": "1303"
+    },
+    {
+      "architecture": "Bolmo 1B",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "411c4d03-bd33-5c8c-8b2c-25066f8c88f3",
+      "record_sha256": "2032709c6fee4f6b37addaec98d750ee9f8f4b97cf141deb4148c5f9747362b0",
+      "canonical_id": "1304"
+    },
+    {
+      "architecture": "OLMo 2 1B foundation",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "d3a471f1-4bb4-5f98-a603-7045054d7ce3",
+      "record_sha256": "980cc81f2d7a22ca922c090583e651d2c948a3c5a340e5fd811e98bcc1d9c51c",
+      "canonical_id": "1305"
+    },
+    {
+      "architecture": "Bolmo 7B",
+      "source_path": "experiments/X-29/coverage/02-representation.md",
+      "report_id": "d7522565-7347-5ae9-9b60-42e6cd37a409",
+      "record_sha256": "5809335738ab0423c3b28ccce2e85e1cb262951098f2c7709a1e979a2843c9d8",
+      "canonical_id": "1306"
+    },
+    {
+      "architecture": "D3PM",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "3e954a99-2012-5b3d-9bff-e03ec4adc1af",
+      "record_sha256": "8d4dbc46f5f5216fdde918481aaec2fc91b397d53427ffbbd0149073a3e0ca41",
+      "canonical_id": "1307"
+    },
+    {
+      "architecture": "Diffusion-LM",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "2ef475df-a31b-5f7b-b6d9-339d6e9c2dad",
+      "record_sha256": "0fda96ce35fb22a179761bcf66ef2c0139407c2f6eed8abc60b21dd67627ab1a",
+      "canonical_id": "1308"
+    },
+    {
+      "architecture": "LLaDA 8B Base",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "672e6cf3-4511-5973-8989-8665858408eb",
+      "record_sha256": "04b4f54de86627dd4d10b149d4610ce2dc988aeb4fb56473f40dac28dabc1d7d",
+      "canonical_id": "1309"
+    },
+    {
+      "architecture": "LLaDA 8B Instruct",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "50498ac6-6a78-56b6-990d-915ca1a45d0b",
+      "record_sha256": "50c8b169cd4a2b1214d4c1123c3405dfb496e9d5c09bc496182cfa3ec3e29193",
+      "canonical_id": "1310"
+    },
+    {
+      "architecture": "LLaDA2.1 Mini",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "b624a2fe-4a99-5668-aba2-e84b54798f06",
+      "record_sha256": "114dfb3c9f0f300d202e9e797ca0ea30673ed1241f61315e93649f7e20d70e7c",
+      "canonical_id": "1311"
+    },
+    {
+      "architecture": "LLaDA2.1 Flash",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "23be2a97-9390-5566-82fb-076cd90c2d05",
+      "record_sha256": "3d7469f8cad30e75032f6d3e0ee74fd8c01f0fb3a300d514562937bc80af266c",
+      "canonical_id": "1312"
+    },
+    {
+      "architecture": "Mercury Coder",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "cfba6c18-0e70-5c97-9d15-ae48cddfd38d",
+      "record_sha256": "4662f6ba3af72a0b94418170cfeb485a1c7d8b0479ef063a3c1e5593bdb524f2",
+      "canonical_id": "1313"
+    },
+    {
+      "architecture": "DiT-XL/2",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "4b9978e9-0d6c-5bc3-a53b-a90c45ac0d79",
+      "record_sha256": "ff05f3cd2c8297724d6c8657be439456e1ca8f80a1cc6557b2db84809cb77228",
+      "canonical_id": "1314"
+    },
+    {
+      "architecture": "HDiT",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "fecd1083-1c6a-5858-aa1e-f212967b6a93",
+      "record_sha256": "2e0e4881be37a256426a0a2826a50aad9aa0217876d72a02f4311de109ef3950",
+      "canonical_id": "1315"
+    },
+    {
+      "architecture": "JiT",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "f3dac86f-9df4-5be3-9cd7-f0be0bd2902c",
+      "record_sha256": "409bef697e6bad01f0e3e2b40a7705bf27893964295505abca8dd721db450de6",
+      "canonical_id": "1316"
+    },
+    {
+      "architecture": "HiT",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "f560ca95-7ce1-56db-a654-6f4775e19e66",
+      "record_sha256": "6825aeca10afbb701a1071c85ae148a71c3c8d948de0189fa26499aa423cb69a",
+      "canonical_id": "1317"
+    },
+    {
+      "architecture": "Mamba original, 130M",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "d30b734b-9ef6-5190-b45c-f567b647b7e9",
+      "record_sha256": "7611ca8b8c9a2b7aa8b74fa6d1ba87a961343ea2fb38d57ee259291c3aca8ae1",
+      "canonical_id": "1318"
+    },
+    {
+      "architecture": "Mamba-2 130M",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "cfba5cd5-6a42-5aaf-ad41-d836fac78a28",
+      "record_sha256": "8d3d1614502388a204ca20dd7834810d7f54bfc8b410b44a076b9fd9b6cf97a3",
+      "canonical_id": "1319"
+    },
+    {
+      "architecture": "Mamba-2 hybrid 2.7B",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "a7ca574e-84ed-52b4-9c64-a389c382ddb6",
+      "record_sha256": "1798b2509fc6eb184e298c8f2f99a95d2e76dc1f31d509eb9bab392a743da32e",
+      "canonical_id": "1320"
+    },
+    {
+      "architecture": "RWKV-4 169M Pile",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "c426efa1-6d10-5f7c-be75-76820d9b80fc",
+      "record_sha256": "fa20a50360b909bf42de8d26553a924c3178e852b5372286a321807490171f33",
+      "canonical_id": "1321"
+    },
+    {
+      "architecture": "RWKV-7 World",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "0259b192-4dce-5846-8819-5a00f320bb0e",
+      "record_sha256": "cda98e4ddd7092476530a70f626a987637fdd7c7171553b91a39d9b33e5d2316",
+      "canonical_id": "1322"
+    },
+    {
+      "architecture": "RWKV-7 Pile",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "147667d3-b5d2-5b0b-9ae8-c5bb29820623",
+      "record_sha256": "7760421d54ad2681257cbc5ead72a7f6445c42a086ed394acad0b76f8b3a52ce",
+      "canonical_id": "1323"
+    },
+    {
+      "architecture": "RWKV-7 G1",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "a18a7035-3e59-5233-9508-e39135175836",
+      "record_sha256": "432997b75317320e126067077a1c957ef720f3b84f36947f9e4119fb50d017ed",
+      "canonical_id": "1324"
+    },
+    {
+      "architecture": "xLSTM reference sLSTM and mLSTM",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "003b47c8-7182-551c-9f41-712da91605e2",
+      "record_sha256": "a6c8c764a7e3345034bb391918405ba556a5c24a186cf190c68205d8dcc58dae",
+      "canonical_id": "1325"
+    },
+    {
+      "architecture": "xLSTM 164.11M matrix-memory release",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "f132a056-35e9-5a6d-955b-8467a1bb511c",
+      "record_sha256": "db42545cfa14969e76619c636fb76014c93353ce63e86618edeeda8d6788d1e8",
+      "canonical_id": "1326"
+    },
+    {
+      "architecture": "xLSTM-7B",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "71e08e63-5707-5971-b962-ccf203822d7a",
+      "record_sha256": "cccfac684bedb3de8564b5f691e6aa03b8ff002183b762d4b2cfd3f50780a742",
+      "canonical_id": "1327"
+    },
+    {
+      "architecture": "Jamba v0.1",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "0bfb5cc8-796a-5d95-8070-38a70a39e15b",
+      "record_sha256": "fc10cf88a4af94b974d765bad86a039ae194404432188b9b1ecd0060d495dfc5",
+      "canonical_id": "1328"
+    },
+    {
+      "architecture": "Jamba Mini 1.5",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "dd0f323c-11da-5662-8e17-5da626d23898",
+      "record_sha256": "4c8c6e1c3b1bfb0fcbc70040d52a55afebc714c5554cab8f53d9b0e9aab7ba7d",
+      "canonical_id": "1329"
+    },
+    {
+      "architecture": "Hymba 1.5B Base",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "a2a8a817-2929-57e9-95e6-c61d64a4452a",
+      "record_sha256": "7ef2e325ad61d3939202d0ef62647b81c9aa77961d76d147b414a7e71d118133",
+      "canonical_id": "1330"
+    },
+    {
+      "architecture": "Hymba 1.5B Instruct",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "0cd7dc31-40dd-5196-ac74-e6518d03bc5f",
+      "record_sha256": "5c065a77209a712dffc3f2eb747d3c74823617317496ce048ca5e2dcf16e138c",
+      "canonical_id": "1331"
+    },
+    {
+      "architecture": "HRM Maze",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "1adcc3b7-a32d-5cfb-b3ee-51dee60c60c3",
+      "record_sha256": "430a0468d3cd5de39b4c5718d0ecc3ba8c898ed2eaa12292c486c18b9eb12e4e",
+      "canonical_id": "1332"
+    },
+    {
+      "architecture": "HRM ARC-AGI-1",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "0a2e71bd-0036-588e-9d8a-0ac0d1a6c362",
+      "record_sha256": "b33b0201e579aa278b553ac305d5cb50ae63b2789d60f1aabaa4c53ed3ca1e2d",
+      "canonical_id": "1333"
+    },
+    {
+      "architecture": "HRM ARC-AGI-2",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "c7f4e8fd-4ffb-5e46-980b-2dc28534d4c3",
+      "record_sha256": "818eb7fc1e37ca375fe6a089594fa4d3baf33fdde634b8449ef7bec7cddc915f",
+      "canonical_id": "1334"
+    },
+    {
+      "architecture": "TRM Sudoku Extreme",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "7366686c-0b41-5b9f-bf0a-f9d979434e13",
+      "record_sha256": "3ffb616c61843261f0c85d9ba24db7b41fbde7d9d834d2ffe489efa77d164246",
+      "canonical_id": "1335"
+    },
+    {
+      "architecture": "TRM ARC-AGI-1",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "f0381418-c154-5041-9780-41d7e8734e2f",
+      "record_sha256": "30bde1843eda8f1b212733e534689c031a3646cc476335289cac14fd003c2c2d",
+      "canonical_id": "1336"
+    },
+    {
+      "architecture": "TRM ARC-AGI-2",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "fe24d82e-b61b-5f49-91fa-d9defe8af8ae",
+      "record_sha256": "7e8bb501b3e4625bf0fc24851e23d86f00b09b6b360f271ca9f102017e0115d5",
+      "canonical_id": "1337"
+    },
+    {
+      "architecture": "TRM ARC Prize ARC-AGI-1 public retrain",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "722fe7fe-e23a-5ef5-b0ac-a5ae60a365e7",
+      "record_sha256": "25a0483ba5be3b42631633f8ab061516978241ce51d694e9f06bb305d7232b7b",
+      "canonical_id": "1338"
+    },
+    {
+      "architecture": "TRM ARC Prize ARC-AGI-2 public retrain",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "69e5ed51-c136-5110-92e6-932318958162",
+      "record_sha256": "af2918708bbb0d10741d3009faa0b9457b9470f6bedbd74e8af3c023f0067886",
+      "canonical_id": "1339"
+    },
+    {
+      "architecture": "Mamba-2/attention TRM",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "8a6f78c4-4141-5d3f-854c-cb7c3d190817",
+      "record_sha256": "986fc4fd200aa38faaadf9a088105ce064f04dd29b725789fb3904a1dff92ce4",
+      "canonical_id": "1340"
+    },
+    {
+      "architecture": "STRM",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "a103c53b-c68e-5905-8d9c-4ab1f885379e",
+      "record_sha256": "17a2a8ae0febdfd58f9ff440de0ca4230c4ef7b8ec814a467d91d69e26e1eb21",
+      "canonical_id": "1341"
+    },
+    {
+      "architecture": "CTM Maze",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "ef87b755-911f-5af2-af08-e45116fcb2fe",
+      "record_sha256": "efed8ed329c4924781bf00338429ad016c6c01fea26988bca3c71e41feea18ac",
+      "canonical_id": "1342"
+    },
+    {
+      "architecture": "LTC",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "68ce998d-4ca1-5ee4-9863-eb7e24f066ca",
+      "record_sha256": "79089bf0d2c2179822055b640d815de298c1159eae46e6aa4375248781e633aa",
+      "canonical_id": "1343"
+    },
+    {
+      "architecture": "CfC",
+      "source_path": "experiments/X-29/coverage/03-dynamics.md",
+      "report_id": "ff36d64e-2c54-5db3-ae4d-c5bbcf0de934",
+      "record_sha256": "17fc42c1f40fbb9bf4c832e7c8598bb846126fd4854894a1f87975afd03a0388",
+      "canonical_id": "1344"
+    },
+    {
+      "architecture": "JEPA position-paper architecture",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "06506139-b0d9-5902-9850-c0ef0dc7f5cf",
+      "record_sha256": "c81567db7a8450aa3eb132620a574d666dad03d24e98638f5b98d2a01cb28dd0",
+      "canonical_id": "1345"
+    },
+    {
+      "architecture": "I-JEPA ViT-H/14 ImageNet-1K",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "476466ab-f369-5c2b-a670-2c401d4ee4a6",
+      "record_sha256": "ff3e126e784b96e0bac833d8a82f5ccd0d65811d7903635a52850050b156360f",
+      "canonical_id": "1346"
+    },
+    {
+      "architecture": "I-JEPA ViT-H/16 ImageNet-1K 448",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "4e8a3b7c-0403-52ce-a805-d9b9e620c442",
+      "record_sha256": "e73f29a4ca46e01e2db260c3df1d7f85cc1723acdde2a6edae3594b6b102165a",
+      "canonical_id": "1347"
+    },
+    {
+      "architecture": "I-JEPA ViT-H/14 ImageNet-22K",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "e5ebb129-9c23-52d1-bf44-f5d7fb31d448",
+      "record_sha256": "24690ed78b2ecb9949bac1ad5968c70e841bdde5d5ad674250b2d896d1d3fc2a",
+      "canonical_id": "1348"
+    },
+    {
+      "architecture": "I-JEPA ViT-g/16 ImageNet-22K",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "e86785c9-405f-5f8d-9d4c-6233a8209a8c",
+      "record_sha256": "c0d21858a80174d8f26cc4b06d55dbcc10d9dac58486c1eb267e29f1455687b5",
+      "canonical_id": "1349"
+    },
+    {
+      "architecture": "V-JEPA ViT-L/16",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "6a5cf415-d0a1-5e81-bbe0-df41792e81b3",
+      "record_sha256": "9c0bfca2a80170f1f9f233305ed7445d5ca47e2da9c2e04429e4858ab970a6e8",
+      "canonical_id": "1350"
+    },
+    {
+      "architecture": "V-JEPA ViT-H/16",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "41fce423-00c1-50eb-965a-041f8e686966",
+      "record_sha256": "35ab988832301e7023fe0b489e302db499ebf4b0c88dc2c3f5d2ac7cd4686dca",
+      "canonical_id": "1351"
+    },
+    {
+      "architecture": "V-JEPA ViT-H/16 384",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "5a1c8abf-bc61-5763-addc-21dc941c113a",
+      "record_sha256": "6f707c9dd95aa2fecf0d614522322349c1f35df094db0784886593588035eba3",
+      "canonical_id": "1352"
+    },
+    {
+      "architecture": "V-JEPA 2 ViT-L 256, 64-frame backbone",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "79c5b53c-ef87-5e0a-b3eb-2cb600b4232d",
+      "record_sha256": "54d0bc8a8bad89d0f390d90a419de00d90436f9a2c8fdca0365578d6a7586a90",
+      "canonical_id": "1353"
+    },
+    {
+      "architecture": "V-JEPA 2 ViT-L 256, 16-frame SSv2",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "6c9913d6-8a6d-5449-858a-a1bd91d6ae00",
+      "record_sha256": "0d5120cf004f410477a11c5c009e88f48bfd02e84ffd829446e63594e4821e38",
+      "canonical_id": "1354"
+    },
+    {
+      "architecture": "V-JEPA 2-AC",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "4d678149-db08-5638-9947-b3475b713be2",
+      "record_sha256": "7e5dfdb2e47c6f2ddf9b70a195f0e44fdbba67c55a5daebc7b36ff07402701af",
+      "canonical_id": "1355"
+    },
+    {
+      "architecture": "LeWM PushT",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "e40a2936-0780-5909-b41d-089dfe304ca2",
+      "record_sha256": "717686274ff400663f78267946b811e6f16b835d73445fa7941201acd503f31e",
+      "canonical_id": "1356"
+    },
+    {
+      "architecture": "LeWM Two-Room",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "740b782a-476e-5755-b14e-b45eccda67f6",
+      "record_sha256": "d3c99368a9836d3c3bcea56a4d03eb9031cbac2da81a27202999368c7186c300",
+      "canonical_id": "1357"
+    },
+    {
+      "architecture": "CRAM Sudoku Extreme",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "ff5778e6-42a5-5cb9-9d90-d10add57b65d",
+      "record_sha256": "5dc8fe792715812cfd5f7f8cba01f5de67f1c63dbaba879a19caf8ecc9a39ef4",
+      "canonical_id": "1358"
+    },
+    {
+      "architecture": "CRAM Maze Unique",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "fd7dbcf4-94c7-5430-80ff-cec4d52e3c75",
+      "record_sha256": "ce93825dad690717d276b4da36755765a81cb6b1ccda56e8068676257f6a2ac3",
+      "canonical_id": "1359"
+    },
+    {
+      "architecture": "CRAM Graph Coloring-8",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "9f8ba9f8-6612-52b8-9efe-3d9b9c66e633",
+      "record_sha256": "5bd5aafded8934ec6361555727aa93c0b83a0f28cd0d986c548c3cdb60f12104",
+      "canonical_id": "1360"
+    },
+    {
+      "architecture": "EBR Sudoku",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "9d9e237c-8f9d-56cb-a49f-56ff7ee233ce",
+      "record_sha256": "a22ea78b7422794d1fdbb41ebf977f1094650159cd8d38dde8ab3432efdcb454",
+      "canonical_id": "1361"
+    },
+    {
+      "architecture": "EBR Maze",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "957ac38e-1619-5442-974e-7588242b35ec",
+      "record_sha256": "f3ac4587b41ae9dd57c1920271c0e0188870c720f136366b63061bf2f38eaa37",
+      "canonical_id": "1362"
+    },
+    {
+      "architecture": "Rao\u2013Ballard predictive coding",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "0eaaf0bb-0dfc-57b8-ab02-519bb10fb5d8",
+      "record_sha256": "d3db69eb0bd1012d8f7bb154e098f33bc2e20a1b27e89da25276338104cc480d",
+      "canonical_id": "1363"
+    },
+    {
+      "architecture": "Equilibrium propagation original",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "29c6cf25-430a-5b0e-8944-66c64b0e0a37",
+      "record_sha256": "725ca8822b1729cd583878ce3054fd14f68a91b74b6ff3f41b7b0ec11bab6499",
+      "canonical_id": "1364"
+    },
+    {
+      "architecture": "Predictive coding VGG10 with centered equilibrium propagation",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "a8ad2386-2fc1-5d01-9aca-0290e3a2e575",
+      "record_sha256": "43fa4ecc02b2675865267f1750ce0eb44f3050b733ec87ba6a248974d2e105db",
+      "canonical_id": "1365"
+    },
+    {
+      "architecture": "e-prop",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "42034bfe-abf4-545d-b0c0-2c58855afc0f",
+      "record_sha256": "541f79823631864ee47f06d7f52f058935371468a86ede90859b1cfb6827c3a7",
+      "canonical_id": "1366"
+    },
+    {
+      "architecture": "Predictive E-prop",
+      "source_path": "experiments/X-29/coverage/04-objectives.md",
+      "report_id": "d65e6168-12cc-5ed2-82c8-783cb53c3f2a",
+      "record_sha256": "5e33a68676eeaa63cdb10ba01ab86317b23d6ef56d787cb7bb617cc127ff024b",
+      "canonical_id": "1367"
+    },
+    {
+      "architecture": "TTT-Linear",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "87a88043-83c9-577d-afe1-28669cf5133f",
+      "record_sha256": "247d0f76b4854f38cc841bc4117ab11b6f9d03baef5e907070fd0eae519daeb4",
+      "canonical_id": "1368"
+    },
+    {
+      "architecture": "TTT-MLP",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "0be08b26-027e-500c-912d-f1b3671ed29e",
+      "record_sha256": "5dbe9eab28fec7a90fec204f50f7f436ba2902dcc073d8f060e53276e0ea5c99",
+      "canonical_id": "1369"
+    },
+    {
+      "architecture": "TTT-E2E 125M DCLM 8K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "76ca475f-bdb8-578b-b2e8-4e843acaa7d6",
+      "record_sha256": "801d6c8417da28b0e44292de3b33d27c5ed301b05a6569a003d2e872c21c7e09",
+      "canonical_id": "1370"
+    },
+    {
+      "architecture": "TTT-E2E 125M Books 8K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "17153d1e-4075-52f2-952b-e4e329e9a514",
+      "record_sha256": "0406e75e58a9d82a00df114c4e7e4d0caff1402b1249bacd3216316735532312",
+      "canonical_id": "1371"
+    },
+    {
+      "architecture": "TTT-E2E 1B DCLM 8K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "7dbc7a42-3fd4-5534-b21c-cb592290d27d",
+      "record_sha256": "3fce43da147ee06d0639710d8dfb2fbb732d311b289245a9b704be9a2ffba6f4",
+      "canonical_id": "1372"
+    },
+    {
+      "architecture": "TTT-E2E 1B Books 8K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "9ee46ffd-f550-5506-b8f1-9a7c0873dc2b",
+      "record_sha256": "18038ed631e2c30fa38db744736de3b335e65c614a95d8f36729422b6ce12da2",
+      "canonical_id": "1373"
+    },
+    {
+      "architecture": "TTT-E2E 3B DCLM 8K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "7e7b3b42-e6fb-548c-8a3a-e95b4b965b7d",
+      "record_sha256": "1318791249c1765ea568f19fba96ef7c2c6bdf678ca4850e6c1a83c55bed5d5b",
+      "canonical_id": "1374"
+    },
+    {
+      "architecture": "TTT-E2E 3B Books 8K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "daebd4f1-64cd-5490-ae4b-de31d0b88b58",
+      "record_sha256": "7f14be07e6bb971d992c80d0baf7c15ea72f978264ac033e5312efcaf27477a9",
+      "canonical_id": "1375"
+    },
+    {
+      "architecture": "TTT-E2E 3B Books 128K",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "22103bb0-6567-5bc9-bed5-3a5527b33c5d",
+      "record_sha256": "823f94f6047ea34d606b758ca4b29a2788b02c9c32f11a112cd4a808a4229d81",
+      "canonical_id": "1376"
+    },
+    {
+      "architecture": "Titans MAC",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "5378e628-2444-5f80-b42b-86808d9e4520",
+      "record_sha256": "bd21a7c66ea980910401caf01c36c8e73b8255d1acf684909ba337407bdde974",
+      "canonical_id": "1377"
+    },
+    {
+      "architecture": "Titans MAG",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "5d6bf4e8-ae1d-5a8e-8a04-125a4c1fb86c",
+      "record_sha256": "ad7b04210a466cae97a8441d219f127637020eda63888987608ce8f290ecd438",
+      "canonical_id": "1378"
+    },
+    {
+      "architecture": "Titans MAL",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "a5f77033-9a5b-566d-9b5f-fa48414316cc",
+      "record_sha256": "f44d7b8e0a3deb45d51737fea0d5fa9b4efe791a66fb3747acf24231a5615748",
+      "canonical_id": "1379"
+    },
+    {
+      "architecture": "HOPE",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "8c74e1a1-c53d-587f-8b5d-e6fdf1dbe523",
+      "record_sha256": "21c2b8b2509b0c527725f0058e68cb61c1cac977b333789c1ef666c03c137ee9",
+      "canonical_id": "1380"
+    },
+    {
+      "architecture": "BDH-GPU toy",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "9a53aa56-a413-50df-9e35-065d659e46b4",
+      "record_sha256": "545b29a6cd87bc06ce10b95ba4bc94dcd552ec0aaddd3268f766b24db0d722d9",
+      "canonical_id": "1381"
+    },
+    {
+      "architecture": "BDH Europarl experimental",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "14c5ac03-05b7-58d0-92ac-dabe3c6b140d",
+      "record_sha256": "4a306678424b5708ddf75868f3da4d75151591027a9a0631b3d09abad2a850d1",
+      "canonical_id": "1382"
+    },
+    {
+      "architecture": "BDH-CQ",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "7ede2c1a-6872-54cf-8c3c-833e040b7407",
+      "record_sha256": "9af6df26b4102ef0f29b7e1764122e9551a39928a297b4fa0f00ae25111c6277",
+      "canonical_id": "1383"
+    },
+    {
+      "architecture": "Zep LongMemEval-S",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "0ebd3568-a441-5bb0-8f0a-6524f5ab2772",
+      "record_sha256": "14bcf4029db80f5e4487a752c7ff930671a2cae55cc29198d381a48e1e2cf351",
+      "canonical_id": "1384"
+    },
+    {
+      "architecture": "Graphiti",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "e97fb500-f6ef-520f-8ad1-134d6a71dd08",
+      "record_sha256": "bcd96c91ee3b6ca98f09121e8d7aed05d7bbe6342573471d999d4a47cb8fd61a",
+      "canonical_id": "1385"
+    },
+    {
+      "architecture": "Modern Hopfield base",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "2da6d593-0fbc-5c48-9fa0-bcd96a939a4d",
+      "record_sha256": "45cb02012f62b9a289534c900b2de4c7b3d7c9be023a20e0c4baf2e6ecc45ee9",
+      "canonical_id": "1386"
+    },
+    {
+      "architecture": "Modern Hopfield adapted",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "942ffbc3-f2ff-5539-8a7c-d29f3eb98fa9",
+      "record_sha256": "4ae507d42bfaefc9525a3587045787fd332bcf637ae25ef102382cb55e72064a",
+      "canonical_id": "1387"
+    },
+    {
+      "architecture": "Modern Hopfield Pooling",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "79089d9c-09df-5506-9103-3ac67c46936b",
+      "record_sha256": "a96d7ff84d40a3e0d8d4498a9f0ee3e3431e87272745e59232af716c147618f5",
+      "canonical_id": "1388"
+    },
+    {
+      "architecture": "Modern Hopfield Pooling adapted",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "2380b8a6-2283-5948-9127-4029b483f4e9",
+      "record_sha256": "a86a483749a9cb2c29863f324db4aef65c4b5739b6d7efcb991c81ee628cca52",
+      "canonical_id": "1389"
+    },
+    {
+      "architecture": "Modern Hopfield Lookup",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "dd528b64-5347-5466-bccc-0749eab1932d",
+      "record_sha256": "cd59a9e6d911fb14ddeeb1bed008b6c5d8f781db1c64cb558facd6bddd40376f",
+      "canonical_id": "1390"
+    },
+    {
+      "architecture": "Modern Hopfield Lookup adapted",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "8ec55e32-7880-5c52-bc25-65d6f8667d41",
+      "record_sha256": "cb992aab1e24dc46ccc9bd407db6035bf5c919c84f447243d60b11c6813e28e3",
+      "canonical_id": "1391"
+    },
+    {
+      "architecture": "Additive fast weights",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "95f1ef11-273a-5892-8145-d303b9eeae5a",
+      "record_sha256": "bf028922811134650194e9a65c9a214e623e3cb2ff7205ba80da389d422c4047",
+      "canonical_id": "1392"
+    },
+    {
+      "architecture": "Delta-rule fast weights",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "45378dc0-0dd0-59a3-bd46-7a4843f171fb",
+      "record_sha256": "ada05838863ce787b901249572112c7226612e677d3f42777a6242bf60b82993",
+      "canonical_id": "1393"
+    },
+    {
+      "architecture": "Temporal Intelligence episodic/semantic event memory",
+      "source_path": "experiments/X-29/coverage/05-memory.md",
+      "report_id": "598334ed-e111-5c73-b1b5-07c0b33342ad",
+      "record_sha256": "c8423540350c4997bdac8c9b235130159a4b8210936871d98fc5bc972a4199e6",
+      "canonical_id": "1394"
+    },
+    {
+      "architecture": "Discrete active inference / pymdp",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "f106fdb6-4474-578e-8e9b-d95b810d15dd",
+      "record_sha256": "55c267cace49024e229d8c2b11b1f6a45c85742c13f38a7fc0ae27b8e63eacb2",
+      "canonical_id": "1395"
+    },
+    {
+      "architecture": "Neural Causal Models (Xia et al.)",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "d21e3280-758d-5408-9ba0-e0e854b5de2d",
+      "record_sha256": "b6872427328619afe80a3cb929e159c853ecb6fe01832a945374730ce7a559a6",
+      "canonical_id": "1396"
+    },
+    {
+      "architecture": "CausalWorld",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "6ebd83d2-1153-5e87-9204-34079bdd0a2a",
+      "record_sha256": "6c908d0574642df5126f2f3747f2bfd53469f41324248d46740ac9d574c9ae9e",
+      "canonical_id": "1397"
+    },
+    {
+      "architecture": "NS-CL",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "989b3ba7-057a-5671-8fa5-d7035896aa40",
+      "record_sha256": "6c40e82630c8b96d2084a00b9abef15988cee80a975e7a081c624c440fb11e2e",
+      "canonical_id": "1398"
+    },
+    {
+      "architecture": "SmolVLM-256M-Instruct visual control",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "5296aa50-f638-5792-85e0-6b4139988bbd",
+      "record_sha256": "1d7ea62565777a3c07abfd6ba068fea7882e5d1339304f71e604771c1a87feb8",
+      "canonical_id": "1399"
+    },
+    {
+      "architecture": "DreamCoder",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "7a3fbc3a-37ac-50fa-8a70-4e294573537a",
+      "record_sha256": "624197e10d1215f256267356471b0e02b60e82e3e60f8c0b22ffb8897a14d273",
+      "canonical_id": "1400"
+    },
+    {
+      "architecture": "Interchange-intervention controller",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "13f8b400-bfc2-50e9-b274-8243efbae463",
+      "record_sha256": "face32d52a3fb324adc82ee287621ebc5db62f18e3435f311ac548960a7542d1",
+      "canonical_id": "1401"
+    },
+    {
+      "architecture": "ReProver Lean 3 retrieval",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "9fce169f-190f-57fd-b383-6ad59dce2bf3",
+      "record_sha256": "faacb0a23bab1131fd5d7d9aac648ae97dd1ae8f60a7dea7ec7a8604cae9319a",
+      "canonical_id": "1402"
+    },
+    {
+      "architecture": "ReProver Lean 3 no retrieval",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "acb9c7e4-fe17-5b3c-acb5-daa97f8f2648",
+      "record_sha256": "11ccfcfc8778da12a5f9f1a13af1172376220049db5b1b58f397e69ffe7b8056",
+      "canonical_id": "1403"
+    },
+    {
+      "architecture": "ReProver Lean 4",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "f35b5bfc-a3c9-53ab-8c68-eb8678b7f898",
+      "record_sha256": "2a0473e4e0ea7129646bbc32a601eaa48544f0b267d55136515b8095dbf852f6",
+      "canonical_id": "1404"
+    },
+    {
+      "architecture": "Counterexample-guided abstraction refinement",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "05730af4-f98c-54f3-8ae2-071f5418e688",
+      "record_sha256": "0dfebbe8157447603b7767890759f91238335c2102ed301d66ebe8679c27fcc4",
+      "canonical_id": "1405"
+    },
+    {
+      "architecture": "POET",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "379fa14c-fef3-5c58-98d6-bb75ba2b907f",
+      "record_sha256": "8e4d7454b55a6f3600c580cd5844b60c846dd8e71339bed18f7600d142bd105b",
+      "canonical_id": "1406"
+    },
+    {
+      "architecture": "Autopoietic organization model",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "d219d1af-6329-5283-8517-3c7c0da721f8",
+      "record_sha256": "2d301beaef7dcdafb00e5f22f5b4f2619ac58ade5b7b72006770b647e8dbbf79",
+      "canonical_id": "1407"
+    },
+    {
+      "architecture": "Recurrent processing theory RPT-1/2",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "19914ac3-6e6f-5baa-add2-ee96d4805f8e",
+      "record_sha256": "529a8a4b70524bf3fe1eae36fafc9759c20d6c974abeb90bfb0bd1c9ff6d5302",
+      "canonical_id": "1408"
+    },
+    {
+      "architecture": "Global workspace GWT-1/2/3/4",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "4c5cafbc-cb49-5a7a-bc33-c6374cb6b83d",
+      "record_sha256": "db296932c319ce9622cc19b8643a2e70e6f49eb68146d0aa005a77341f47192e",
+      "canonical_id": "1409"
+    },
+    {
+      "architecture": "Higher-order theory HOT-1/2/3/4",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "117478ad-5510-5eb0-b7dc-a552606af0eb",
+      "record_sha256": "7219be052529ffc8aa8ad7e3bebfcc095e2092eb59dafb2d812f60b14a888463",
+      "canonical_id": "1410"
+    },
+    {
+      "architecture": "Attention schema AST-1",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "e6fd711b-f9a6-579a-89b2-1e892b3c4ff7",
+      "record_sha256": "fe227e92b56c9e06fbada8fdfc43491b52594ae8111db571841b8071808bbf0f",
+      "canonical_id": "1411"
+    },
+    {
+      "architecture": "Predictive processing PP-1",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "6010dae5-3603-5caa-80e7-0c18473844ed",
+      "record_sha256": "67790cc5d662b1c707ddfb239218065c8d14cda9e31e0659f92c17aced4d9b2c",
+      "canonical_id": "1412"
+    },
+    {
+      "architecture": "Agency and embodiment AE-1/2",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "fd1b82cb-3d99-5c19-b639-32a0308bbb32",
+      "record_sha256": "b81766abbc31841ad892fd6b46382a2512f17abb6abd74d04e415d626add2308",
+      "canonical_id": "1413"
+    },
+    {
+      "architecture": "Global neuronal workspace and integrated information theories",
+      "source_path": "experiments/X-29/coverage/06-agency.md",
+      "report_id": "5404b421-b5db-5974-a690-c56c4f061e46",
+      "record_sha256": "49e8c59def31efcb7d1023e551bc0a5c2c0847fea7b6d10d3be08743f8a640ce",
+      "canonical_id": "1414"
+    },
+    {
+      "architecture": "Extropic X0 / XTR-0",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "86597a71-c4eb-5f15-aa21-410cd03bf274",
+      "record_sha256": "ed05fba5a0b34ea74734f44277fbee511ba46ef18e15c39fddb519f4f46a323e",
+      "canonical_id": "1415"
+    },
+    {
+      "architecture": "Extropic Z1",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "4f8c62b3-d87d-5622-a609-842ca932bc1d",
+      "record_sha256": "f29ae9344f33d0a51fc84be20710aebd5ec9f067c344b136cbb36af8785bd70b",
+      "canonical_id": "1416"
+    },
+    {
+      "architecture": "THRML",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "048ba53a-d93f-5e51-9a32-502d6f990a13",
+      "record_sha256": "c4f68bde89381e87fb6af6e835c7c9ef2f92332573fab55cf47ea2e7a0fb4558",
+      "canonical_id": "1417"
+    },
+    {
+      "architecture": "Denoising thermodynamic model",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "2cf0bbc0-d376-5f30-954a-a096bbb1f4cc",
+      "record_sha256": "1c545c6981eb2f4e4e7212239436b1f9b3fe2286a79029d2acacda1390ce620d",
+      "canonical_id": "1418"
+    },
+    {
+      "architecture": "Loihi 2 SNN object detector",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "260e1a62-9105-5d96-a833-0b144f7afb05",
+      "record_sha256": "c1c4f2a9d15dcbda1cd0d31524c4791a4de16c1b5630e1b0a99e82d463a71918",
+      "canonical_id": "1419"
+    },
+    {
+      "architecture": "VO\u2082 coupled oscillators",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "12a025a0-765e-51a6-a5ef-27985bc6e0b6",
+      "record_sha256": "ff8dc27285e5061333481073e99922bc9b7984a61da6543f756bb5c831277155",
+      "canonical_id": "1420"
+    },
+    {
+      "architecture": "Memristor\u2013MTJ hybrid Ising machine",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "b8d4da15-2175-5ba2-a2f4-81098b9a258c",
+      "record_sha256": "66f8d00edfcd61b45622f1520622f7e5dc32ed05efec05594a0699d909a0560d",
+      "canonical_id": "1421"
+    },
+    {
+      "architecture": "IBM analog phase-change-memory ASR",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "9f54873b-7c33-5c7b-9921-6c9692161b80",
+      "record_sha256": "b6f722ec5e5c2dff0e2a21bc51e01a5f3c380f4d683353f70c8a392351be1d16",
+      "canonical_id": "1422"
+    },
+    {
+      "architecture": "Analog memristor depthwise-convolution NPU",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "97273450-2317-5452-a948-269527f95de4",
+      "record_sha256": "2c96917ba63f5d1b7a6478bb577b53049536fb08f20171142dd748c194f597a4",
+      "canonical_id": "1423"
+    },
+    {
+      "architecture": "Meyer photonic tensor processor",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "48d8e453-d9db-5400-a954-acb75f48913b",
+      "record_sha256": "929941823a5197335836dbc03773ee147eac39978293d0cf98224e3bf25f4c52",
+      "canonical_id": "1424"
+    },
+    {
+      "architecture": "Brainoware living reservoir",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "1936f501-a197-586b-abf2-1f42a6426d0f",
+      "record_sha256": "99bb59ad0411952810c341628f44871993c36f79b62ea4dd3cb9115a196768f0",
+      "canonical_id": "1425"
+    },
+    {
+      "architecture": "Three-dimensional organoid interface",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "6eef163e-a08a-5785-a33d-fa13392f2394",
+      "record_sha256": "e944ad0a7b3066872cb3df20a4a08dcffc438b9fd20486335513d26ec8e48a36",
+      "canonical_id": "1426"
+    },
+    {
+      "architecture": "Willow surface-code memory",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "32e3eed2-6c10-5c9e-8a86-760a110b0dc1",
+      "record_sha256": "c57e5db08ce046c606ec74185ea0573565263c1ff8e3a1f844c1c521f39f44c7",
+      "canonical_id": "1427"
+    },
+    {
+      "architecture": "Willow contextuality experiment",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "9880c3e8-da56-55a8-a98e-d6524a3a9c83",
+      "record_sha256": "26b4453e03283f57823faeee086ead1e9170012a47851da6354a80bbb332ff7a",
+      "canonical_id": "1428"
+    },
+    {
+      "architecture": "Orch OR",
+      "source_path": "experiments/X-29/coverage/07-substrates.md",
+      "report_id": "ba8dff56-ad54-54f6-8ba6-c9243777bb6c",
+      "record_sha256": "9291ca0f4827504628667ca9814424935f752f7ba0e58f8f6d1977de60495586",
+      "canonical_id": "1429"
+    },
+    {
+      "architecture": "GPT-2 Small",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "3ff90a4e-04a4-5b5f-a3d4-76885c321328",
+      "record_sha256": "9fb45463a54aa1534140392325348b2d432825d25a2b9ed24e2583ba70feba3c",
+      "canonical_id": "1220"
+    },
+    {
+      "architecture": "GPT-2 mid-layer projection intervention",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "c12c5367-990e-5a0b-9624-c17fa1d858ce",
+      "record_sha256": "51d2b38ad120e8ebdec068cf578572b730cb6af698fc32cee0246d035e2a587f",
+      "canonical_id": "1221"
+    },
+    {
+      "architecture": "Mamba-130M mid-layer projection intervention",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "c465111e-7b41-5157-9798-d805ced46581",
+      "record_sha256": "f8308069f6163101ed6fbf2c0a5f3b9f7ca9dd945697944b1af6368e476491c5",
+      "canonical_id": "1222"
+    },
+    {
+      "architecture": "Coconut GPT-2 multimode",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "9624842a-10a6-544c-9315-8b5b6318b061",
+      "record_sha256": "3f605c2bf77af3321642e55c7baf8e9f22a11d6a0b671bf6499f0b40dd02b182",
+      "canonical_id": "1223"
+    },
+    {
+      "architecture": "CODI GPT-2",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "91174994-43fb-58d4-a368-55ea3f934e0a",
+      "record_sha256": "efcc8cb6dc2783116226342c2b9ae1644960f4a04a22fc06352ef4dd19990a7d",
+      "canonical_id": "1224"
+    },
+    {
+      "architecture": "Open-dCoder 0.5B",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "e0f30d29-b5cc-5628-a1c4-95e9c90161f3",
+      "record_sha256": "91b61c9d65ef443137911347553b1ddf8826914a02c12163dba6558b970ac364",
+      "canonical_id": "1225"
+    },
+    {
+      "architecture": "Open-dCoder output-projection edit",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "9c511a70-a2c5-5b7d-a95c-35f5b7749580",
+      "record_sha256": "aa0097212b035cf2a281e71b63eeb5dbaabba01b5cdf48fefa24db0a8c019b43",
+      "canonical_id": "1226"
+    },
+    {
+      "architecture": "Qwen2.5-Coder-0.5B-Instruct",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "e4cecd1a-b3eb-5399-8700-07a5e5bac2fd",
+      "record_sha256": "09aff93e71b30270e898277439d0db6182f783a4ca7885ffe53ae83af559fa37",
+      "canonical_id": "1227"
+    },
+    {
+      "architecture": "Qwen final gain target",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "cfa2aae9-5395-500b-bfb5-83b6cf36a639",
+      "record_sha256": "61e040153a0babe3b94a3962eb2a1eab2f3fd7cccca7c7dd9825201547c6d1fd",
+      "canonical_id": "1228"
+    },
+    {
+      "architecture": "Qwen final gain sham",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "e851db3c-be30-5ed1-9da7-c22a0709bd3e",
+      "record_sha256": "fc15abfece204869525ccc87d90b8968e6e93673aea78e8353a18437a8944587",
+      "canonical_id": "1229"
+    },
+    {
+      "architecture": "Qwen WSP support target",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "e4a501d5-4605-5d29-bcc0-928b86898090",
+      "record_sha256": "e993df556fe860e5079aa5dbf1cb5c33b47ea8d2569347376d0f94f10885589c",
+      "canonical_id": "1230"
+    },
+    {
+      "architecture": "Qwen WSP sham",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "504f79d8-3637-5c0a-b6a8-518ddbd79e04",
+      "record_sha256": "0420f0c2baa2521aea28c53c3b6d5dd4981d6f0aee0b58c19566aea28a448366",
+      "canonical_id": "1231"
+    },
+    {
+      "architecture": "TRM attention Path Puzzles",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "f012ebef-abef-5cd7-94a2-9054d2d5a9fd",
+      "record_sha256": "eb0c95eebd5639c8fb2d04d79f99bbfe9672168e1dbdd5027b556b970fb1425b",
+      "canonical_id": "1232"
+    },
+    {
+      "architecture": "EBR Graph Coloring 8",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "5ec70315-d093-5eb9-a73e-7d610e0abeba",
+      "record_sha256": "a13936977e8d2ec4b91fdd226f6eee87c320288ec5ec85643e33b1ca48bf9de5",
+      "canonical_id": "1233"
+    },
+    {
+      "architecture": "CRAM one-step Maze weight edit",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "4628549c-3591-57fa-ad0d-bb1f8a02fc51",
+      "record_sha256": "bc1f9502f7095a383f834ba324430d0e189402cd9cb798586a7c6c51af363370",
+      "canonical_id": "1234"
+    },
+    {
+      "architecture": "Text8 Edit Flow",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "68489e6f-3e68-5eb6-b43b-adad6a72af4f",
+      "record_sha256": "e3dfcea812d6ba8d14f94e72764bc4e57bdff9424c8ba992aecf212a8cabd315",
+      "canonical_id": "1235"
+    },
+    {
+      "architecture": "Discrete flow matching three-bit oracle",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "46542b1d-0d14-53e0-986f-24e1bbc36d73",
+      "record_sha256": "53921508e94e4ae4841d46e48b428967e700e2edf0cd7bc2b8d5ed3ff070e549",
+      "canonical_id": "1236"
+    },
+    {
+      "architecture": "Luna Low hosted reference",
+      "source_path": "experiments/X-29/coverage/local-variants.md",
+      "report_id": "fc275c58-fa6f-5e50-b834-26b73f0d0627",
+      "record_sha256": "2c0f526e61d3cf28722a2df16faca923e8ae37353358544e4f4e8129e0b717a1",
+      "canonical_id": "1237"
+    }
+  ]
+}
