@@ -136,6 +136,38 @@
     "outcome": "Measured all 19 frozen native task releases and the supplementary trained Text8 Edit Flow. Only the CRAM Sudoku pair-ranking and LeWM logged forecast primary comparisons met both registered criteria. Cross-module maze ranking yielded no gain beyond the strongest constituent on the sampled boards. The map preserves 46 scoped observations."
   },
   {
+    "study": "X-28",
+    "prerequisites": [
+      "X-27"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "complete",
+    "work_window": "Literature and public source inspection",
+    "acceptance": "Source seven families of mechanisms, audit their transfer claims, map memory and symbolic interfaces, and register three prospective comparisons with scoped acceptance criteria.",
+    "evidence": [
+      "experiments/reasoning-expedition/README.md",
+      "experiments/reasoning-expedition/layers/01-compute.md",
+      "experiments/reasoning-expedition/layers/02-representation.md",
+      "experiments/reasoning-expedition/layers/03-dynamics.md",
+      "experiments/reasoning-expedition/layers/04-objectives.md",
+      "experiments/reasoning-expedition/layers/05-memory.md",
+      "experiments/reasoning-expedition/layers/06-agency.md",
+      "experiments/reasoning-expedition/layers/07-substrates.md",
+      "experiments/reasoning-expedition/architecture.md",
+      "experiments/reasoning-expedition/evidence-challenge.md",
+      "experiments/reasoning-expedition/decision.md",
+      "experiments/reasoning-expedition/decision-charter.md",
+      "experiments/reasoning-expedition/rule-transfer.md",
+      "experiments/reasoning-expedition/causal-reasoning.md",
+      "experiments/reasoning-expedition/planning-and-memory.md",
+      "experiments/reasoning-expedition/source-pins.md",
+      "experiments/reasoning-expedition/verification.md"
+    ],
+    "next_action": "Qualify the corrected-binding and restart fixture against timestamped lookup. Admission, hidden keys, comparator identity and a separately reserved budget precede any scored run.",
+    "outcome": "The literature and preregistration are complete. The first discriminating question is whether a verified correction changes the next action through an operative symbolic binding when retrieved evidence is identical. The three proposed tests have no Violet scores."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"

@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-19",
+  "as_of": "2026-11-20",
   "sources": [
     {
       "id": "V-HOST",
@@ -603,6 +603,159 @@
       "scope": "Live Fabric rows checked for custody, identity and exact reassembly of all published documents.",
       "caveat": "Verification establishes content and provenance within this campaign.",
       "year": 2026
+    },
+    {
+      "id": "V-X28-ATLAS",
+      "title": "General reasoning, memory and symbols",
+      "url": "experiments/reasoning-expedition/README.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Seven-layer index and evidence status.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-COMPUTE",
+      "title": "Weight geometry and compute",
+      "url": "experiments/reasoning-expedition/layers/01-compute.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Ternary, LittleBit, sparse experts, lookup memory and HDC/VSA role binding.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-REP",
+      "title": "Input granularity",
+      "url": "experiments/reasoning-expedition/layers/02-representation.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "NCM, SONAR sentence representations and adaptive byte patches.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-DYN",
+      "title": "Inference dynamics",
+      "url": "experiments/reasoning-expedition/layers/03-dynamics.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Diffusion, recurrence, hybrids and continuous-time processing.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-OBJ",
+      "title": "Learning objectives",
+      "url": "experiments/reasoning-expedition/layers/04-objectives.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "JEPA, EBM, predictive coding, equilibrium propagation and e-prop.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-MEM",
+      "title": "Continual plasticity and memory",
+      "url": "experiments/reasoning-expedition/layers/05-memory.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "TTT, Titans, HOPE, BDH, geometric and external memory.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-AGENCY",
+      "title": "Agency and symbolic abstraction",
+      "url": "experiments/reasoning-expedition/layers/06-agency.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Causal identification, grounded programs, verification, active inference and theory-conditioned indicators.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-PHY",
+      "title": "Physical substrates",
+      "url": "experiments/reasoning-expedition/layers/07-substrates.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Measured and projected costs in sampling, neuromorphic, photonic, analog, biological and quantum systems.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-ARCH",
+      "title": "Violet memory and symbols",
+      "url": "experiments/reasoning-expedition/architecture.md",
+      "kind": "design proposal",
+      "year": 2026,
+      "scope": "Sans-I/O architecture memo and independent cognitive and deployment criteria.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-CHALLENGE",
+      "title": "Challenge to representation and transfer claims",
+      "url": "experiments/reasoning-expedition/evidence-challenge.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Independent source review, matched counterexamples, X-14 and previously reported X-27 FabricO11y evidence.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-DECISION",
+      "title": "Which mechanism to test first",
+      "url": "experiments/reasoning-expedition/decision.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Astra synthesis and the strongest simpler comparator.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-CHARTER",
+      "title": "Scientific decision charter",
+      "url": "experiments/reasoning-expedition/decision-charter.md",
+      "kind": "prospective research protocol",
+      "year": 2026,
+      "scope": "Preregistered held-out comparisons, information and cost constraints and inference rules.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-H1",
+      "title": "Rule transfer across representations",
+      "url": "experiments/reasoning-expedition/rule-transfer.md",
+      "kind": "prospective research protocol",
+      "year": 2026,
+      "scope": "ConceptARC, COGS, raw image and diagnostic CLEVR-CoGenT comparisons.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-H2",
+      "title": "Causal inference from supplied models",
+      "url": "experiments/reasoning-expedition/causal-reasoning.md",
+      "kind": "prospective research protocol",
+      "year": 2026,
+      "scope": "CLadder higher rungs and a symbolic reference using the same public inputs.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-H3",
+      "title": "Grounded planning and temporal memory updates",
+      "url": "experiments/reasoning-expedition/planning-and-memory.md",
+      "kind": "prospective research protocol",
+      "year": 2026,
+      "scope": "ScienceWorld and LongMemEval correction, restart, binding sham and rescue.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-PINS",
+      "title": "Benchmark source inventory",
+      "url": "experiments/reasoning-expedition/source-pins.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Pinned release IDs, visibility and file digest evidence.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X28-VERIFY",
+      "title": "Independent source and protocol audit",
+      "url": "experiments/reasoning-expedition/verification.md",
+      "kind": "literature and source review",
+      "year": 2026,
+      "scope": "Scope and findings of independent source and design verification.",
+      "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
     }
   ],
   "findings": [
@@ -1368,6 +1521,21 @@
       ],
       "statement": "The LeWM encoder and predictor selected the exact action for 121/128 rendered goals from eight candidate plans on 16 reset seeds. A selector with access to physical pusher coordinates achieved 128/128.",
       "limitation": "Only 29 of the 128 simulator branches moved the block by at least one pixel. Goals shared reset seeds and measure short-horizon choice."
+    },
+    {
+      "id": "F-54",
+      "as_of": "2026-11-20",
+      "basis": "comparative primary-source synthesis",
+      "sources": [
+        "V-X28-CHALLENGE",
+        "V-X28-VERIFY",
+        "V-X28-DECISION"
+      ],
+      "subjects": [
+        "X-28"
+      ],
+      "statement": "In ReaSCAN, supervision on the consequences of an internal substitution improved transfer to novel sizes. In Othello, both systems encoded board ownership but steering had different effects on predicted moves. These results motivate testing behavioral use of a binding.",
+      "limitation": "The navigation work supplied an oracle and the steering intervention was task specific. Neither study established persistent general reasoning in Violet."
     }
   ],
   "pinned_receipts": {
@@ -1766,6 +1934,44 @@
         "V-CAP-TRANSFER",
         "V-CAP-MAP",
         "V-CAP-READBACK"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-28",
+        "family": "General reasoning and robust transfer",
+        "question": "Which mechanisms preserve a rule across unfamiliar representations, interventions, and changing worlds?",
+        "baseline": "Published matched comparisons, X-14 and X-27 local evidence, flat timestamped lookup, direct model and separately metered hosted Luna Low.",
+        "treatment": "Seven primary-source reviews, independent source challenge, interface comparison and preregistration of three prospective tests.",
+        "controls": "Classify exposure, scope and competing explanations. Freeze paired information, budgets, cluster units, rescue and failure criteria before candidate scoring.",
+        "metrics": "Evidence coverage and provenance for the literature deliverable. Future task measures include exact outcomes, causal answers, goal progress, stale acceptance and selective rescue.",
+        "decision_gate": "Separate literature and protocol completion from empirical promotion. Future H1, H2 and H3 follow the registered design charter.",
+        "falsifier": "A simpler baseline reproduces the outcome, a predicted swap does not change behavior, or a proposed comparison fails matched-input or power qualification.",
+        "device": "Provider-assisted literature review and local document/index verification.",
+        "dependencies": "X-27",
+        "priority": "Local research program",
+        "phase": "literature review and preregistration",
+        "status": "complete"
+      },
+      "origin": "experiments/reasoning-expedition/README.md",
+      "sources": [
+        "V-X28-ATLAS",
+        "V-X28-COMPUTE",
+        "V-X28-REP",
+        "V-X28-DYN",
+        "V-X28-OBJ",
+        "V-X28-MEM",
+        "V-X28-AGENCY",
+        "V-X28-PHY",
+        "V-X28-ARCH",
+        "V-X28-CHALLENGE",
+        "V-X28-DECISION",
+        "V-X28-CHARTER",
+        "V-X28-H1",
+        "V-X28-H2",
+        "V-X28-H3",
+        "V-X28-PINS",
+        "V-X28-VERIFY"
       ]
     }
   ]
