@@ -28,18 +28,14 @@ def project_root(row):
     }
 
 
-def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("development_ids", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
+def load_source(args):
     ids = args.development_ids.read_text().splitlines()
     if not ids or "" in ids or len(ids) != len(set(ids)):
         raise ValueError("expected distinct custodian-provided source IDs")
     expected = set(ids)
     with args.source.open("rb") as stream:
-        if args.source.stat().st_size != SOURCE_BYTES or file_digest(stream, "sha256").hexdigest() != SOURCE_SHA256:
+        if (args.source.stat().st_size != SOURCE_BYTES
+                or file_digest(stream, "sha256").hexdigest() != SOURCE_SHA256):
             raise ValueError("cleaned S source bytes do not match the published release")
         stream.seek(0)
         roots = {}
@@ -51,8 +47,41 @@ def main():
                 roots[root] = project_root(row)
     if set(roots) != expected:
         raise ValueError("development selection contains an unknown source ID")
+    return [roots[root] for root in ids]
+
+
+def load_custody(args):
+    fields = {"id", "question", "question_date", "haystack_dates", "haystack_sessions"}
+    projected = []
+    with args.custody.open("rb") as stream:
+        for line in stream:
+            row = json.loads(line)
+            if not isinstance(row, dict) or set(row) != fields:
+                raise ValueError("unexpected field in the custody projection")
+            for session in row["haystack_sessions"]:
+                for turn in session:
+                    if not isinstance(turn, dict) or set(turn) != {"role", "content"}:
+                        raise ValueError("custody projection contains an unexpected turn field")
+            projected.append(project_root({**row, "question_id": row["id"]}))
+    return projected
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True)
+    from_source = commands.add_parser("source")
+    from_source.add_argument("source", type=Path)
+    from_source.add_argument("development_ids", type=Path)
+    from_source.add_argument("output", type=Path)
+    from_source.set_defaults(load=load_source)
+    from_custody = commands.add_parser("custody")
+    from_custody.add_argument("custody", type=Path)
+    from_custody.add_argument("output", type=Path)
+    from_custody.set_defaults(load=load_custody)
+    args = parser.parse_args()
+    roots = args.load(args)
     with args.output.open("x", encoding="utf-8") as stream:
-        json.dump([roots[root] for root in ids], stream, ensure_ascii=False, separators=(",", ":"))
+        json.dump(roots, stream, ensure_ascii=False, separators=(",", ":"))
         stream.write("\n")
     args.output.chmod(0o400)
 
