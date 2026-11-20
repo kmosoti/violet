@@ -16,7 +16,7 @@ peak=$(jq -er .memory_peak_bytes "$base")
 limit=$(jq -er .effective.effective_ram_bytes "$base")
 # Three extra container-byte equivalents cover a larger file cache, retained
 # state dictionary, and loaded model. The worker enforces the actual ceiling.
-new_bytes=4170645698
+new_bytes=4169198550
 added_large=2511045824
 estimated=$((peak + 3 * added_large))
 free=$(df --output=avail -B1 "$assets" | tail -n 1)
@@ -50,7 +50,7 @@ wait "$large"
 for size in medium large; do
     for arm in release no-penalties; do
         if "$runner" infer "lm1b-$size" "$arm"; then
-            "$runner" score "lm1b-$size" "$arm"
+            "$runner" score "lm1b-$size" "$arm" || printf "LM1B %s %s grading failed\n" "$size" "$arm" >&2
         fi
     done
 done

@@ -39,5 +39,6 @@ runner=experiments/X-29/specialists/official/run
 
 The per-arm reports retain hashes for sources, tokenizers, frozen inputs and
 predictions. They also record checkpoint sizes, parameters and official scores.
-The main [module evidence](../model-evidence.json) includes these identities
+The [scale runner](run-scale) stages Medium and Large after the Small scores
+pass and the observed Small memory leaves headroom. The main [module evidence](../model-evidence.json) includes these identities
 and scores with task scope.
