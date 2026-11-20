@@ -555,6 +555,22 @@
         }
       ]
     },
+    "arcprize/trm_arc_prize_verification": {
+      "revision": "55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "source": "https://huggingface.co/arcprize/trm_arc_prize_verification/tree/55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "files": [
+        {
+          "path": "arc_v1_public/step_518071",
+          "bytes": 1822205258,
+          "sha256_lfs": "53689643ad1606d7c22c758f8af0a71b3b66275dea074f214d2f1048d9a01fb0"
+        },
+        {
+          "path": "arc_v2_public/step_723914",
+          "bytes": 2467988810,
+          "sha256_lfs": "8d7036b97e7ea38c7dd29d01216bfcfc4e212af3024d5233fe40dd3059e8f4a9"
+        }
+      ]
+    },
     "cartesia-ai/hnet_1stage_L": {
       "revision": "cdfb6a08a306047fe42047facb2d8d98c1b384be",
       "source": "https://huggingface.co/cartesia-ai/hnet_1stage_L/tree/cdfb6a08a306047fe42047facb2d8d98c1b384be",
@@ -1204,6 +1220,17 @@
           "path": "tokenizer.model",
           "bytes": 499723,
           "sha256_lfs": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+        }
+      ]
+    },
+    "sapientinc/HRM-checkpoint-ARC-2": {
+      "revision": "ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "source": "https://huggingface.co/sapientinc/HRM-checkpoint-ARC-2/tree/ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "files": [
+        {
+          "path": "checkpoint",
+          "bytes": 2250983821,
+          "sha256_lfs": "58719e51da6cd7712eb4197f908fbfdc88403ee48c42a3a92bab9f9c968df64d"
         }
       ]
     },
