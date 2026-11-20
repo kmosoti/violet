@@ -6,6 +6,10 @@ The same released 125M-class TTT-Linear checkpoint scored 4.395232 bits per toke
 
 This result measures the contribution of the trained model's configured updates on short continuations. The eight articles were selected by a fixed development projection and their exclusion from checkpoint training is unverified. Dynamic memory capacity, retention across episodes, and adaptation to corrections remain open. The release revision is `8925d60c24c836b38952e9ef5ecdc445156a7884` and native execution used CPU PyTorch 2.8.0 with a 2-physical-core allocation. Inference took 8.437722 seconds at the command boundary, with 1,068,261,376 bytes peak cgroup memory. Independent Rust scoring took 3.033950 seconds including build.
 
+## Released TTT-MLP
+
+The sibling scored 4.536818 bits per token at its configured inner rate of 0.1 and 6.152238 at zero. The 1.615420-bit difference favored the configured rate on all eight article continuations. Restored full predictive tensors matched exactly on all eight, and the first article's suffix check preserved prefix logits exactly in both arms. Native inference and separate Rust readout scoring took 10.006177 seconds at the command boundary, peaking at 978,038,784 cgroup bytes on two physical cores. The public checkpoint revision is `41ae5c79b155272d054b8b28ed3a558ebc25797d`. Its corpus inclusion and inter-episode persistence are open. These checkpoint-specific ablations do not isolate gaps between independently trained architectures. [MLP protocol](mlp-protocol.md) · [MLP input and weight manifest](mlp-inputs.json)
+
 ## From-scratch local-learning probes
 
 The eight untouched MNIST images gave 2/8 correct for centered equilibrium propagation and backpropagation through the same 20-step native free-forward model. The initial model gave 1/8. Mean half-squared error was 0.432937 for centered equilibrium propagation, 0.431517 for backpropagation, and 0.481806 before fitting. Both fits started from the same initialization and saw four passes through the same 1,024 images, with the prospectively chosen rule-specific rates. This yields a small loss reduction under each learning rule. Accuracy on eight images leaves relative generalization unresolved.
@@ -31,6 +35,7 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | Probe | Prospective protocol commit | Candidate commit | Score reader commit |
 | --- | --- | --- | --- |
 | TTT-Linear | `fcfa7940986e7e94303d2a51e190151af8ae4e11` | `913e8e44ae2fc5037079f585353511051d4b417d` | `87019e13d20a6f961d4fcdb278e25d759a02504b` |
+| TTT-MLP | `2d5cc16127e0bb372bd8c104450349d71854d695` | `86a1462573101f1ca88e4b57c26ad5455652162d` | `86a1462573101f1ca88e4b57c26ad5455652162d` |
 | Centered equilibrium propagation and BDH-GPU | `f376c5007746f6378240c087205c9f0177b1d42f` | `e245635c4c463a42f5bc834e64a780a859669fd1` | `7306647cb21e236cfefa9c132414efb905310241` |
 
 | Artifact | SHA-256 |
@@ -48,3 +53,7 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | E-prop attempt 1 `eprop.stderr` | `4a9dbcb928f542c23c4332038fe16275d2ce39b295a7851867152b4187321b1d` |
 | E-prop attempt 2 `eprop-corrected.worker.json` | `533e2805dd6d911cb77f6aeea99eb2706d8140194d286ed1d57d7e9c89d04c96` |
 | E-prop attempt 2 `eprop-corrected-raw.json` | `aa37f3c447b9a7484d7f6c8a24ddb89588b1837e71fd5512ea84aaa3fbe86939` |
+| MLP `ttt-mlp/summary.json` | `a23bf1d44d92d50c50c44c63a805c2e01791775acfb8c1034d3bc5d5996524b2` |
+| MLP `ttt-mlp/predictions.jsonl` | `1574a3cc755acdb393b771288a16178d909c6cffc83a7a9484f32c054a859e67` |
+| MLP `ttt-mlp/identity.json` | `2cee2e2808a8316849cf0633a5f45e6c514d714e5524d4cf09108e07ac7e91c6` |
+| MLP `ttt-mlp/worker-r2.json` | `235ebd4371a7c840233bbcc65ca44549ad90e76119f5810c7f35d525a53c513d` |
