@@ -84,3 +84,10 @@ receipts. Freeze the predictions and traces before grading. The analysis checks
 exact restore, upstream-input parity, the fixed-stage predictions and task
 scores independently of candidate execution. Effects characterize these
 tensors, interventions and fixtures.
+
+Numerical effect counts use an absolute threshold of 0.0001 for per-case
+energy-margin differences and for the RMSE of corresponding latent and logit
+tensors. Raw positive, negative and tie margins and bitwise restore outcomes
+are recorded separately. First-call exact isolation tests use byte identities
+and literal zero output or gradient. This threshold describes the observed
+scale of floating-point effects and does not establish practical task utility.
