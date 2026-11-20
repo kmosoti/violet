@@ -3,6 +3,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import signal
 import sys
 from time import monotonic_ns
@@ -13,6 +14,26 @@ import torch
 LABELS = ("No", "Yes")
 
 
+def load_instruct():
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    torch.set_num_threads(6)
+    torch.set_num_interop_threads(1)
+    torch.use_deterministic_algorithms(True)
+    tokenizer = AutoTokenizer.from_pretrained("/checkpoint", local_files_only=True)
+    model = AutoModelForCausalLM.from_pretrained(
+        "/checkpoint", torch_dtype=torch.float32, local_files_only=True,
+        attn_implementation="sdpa", use_safetensors=True,
+    ).eval()
+    if model.config.hidden_size != 1536 or model.config.num_hidden_layers != 28:
+        raise ValueError("wrong Qwen2.5-1.5B-Instruct architecture")
+    if model.lm_head.bias is not None or model.lm_head.weight.dtype != torch.float32:
+        raise ValueError("unexpected direct answer head")
+    if model.lm_head.weight.data_ptr() != model.model.embed_tokens.weight.data_ptr():
+        raise ValueError("checkpoint embeddings and output head are not tied")
+    return SimpleNamespace(model=model, tokenizer=tokenizer)
+
+
 def expire(*_args):
     raise TimeoutError("decision deadline elapsed")
 
@@ -21,7 +42,7 @@ def expire(*_args):
 def main():
     signal.signal(signal.SIGALRM, expire)
     started = monotonic_ns()
-    qwen = Qwen(Path("/checkpoint"))
+    qwen = load_instruct() if sys.argv[1:] == ["instruct"] else Qwen(Path("/checkpoint"))
     token_ids = [qwen.tokenizer.encode(label, add_special_tokens=False) for label in LABELS]
     if any(len(ids) != 1 for ids in token_ids) or token_ids[0] == token_ids[1]:
         raise ValueError("the frozen responses must correspond to distinctive single tokens")
