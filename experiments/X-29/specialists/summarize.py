@@ -1,11 +1,12 @@
 """Summarize task behavior and link it to frozen specialist checkpoint records."""
 
 from argparse import ArgumentParser
+from hashlib import sha256
 import json
 from math import log
 from pathlib import Path
 
-from evidence import ARCHIVE, ATLAS, CAP, NATIVE, SCORES, WSP, binding, digest, load
+from evidence import ARCHIVE, ATLAS, CAP, NATIVE, REGISTRY, SCORES, WSP, binding, digest, load
 
 
 ATLAS_MAP = CAP / "map.json"
@@ -115,7 +116,34 @@ def ncm(name):
     return result
 
 
+def wsp_tensor(checkpoint, tensor, channel):
+    with (checkpoint / "model.safetensors").open("rb") as source:
+        count = int.from_bytes(source.read(8), "little")
+        if count != 32_280:
+            raise ValueError("unexpected WSP safetensors header")
+        header = json.loads(source.read(count))
+        entry = header[tensor]
+        start, end = entry["data_offsets"]
+        expected_size = 2 * 896 * 4864
+        if entry["dtype"] != "BF16" or entry["shape"] != [896, 4864] or end - start != expected_size:
+            raise ValueError("unexpected WSP BF16 matrix")
+        source.seek(start + count + 8)
+        values = source.read(expected_size)
+    if len(values) != expected_size:
+        raise ValueError("short WSP matrix")
+    column = b"".join(values[i:i + 2] for i in range(2 * channel, len(values), 2 * 4864))
+    return {"matrix_sha256": sha256(values).hexdigest(), "column_sha256": sha256(column).hexdigest()}
+
+
 def w25():
+    fit_path = WSP / "fit/fit.json"
+    fit = load(fit_path)
+    checkpoints = {
+        "baseline": REGISTRY / "baselines/qwen-coder-instruct/ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+        "target": REGISTRY / "variants/qwen-coder-instruct/wsp-rust-target-01",
+        "sham": REGISTRY / "variants/qwen-coder-instruct/wsp-rust-sham-01",
+        "restored": NATIVE / "w25-restored-checkpoint",
+    }
     model = {}
     for arm in ("baseline", "target", "sham", "restored"):
         current = NATIVE / f"w25-{arm}"
@@ -130,15 +158,14 @@ def w25():
         model[arm] = {
             "checkpoint_sha256": receipt["weight_sha256_rechecked"], "native_output": binding(prediction),
             "candidate_receipt": binding(receipt_path), "logits_sha256": receipt["logits_sha256"],
+            "weight": wsp_tensor(checkpoints[arm], fit["tensor"], fit["selected"]["channel"]),
         }
     if "restored" in model:
-        for key in ("checkpoint_sha256", "logits_sha256"):
+        for key in ("checkpoint_sha256", "logits_sha256", "weight"):
             if model["restored"][key] != model["baseline"][key]:
                 raise ValueError(f"WSP restoration failed {key}")
         if model["restored"]["native_output"]["sha256"] != model["baseline"]["native_output"]["sha256"]:
             raise ValueError("WSP restoration changed selected operators")
-    fit_path = WSP / "fit/fit.json"
-    fit = load(fit_path)
     result = {
         "scope": "fresh native replay of the frozen X-25 Exercism operator panel",
         "column": {"tensor": fit["tensor"], "column": fit["selected"]["channel"],
