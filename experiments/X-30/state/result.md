@@ -10,7 +10,7 @@ The typed index and the matched guarded journal scan answered all 32 correction 
 
 All three arms scored 32/32 on initial and removed-evidence answers and provenance. The historical adapter is descriptive because its chronology, conflict, and independent-review fields differ from the two matched arms. Its lower score cannot isolate a benefit from indexing or type representation. The two primary arms share event validation and output semantics and test retrieval through different storage representations.
 
-The SQLite integration proof exercised source-window commits, initially unverified proposals, independent corrections, duplicate and conflicting retries, timestamp ordering, an invalid verifier, bounded views, and byte-exact replay after a fresh process. It detected a modified content object and a missing terminal event.
+The SQLite integration proof exercised source-window commits, initially unverified proposals, independent corrections, duplicate and conflicting retries, timestamp ordering, an invalid verifier, bounded views, and byte-exact replay after a fresh process. It detected a modified content object, incomplete window coverage, and a missing terminal event.
 
 ## Reproducibility
 
@@ -25,4 +25,4 @@ The sealed candidate process ran offline with only the candidate projection moun
 | Candidate projection SHA-256 | `68a1a54504647dfea1a8c26d1e0a2dd94983f84e5322a5057f58f4f541dafda8` |
 | Frozen predictions SHA-256 | `64ee859ff5f3528c21c38be089edfcf61e927293689ef039c2f43194cb7ccdbd` |
 | Independent grade SHA-256 | `4b9c5408308280ff2044a18032437ee50d2627d11c700b4dd6e8e9ea24804785` |
-| Candidate and host proof runs | `state-paired-sealed-01` and `state-host-proof-01` |
+| Candidate and host proof runs | `state-paired-sealed-01` and `state-host-proof-02` |
