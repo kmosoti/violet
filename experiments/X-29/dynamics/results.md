@@ -1,6 +1,6 @@
 # X-29 native dynamics results
 
-The public development runs used four physical cores of an Intel Core i7-10750H, CPU-only Torch, fixed inputs, offline candidate execution, and independently scored frozen outputs. Elapsed time is the worker command time, including runtime initialization and checkpoint loading. Each result applies to its pinned checkpoint, tokenizer, and cohort. The public split labels do not establish absence from training data.
+The public development runs used four physical cores of an Intel Core i7-10750H, CPU-only Torch, fixed inputs, offline candidate execution, and independently scored frozen outputs. Elapsed time is the worker command time, including runtime initialization and checkpoint loading. Each result applies to its pinned checkpoint, tokenizer, and cohort. Training exposure remains unknown.
 
 ## Recurrent language checkpoints
 
@@ -12,7 +12,7 @@ The control computes the prefix, discards its state, and starts the same suffix 
 | [RWKV-7 Goose World 0.1B v2.8](https://huggingface.co/RWKV/RWKV7-Goose-World-PTH/tree/e91868890ca0e97ffdda999e8a2e4fa8f0cfed30) | 8 | 3, 3, 3 | 3.119663, 3.463767, 3.119662 | 6/8 | 8/8, 3.8147e-5 | 7.806 s |
 | [RWKV-7 G1l 1.5B](https://huggingface.co/RWKV/RWKV7-G1l-1.5B-20261031/tree/5a3308bf1f3523b669c2f6121925019150ea5651) | 4 | 2, 1, 2 | 0.796170, 4.414596, 0.796171 | 4/4 | 4/4, 5.3406e-5 | 12.878 s |
 
-The three RWKV checkpoints pass the registered CPU parity bound. Each retains useful prefix information by the target NLL rule on its public WikiText-2 raw test articles. The Goose 0.1B case has equal top-1 accuracy after reset. The cohorts differ across tokenizers and G1 uses a shorter context, so the numbers do not form a model ranking.
+The three RWKV checkpoints pass the registered CPU parity bound. Each retains useful prefix information by the target NLL rule on its public WikiText-2 raw test articles. The Goose 0.1B case has equal top-1 accuracy after reset. The cohorts depend on their tokenizers, and G1 uses a shorter context. Each number describes its own cohort.
 
 ## Scalar recurrence and irregular time
 
@@ -33,6 +33,10 @@ On eight E2E public test references from distinct restaurants, exact lexical rec
 
 [CTM checkpoint](https://huggingface.co/SakanaAI/ctm-maze-large/tree/dbe870b6f78b04288c65084c9c2ed5d221a362ae) · [NX-AI CPU kernel configuration](https://github.com/NX-AI/xlstm#recommendation-for-other-hardware) · [Transformers 5.15.0 mLSTM source](https://github.com/huggingface/transformers/blob/v5.15.0/src/transformers/models/xlstm/modeling_xlstm.py) · [Mamba-2 checkpoint](https://huggingface.co/state-spaces/mamba2-130m/tree/3a5aea0c25d0fb43cc360e2c2aac82c26e3eed49)
 
+## CTM compatibility result
+
+The strict PyTorch checkpoint load checked the two action buffers against indices 2016–2047 and the two output buffers against indices 0–63. The recovered model used the same eight public 39×39 mazes and their same frozen projections. Its most-certain readout from 75 ticks matched 7/8 published 100-action prefixes, compared with 0/8 at the first tick and 8/8 for breadth-first search. Exactly two mazes have a full shortest route within the output budget. The model reached both in the minimum number of steps, compared with neither at the first tick. Its selected ticks ranged from 24 to 75. The native run took 20.138 seconds. [Pinned upstream implementation](https://github.com/SakanaAI/continuous-thought-machines/tree/4a6c9c3a7fb5dc4bca6381cc7883a3b9252c6466)
+
 ## Frozen source and raw artifact lineage
 
 | Source revision | Experiment |
@@ -43,6 +47,6 @@ On eight E2E public test references from distinct restaurants, exact lexical rec
 | `9645d2fda1432bcc25068d548edacfa4141591dd` | G1l final registered adapter |
 | `d716e1ac28edad8dffc9b7dc6b5443ce611de731` | CTM and mLSTM compatibility follow-up, short Mamba-2 |
 
-Raw files live below `/data/violet/x29-runs/dynamics`. Core recurrence trials use `workers`, `outputs` and `logs`. Diffusion-LM uses `diffusion` and the sLSTM/G1l pair uses `extra`. Fabric receipts are under `fabric`. `e2e-score-1`, `rwkv7-score-1`, `slstm-native-1` and `g1-native-2` have terminal launch-failed receipts before worker startup because the shared service name was still loaded. The later attempts use the same source, data, rubric and resource caps. The first G1 queue request was withdrawn before admission after inspection of the official recurrent state interface. Its command and zero-byte outputs remain in the archive.
+Raw files live below `/data/violet/x29-runs/dynamics`. Core recurrence trials use `workers`, `outputs` and `logs`. Diffusion-LM uses `diffusion` and the sLSTM/G1l pair uses `extra`. The default Fabric receipts are under `fabric`. The signed isolated campaign uses normalized records and exact canonical readbacks retained under `isolated`. The default path rejected new leases once the active generation cap was reached. The attempt index preserves both states. `e2e-score-1`, `rwkv7-score-1`, `slstm-native-1` and `g1-native-2` have terminal launch-failed receipts before worker startup because the shared service name was still loaded. The later attempts use the same source, data, rubric and resource caps. The first G1 queue request was withdrawn before admission after inspection of the official recurrent state interface. Its command and zero-byte outputs remain in the archive.
 
 [Attempt and Fabric index](attempts.tsv) · [Raw artifact SHA-256 manifest](result-artifacts.sha256)
