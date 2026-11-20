@@ -9,7 +9,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-ARMS = ("flat-off", "flat-on", "structured-off", "structured-on", "timestamp")
+ARMS = ("flat-off", "flat-on", "structured-off", "structured-on", "timestamp", "guarded-timestamp")
 
 spec = importlib.util.spec_from_file_location("violet_sandbox", ROOT / "experiments/local-benchmarks/run.py")
 offline = importlib.util.module_from_spec(spec)
@@ -93,7 +93,10 @@ def main():
     p.add_argument("binary", type=Path)
     p.add_argument("public", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     args = p.parse_args()
+    if len(set(args.arms)) != len(args.arms):
+        raise ValueError("each arm may be requested once")
     for source in (Path(__file__), HERE / "src/main.rs", HERE / "Cargo.toml", HERE / "Cargo.lock", HERE / "rust-toolchain.toml", ROOT / "experiments/local-benchmarks/run.py"):
         pinned = subprocess.check_output(
             ["git", "-C", str(ROOT), "show", f"{args.revision}:{source.relative_to(ROOT)}"]
@@ -109,14 +112,14 @@ def main():
     offline.write_new(predictions, b"".join(
         packed(execute(args.binary.resolve(), arm, case)) + b"\n"
         for case in cases
-        for arm in ARMS
+        for arm in args.arms
     ))
     offline.write_new(args.output / "receipt.json", packed({
         "candidate_revision": args.revision,
         "binary_sha256": sha256(args.binary.read_bytes()).hexdigest(),
         "public_sha256": sha256(inputs).hexdigest(),
         "prediction_sha256": sha256(predictions.read_bytes()).hexdigest(),
-        "ordered_arms": ARMS,
+        "ordered_arms": args.arms,
         "public_roots": len(cases),
     }) + b"\n")
 

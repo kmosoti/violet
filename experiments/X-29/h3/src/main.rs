@@ -17,6 +17,7 @@ enum Arm {
     StructuredOff,
     StructuredOn,
     Timestamp,
+    GuardedTimestamp,
 }
 
 impl Arm {
@@ -24,8 +25,15 @@ impl Arm {
         matches!(self, Self::StructuredOff | Self::StructuredOn)
     }
 
-    fn symbolic(self) -> bool {
-        matches!(self, Self::FlatOn | Self::StructuredOn)
+    fn checks_corrections(self) -> bool {
+        matches!(
+            self,
+            Self::FlatOn | Self::StructuredOn | Self::GuardedTimestamp
+        )
+    }
+
+    fn timestamp_policy(self) -> bool {
+        matches!(self, Self::Timestamp | Self::GuardedTimestamp)
     }
 }
 
@@ -170,7 +178,7 @@ impl State {
                 Err("conflicting_id")
             };
         }
-        if self.arm.symbolic()
+        if self.arm.checks_corrections()
             && let Some(id) = &event.supersedes
             && !self
                 .store
@@ -212,7 +220,7 @@ impl State {
 
     fn query(&self, query: Query, action: Option<ActionSpec>) -> Value {
         let lookup = |entity: &str, relation: &str, at: u64| {
-            if self.arm == Arm::Timestamp {
+            if self.arm.timestamp_policy() {
                 let mut eligible: Vec<_> = self.store.all_events().collect();
                 eligible.sort_unstable_by(|left, right| {
                     (right.effective, right.observed, &right.id).cmp(&(
