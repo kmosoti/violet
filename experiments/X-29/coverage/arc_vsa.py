@@ -67,9 +67,30 @@ def fixture(output):
 
 
 def candidate():
-    from objobj_solver import ObjObjSolver
+    import numpy as np
+    import sspspace
     import torch
 
+    conjugate_phases = sspspace.conjsym
+
+    def with_nyquist(positive, even=False):
+        phases = conjugate_phases(positive)
+        if even:
+            phases = np.insert(phases, len(positive) + 1, 0.0, axis=0)
+        return phases
+
+    # The dependency ignores its `even` argument. Preserve all sampled phases
+    # and insert the unpaired zero-phase Nyquist bin for even-width real SSPs.
+    sspspace.conjsym = with_nyquist
+    from objobj_solver import ObjObjSolver
+    from vsa import N_DIMENSIONS, SSP_SPACE
+
+    left = [1.0, 2.0]
+    right = [2.0, -3.0]
+    x, y = SSP_SPACE.encode(left), SSP_SPACE.encode(right)
+    assert x.shape[-1] == N_DIMENSIONS == 4096
+    assert np.allclose(SSP_SPACE.bind(x, y), SSP_SPACE.encode([3.0, -1.0]), atol=1e-12)
+    assert np.allclose(SSP_SPACE.bind(x, SSP_SPACE.invert(x)), SSP_SPACE.identity(), atol=1e-12)
     torch.set_num_threads(2)
     task = json.loads(Path("/case.json").read_text())
     for query in task["test"]:
