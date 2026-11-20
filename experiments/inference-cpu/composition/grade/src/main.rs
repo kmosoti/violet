@@ -125,8 +125,17 @@ fn run() -> ResultString<()> {
             "native control receipt mismatch",
         )?;
     }
-    let questions = index(json_lines(&fixture)?)?;
-    let answers = index(json_lines(solver)?)?;
+    let question_rows = json_lines(&fixture)?;
+    let answer_rows = json_lines(solver)?;
+    ensure(
+        question_rows
+            .iter()
+            .map(|r| &r["id"])
+            .eq(answer_rows.iter().map(|r| &r["id"])),
+        "candidate order differs from fixture",
+    )?;
+    let questions = index(question_rows)?;
+    let answers = index(answer_rows)?;
     let prior = index(json_lines(&baseline)?)?;
     ensure(
         questions.len() == 37
@@ -176,6 +185,8 @@ fn run() -> ResultString<()> {
     let mut agree = 0;
     let mut accepted_pass = 0;
     let mut qwen_pass = 0;
+    let mut qwen_exact = 0;
+    let mut dcoder_exact = 0;
     let mut dcoder_pass = 0;
     let mut oracle = 0;
     let mut both_fail = 0;
@@ -234,6 +245,15 @@ fn run() -> ResultString<()> {
             "native control invalid",
         )?;
         let row = &answers[id];
+        ensure(
+            row.as_object().is_some_and(|fields| {
+                fields.len() == 6
+                    && ["id", "qwen", "dcoder", "action", "operator", "ranked"]
+                        .iter()
+                        .all(|name| fields.contains_key(*name))
+            }),
+            "unexpected candidate schema",
+        )?;
         let q = string(row, "qwen")?;
         let d = string(row, "dcoder")?;
         ensure(
@@ -261,6 +281,8 @@ fn run() -> ResultString<()> {
         let qp = pass(q);
         let dp = pass(d);
         qwen_pass += usize::from(qp);
+        qwen_exact += usize::from(q == target);
+        dcoder_exact += usize::from(d == target);
         dcoder_pass += usize::from(dp);
         oracle += usize::from(qp || dp);
         both_fail += usize::from(!qp && !dp);
@@ -278,7 +300,7 @@ fn run() -> ResultString<()> {
             mismatch_equivalent_pass += usize::from(qp && dp);
         }
     }
-    let result = json!({"schema":"violet/composition-independent-native-grade/v1","cases":37,"candidate_sha256":sha(solver)?,"fixture_sha256":sha(&fixture)?,"key_sha256":sha(&key)?,"raw_parquet_sha256":sha(&parquet)?,"qualified_manifest_sha256":sha(&qualified)?,"native_score_sha256":sha(&score)?,"native_replay_sha256":sha(&replay)?,"native_worker_receipts":[sha(&first_receipt)?,sha(&second_receipt)?],"qwen_forced_pass":qwen_pass,"dcoder_forced_pass":dcoder_pass,"agreement":{"accepted":agree,"passed":accepted_pass,"wrong_accept":agree-accepted_pass,"selective_pass_rate":if agree>0 {Some(accepted_pass as f64/agree as f64)}else{None},"ids":ids_agreed},"deferred":{"count":37-agree,"qwen_would_pass":handoff_qwen_correct,"qwen_would_fail":handoff_qwen_wrong,"both_operators_pass_tests":disagreement_both_pass,"ids":ids_deferred},"critic_wins":critic_wins,"critic_losses":critic_losses,"both_fail":both_fail,"mismatched_both_pass":mismatch_equivalent_pass,"retrospective_oracle_union_pass":oracle,"all_defer":{"accepted":0,"passed":0,"selective_pass_rate":null},"limitations":"Retrospective union is not a deployed decision. Deferred cases remain unresolved. The public tests may not distinguish semantically inequivalent programs."});
+    let result = json!({"schema":"violet/composition-independent-native-grade/v1","cases":37,"candidate_sha256":sha(solver)?,"fixture_sha256":sha(&fixture)?,"key_sha256":sha(&key)?,"raw_parquet_sha256":sha(&parquet)?,"qualified_manifest_sha256":sha(&qualified)?,"native_score_sha256":sha(&score)?,"native_replay_sha256":sha(&replay)?,"native_worker_receipts":[sha(&first_receipt)?,sha(&second_receipt)?],"qwen_forced_pass":qwen_pass,"qwen_exact":qwen_exact,"dcoder_forced_pass":dcoder_pass,"dcoder_exact":dcoder_exact,"agreement":{"accepted":agree,"passed":accepted_pass,"wrong_accept":agree-accepted_pass,"selective_pass_rate":if agree>0 {Some(accepted_pass as f64/agree as f64)}else{None},"ids":ids_agreed},"deferred":{"count":37-agree,"qwen_would_pass":handoff_qwen_correct,"qwen_would_fail":handoff_qwen_wrong,"critic_would_pass":critic_wins+disagreement_both_pass,"both_operators_pass_tests":disagreement_both_pass,"ids":ids_deferred},"qwen_failure_capture_fraction":if 37>qwen_pass {Some(handoff_qwen_wrong as f64/(37-qwen_pass) as f64)}else{None},"coverage_matched_random_expected_pass_fraction":qwen_pass as f64/37.0,"critic_wins":critic_wins,"critic_losses":critic_losses,"both_fail":both_fail,"mismatched_both_pass":mismatch_equivalent_pass,"retrospective_oracle_union_pass":oracle,"all_defer":{"accepted":0,"passed":0,"selective_pass_rate":null},"limitations":"Retrospective union is not a deployed decision. Deferred cases remain unresolved. The public tests may not distinguish semantically inequivalent programs."});
     println!(
         "{}",
         serde_json::to_string_pretty(&result).map_err(|e| e.to_string())?
