@@ -139,23 +139,28 @@ def dcoder_endpoint(checkpoint, request):
 
 
 @torch.inference_mode()
-def run(module, checkpoint):
+def run(module, checkpoint, paired_threads=None):
     if sys.byteorder != "little":
         raise ValueError("trace digest format requires a little-endian host")
-    raw = sys.stdin.buffer.read()
+    raw = sys.stdin.buffer.readline() if paired_threads else sys.stdin.buffer.read()
     case = json.loads(raw)
     endpoint = qwen_endpoint if module == "qwen-coder-instruct" else dcoder_endpoint
     started = monotonic_ns()
     model, evaluate, inputs, verify = endpoint(checkpoint, case)
+    if paired_threads:
+        torch.set_num_threads(paired_threads)
     loaded = monotonic_ns()
+    wait_for_pair("untraced", paired_threads)
+    start_plain = monotonic_ns()
     plain = evaluate()
-    plain_ns = monotonic_ns() - loaded
+    end_plain = monotonic_ns()
     hooks = Hooks(model)
     with ExitStack() as cleanup:
         hooks.register(cleanup)
+        wait_for_pair("traced", paired_threads)
         started_trace = monotonic_ns()
         traced = evaluate()
-        traced_ns = monotonic_ns() - started_trace
+        end_trace = monotonic_ns()
     if plain != traced:
         raise ValueError("additional trace hooks changed the endpoint readout")
     expected = hooks.selected | {f"model.layers.{i}" for i in range(len(model.model.layers))}
@@ -171,7 +176,10 @@ def run(module, checkpoint):
         "parity": {"readout_equal": True, "untraced_readout": plain},
         "module_calls": hooks.counts, "observations": hooks.records,
         "external_readout": verify(hooks, traced) if verify else None,
-        "timing_ns": {"endpoint_init": loaded - started, "untraced": plain_ns, "traced": traced_ns},
+        "timing_ns": {"endpoint_init": loaded - started, "untraced": end_plain - start_plain,
+                      "traced": end_trace - started_trace},
+        "forward_intervals_monotonic_ns": {"untraced": [start_plain, end_plain],
+                                           "traced": [started_trace, end_trace]},
         "runtime": {"python": sys.version.split()[0], "torch": str(torch.__version__),
                     "transformers": transformers.__version__, "intra_threads": torch.get_num_threads(),
                     "inter_threads": torch.get_num_interop_threads(), "device": "cpu",
@@ -179,5 +187,12 @@ def run(module, checkpoint):
     }, allow_nan=False, sort_keys=True))
 
 
+def wait_for_pair(phase, paired_threads):
+    if paired_threads:
+        print(f"ready {phase}", flush=True)
+        if sys.stdin.buffer.readline() != f"start {phase}\n".encode():
+            raise ValueError(f"missing paired start gate for {phase}")
+
+
 if __name__ == "__main__":
-    run(sys.argv[1], Path(sys.argv[2]))
+    run(sys.argv[1], Path(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) == 4 else None)

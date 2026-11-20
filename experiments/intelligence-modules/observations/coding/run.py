@@ -1,6 +1,7 @@
 """Run fixed Rust endpoint observations through the offline candidate sandbox."""
 
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -32,6 +33,19 @@ PINS = {
 }
 
 
+@dataclass
+class Prepared:
+    module: str
+    projection: Path
+    data: bytes
+    checkpoint: Path
+    command: list[str]
+    mounts: list[tuple[Path, str]]
+    environment: dict[str, str]
+    identity: dict
+    weights_sha: str
+
+
 def build_mounts(module, venv, checkpoint):
     if module == "qwen-coder-instruct":
         mounts, environment, identity, _weights = model_mounts(venv, checkpoint, BASELINE_WEIGHTS)
@@ -46,10 +60,10 @@ def build_mounts(module, venv, checkpoint):
     return mounts, environment, identity, identity["checkpoint"]["model.safetensors"]
 
 
-def run(module, venv, registry, archive, source_revision):
+def prepare(module, venv, registry, archive):
     pin = PINS[module]
     if module == "opendcoder":
-        projection = registry.parents[0] / pin["source_projection"]
+        projection = registry.parent / pin["source_projection"]
     else:
         projection = registry / pin["source_projection"]
     source = projection.read_bytes()
@@ -63,11 +77,16 @@ def run(module, venv, registry, archive, source_revision):
     mounts, environment, identity, weights_sha = build_mounts(module, venv, checkpoint)
     mounts.append((HERE / "trace.py", "/candidate/trace.py"))
     command = ["/runtime/python/bin/python3.12", "-s", "/candidate/trace.py", module, "/checkpoint"]
-    output, elapsed = run_sandbox(command, mounts, data, environment)
+    return Prepared(module, projection, data, checkpoint, command, mounts, environment, identity, weights_sha)
+
+
+def record(prepared, output, elapsed, archive, source_revision):
+    module = prepared.module
+    pin = PINS[module]
     result = json.loads(output)
     if (result["case_id"] != pin["case_id"] or result["case_sha256"] != pin["case_sha256"]
             or not result["parity"]["readout_equal"]
-            or file_hash(checkpoint / "model.safetensors") != weights_sha):
+            or file_hash(prepared.checkpoint / "model.safetensors") != prepared.weights_sha):
         raise ValueError("candidate result or checkpoint failed its replay identity check")
     storage_names = {
         parameter["checkpoint_tensor"]
@@ -75,18 +94,19 @@ def run(module, venv, registry, archive, source_revision):
     }
     if result["external_readout"]:
         storage_names.add(result["external_readout"]["checkpoint_tensor"])
-    with (checkpoint / "model.safetensors").open("rb") as stream:
+    with (prepared.checkpoint / "model.safetensors").open("rb") as stream:
         header = json.loads(stream.read(int.from_bytes(stream.read(8), "little")))
     checkpoint_tensors = {name: header[name] for name in sorted(storage_names)}
-    result.update(bundle_id=module, checkpoint_id=pin["revision"], weights_sha256=weights_sha,
+    result.update(bundle_id=module, checkpoint_id=pin["revision"], weights_sha256=prepared.weights_sha,
                   status="observed", execution_scope=pin["scope"], source_revision=source_revision,
-                  source_projection=str(projection), source_projection_sha256=pin["projection_sha256"],
-                  result_sha256=sha256(encode(result["result"])).hexdigest(), runtime_identity=identity,
+                  source_projection=str(prepared.projection), source_projection_sha256=pin["projection_sha256"],
+                  result_sha256=sha256(encode(result["result"])).hexdigest(), runtime_identity=prepared.identity,
                   sandbox_wall_ns=elapsed, checkpoint_tensors=checkpoint_tensors,
                   trace_source_sha256=file_hash(HERE / "trace.py"),
                   runner_source_sha256=file_hash(Path(__file__)), raw_sandbox_sha256=sha256(output).hexdigest())
     write_new(archive / f"{module}.raw.json", output)
     write_new(archive / f"{module}.json", encode(result))
+    return result
 
 
 def main():
@@ -94,6 +114,7 @@ def main():
     parser.add_argument("--venv", type=Path, required=True)
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--pair-output", type=Path)
     parser.add_argument("--source-revision", required=True)
     parser.add_argument("modules", nargs="+", choices=PINS.keys())
     args = parser.parse_args()
@@ -103,9 +124,22 @@ def main():
     for path in (HERE, EXPERIMENTS / "public-models/rust-tune", EXPERIMENTS / "local-benchmarks",
                  EXPERIMENTS / "composite/proposals"):
         subprocess.run(["git", "-C", str(HERE), "diff", "--exit-code", "HEAD", "--", str(path)], check=True)
-    for module in args.modules:
-        run(module, args.venv.resolve(strict=True), args.registry.resolve(strict=True),
-            args.archive.resolve(strict=True), revision)
+    venv = args.venv.resolve(strict=True)
+    registry = args.registry.resolve(strict=True)
+    archive = args.archive.resolve(strict=True)
+    if args.pair_output is not None:
+        from pair import execute
+
+        if set(args.modules) != set(PINS) or len(args.modules) != len(PINS):
+            raise ValueError("paired execution requires one of each pinned module")
+        prepared = [prepare(module, venv, registry, archive) for module in args.modules]
+        execute(prepared, archive, args.pair_output, revision, record)
+    else:
+        for module in args.modules:
+            prepared = prepare(module, venv, registry, archive)
+            output, elapsed = run_sandbox(prepared.command, prepared.mounts, prepared.data,
+                                          prepared.environment)
+            record(prepared, output, elapsed, archive, revision)
 
 
 if __name__ == "__main__":
