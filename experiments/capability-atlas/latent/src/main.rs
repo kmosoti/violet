@@ -62,12 +62,15 @@ fn compare(native: &[bool], control: &[bool]) -> Value {
     json!({"native_only": wins, "control_only": losses, "p_exact_two_sided": exact_two_sided_sign_test(wins, losses)})
 }
 
-fn text_grade(archive: &Path, task: &str, modes: &[&str]) -> Result<Value, Box<dyn Error>> {
+fn text_grade(
+    archive: &Path,
+    task: &str,
+    modes: &[&str],
+    count: usize,
+) -> Result<Value, Box<dyn Error>> {
     let refs = read_rows(&archive.join(format!("{task}.refs.jsonl")), TEXT_ROWS)?;
-    let predictions = read_rows(
-        &archive.join(format!("{task}-01.predictions.jsonl")),
-        TEXT_ROWS,
-    )?;
+    let refs: Rows = refs.into_iter().take(count).collect();
+    let predictions = read_rows(&archive.join(format!("{task}-01.predictions.jsonl")), count)?;
     if !refs.keys().eq(predictions.keys()) {
         return Err("reference and prediction IDs differ".into());
     }
@@ -77,6 +80,7 @@ fn text_grade(archive: &Path, task: &str, modes: &[&str]) -> Result<Value, Box<d
         let mut correct = Vec::new();
         let mut parseable = 0;
         let mut tokens = 0;
+        let mut at_cap = 0;
         let mut seconds = 0.0;
         let mut interventions = 0;
         for (id, row) in &refs {
@@ -94,9 +98,12 @@ fn text_grade(archive: &Path, task: &str, modes: &[&str]) -> Result<Value, Box<d
             } else {
                 answer.is_number()
             };
+            let cap = if is_boolean { 32 } else { 256 };
             if (!answer.is_null() && !valid_type)
+                || (is_boolean && !reference.is_boolean())
+                || (!is_boolean && !reference.is_number())
                 || elapsed < 0.0
-                || token_count > if is_boolean { 32 } else { 256 }
+                || token_count > cap
                 || count != if mode == "direct" { 0 } else { 6 }
             {
                 return Err(format!("invalid {mode} prediction on {id}").into());
@@ -111,13 +118,14 @@ fn text_grade(archive: &Path, task: &str, modes: &[&str]) -> Result<Value, Box<d
                     },
             );
             tokens += token_count;
+            at_cap += usize::from(token_count == cap);
             seconds += elapsed;
             interventions += count;
         }
         results.insert(
             mode,
             json!({"correct": correct.iter().filter(|value| **value).count(),
-            "parseable": parseable, "emitted_answer_tokens": tokens,
+            "parseable": parseable, "emitted_answer_tokens": tokens, "budget_cap_cases": at_cap,
             "model_wall_seconds": seconds, "intervened_slots": interventions}),
         );
         correctness.insert(mode, correct);
@@ -127,7 +135,7 @@ fn text_grade(archive: &Path, task: &str, modes: &[&str]) -> Result<Value, Box<d
         .filter(|mode| **mode != "native")
         .map(|mode| (*mode, compare(&correctness["native"], &correctness[mode])))
         .collect();
-    Ok(json!({"cases": TEXT_ROWS, "arms": results, "versus_native": comparisons}))
+    Ok(json!({"cases": count, "arms": results, "versus_native": comparisons}))
 }
 
 fn frames(value: &Value) -> Result<Frames, Box<dyn Error>> {
@@ -293,17 +301,40 @@ fn world_grade(archive: &Path) -> Result<Value, Box<dyn Error>> {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let archive = std::env::args_os()
-        .nth(1)
-        .ok_or("usage: atlas-latent-grade ARCHIVE")?;
+    let mut args = std::env::args_os().skip(1);
+    let archive = args
+        .next()
+        .ok_or("usage: atlas-latent-grade ARCHIVE [CODI_COUNT]")?;
     let archive = Path::new(&archive);
-    let result = json!({"coconut": text_grade(archive, "prontoqa_boolean", &["native", "zero", "shift", "direct"] )?,
-                        "codi": text_grade(archive, "gsm8k_numeric", &["native", "zero", "shift"] )?,
-                        "lewm": world_grade(archive)?});
+    let count = match args.next() {
+        Some(number) => number.to_str().ok_or("invalid CODI case count")?.parse()?,
+        None => TEXT_ROWS,
+    };
+    if count > TEXT_ROWS || args.next().is_some() {
+        return Err("expected at most 48 contiguous CODI cases".into());
+    }
+    let coconut = text_grade(
+        archive,
+        "prontoqa_boolean",
+        &["native", "zero", "shift", "direct"],
+        TEXT_ROWS,
+    )?;
+    let lewm = world_grade(archive)?;
+    let codi = if count == 0 {
+        Value::Null
+    } else {
+        text_grade(
+            archive,
+            "gsm8k_numeric",
+            &["native", "zero", "shift"],
+            count,
+        )?
+    };
+    let result = json!({"coconut": coconut, "codi": codi, "lewm": lewm});
     let mut output = File::options()
         .create_new(true)
         .write(true)
-        .open(archive.join("scores-01.json"))?;
+        .open(archive.join(format!("scores-codi-{count:02}.json")))?;
     serde_json::to_writer_pretty(&mut output, &result)?;
     writeln!(output)?;
     Ok(())
