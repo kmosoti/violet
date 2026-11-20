@@ -1,5 +1,9 @@
 # NCM weight and scale measurements
 
+The parameter names in the experiment refer to the loaded model. The names in
+the atlas claims include the checkpoint's enclosing `model.` key so they resolve
+directly to the stored tensor and its checksum.
+
 The three released bundles use a generator to produce discrete code arrays followed by a separately stored VQ-VAE tokenizer to reconstruct text or digits. For XSum the generator looks up the raw first 512 GPT-2 prefix IDs through the tokenizer's `encoder.wte.weight`, projects the embeddings into the generator, and starts code generation with learned queries. TinyStories starts from a code drawn from the published `inference/level0_unigram` and learns its first prediction at scale 1. Both text bundles score codes by a projected distance to the matching tokenizer codebook. Sudoku Easy uses a raw board prefix, a learned query at scale 0 and untied linear code heads. These initialization and head choices follow the pinned release configuration and implementation. [Upstream method](https://arxiv.org/abs/2610.14162) · [Pinned checkpoint release](https://huggingface.co/hazyresearch/ncm-checkpoints/tree/d342ce8aaea58830eef3b8ad473664673e41f692) · [Pinned head and prefix code](https://github.com/HazyResearch/ncm/blob/c70274273f489abc73832b2b98584a8483b6b203/models/next_concept.py)
 
 Each arm uses eight fresh inputs and fixed release settings. The first and last generator-head interventions perturb one learned matrix by 25% in Frobenius norm. The tokenizer intervention perturbs one decoder MLP projection on exactly the same code arrays. The scale controls omit residual contributions after a chosen level while holding the final decoder input width constant. The [frozen protocol](protocol.md) specifies cases, thresholds and controls.

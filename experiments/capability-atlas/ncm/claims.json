@@ -4,8 +4,8 @@
     "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
     "site": "First and last learned generator code heads",
     "tensors": [
-      "lm_heads.0.proj.weight",
-      "lm_heads.8.proj.weight"
+      "model.lm_heads.0.proj.weight",
+      "model.lm_heads.8.proj.weight"
     ],
     "evidence_kind": "weight_intervention",
     "observation": "Separate equal-relative edits changed 7/8 versus 4/8 summaries and 169/384 versus 23/384 raw IDs. The last-head edit left all earlier codes exact. Paired ROUGE-L fell 1.48 and 0.78 points respectively.",
@@ -18,7 +18,7 @@
     "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
     "site": "Tokenizer decoder middle-block MLP projection",
     "tensors": [
-      "decoder.middle_block.mlp.c_proj.weight"
+      "model.decoder.middle_block.mlp.c_proj.weight"
     ],
     "evidence_kind": "weight_intervention",
     "observation": "The fixed-code edit changed 3/8 rendered summaries and 53/384 raw IDs, with no sampled-code changes. Restored decoder replay was exact in 8/8 cases.",
@@ -51,8 +51,8 @@
     "capability": "How does the released model's native story change under a matched seed?",
     "site": "First and last learned generator code heads",
     "tensors": [
-      "lm_heads.0.proj.weight",
-      "lm_heads.10.proj.weight"
+      "model.lm_heads.0.proj.weight",
+      "model.lm_heads.10.proj.weight"
     ],
     "evidence_kind": "weight_intervention",
     "observation": "The first and last learned head edits changed 615/1024 and 11/1024 raw IDs respectively. Seven and zero of eight seeds passed 25% raw drift. All eight level-zero unigram codes stayed exact under both edits.",
@@ -65,7 +65,7 @@
     "capability": "How does the released model's native story change under a matched seed?",
     "site": "Tokenizer decoder middle-block MLP projection",
     "tensors": [
-      "decoder.middle_block.mlp.c_proj.weight"
+      "model.decoder.middle_block.mlp.c_proj.weight"
     ],
     "evidence_kind": "weight_intervention",
     "observation": "The fixed-code edit changed 4/1024 IDs and 3/8 stories. Restored decoder replay was exact for all eight seeds.",
@@ -88,8 +88,8 @@
     "capability": "Can the released bundle solve an easy grid while preserving all givens?",
     "site": "First and last untied generator code heads",
     "tensors": [
-      "lm_heads.0.weight",
-      "lm_heads.11.weight"
+      "model.lm_heads.0.weight",
+      "model.lm_heads.11.weight"
     ],
     "evidence_kind": "weight_intervention",
     "observation": "The first-head edit changed 14 code IDs on one of eight boards. The last-head edit changed two code IDs across two boards. Both retained all 712 raw decoded IDs and all eight native boards.",
@@ -102,7 +102,7 @@
     "capability": "Can the released bundle solve an easy grid while preserving all givens?",
     "site": "Tokenizer decoder middle-block MLP projection",
     "tensors": [
-      "decoder.middle_block.mlp.c_proj.weight"
+      "model.decoder.middle_block.mlp.c_proj.weight"
     ],
     "evidence_kind": "weight_intervention",
     "observation": "With fixed native codes, all 712 raw IDs and all eight rendered boards stayed exact under the edit and after restoration.",
