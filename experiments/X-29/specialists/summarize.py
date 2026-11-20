@@ -257,6 +257,44 @@ def output_evidence(modules):
                 }
 
 
+def official_models():
+    root = ARCHIVE / "official"
+    output = {}
+    for task, controls in (("wmt14", "guided"), ("lm1b", "no-penalties")):
+        module = "ncm-wmt14" if task == "wmt14" else "ncm-lm1b-small"
+        results = {}
+        files = {}
+        for arm in ("release", controls):
+            name = f"official-infer-{task}-{arm}"
+            path = root / name
+            identity = path / "identity.json"
+            result = path / "model.json"
+            if not result.is_file() or not (path / "outputs.json").is_file():
+                continue
+            receipt = load(identity)
+            files.update({filename: {"sha256": wanted, "bytes": (root / "input" / filename).stat().st_size}
+                          for filename, wanted in receipt["model_sha256"].items()})
+            result = {"case_projection": binding(root / f"fixtures/{task}-cases.json"),
+                      "parameters": load(result), "candidate_identity": binding(identity),
+                      "frozen_predictions": binding(path / "predictions.json"),
+                      "candidate_worker": name}
+            score_name = f"official-score-{task}-{arm}"
+            score = root / score_name
+            if (score / "outputs.json").is_file():
+                score_identity = load(score / "identity.json")
+                if score_identity["inputs_sha256"]["predictions.json"] != result["frozen_predictions"]["sha256"]:
+                    raise ValueError("official NCM score uses a different prediction file")
+                result.update({"external_score": load(score / "metrics.json"),
+                               "external_score_identity": binding(score / "identity.json"),
+                               "score_worker": score_name})
+            results[arm] = result
+        if results:
+            scope = ("new eight-item official public WMT14 test slice" if task == "wmt14"
+                     else "new generation using one draw per official LM1B Small seed")
+            output[module] = {"scope": scope, "files": files, "arms": results}
+    return output
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -279,6 +317,7 @@ def main():
     if modules.keys() != MODELS.keys():
         raise ValueError("missing model from atlas registry")
     output_evidence(modules)
+    modules.update(official_models())
     with args.output.open("x") as target:
         json.dump({"schema": "violet-x29-specialist-modules-v1", "atlas_map": binding(ATLAS_MAP),
                    "modules": modules}, target, indent=2, allow_nan=False)
