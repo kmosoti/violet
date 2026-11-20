@@ -38,6 +38,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("revision")
+    parser.add_argument("--label", default="eprop")
     args = parser.parse_args()
     stage = args.archive / "stage/eprop"
     pin = json.loads((HERE / "inputs.json").read_text())
@@ -68,16 +69,16 @@ def main():
         argv.extend(("--ro-bind", str(source), "/tmp/case/" + name))
     argv.extend(("--", "/usr/bin/python3", "-B", "author_checks.py"))
     result = subprocess.run(argv, capture_output=True, timeout=36, check=False)
-    (args.archive / "eprop.stderr").open("xb").write(result.stderr)
+    (args.archive / f"{args.label}.stderr").open("xb").write(result.stderr)
     result.check_returncode()
-    (args.archive / "eprop-raw.json").open("xb").write(result.stdout)
+    (args.archive / f"{args.label}-raw.json").open("xb").write(result.stdout)
     raw = json.loads(result.stdout)
     assert raw["tensorflow"] == "1.15.5"
     summary = {"candidate_revision": args.revision, "protocol_sha256": hash_file(HERE / "protocol.md"),
                "runner_sha256": hash_file(Path(__file__)), "raw_sha256": sha256(result.stdout).hexdigest(),
                "source": pin, "python": raw["python"], "tensorflow": raw["tensorflow"],
                "factorization": compare(raw["factorization"]), "symmetric": compare(raw["symmetric"])}
-    (args.archive / "eprop-summary.json").open("x").write(json.dumps(summary, indent=2) + "\n")
+    (args.archive / f"{args.label}-summary.json").open("x").write(json.dumps(summary, indent=2) + "\n")
 
 
 if __name__ == "__main__":

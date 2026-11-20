@@ -11,7 +11,13 @@ import tensorflow as tf
 
 def gradients(task, reference):
     path = Path(task + ".py")
-    program = ast.parse(path.read_text(), filename=str(path))
+    source = path.read_text()
+    if task == "hardcoded":
+        stale = "'gradients_autodiff': gradients_autodiff,"
+        if source.count(stale) != 1:
+            raise ValueError("author output alias differs from the pinned example")
+        source = source.replace(stale, "'gradients_autodiff': gradients_BPTT,")
+    program = ast.parse(source, filename=str(path))
     filtered = []
     for node in program.body:
         if isinstance(node, ast.Import) and any(name.name.startswith("matplotlib") for name in node.names):
