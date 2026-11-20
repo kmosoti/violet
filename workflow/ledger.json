@@ -191,10 +191,14 @@
       "experiments/X-29/runs/fabric-map/knowledge.json",
       "experiments/X-29/scientific-decision.md",
       "experiments/X-29/runs/native-custody-status/README.md",
-      "experiments/X-29/runs/fabric-map/current.json"
+      "experiments/X-29/runs/fabric-map/current.json",
+      "experiments/X-29/knowledge/rule-native.md",
+      "experiments/X-29/knowledge/causal-finite.md",
+      "experiments/X-29/knowledge/memory-native-graded.md",
+      "experiments/X-29/knowledge/scienceworld-native.md"
     ],
-    "next_action": "Run and independently grade enrolled native cohorts. Use newly released grades and changed gates at the next Astra review checkpoint.",
-    "outcome": "Independent scores, architecture-specific results and a reviewed CLadder supersession are available. Original charter adoption remains open pending matched evidence and independent adjudication."
+    "next_action": "Finish the frozen machine decision, outstanding native visual diagnostic and signed register readback. Sol applies the registered criteria.",
+    "outcome": "All three source comparisons were independently graded. The enabled grammar parser gained 25 exact COGS answers, the causal operator solved fully specified generated cases, and the five memory policies tied on both native tasks. Confirmatory independence and comparator requirements were not met."
   },
   {
     "study": "X-15",

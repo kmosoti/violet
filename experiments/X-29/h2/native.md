@@ -17,3 +17,5 @@ The equally weighted operator delta across available topology blocks was +0.2833
 The bounded Rust job used 116.1 MB peak and 1.765 seconds end to end, including offline compilation and six semantic checks. Its median isolated decision took 9.0 ms. Qwen used 9.61 GB peak and 161.9 seconds end to end, with a median decision time of 1.525 seconds. Source-label grades, frozen prediction digests and worker identities are bound in [the native result record](native-results.json), signed canonical `1545`. [Question-shuffle control](shuffle.md) · [Original generator coverage](upstream.md)
 
 The independent all-arms aggregate reproduced every table count with digest `555167877f8c12dda4578b71c64cbe29312e60cc79f05fbca852e625f119c4d9`. The three rung denominators include 8, 18 and 13 `yes` labels respectively. All 87 row identities were present.
+
+The same frozen Rust operators also ran on [independently generated finite structural models](finite-scm.md).

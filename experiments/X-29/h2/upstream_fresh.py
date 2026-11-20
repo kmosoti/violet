@@ -94,6 +94,11 @@ def main():
                 meta = record["meta"]
                 if meta["story_id"] != root["id"] or meta["graph_id"] != root["topology"]:
                     raise ValueError("source generator emitted an out-of-scope root")
+                # The author's inline model export stores its public background here.
+                record["background"] = meta["model"]["background"]
+                if any(not isinstance(record.get(field), str) or not record[field].strip()
+                       for field in ("background", "given_info", "question")):
+                    raise ValueError("source generator omitted required native prose")
                 counts[(root["topology"], meta["rung"])] += 1
                 stream.write(json.dumps(record, sort_keys=True, allow_nan=False).encode() + b"\n")
     pool.chmod(0o400)
