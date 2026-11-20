@@ -24,6 +24,8 @@ pub struct Reply {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Signature {
+    #[serde(default)]
+    coalesce_shards: bool,
     input: String,
     output: String,
 }
@@ -106,6 +108,11 @@ impl Catalog {
         self.ports[expected]
             .validate(value)
             .map_err(|e| format!("{expected} {}: {e}", e.instance_path()))
+    }
+
+    /// Whether the adapter accepts independent shards in a single native invocation.
+    pub fn coalesces_shards(&self, module: &str) -> Outcome<bool> {
+        Ok(self.signature(module)?.coalesce_shards)
     }
 
     pub fn connect(&self, producer: &str, consumer: &str) -> Outcome<()> {

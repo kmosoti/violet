@@ -55,6 +55,66 @@ fn grid_check(request: &Request) -> bool {
         .all(|mask| mask == 511)
 }
 
+/// Validate the entire group before starting its one adapter process.
+fn invoke(
+    catalog: &Catalog,
+    module: &str,
+    shards: &[&String],
+    directory: &str,
+    launcher: &str,
+    args: &[String],
+    record_shards: bool,
+) -> Outcome<serde_json::Value> {
+    let mut requests = Vec::new();
+    let mut layout = Vec::new();
+    for shard in shards {
+        let inputs = file_rows::<Request>(shard).map_err(|e| format!("{shard}: {e}"))?;
+        if record_shards {
+            if inputs.is_empty() {
+                return Err(format!("empty input shard: {shard}"));
+            }
+            layout.push(json!({"path": shard, "first_row": requests.len(), "rows": inputs.len()}));
+        }
+        requests.extend(inputs);
+    }
+    let calls = catalog.batch(module, requests)?;
+    let path = Path::new(directory);
+    fs::create_dir(path).map_err(|e| format!("new attempt directory: {e}"))?;
+    let frozen = path.join("requests.jsonl");
+    let mut writer = io::BufWriter::new(File::create_new(&frozen).map_err(|e| e.to_string())?);
+    for call in &calls {
+        write_rows(&mut writer, std::slice::from_ref(&call.request))?;
+    }
+    writer.flush().map_err(|e| e.to_string())?;
+    if record_shards {
+        let file = File::create_new(path.join("shards.json")).map_err(|e| e.to_string())?;
+        serde_json::to_writer(file, &layout).map_err(|e| e.to_string())?;
+    }
+
+    // Only operator-supplied arguments select the program and checkpoint.
+    let native = path.join("native");
+    let log = File::create_new(path.join("launcher.stdout")).map_err(|e| e.to_string())?;
+    let status = Command::new(launcher)
+        .args(args)
+        .arg(&frozen)
+        .arg(&native)
+        .stdout(Stdio::from(log))
+        .status()
+        .map_err(|e| format!("launcher failed: {e}"))?;
+    if !status.success() {
+        return Err(format!("launcher returned {status}"));
+    }
+    let predictions = File::open(native.join("predictions.jsonl")).map_err(|e| e.to_string())?;
+    let replies = finish(calls, rows(BufReader::new(predictions))?)?;
+    let mut pending = tempfile::NamedTempFile::new_in(path).map_err(|e| e.to_string())?;
+    write_rows(&mut pending, &replies)?;
+    pending.as_file().sync_all().map_err(|e| e.to_string())?;
+    pending
+        .persist_noclobber(path.join("predictions.jsonl"))
+        .map_err(|e| e.to_string())?;
+    Ok(json!({"module": module, "validated": replies.len()}))
+}
+
 fn run(args: &[String]) -> Outcome<()> {
     let catalog = Catalog::from_json(CONTRACTS)?;
     let mut stdout = io::stdout().lock();
@@ -81,28 +141,19 @@ fn run(args: &[String]) -> Outcome<()> {
             return write_rows(&mut stdout,&replies);
         }
         [op,module,cases,directory,separator,launcher,rest @ ..] if op=="invoke" && separator=="--" => {
-            // Launchers are supplied by the operator. Case contents cannot select programs or arguments.
-            let calls=catalog.batch(module,file_rows(cases)?)?;
-            let path=Path::new(directory);
-            fs::create_dir(path).map_err(|e| format!("new attempt directory: {e}"))?;
-            let frozen=path.join("requests.jsonl");
-            let requests: Vec<_>=calls.iter().map(|c| &c.request).collect();
-            write_rows(&mut File::create_new(&frozen).map_err(|e|e.to_string())?,&requests)?;
-            let native=path.join("native");
-            let launcher_stdout = File::create_new(path.join("launcher.stdout")).map_err(|e| e.to_string())?;
-            let status=Command::new(launcher).args(rest).arg(&frozen).arg(&native)
-                .stdout(Stdio::from(launcher_stdout))
-                .status().map_err(|e| format!("launcher failed: {e}"))?;
-            if !status.success() {return Err(format!("launcher returned {status}"));}
-            let predictions=File::open(native.join("predictions.jsonl")).map_err(|e|e.to_string())?;
-            let replies=finish(calls,rows(BufReader::new(predictions))?)?;
-            let mut pending=tempfile::NamedTempFile::new_in(path).map_err(|e|e.to_string())?;
-            write_rows(&mut pending,&replies)?;
-            pending.as_file().sync_all().map_err(|e|e.to_string())?;
-            pending.persist_noclobber(path.join("predictions.jsonl")).map_err(|e|e.to_string())?;
-            json!({"module":module,"validated":replies.len()})
+            invoke(&catalog, module, &[cases], directory, launcher, rest, false)?
         }
-        _=>return Err("expected replay MODULE CASES PREDICTIONS | route PRODUCER CONSUMER CASES PREDICTIONS | invoke MODULE CASES NEW_DIR -- TRUSTED_LAUNCHER [ARGS] | check-sudoku-grids".into())
+        [op, module, directory, tail @ ..] if op == "invoke-many" => {
+            let separator = tail.iter().position(|arg| arg == "--")
+                .ok_or("invoke-many expects input shards followed by -- LAUNCHER [ARGS]")?;
+            let (launcher, args) = tail[separator + 1..].split_first().ok_or("missing launcher")?;
+            if separator == 0 || !catalog.coalesces_shards(module)? {
+                return Err(format!("invoke-many needs input shards and a compatible module: {module}"));
+            }
+            let shards = tail[..separator].iter().collect::<Vec<_>>();
+            invoke(&catalog, module, &shards, directory, launcher, args, true)?
+        }
+        _=>return Err("expected replay MODULE CASES PREDICTIONS | route PRODUCER CONSUMER CASES PREDICTIONS | invoke MODULE CASES NEW_DIR -- TRUSTED_LAUNCHER [ARGS] | invoke-many MODULE NEW_DIR CASES... -- TRUSTED_LAUNCHER [ARGS] | check-sudoku-grids".into())
     };
     writeln!(stdout, "{out}").map_err(|e| e.to_string())
 }

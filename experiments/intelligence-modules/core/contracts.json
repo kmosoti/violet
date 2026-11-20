@@ -846,10 +846,12 @@
       "output": "summary"
     },
     "ncm-tinystories": {
+      "coalesce_shards": true,
       "input": "story_seed",
       "output": "story"
     },
     "ncm-sudoku-easy": {
+      "coalesce_shards": true,
       "input": "sudoku_board",
       "output": "sudoku_solution"
     },
