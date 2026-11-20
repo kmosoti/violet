@@ -42,7 +42,7 @@ def main():
     args.output_directory.mkdir(mode=0o700)
     command = [
         "/usr/bin/timeout", "--kill-after=2", str(args.timeout),
-        "/usr/bin/bwrap", "--unshare-all", "--disable-userns", "--die-with-parent",
+        "/usr/bin/bwrap", "--unshare-all", "--unshare-user", "--disable-userns", "--die-with-parent",
         "--new-session", "--clearenv", "--cap-drop", "ALL",
         "--ro-bind", "/usr/lib64", "/lib64", "--dev", "/dev",
         "--size", str(16 * 1024 * 1024), "--tmpfs", "/tmp",
