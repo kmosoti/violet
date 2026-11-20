@@ -2,7 +2,7 @@
 
 A video adapter can present what it saw and suggest what it means. A proposal always cites one or more earlier observations. Only a separately trusted verifier can admit a proposal or supersede a verified predecessor. Corrections keep the same binding, scope, verifier and source set, cite a later evidence interval, and preserve effective-time order. Competing admissible values remain visible as a conflict. A cited null value records uncertainty or a retraction. All prior events remain replayable.
 
-Rust owns the reducer and the bounded, typed read interface. It has no filesystem or process access. The shell persists the ordered events and their verified hash chain in one SQLite transaction. It syncs content-addressed source windows before referencing them. Reopening the database verifies referenced bytes, event order, window membership, and the saved terminal digest. Query time denotes effective time in the knowledge already admitted. Use an earlier event prefix to reproduce what Violet knew then.
+Rust owns the reducer and the bounded, typed read interface. It has no filesystem or process access. The shell persists the ordered events and their verified hash chain in one SQLite transaction. It syncs content-addressed source windows before referencing them. Reopening the database verifies referenced bytes, event order, complete window membership, and the saved terminal digest. Query time denotes effective time in the knowledge already admitted. Use an earlier event prefix to reproduce what Violet knew then.
 
 ## Media adapter interface
 

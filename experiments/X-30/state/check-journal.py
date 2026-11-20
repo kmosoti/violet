@@ -85,6 +85,13 @@ with tempfile.TemporaryDirectory() as temp:
     call('export', archive, error='missing or corrupt observation')
     stored.write_bytes(source)
     with sqlite3.connect(archive) as connection:
+        removed_window = connection.execute('SELECT * FROM windows WHERE seq=2').fetchone()
+        connection.execute('DELETE FROM windows WHERE seq=2')
+    call('export', archive, error='window index does not cover all source events')
+    with sqlite3.connect(archive) as connection:
+        connection.execute('INSERT INTO windows VALUES (?,?,?,?,?,?)', removed_window)
+    assert events == call('export', archive)
+    with sqlite3.connect(archive) as connection:
         connection.execute("DELETE FROM events WHERE id='verified-closure'")
     call('export', archive, error='journal head disagrees')
 

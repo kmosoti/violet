@@ -170,6 +170,7 @@ def open_journal(path, writable):
 
 def replay(connection, core, objects):
     seq, head, checked_objects = 0, ZERO, set()
+    source_events = 0
     for row_seq, event_id, payload, chain in connection.execute(
         'SELECT seq,id,payload,chain FROM events ORDER BY seq'
     ):
@@ -179,7 +180,10 @@ def replay(connection, core, objects):
         event = strict_json(payload)
         if encode(event) != payload or event.get('id') != event_id:
             raise ValueError(f'event encoding or ID mismatch at event {row_seq}')
-        if event['data']['kind'] == 'observe':
+        kind = event['data']['kind']
+        if kind in ('observe', 'propose'):
+            source_events += 1
+        if kind == 'observe':
             sha = event['data']['span']['object_sha256']
             if sha not in checked_objects:
                 obj = ref_path(objects, sha)
@@ -193,6 +197,7 @@ def replay(connection, core, objects):
         raise ValueError('journal head disagrees with replay')
     current = 0
     previous_event_end = 0
+    indexed_events = 0
     window_source, previous_end = None, 0
     for wseq, source, start, end, sha, event_end in connection.execute(
         'SELECT seq,source,start_ms,end_ms,digest,event_end FROM windows ORDER BY seq'
@@ -221,7 +226,10 @@ def replay(connection, core, objects):
         )
         if [row[0] for row in actual] != [encode(event) for event in expected]:
             raise ValueError('window index points at different stored events')
+        indexed_events += len(expected)
         window_source, previous_end, previous_event_end = source, end, event_end
+    if indexed_events != source_events:
+        raise ValueError('window index does not cover all source events')
     return seq, head
 
 
