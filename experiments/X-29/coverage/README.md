@@ -33,4 +33,4 @@ Reported file sizes for public Hugging Face releases describe the referenced rev
 
 ## Open CPU evaluation queue
 
-The individual rows record the remaining gates. Open full-model paths include the earlier V-JEPA ViT-L/16 checkpoint with its release-matched attentive probe, the NCM LM1B Medium and Large releases after Small establishes sampler/scorer parity, and a SONAR speech asset with a public aligned audio test. Diffusion-LM's guided condition needs the paper's matching classifier. A public ReProver goal panel requires the exact legacy Lean toolchain, traced mathlib and retrieval index.
+The individual rows record the remaining gates. The runnable queue includes original V-JEPA ViT-L/16 with its release-matched 224-pixel attentive probe and the 64-frame V-JEPA 2 backbone with an appropriate released probe. Both can use the identified public validation clips after native input and runtime qualification. Diffusion-LM's guided condition requires the matching classifier. ReProver proof evaluation requires the release-specific traced mathlib and premise index.
