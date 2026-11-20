@@ -11,9 +11,9 @@ from coordinator import HERE
 # benchmark repositories, credentials or private evaluation inputs.
 LOCATIONS = (".", "proposals", "proposals/data-pivot", "proposals/loss-mechanism", "providers", "transfer/receipts", "custody", "custody/data-pivot", "custody/attribution", "replay")
 SURVEY_LOCATIONS = (
-    "core", "checks", "ncm", "other", "provider", "puzzles", "latents", "latents/runs",
+    "core", "checks", "codec", "ncm", "other", "provider", "puzzles", "latents", "latents/runs",
     "verification", "evaluation", "observations", "observations/weights", "observations/runtime",
-    "observations/runtime/ncm-01", "observations/runtime/puzzles-01", "observations/coding",
+    "observations/runtime/ncm-01", "observations/runtime/puzzles-01", "observations/runtime/latents-01", "observations/coding",
     "observations/fabric",
 )
 TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
