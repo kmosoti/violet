@@ -82,6 +82,15 @@ def read_record(path):
     return json.loads(path.read_bytes())
 
 
+def verify_files(attempt, files):
+    for name, expected in files.items():
+        relative = Path(name)
+        item = attempt / relative
+        if (relative.is_absolute() or ".." in relative.parts or not relative.parts
+                or item.parent.resolve() != item.parent or digest_file(item) != expected):
+            raise ValueError(f"artifact disagrees with the closed manifest: {name}")
+
+
 def archive(root, attempt, worker, command_exit):
     attempt_id = attempt.name
     launch = read_record(attempt / "launch.json")
@@ -117,13 +126,7 @@ def retire(root, attempt):
     trash = root / "trash" / attempt.name
     if not scratch.exists() and not scratch.is_symlink():
         return
-    for name, expected in terminal["files"].items():
-        relative = Path(name)
-        if relative.is_absolute() or ".." in relative.parts or not relative.parts:
-            raise ValueError("unsafe artifact path in terminal manifest")
-        item = attempt / relative
-        if item.parent.resolve() != item.parent or digest_file(item) != expected:
-            raise ValueError(f"archived artifact changed before cleanup: {relative}")
+    verify_files(attempt, terminal["files"])
     private_directory(scratch)
     if trash.exists() or trash.is_symlink():
         raise ValueError(f"trash already contains {attempt.name}")
@@ -174,6 +177,8 @@ def run(root, attempt_id, requested_seconds, command):
                                        cwd=repo, text=True).strip()
     save_new(attempt / "launch.json", {"revision": revision, "command": command,
                                       "scratch": f"scratch/{attempt_id}",
+                                      "launcher": digest_file(Path(__file__).resolve())["sha256"],
+                                      "worker": digest_file(worker)["sha256"],
                                       "reserved_seconds": seconds + 5})
     argv = [str(worker), "--physical-cores", "4", "--receipt", str(attempt / "worker.json"),
             "--", "/usr/bin/env", f"VIOLET_X30_ARTIFACTS={evidence}",
