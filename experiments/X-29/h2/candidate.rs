@@ -450,6 +450,12 @@ fn group_mask(graph: &Graph, labels: &str) -> Result<Mask> {
 
 #[derive(Debug)]
 enum Query {
+    FiniteScm {
+        probabilities: Vec<Vec<f64>>,
+        comparison: Comparison,
+        outcome: usize,
+        positive: bool,
+    },
     Adjustment {
         x: usize,
         y: usize,
@@ -488,6 +494,19 @@ enum Query {
 impl Query {
     fn run(&self, graph: &Graph, enabled: bool) -> Result<bool> {
         match self {
+            Self::FiniteScm {
+                probabilities,
+                comparison,
+                outcome,
+                positive,
+            } => {
+                let delta = compare_scm(graph, probabilities, *comparison, *outcome, enabled)?;
+                Ok(if *positive {
+                    delta > 1e-12
+                } else {
+                    delta < -1e-12
+                })
+            }
             Self::Adjustment {
                 x,
                 y,
@@ -1201,7 +1220,9 @@ fn collider(graph: &Graph, info: &str, question: &str) -> Result<Query> {
 }
 
 fn parse_query(graph: &Graph, info: &str, question: &str) -> Result<Query> {
-    if question.starts_with("to understand how ") {
+    if info.starts_with("independent shared-uniform disturbances. mechanisms: ") {
+        finite_scm(question, graph, info)
+    } else if question.starts_with("to understand how ") {
         adjustment(graph, info, question)
     } else if question.contains(" instead of ") {
         deterministic(graph, info, question)
@@ -1259,6 +1280,217 @@ fn main() -> io::Result<()> {
     let (enabled, disabled, parse) = solve(&packet);
     println!("{enabled}\n{disabled}\n{parse}");
     Ok(())
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Comparison {
+    Association {
+        first: Binding,
+        second: Binding,
+    },
+    Intervention {
+        first: Binding,
+        second: Binding,
+    },
+    Counterfactual {
+        action: Binding,
+        factual: Binding,
+        population_baseline: bool,
+    },
+}
+
+fn factual_substitution(factual: Binding, alternative: Binding) -> Binding {
+    Binding {
+        mask: factual.mask | alternative.mask,
+        ones: (factual.ones & !alternative.mask) | alternative.ones,
+    }
+}
+
+fn finite_scm(query: &str, graph: &Graph, info: &str) -> Result<Query> {
+    let models = info
+        .strip_prefix("independent shared-uniform disturbances. mechanisms: ")
+        .ok_or("scm-header")?;
+    let mut probabilities = vec![Vec::new(); graph.names.len()];
+    for row in models.split("; ") {
+        let (name, relation) = row.split_once(" | ").ok_or("scm-mechanism")?;
+        let (parents, values) = relation.split_once(" = ").ok_or("scm-mechanism")?;
+        let node = graph.variable(name)?;
+        if !probabilities[node].is_empty() {
+            return Err("duplicate-mechanism");
+        }
+        let parents = if parents == "-" {
+            Vec::new()
+        } else {
+            parents
+                .split(',')
+                .map(|name| graph.variable(name.trim()))
+                .collect::<Result<Vec<_>>>()?
+        };
+        let parent_mask = parents.iter().fold(0, |mask, &p| mask | bit(p));
+        if parents.len() != parent_mask.count_ones() as usize || parent_mask != graph.parents[node]
+        {
+            return Err("scm-parent-mismatch");
+        }
+        let values = values
+            .split(' ')
+            .map(|percent| {
+                percent
+                    .parse::<u8>()
+                    .ok()
+                    .filter(|&p| p <= 100)
+                    .map(|p| f64::from(p) / 100.0)
+                    .ok_or("scm-probability")
+            })
+            .collect::<Result<Vec<_>>>()?;
+        if values.len() != 1 << parents.len() {
+            return Err("scm-table-shape");
+        }
+        // Canonicalize rows from the declared order to ascending graph indices.
+        let sorted = (0..graph.names.len())
+            .filter(|&p| parent_mask & bit(p) != 0)
+            .collect::<Vec<_>>();
+        probabilities[node] = (0..values.len())
+            .map(|index| {
+                let world = sorted
+                    .iter()
+                    .enumerate()
+                    .fold(0, |mask, (position, &parent)| {
+                        let value = index >> (sorted.len() - 1 - position) & 1;
+                        mask | if value == 1 { bit(parent) } else { 0 }
+                    });
+                let row = parents.iter().fold(0, |index, &parent| {
+                    (index << 1) | usize::from(world & bit(parent) != 0)
+                });
+                values[row]
+            })
+            .collect();
+    }
+    Scm::new(graph, probabilities.clone())?;
+    let (kind, rest) = query.split_once(' ').ok_or("scm-question")?;
+    let (body, positive) = if let Some(body) = rest.strip_suffix(" increases?") {
+        (body, true)
+    } else {
+        (
+            rest.strip_suffix(" decreases?").ok_or("scm-direction")?,
+            false,
+        )
+    };
+    let bind = |assignments: &str| {
+        assignments
+            .split(',')
+            .try_fold(EMPTY, |binding, assignment| {
+                let (name, value) = assignment.split_once('=').ok_or("scm-binding")?;
+                let variable = graph.variable(name.trim())?;
+                let value = match value.trim() {
+                    "0" => false,
+                    "1" => true,
+                    _ => return Err("scm-binding"),
+                };
+                if binding.mask & bit(variable) != 0 {
+                    return Err("duplicate-binding");
+                }
+                Ok(binding.with(variable, value))
+            })
+    };
+    let (outcome, comparison) = match kind {
+        "association" | "intervention" => {
+            let (outcome, arms) = body
+                .split_once(if kind == "association" {
+                    " given "
+                } else {
+                    " under "
+                })
+                .ok_or("scm-comparison")?;
+            let (first, second) = arms.split_once(" versus ").ok_or("scm-comparison")?;
+            let first = bind(first)?;
+            let second = bind(second)?;
+            if first.mask != second.mask || first.ones == second.ones {
+                return Err("scm-comparison");
+            }
+            let comparison = if kind == "association" {
+                Comparison::Association { first, second }
+            } else {
+                Comparison::Intervention { first, second }
+            };
+            (outcome, comparison)
+        }
+        "counterfactual" => {
+            let (outcome, action) = body.split_once(" under ").ok_or("scm-comparison")?;
+            let (action, factual) = action.split_once(" versus ").ok_or("scm-comparison")?;
+            let (population_baseline, factual) =
+                if let Some(factual) = factual.strip_prefix("factual given ") {
+                    (false, factual)
+                } else {
+                    (
+                        true,
+                        factual
+                            .strip_prefix("population given ")
+                            .ok_or("scm-comparison")?,
+                    )
+                };
+            (
+                outcome,
+                Comparison::Counterfactual {
+                    action: bind(action)?,
+                    factual: bind(factual)?,
+                    population_baseline,
+                },
+            )
+        }
+        _ => return Err("scm-question"),
+    };
+    Ok(Query::FiniteScm {
+        probabilities,
+        comparison,
+        outcome: graph.variable(outcome)?,
+        positive,
+    })
+}
+
+fn compare_scm(
+    graph: &Graph,
+    probabilities: &[Vec<f64>],
+    comparison: Comparison,
+    outcome: usize,
+    enabled: bool,
+) -> Result<f64> {
+    let model = Scm::new(graph, probabilities.to_vec())?;
+    let observe = |given| model.worlds([EMPTY; 3], given, 0, outcome);
+    let intervene = |action, factual| model.worlds([EMPTY, EMPTY, action], factual, 0, outcome);
+    let (first, second) = match comparison {
+        Comparison::Association { first, second } => (observe(first)?, observe(second)?),
+        Comparison::Intervention { first, second } if enabled => {
+            (intervene(first, EMPTY)?, intervene(second, EMPTY)?)
+        }
+        Comparison::Intervention { first, second } => (observe(first)?, observe(second)?),
+        Comparison::Counterfactual {
+            action,
+            factual,
+            population_baseline,
+        } if enabled => {
+            let first = intervene(action, factual)?;
+            let second = if population_baseline {
+                intervene(action, EMPTY)?
+            } else {
+                observe(factual)?
+            };
+            (first, second)
+        }
+        Comparison::Counterfactual {
+            action,
+            factual,
+            population_baseline,
+        } => {
+            let first = observe(factual_substitution(factual, action))?;
+            let second = if population_baseline {
+                observe(action)?
+            } else {
+                observe(factual)?
+            };
+            (first, second)
+        }
+    };
+    Ok(first - second)
 }
 
 #[cfg(test)]
