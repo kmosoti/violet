@@ -27,13 +27,29 @@ def ctm():
     for case in range(8):
         with Image.open(f"/input/{case}.png") as image:
             pixels = torch.from_numpy(np.array(image, dtype=np.float32))
-        pixels = pixels.permute(2, 0, 1)[None] * (2 / 255) - 1
+        pixels = pixels.permute(2, 0, 1)[None] / 255
         scores, certainty, _ = model(pixels)
         best = int(certainty[0, 1].argmax())
         classes = scores[0].reshape(100, 5, 75).argmax(dim=1)
         results.append({"id": case, "most_certain_tick": best + 1,
                         "full": classes[:, best].tolist(), "first": classes[:, 0].tolist()})
     return results
+
+
+def text_inputs():
+    return json.loads(Path("/input.json").read_text())
+
+
+def encode_logits(rows, arms):
+    if any(not torch.isfinite(matrix).all() for matrix in arms.values()):
+        raise ValueError("Non-finite language model logits")
+    return [
+        {"id": case["id"], "logits": {
+            name: base64.b64encode(matrix[index].numpy().astype("<f4").tobytes()).decode()
+            for name, matrix in arms.items()
+        }}
+        for index, case in enumerate(rows)
+    ]
 
 
 def rwkv():
@@ -45,22 +61,74 @@ def rwkv():
                          mmap=True, weights_only=True)
     model.load_state_dict(weights, strict=True)
     del weights
-    results = []
-    for case in json.loads(Path("/input.json").read_text()):
-        tokens = torch.tensor([case["tokens"]], dtype=torch.long)
-        prefix, suffix = tokens[:, :64], tokens[:, 64:]
-        cached = model(prefix, use_cache=True).state
-        carried = model(suffix, state=cached, use_cache=True).logits[0, -1]
-        model(prefix, use_cache=True)
-        reset = model(suffix, use_cache=True).logits[0, -1]
-        unchunked = model(tokens, use_cache=True).logits[0, -1]
-        if not torch.isfinite(torch.stack((carried, reset, unchunked))).all():
-            raise ValueError(f"Non-finite RWKV logits in case {case['id']}")
-        vectors = {"carry": carried, "reset": reset, "unchunked": unchunked}
-        results.append({"id": case["id"],
-                        "logits": {name: base64.b64encode(logits.numpy().astype("<f4").tobytes()).decode()
-                                   for name, logits in vectors.items()}})
-    return results
+    rows = text_inputs()
+    tokens = torch.tensor([case["tokens"] for case in rows], dtype=torch.long)
+    prefix, suffix = tokens[:, :64], tokens[:, 64:]
+    cached = model(prefix, use_cache=True).state
+    carried = model(suffix, state=cached, use_cache=True).logits[:, -1]
+    model(prefix, use_cache=True)
+    reset = model(suffix, use_cache=True).logits[:, -1]
+    unchunked = model(tokens, use_cache=True).logits[:, -1]
+    return encode_logits(rows, {"carry": carried, "reset": reset, "unchunked": unchunked})
+
+
+def rwkv7():
+    import os
+
+    with redirect_stdout(sys.stderr):
+        os.environ.update(RWKV_V7_ON="1", RWKV_CUDA_ON="0", RWKV_JIT_ON="1")
+        from rwkv.model import RWKV
+        model = RWKV(model="/weights/checkpoint", strategy="cpu fp32")
+
+    results = {"carry": [], "reset": [], "unchunked": []}
+    rows = text_inputs()
+    for case in rows:
+        tokens = case["tokens"]
+        prefix, suffix = tokens[:64], tokens[64:]
+        _, state = model.forward(prefix, None)
+        results["carry"].append(model.forward(suffix, state)[0])
+        model.forward(prefix, None)
+        results["reset"].append(model.forward(suffix, None)[0])
+        results["unchunked"].append(model.forward(tokens, None)[0])
+    return encode_logits(rows, {name: torch.stack(vectors) for name, vectors in results.items()})
+
+
+def mamba2():
+    from transformers import Mamba2Config, Mamba2ForCausalLM
+
+    source = json.loads(Path("/weights/config.json").read_text())
+    assert source["ssm_cfg"] == {"layer": "Mamba2"} and not source["attn_layer_idx"]
+    assert source["rms_norm"] and source["tie_embeddings"] and not source["d_intermediate"]
+    width = source["d_model"]
+    multiple = source["pad_vocab_size_multiple"]
+    vocab = ((source["vocab_size"] + multiple - 1) // multiple) * multiple
+    config = Mamba2Config(vocab_size=vocab, hidden_size=width, num_hidden_layers=source["n_layer"],
+                          num_heads=2 * width // 64, head_dim=64, n_groups=1, state_size=128,
+                          expand=2, residual_in_fp32=source["residual_in_fp32"], tie_word_embeddings=True)
+    model = Mamba2ForCausalLM(config).eval()
+    weights = torch.load("/weights/pytorch_model.bin", map_location="cpu",
+                         mmap=True, weights_only=True)
+    assert torch.equal(weights["backbone.embedding.weight"], weights["lm_head.weight"])
+    weights["backbone.embeddings.weight"] = weights.pop("backbone.embedding.weight")
+    model.load_state_dict(weights, strict=True)
+    del weights
+
+    rows = text_inputs()
+    tokens = torch.tensor([case["tokens"] for case in rows], dtype=torch.long)
+    prefix, suffix = tokens[:, :64], tokens[:, 64:]
+    carry = model(prefix, use_cache=True)
+    model(prefix, use_cache=True)
+    reset = model(suffix[:, :1], use_cache=True)
+    for offset in range(suffix.shape[1]):
+        next_token = suffix[:, offset:offset + 1]
+        carry = model(next_token, cache_params=carry.cache_params,
+                      cache_position=torch.tensor([64 + offset]), use_cache=True)
+        if offset:
+            reset = model(next_token, cache_params=reset.cache_params,
+                          cache_position=torch.tensor([offset]), use_cache=True)
+    unchunked = model(tokens, use_cache=False)
+    return encode_logits(rows, {"carry": carry.logits[:, -1], "reset": reset.logits[:, -1],
+                               "unchunked": unchunked.logits[:, -1]})
 
 
 def cfc():
@@ -104,7 +172,7 @@ def main():
     torch.manual_seed(0)
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
-    cases = {"ctm": ctm, "rwkv": rwkv, "cfc": cfc}
+    cases = {"ctm": ctm, "rwkv": rwkv, "rwkv7": rwkv7, "mamba2": mamba2, "cfc": cfc}
     with torch.no_grad():
         print(json.dumps(cases[sys.argv[1]](), separators=(",", ":"), allow_nan=False))
 

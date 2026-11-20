@@ -21,7 +21,7 @@ case "$phase" in
     prepare)
         result=/dev/null
         limit=30
-        command=(env PYTHONPATH="$assets/torchvision" "$venv/bin/python" -B
+        command=(env PYTHONPATH="$assets/torchvision:$assets/rwkv7" "$venv/bin/python" -B
                  "$study/prepare.py" "$assets" "$inputs")
         ;;
     predict)
@@ -47,10 +47,16 @@ case "$phase" in
                           --ro-bind "$assets/ctm-weight/model.safetensors" /weights/model.safetensors
                           --ro-bind "$inputs/ctm" /input)
                 ;;
-            rwkv)
-                sandbox+=(--ro-bind "$assets/rwkv/config.json" /weights/config.json
-                          --ro-bind "$assets/rwkv/pytorch_model.bin" /weights/pytorch_model.bin
-                          --ro-bind "$inputs/rwkv-input.json" /input.json)
+            rwkv|mamba2)
+                sandbox+=(--ro-bind "$assets/$arm/config.json" /weights/config.json
+                          --ro-bind "$assets/$arm/pytorch_model.bin" /weights/pytorch_model.bin
+                          --ro-bind "$inputs/$arm-input.json" /input.json)
+                ;;
+            rwkv7)
+                sandbox+=(--ro-bind "$assets/rwkv7/runtime.whl" /weights/runtime.whl
+                          --ro-bind "$assets/rwkv7/rwkv" /source/rwkv
+                          --ro-bind "$assets/rwkv7/checkpoint.pth" /weights/checkpoint.pth
+                          --ro-bind "$inputs/rwkv7-input.json" /input.json)
                 ;;
             cfc)
                 sandbox+=(--ro-bind "$assets/cfc/torch_cfc.py" /source/torch_cfc.py
@@ -64,7 +70,7 @@ case "$phase" in
     score)
         predictor=${4:?missing prediction attempt}
         [[ "$predictor" =~ ^[a-z0-9][a-z0-9-]*$ ]]
-        [[ ! -w "$runs/outputs/$predictor.json" ]]
+        [[ -s "$runs/outputs/$predictor.json" && ! -w "$runs/outputs/$predictor.json" ]]
         result="$runs/outputs/$attempt.json"
         limit=30
         command=(env PYTHONPATH="$assets/torchvision" "$venv/bin/python" -B "$study/score.py"

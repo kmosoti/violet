@@ -10,15 +10,17 @@ the public split labels, or interpret this check as independent confirmation.
 Use SakanaAI/ctm-maze-large revision `dbe870b6f78b04288c65084c9c2ed5d221a362ae`
 and the official implementation at `4a6c9c3a7fb5dc4bca6381cc7883a3b9252c6466`.
 Use the first eight byte-lexicographic PNG paths under
-`mazes 2/large/test/0/` in the author's archive. Replace the blue route with
-white before serialization, as in the upstream test loader. The model gets
+`mazes 2/large/test/0/` in the author's archive. The named large test split
+has 39×39 pixels. Replace the blue route with white before serialization
+and scale to [0,1], as in the upstream large-model example. The model gets
 only these visible pixels. Seal the independently decoded colored path before
 execution. Compare the most-certain tick under the checkpoint's full 75-tick
-budget with the first tick of that same trace. Exact route equality includes
-all 100 action slots and trailing Wait actions. Breadth-first search on
+budget with the first tick of that same trace. Exact route equality compares
+the first 100 action slots, padding shorter references with Wait. Breadth-first search on
 visible pixels gives the shortest-route reference and checks whether the
 candidate reaches the goal without wall crossings in the minimum number of
-steps. Report the two metrics separately. Incremental ticks help here only if
+steps. Report the two metrics and the count reachable within 100 moves.
+Incremental ticks help here only if
 the full trace wins on more mazes than it loses. This is a within-checkpoint
 comparison of output checkpoints, without a separate early-exit cost estimate.
 
@@ -38,6 +40,24 @@ and top-1 agreement. A mean NLL benefit with per-item wins exceeding losses
 supports useful context on this cohort. Treat cache transfer as verified
 numerically only if maximum absolute logit difference is at most 0.001 and
 all top-1 tokens match.
+
+## RWKV-7 Goose and Mamba-2
+
+Use BlinkDL's RWKV-7 World 0.1B version 2.8 checkpoint, revision
+`e91868890ca0e97ffdda999e8a2e4fa8f0cfed30` in RWKV/RWKV7-Goose-World-PTH.
+Run the author's `rwkv` package 0.8.32 with CPU float32 and CUDA disabled.
+Use its World vocabulary and the same public-row selection rule as RWKV-4.
+Apply the same carry/reset/full outcomes within this checkpoint.
+
+Use the State Spaces Mamba-2 130M release at
+`3a5aea0c25d0fb43cc360e2c2aac82c26e3eed49` and the official GPT-NeoX
+tokenizer revision `c292233c833e336628618a88a648727eb3dff0a7`. Load the
+complete source state dict strictly into Transformers 4.51.3's native
+Mamba-2 CPU path with the embedding-name translation and source config.
+Keep recurrent cache state for incremental decoding and reset it for
+the comparison. Execute the suffix one token at a time in both conditions,
+following the CPU cache API. Use the same metrics and parity threshold.
+Each checkpoint comparison uses each model's own fixed, documented vocabulary.
 
 ## CfC and LTC
 

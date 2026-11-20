@@ -64,7 +64,7 @@ def ctm(cases, fixtures):
         goal, = map(tuple, np.argwhere((pixels == [0, 255, 0]).all(axis=-1)))
         open_cells = set(map(tuple, np.argwhere((pixels == 255).all(axis=-1)))) | {start, goal}
         route = route_bfs(open_cells, start, goal)
-        reference = route + [4] * (100 - len(route))
+        reference = (route + [4] * 100)[:100]
         metrics = {name: grade_route(actions, key["route"], open_cells, start, goal, len(route))
                    for name, actions in (("bfs", reference), ("full", case["full"]),
                                          ("first", case["first"]))}
@@ -73,17 +73,20 @@ def ctm(cases, fixtures):
     totals = {name: {metric: sum(row[name][metric] for row in scored)
                      for metric in ("exact", "shortest")}
               for name in ("bfs", "full", "first")}
-    return {"units": len(scored), "totals": totals, "cases": scored}
+    return {"units": len(scored),
+            "shortest_within_budget": sum(row["bfs_length"] <= 100 for row in scored),
+            "totals": totals, "cases": scored}
 
 
-def rwkv(cases, fixtures):
+def text(cases, fixtures, arm):
     scores = []
-    keys = read(fixtures / "rwkv-key.json")
+    keys = read(fixtures / f"{arm}-key.json")
+    vocab = {"rwkv": 50277, "rwkv7": 65536, "mamba2": 50288}[arm]
     for case, key in zip(cases, keys, strict=True):
         assert case["id"] == key["id"]
         logits = {name: np.frombuffer(base64.b64decode(data, validate=True), dtype="<f4").astype(np.float64)
                   for name, data in case["logits"].items()}
-        assert all(vec.shape == (50277,) and np.isfinite(vec).all() for vec in logits.values())
+        assert all(vec.shape == (vocab,) and np.isfinite(vec).all() for vec in logits.values())
         maxima = {name: int(vec.argmax()) for name, vec in logits.items()}
         target = key["target"]
         loss = {}
@@ -122,10 +125,13 @@ def cfc(cases, fixtures):
 
 def main():
     arm, predictions, fixtures = sys.argv[1:]
-    grade = {"ctm": ctm, "rwkv": rwkv, "cfc": cfc}[arm]
     cases = read(Path(predictions))
     assert len(cases) == 8
-    print(json.dumps(grade(cases, Path(fixtures)), sort_keys=True, allow_nan=False))
+    if arm in ("rwkv", "rwkv7", "mamba2"):
+        result = text(cases, Path(fixtures), arm)
+    else:
+        result = {"ctm": ctm, "cfc": cfc}[arm](cases, Path(fixtures))
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ def prepare_maze(assets, output):
         for case, filename in enumerate(selected):
             with archive.open(filename) as stream, Image.open(stream) as image:
                 pixels = np.array(image.convert("RGB"), dtype=np.uint8)
-            assert pixels.shape == (99, 99, 3), (filename, pixels.shape)
+            assert pixels.shape == (39, 39, 3), (filename, pixels.shape)
             blue = (pixels == [0, 0, 255]).all(axis=-1)
             start, = np.argwhere((pixels == [255, 0, 0]).all(axis=-1))
             goal, = np.argwhere((pixels == [0, 255, 0]).all(axis=-1))
@@ -47,17 +47,16 @@ def prepare_maze(assets, output):
                 route.append(action)
                 if (row, col) != target:
                     remaining.remove((row, col))
-            assert not remaining and len(route) <= 100, (filename, len(route), remaining)
+            assert not remaining, (filename, len(route), remaining)
             keys.append({"id": case, "source": filename,
-                         "route": route + [4] * (100 - len(route))})
+                         "route": (route + [4] * 100)[:100]})
             pixels[blue] = 255
             Image.fromarray(pixels).save(candidate / f"{case}.png")
     assert len(keys) == 8
     write(output / "ctm-key.json", keys)
 
 
-def prepare_rwkv(assets, output):
-    tokenizer = Tokenizer.from_file(str(assets / "rwkv/tokenizer.json"))
+def prepare_text(assets, output, arm, encode):
     rows = pq.read_table(assets / "rwkv/wiki-test.parquet", columns=["text"])["text"]
     title_pattern = re.compile(r"^\s*=\s+[^=\s].*?[^=\s]\s+=\s*$")
     records = []
@@ -71,7 +70,7 @@ def prepare_rwkv(assets, output):
             continue
         if title is None or title in used_titles:
             continue
-        ids = tokenizer.encode(text, add_special_tokens=False).ids
+        ids = encode(text)
         if len(ids) < 97:
             continue
         identifier = len(records)
@@ -81,15 +80,22 @@ def prepare_rwkv(assets, output):
         if len(records) == 8:
             break
     assert len(records) == 8
-    write(output / "rwkv-input.json", records)
-    write(output / "rwkv-key.json", keys)
+    write(output / f"{arm}-input.json", records)
+    write(output / f"{arm}-key.json", keys)
 
 
 def main():
     assets, output = map(Path, sys.argv[1:])
+    sys.path.insert(0, str(assets / "rwkv7/runtime.whl"))
+    from rwkv.rwkv_tokenizer import TRIE_TOKENIZER
+
     output.mkdir()
     prepare_maze(assets, output)
-    prepare_rwkv(assets, output)
+    for arm in ("rwkv", "mamba2"):
+        tokenizer = Tokenizer.from_file(str(assets / arm / "tokenizer.json"))
+        prepare_text(assets, output, arm, lambda text: tokenizer.encode(text, add_special_tokens=False).ids)
+    tokenizer = TRIE_TOKENIZER(str(assets / "rwkv7/vocab.txt"))
+    prepare_text(assets, output, "rwkv7", tokenizer.encode)
     write(output / "cfc-input.json", [1, 1.125, 1.25, 1.5, 2, 3, 4, 8])
 
 
