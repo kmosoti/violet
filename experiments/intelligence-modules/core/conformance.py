@@ -229,6 +229,21 @@ def negative_checks(binary, archive, work):
     sudoku["case"]["cells"] += "\n"
     results["sudoku_trailing_newline"] = reject(
         command(binary, "check-sudoku-grids", stdin=packed([sudoku])), "sudoku_solution /cells")
+    solved = [str((r * 3 + r // 3 + col) % 9 + 1) for r in range(9) for col in range(9)]
+    # A swap in one column and box breaks only the rows, and vice versa.
+    bad_rows, bad_cols = solved.copy(), solved.copy()
+    bad_rows[0], bad_rows[9] = bad_rows[9], bad_rows[0]
+    bad_cols[0], bad_cols[1] = bad_cols[1], bad_cols[0]
+    # This Latin square preserves every row and column but repeats digits within boxes.
+    bad_boxes = [str((r + col) % 9 + 1) for r in range(9) for col in range(9)]
+    grid_cases = [{"id": name, "case": {"kind": "sudoku_solution", "cells": "".join(cells)}}
+                  for name, cells in [("invalid_rows", bad_rows), ("invalid_columns", bad_cols),
+                                      ("invalid_boxes", bad_boxes)]]
+    negatives = save(work / "sudoku.invalid-constraints.jsonl", packed(grid_cases))
+    responses = json_lines(passed(command(binary, "check-sudoku-grids", stdin=negatives.read_bytes())))
+    check(responses == [{"id": row["id"], "prediction": {"kind": "sudoku_grid_validity", "valid": False}}
+                        for row in grid_cases], "the checker accepted an invalid row, column or box")
+    results.update({row["id"]: row["prediction"] for row in responses})
     cases, predictions = archive / NATIVE[3][1], archive / NATIVE[3][2]
     good = json_lines(predictions.read_bytes())
     for name, rows, diagnostic in [
