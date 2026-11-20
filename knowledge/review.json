@@ -1053,6 +1053,15 @@
       "scope": "Contracts between source evidence, Rust state, reviews, and specialist views.",
       "caveat": "Adoption decisions apply to the executed workloads.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-PUBLISHER-INTAKE",
+      "title": "X-30 YouTube publisher-file intake demonstration",
+      "url": "experiments/X-30/media/INTAKE.md",
+      "kind": "study record",
+      "scope": "Source-bound audiovisual intake, timeline and fresh-process journal replay.",
+      "caveat": "NASA publisher edition used to validate intake. The three preregistered sources remain unenrolled.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2412,7 +2421,8 @@
         "V-X30-STATE",
         "V-X30-MEDIA",
         "V-X30-PUSHT",
-        "V-X30-DISPOSITION"
+        "V-X30-DISPOSITION",
+        "V-X30-PUBLISHER-INTAKE"
       ]
     }
   ]

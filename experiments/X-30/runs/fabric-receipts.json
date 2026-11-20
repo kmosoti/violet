@@ -1,7 +1,7 @@
 {
   "study": "X-30",
   "coverage": "Canonical signed evidence read back for every terminal study attempt",
-  "attempts": 37,
+  "attempts": 40,
   "receipts": [
     {
       "report_id": "5bfd6ed4-71c8-56f2-9586-8dae342c60a5",
@@ -224,6 +224,24 @@
       "record_id": "violet.x30.verification.final-knowledge-check-01",
       "record_sha256": "17b9550f9a914beadbb55bb6bc264bdc1ebb7d6eedd70723fbdbed8c4aa68014",
       "canonical_id": "1953"
+    },
+    {
+      "report_id": "21abca1a-4da3-58bb-a664-ce4279a38c80",
+      "record_id": "violet.x30.media.media-youtube-nasa-01",
+      "record_sha256": "5fa65a785da6f96a462179467ca9c5539ac85bf4357311befe4a7d8a21d78458",
+      "canonical_id": "1954"
+    },
+    {
+      "report_id": "bb22f837-37d1-5c24-a05c-b72ea27f6948",
+      "record_id": "violet.x30.media.media-youtube-nasa-journal-01",
+      "record_sha256": "223243bb5d81006f79defce8150ea9e5d14770974519ac6ff04aad1f34415e84",
+      "canonical_id": "1955"
+    },
+    {
+      "report_id": "5832352d-e649-54e3-b140-83adb41b994a",
+      "record_id": "violet.x30.media.media-youtube-nasa-checks-01",
+      "record_sha256": "531a1ba52c86089a4e16cee9a840f684fbbd5d6d0ae42513178856379ccae35a",
+      "canonical_id": "1956"
     }
   ]
 }

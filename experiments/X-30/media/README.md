@@ -6,6 +6,8 @@ This lane compares report extraction, temporal encoding, structured state and vi
 
 Place an authorized, full audiovisual file beside a private manifest. The manifest contains exactly five fields. Set `id` to an episode ID from [availability.json](availability.json), `media` to a local basename, `media_sha256` to its SHA-256, `source_url` to its creator source, and `authorization` to the recorded basis for using the file. Full-length authorized inputs and held evidence stay outside version control. The runner verifies the hash before and after projection. The manifest records an asserted authorization and episode identity. It cannot establish either from the media bytes.
 
+For a YouTube release with a publisher-provided file or uploader export, use [publisher-file intake](INTAKE.md). This supports viewing a new source and journaling observations outside the fixed comparison roster.
+
 The projector enrolls every consecutive 30-second window, including the final partial interval. It retains four ordered samples for a contact sheet, a native 16-frame clip where duration permits, and mono 16 kHz PCM audio in consecutive intervals up to 10 seconds. Sampling times describe the resampled timeline. Failed windows remain in the enrollment denominator. Temporal diagnostics use exactly the same frames in forward and reversed order. Explicitly supply a frozen JSON array of window IDs for native clip diagnostics on public episodes. The audio-shift control holds the visual report fixed and changes only to an earlier audio report, so the control does not supply future evidence.
 
 ## Run path
