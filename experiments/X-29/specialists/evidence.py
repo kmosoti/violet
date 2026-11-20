@@ -73,6 +73,16 @@ def job_paths():
         "score-rust-body-archived": (ATLAS / "rust-generation/cohort/public.jsonl", CAP / "rust-generation/grade.py", SCORES / "score-rust-body-archived/result.json"),
         "score-rust-definition-archived": (ATLAS / "rust-generation/cohort/public.jsonl", CAP / "rust-generation/replay_definition.py", SCORES / "score-rust-definition-archived/result.json"),
     }
+    official = ARCHIVE / "official"
+    official_source = HERE / "official"
+    jobs["official-stage"] = (official / "input/wmt14-sources.pickle", official_source / "drive.py",
+                              official / "fixtures/fixtures.json")
+    for task, arms in (("wmt14", ("release", "guided")), ("lm1b", ("release", "no-penalties"))):
+        for arm in arms:
+            for operation in ("infer", "score"):
+                name = f"official-{operation}-{task}-{arm}"
+                jobs[name] = (official / f"fixtures/{task}-cases.json", official_source / "inside.py",
+                              official / name / "outputs.json")
     for model in ("gpt2", "mamba-130m"):
         jobs[model] = (ATLAS / "sequence/shard-1.jsonl", CAP / "sequence/verify/src/main.rs",
                        NATIVE / "sequence" / model / "predictions.jsonl")

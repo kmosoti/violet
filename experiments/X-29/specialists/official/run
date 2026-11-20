@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../../.."
+umask 077
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+assets="$archive/official/input"
+fixtures="$archive/official/fixtures"
+stage=experiments/X-29/specialists/official/drive.py
+mode=${1:?expected stage, infer or score}
+shift
+if [[ "$mode" == stage ]]; then
+    attempt=${1:-official-stage}
+    command=(python3 -B "$stage" stage "$assets" "$fixtures")
+else
+    task=${1:?expected wmt14 or lm1b}
+    arm=${2:?expected release, guided or no-penalties}
+    attempt=${3:-official-$mode-$task-$arm}
+    command=(python3 -B "$stage" "$mode" "$assets" "$fixtures" --task "$task" --arm "$arm"
+            --output "$archive/official/$attempt")
+    if [[ "$mode" == score ]]; then
+        command+=(--predictions "$archive/official/official-infer-$task-$arm")
+    fi
+fi
+mkdir -p "$archive/workers" "$archive/logs"
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
+(
+    set -o noclobber
+    flock -w 1200 /data/violet/x29-runs/queue.lock workflow/run-cpu --physical-cores 4 \
+        --receipt "$archive/workers/$attempt.json" -- timeout --kill-after=5s 230s "${command[@]}" \
+        >"$archive/logs/$attempt.log" 2>&1
+)
