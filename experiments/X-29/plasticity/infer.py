@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from math import isfinite
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -51,7 +52,8 @@ def main():
     layers = [layer for layer in model.modules() if isinstance(layer, TTTBase)]
     if len(layers) != 12 or any(layer.config is not model.config for layer in layers):
         raise ValueError("the learning-rate override would not address all twelve declared layers")
-    if model.config.ttt_base_lr != 1 or model.config.vocab_size != 32_000:
+    native_rate = float(model.config.ttt_base_lr)
+    if not isfinite(native_rate) or native_rate <= 0 or model.config.vocab_size != 32_000:
         raise ValueError("checkpoint configuration or vocabulary differs from the frozen protocol")
 
     print(json.dumps({"runtime": {"torch": torch.__version__, "transformers": transformers.__version__,
@@ -63,7 +65,7 @@ def main():
             tokens = torch.tensor([ids])
             readout = {"id": case_id, "input_ids": ids, "arms": {}}
             captures = {}
-            for arm, rate in (("native", 1.0), ("zero", 0.0), ("restore", 1.0)):
+            for arm, rate in (("native", native_rate), ("zero", 0.0), ("restore", native_rate)):
                 model.config.ttt_base_lr = rate
                 start = perf_counter()
                 logits = model(input_ids=tokens, use_cache=False).logits[0].float()
