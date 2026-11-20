@@ -4,6 +4,12 @@ A checkpoint is a saved set of numerical weights. An adapter speaks the model's 
 
 Study X-26 uses released checkpoints, the native test inputs available for each one, and independent scoring. Its leading question is whether NCM's ability to generate language gives Violet a faithful summarizer. A second question is whether a summary can preserve a small change to a Rust requirement. The published XSum benchmark and the six hand-written Rust controls answer different questions. [Frozen comparisons and decisions](protocol.md)
 
+## Observed on this workstation
+
+On the 16 public XSum articles the NCM adapter matched every native summary, including every decoder ID. One NCM summary out of 16 was fully supported by the visible article, against 10 for Luna Low and 16 for the lead sentence. NCM often echoed the reference wording while changing a fact. Its Sudoku checkpoint preserved every clue and exactly matched all 16 reference grids. Different training tasks under the same architectural idea yielded different capabilities. [Independent grading](evaluation/README.md)
+
+GPT-2 and Mamba-130M ran concurrently inside one CPU worker. Their uninstrumented forward calls overlapped for 1.166 seconds and the measured worker peak was 2,024,177,664 bytes. Each model's complete output scores were bit-identical with and without the hooks on the tested prefix. GPT-2 used 512 token positions and Mamba used 517 for the same text. The full weight inventory includes stored buffers and separately serialized copies, so its element totals can exceed a model card's trainable parameter count. [Concurrent observation design](observability.md)
+
 ## How to read a measurement
 
 * **Adapter parity** means the native program and Violet's adapter produced the same output under matched settings. A wrong answer can have perfect parity.

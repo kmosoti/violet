@@ -414,6 +414,24 @@
       "scope": "Public benchmark of parameter reading, fixing, writing, feasibility assessment and data-free compression.",
       "caveat": "Success on small controllers and the limitations reported for language model edits are specific to the tested agents, tasks and budgets.",
       "year": 2026
+    },
+    {
+      "id": "V-MODULE-SURVEY",
+      "title": "Violet standalone intelligence modules",
+      "url": "experiments/intelligence-modules/README.md",
+      "kind": "local experiment",
+      "scope": "Recorded native public checkpoint experiments, typed adapter contracts, calculation observations and follow-up decisions.",
+      "caveat": "First public cases and limited hardware, domain, inference recipe and sampling budget. Manual factuality grading has visible arm identity.",
+      "year": 2026
+    },
+    {
+      "id": "V-MODULE-EVALUATION",
+      "title": "Independent XSum and Sudoku module evaluation",
+      "url": "experiments/intelligence-modules/evaluation/README.md",
+      "kind": "local experiment",
+      "scope": "Public input and reference identity, reference-overlap metrics, source-grounded summary audit, Sudoku validity and Rust quantifier controls.",
+      "caveat": "Sixteen initial test cases for each published task; handcrafted Rust pairs test preservation of six specific requirements.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -999,6 +1017,33 @@
       ],
       "statement": "The pinned CLRS-Text BFS and MultiPL-E Rust checks each accepted the expected response and rejected a negative control. On the offline official Multi-SWE-bench Bytes image, the unpatched base failed to compile and a copy-based patch passed all 99 recorded test names and 254 Cargo tests. The container inherited the bounded worker and peaked at 706,080,768 worker bytes. An independent DuckDB decode matched all four public fields byte for byte, and an independent check reconciled all 99 published test names with the candidate log.",
       "limitation": "Each public control uses one published input, the Bytes result only covers the selected tests, and allocation reuse and model performance remain unmeasured. ARC-AGI-2 remains reserved."
+    },
+    {
+      "id": "F-41",
+      "as_of": "2026-11-19",
+      "basis": "paired public checkpoint inference and independent grading",
+      "sources": [
+        "V-MODULE-EVALUATION",
+        "V-MODULE-SURVEY"
+      ],
+      "subjects": [
+        "X-26"
+      ],
+      "statement": "NCM exactly reproduced its native XSum outputs on all 16 public articles. ROUGE-L F1×100 was 23.77 for NCM, 10.90 for the first sentence, and 27.01 for hosted Luna Low. A strict source-prefix audit found 1, 16, and 10 fully supported outputs respectively. NCM missed the frozen factuality gate.",
+      "limitation": "One unblinded auditor and a small fixed sample. Four Luna outputs expand plausible names from outside the visible text. Extracted fragments can be supported and still offer poor summaries."
+    },
+    {
+      "id": "F-42",
+      "as_of": "2026-11-19",
+      "basis": "bounded concurrent forward passes",
+      "sources": [
+        "V-MODULE-SURVEY"
+      ],
+      "subjects": [
+        "X-26"
+      ],
+      "statement": "GPT-2 and Mamba-130M simultaneously processed the same public article prefix on separate physical CPU cores within a single worker. Measured overlap was 1.166 seconds in the uninstrumented forwards. Cgroup peak was 2,024,177,664 bytes. Collecting native call traces preserved both complete FP32 output arrays on this case.",
+      "limitation": "One input and one pair on this CPU. Observing the same input does not demonstrate composition, speedup, general model semantics, or GPU residency."
     }
   ],
   "pinned_receipts": {
@@ -1337,7 +1382,9 @@
       "sources": [
         "V-NCM",
         "V-LOCAL-BENCH",
-        "V-LOCAL-TRANSFER"
+        "V-LOCAL-TRANSFER",
+        "V-MODULE-SURVEY",
+        "V-MODULE-EVALUATION"
       ]
     }
   ]
