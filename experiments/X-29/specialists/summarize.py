@@ -1,0 +1,251 @@
+"""Summarize task behavior and link it to frozen specialist checkpoint records."""
+
+from argparse import ArgumentParser
+import json
+from math import log
+from pathlib import Path
+
+from evidence import ARCHIVE, ATLAS, CAP, NATIVE, SCORES, WSP, binding, digest, load
+
+
+ATLAS_MAP = CAP / "map.json"
+MODELS = {
+    "ncm-xsum": ["xsum", "score-xsum"],
+    "ncm-tinystories": ["tinystories"],
+    "lewm-pusht": ["pusht", "pusht-encode", "latent-weights", "score-latent-fresh"],
+    "cram/graph-coloring": ["cram-graph", "score-structured"],
+    "ebr/graph-coloring": ["ebr-graph", "score-structured"],
+    "trm/attention-ppbench": ["trm-pencil", "score-structured"],
+    "gpt2": ["gpt2", "score-sequence-retry1"],
+    "mamba-130m": ["mamba-130m", "score-sequence-retry1"],
+    "coconut-prontoqa": ["prontoqa_boolean", "latent-weights", "score-latent-fresh"],
+    "codi-gpt2": ["gsm8k-batch", "latent-weights", "score-latent-fresh", "score-latent-archived"],
+    "qwen-coder-instruct": ["w25-baseline", "w25-target", "w25-sham", "w25-restore",
+                            "w25-restored", "score-w25", "score-rust-body-archived",
+                            "score-rust-definition-archived"],
+    "opendcoder": ["dcoder", "score-coding", "score-coding-archived", "score-rust-body-archived"],
+    "editflow-text8": ["editflow"],
+}
+
+
+def rows(path):
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def sequence(model, historical):
+    current_root = NATIVE / "sequence" / model
+    identity = load(current_root / "identity.json")
+    predictions = current_root / "predictions.jsonl"
+    old = ATLAS / f"sequence/{historical}-1/predictions.jsonl"
+    header, *cases = rows(predictions)
+    prior_header, *prior_cases = rows(old)
+    states = ("baseline", "zeroed", "sham", "restored")
+    if len(cases) != 4 or header["states"]["baseline"]["sha256"] != header["states"]["restored"]["sha256"]:
+        raise ValueError(f"invalid restored state or case count for {model}")
+    if identity["predictions_sha256"] != digest(predictions):
+        raise ValueError(f"changed predictions for {model}")
+    for state in states:
+        if header["states"][state]["sha256"] != prior_header["states"][state]["sha256"]:
+            raise ValueError(f"changed weight state for {model} {state}")
+    metrics = (("prefix_nats", "prefix_bytes"), ("intact_suffix_nats", "suffix_bytes"),
+               ("rotated_suffix_nats", "suffix_bytes"))
+    results = []
+    for current, previous in zip(cases, prior_cases, strict=True):
+        for key in ("id", "prefix_sha256", "suffix_sha256", "token_sha256", "prefix_bytes", "suffix_bytes"):
+            if current[key] != previous[key]:
+                raise ValueError(f"changed case {current['id']} attribute {key}")
+        differences = [
+            abs(current["scores"][state][metric] - previous["scores"][state][metric]) / (log(2) * current[width])
+            for state in states for metric, width in metrics
+        ]
+        if max(differences) > 1e-6:
+            raise ValueError(f"sequence replay exceeded the likelihood tolerance for {model}")
+        prefix_width = current["prefix_bytes"] * log(2)
+        suffix_width = current["suffix_bytes"] * log(2)
+        arm = current["scores"]
+        results.append({
+            "id": current["id"], "prefix_bytes": current["prefix_bytes"],
+            "suffix_bytes": current["suffix_bytes"], "maximum_replay_difference_bpb": max(differences),
+            "zero_minus_sham_prefix_bpb": (arm["zeroed"]["prefix_nats"] - arm["sham"]["prefix_nats"]) / prefix_width,
+            "rotated_minus_intact_native_suffix_bpb":
+                (arm["baseline"]["rotated_suffix_nats"] - arm["baseline"]["intact_suffix_nats"]) / suffix_width,
+        })
+    return {
+        "scope": "fresh native replay of four source-only shard-one projections",
+        "identity": binding(current_root / "identity.json"), "predictions": binding(predictions),
+        "archived_predictions": binding(old), "input_sha256": identity["input_sha256"],
+        "checkpoint_sha256": identity["checkpoint_sha256"]["model.safetensors"],
+        "runtime_parameter_count": header["model_parameters"],
+        "projection": header["projection"], "projection_shape": header["shape"],
+        "projection_states": {
+            name: {key: header["states"][name][key] for key in ("sha256", "edit_l2", "changed")}
+            for name in states
+        },
+        "cases": results,
+        "archived_full_score": binding(ARCHIVE / "logs/score-sequence-retry1.log"),
+    }
+
+
+def ncm(name):
+    current = NATIVE / name
+    manifest = load(current / "outputs.json")
+    for filename, wanted in manifest.items():
+        if digest(current / filename) != wanted:
+            raise ValueError(f"changed NCM {name} artifact {filename}")
+    report = load(current / "report.json")
+    if not report["restored_decoder_replay_exact"]:
+        raise ValueError(f"NCM {name} restoration failed")
+    arms = {}
+    for arm, arm_report in report["arms"].items():
+        values = arm_report["rows"]
+        arms[arm] = {
+            "n": len(values), "raw_ids_changed": sum(item["raw_ids_changed"] for item in values),
+            "rendered_outputs_changed": sum(item["decoded_changed"] for item in values),
+            "n_with_at_least_quarter_drift": sum(4 * item["raw_ids_changed"] >= item["raw_width"] for item in values),
+        }
+    result = {"scope": "fresh native replay of original X-27 eight-case cohort",
+              "input_binding": binding(current / "inputs.json"), "output_binding": binding(current / "outputs.json"),
+              "report": binding(current / "report.json"), "changed_raw_decoder_ids": arms,
+              "decoder_restoration_exact": report["restored_decoder_replay_exact"], "edits": report["weights"]}
+    score = SCORES / "score-xsum.json"
+    if name == "xsum" and score.is_file():
+        result["external_overlap_score"] = binding(score)
+        result["rouge_l_by_arm"] = {arm: part["mean"]["rougeL"] for arm, part in load(score)["arms"].items()}
+        result["archived_factual_support_audit"] = binding(CAP / "grounding/result.md")
+    return result
+
+
+def w25():
+    model = {}
+    for arm in ("baseline", "target", "sham", "restored"):
+        current = NATIVE / f"w25-{arm}"
+        receipt_path = current / "receipt.json"
+        if not receipt_path.is_file():
+            continue
+        receipt = load(receipt_path)
+        prediction = current / "predictions.jsonl"
+        logits = current / "logits.jsonl"
+        if digest(prediction) != receipt["predictions_sha256"] or digest(logits) != receipt["logits_sha256"]:
+            raise ValueError(f"WSP {arm} output differs from its receipt")
+        model[arm] = {
+            "checkpoint_sha256": receipt["weight_sha256_rechecked"], "native_output": binding(prediction),
+            "candidate_receipt": binding(receipt_path), "logits_sha256": receipt["logits_sha256"],
+        }
+    if "restored" in model:
+        for key in ("checkpoint_sha256", "logits_sha256"):
+            if model["restored"][key] != model["baseline"][key]:
+                raise ValueError(f"WSP restoration failed {key}")
+        if model["restored"]["native_output"]["sha256"] != model["baseline"]["native_output"]["sha256"]:
+            raise ValueError("WSP restoration changed selected operators")
+    fit_path = WSP / "fit/fit.json"
+    fit = load(fit_path)
+    result = {
+        "scope": "fresh native replay of the frozen X-25 Exercism operator panel",
+        "column": {"tensor": fit["tensor"], "column": fit["selected"]["channel"],
+                   "shape": [896, 4864], "dtype": "bfloat16", "edited_words": 895},
+        "frozen_match": {"sham_to_target_l2_ratio": fit["realized_sham_to_target_norm_ratio"],
+                         "sham_target_cosine": fit["realized_cosine"], "fit": binding(fit_path)},
+        "arms": model, "physical_restore": binding(ARCHIVE / "logs/w25-restore.log"),
+    }
+    score = SCORES / "score-w25/scores.json"
+    if score.is_file():
+        graded = load(score)
+        original, targeted, _ = graded["arms"]
+        if [model[name]["native_output"]["sha256"] for name in ("baseline", "target", "sham")] != graded["prediction_sha256"]:
+            raise ValueError("WSP score uses different candidate outputs")
+        result["external_tests"] = binding(score)
+        result["native_pass_counts"] = {name: item["pass"] for name, item in
+                                        zip(("baseline", "target", "sham"), graded["arms"], strict=True)}
+        result["native_cases"] = original["n"]
+        result["paired_comparisons"] = graded["comparisons"]
+        result["switched_cases"] = [
+            {"id": left["id"], "baseline": left["native"], "target": right["native"]}
+            for left, right in zip(original["cases"], targeted["cases"], strict=True)
+            if left["operator"] != right["operator"]
+        ]
+    return result
+
+
+def output_evidence(modules):
+    for name, short in (("ncm-xsum", "xsum"), ("ncm-tinystories", "tinystories")):
+        if (NATIVE / short / "outputs.json").is_file():
+            modules[name]["behavior"] = ncm(short)
+    for model, historical in (("gpt2", "gpt2"), ("mamba-130m", "mamba")):
+        if (NATIVE / "sequence" / model / "identity.json").is_file():
+            modules[model]["behavior"] = sequence(model, historical)
+    if (NATIVE / "w25-baseline/receipt.json").is_file():
+        modules["qwen-coder-instruct"]["behavior"] = w25()
+    path = SCORES / "score-structured/result.json"
+    if path.is_file():
+        for record in load(path)["checkpoints"].values():
+            model = modules[record["module"]]
+            model["behavior"] = {"scope": "fresh native inference on reused X-27 graph or PPBench cases",
+                                 "scorer": binding(path), "observed_weight": record["target"],
+                                 "scope_breakdown": record["outcome"]}
+    for directory, case_count in (("latent-fresh-inputs", 8), ("latent-archived-inputs", 48)):
+        path = SCORES / directory / f"scores-codi-{case_count:02}.json"
+        if not path.is_file():
+            continue
+        result = load(path)
+        for task, model in (("lewm", "lewm-pusht"), ("coconut", "coconut-prontoqa"), ("codi", "codi-gpt2")):
+            modules[model].setdefault("behavior", {})[directory.removesuffix("-inputs")] = {
+                "scorer": binding(path), "metrics": result[task],
+            }
+    path = NATIVE / "editflow/readback.json"
+    if path.is_file():
+        data = load(path)
+        modules["editflow-text8"]["behavior"] = {
+            "scope": "fresh native edit proposals and offline exact-edit replay",
+            "scorer": binding(path), "scores": data["scores"], "parameters": data["model"]["parameters"],
+            "intervention": data["model"]["intervention"],
+        }
+    for name, scope in (("score-coding", "fresh Open-dCoder and archived Qwen outputs"),
+                        ("score-coding-archived", "archived outputs for both models")):
+        path = SCORES / name / "result.json"
+        if path.is_file():
+            data = load(path)
+            modules["opendcoder"].setdefault("behavior", {})[name] = {
+                "scope": scope, "scorer": binding(path), "metrics": data["opendcoder"],
+            }
+    for short in ("rust-body", "rust-definition"):
+        path = SCORES / f"score-{short}-archived/result.json"
+        if path.is_file():
+            data = load(path)
+            for model, output in data.get("models", {"qwen-coder-instruct": data}).items():
+                modules[model].setdefault("behavior", {})[short] = {
+                    "scope": "fresh native Rust tests on archived candidate generations",
+                    "scorer": binding(path), "n": output["n"], "compiled": output["compiled"],
+                    "pass_at_1": output["pass_at_1"],
+                }
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    atlas = load(ATLAS_MAP)
+    modules = {}
+    for row in atlas["modules"]:
+        module = row["module"]
+        if module not in MODELS:
+            continue
+        components = {}
+        for observation in row["observations"]:
+            for tensor in observation["bindings"]:
+                if "native_path" in tensor:
+                    components[tensor["native_path"]] = tensor
+        modules[module] = {
+            "releases": row["checkpoints"], "x27_named_tensor_bindings": sorted(components.values(), key=lambda t: t["native_path"]),
+            "x29_attempts": MODELS[module],
+        }
+    if modules.keys() != MODELS.keys():
+        raise ValueError("missing model from atlas registry")
+    output_evidence(modules)
+    with args.output.open("x") as target:
+        json.dump({"schema": "violet-x29-specialist-modules-v1", "atlas_map": binding(ATLAS_MAP),
+                   "modules": modules}, target, indent=2, allow_nan=False)
+        target.write("\n")
+
+
+if __name__ == "__main__":
+    main()

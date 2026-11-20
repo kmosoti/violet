@@ -13,7 +13,7 @@ native="$archive/native"
 candidate=$(git rev-parse HEAD)
 job=${1:?missing replay job}
 attempt=${2:-$job}
-[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9_-]+$ ]]
 limit=170
 cores=6
 
