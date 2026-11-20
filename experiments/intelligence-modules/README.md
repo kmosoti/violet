@@ -10,6 +10,8 @@ FabricO11y v0.1.0-alpha.2 holds 314 records for 39 logical modules, controls and
 
 From the Violet repository root, run `experiments/intelligence-modules/observations/fabric-map get overview` for the live index, or replace `overview` with `ncm-xsum` for a single module. Use `find transformer.wte.weight` to search tensor names and stage bindings. The overview is Fabric row 710. Astra’s research review is row 711. [Query guide](observations/README.md) · [Study result and evidence digests](result-01.json)
 
+The executable Rust sketch routes maze, coding, pair-ranking and forecasting requests according to the atlas results. [Composite architecture and replay](composite-architecture.md)
+
 ## Observed on this workstation
 
 On the 16 public XSum articles the NCM adapter matched every native summary, including every decoder ID. One NCM summary out of 16 was fully supported by the visible article, against 10 for Luna Low and 16 for the lead sentence. NCM often echoed the reference wording while changing a fact. Its Sudoku checkpoint preserved every clue and exactly matched all 16 reference grids. Different training tasks under the same architectural idea yielded different capabilities. [Independent grading](evaluation/README.md)
