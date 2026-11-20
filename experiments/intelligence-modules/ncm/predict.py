@@ -47,30 +47,48 @@ def write_jsonl(path, rows):
             stream.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return number
+
+
+def add_model_arguments(parser):
     parser.add_argument("--model", choices=CASE_FIELDS, required=True)
     parser.add_argument("--implementation", type=Path, required=True)
     parser.add_argument("--weights", type=Path, required=True, help="Directory with config.yaml and checkpoints")
     parser.add_argument("--gpt2-tokenizer", type=Path)
     parser.add_argument("--cases", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--trace", type=Path, help="Write the exact model prefixes and original token counts")
-    parser.add_argument("--batch-size", type=int, default=16)
-    args = parser.parse_args()
+    parser.add_argument("--threads", type=positive_int, default=4, help="PyTorch intra-op CPU threads")
+
+
+def validate_model_arguments(parser, args):
     if args.model == "xsum" and args.gpt2_tokenizer is None:
         parser.error("XSum requires a pinned local --gpt2-tokenizer")
-    if args.batch_size < 1:
-        parser.error("--batch-size must be positive")
 
-    cases = read_cases(args.cases, args.model)
+
+def load_model(args):
     os.environ["TORCH_FORCE_WEIGHTS_ONLY_LOAD"] = "1"
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from inference import Ncm
 
     sys.path.insert(0, str(args.implementation.resolve()))
-    ncm = Ncm(args.weights, args.gpt2_tokenizer)
+    return Ncm(args.weights, args.gpt2_tokenizer, threads=args.threads)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_model_arguments(parser)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--trace", type=Path, help="Write the exact model prefixes and original token counts")
+    parser.add_argument("--batch-size", type=positive_int, default=16)
+    args = parser.parse_args()
+    validate_model_arguments(parser, args)
+
+    cases = read_cases(args.cases, args.model)
+    ncm = load_model(args)
     predictions, trace = ncm.predict(args.model, cases, args.batch_size)
     write_jsonl(args.output, predictions)
     if args.trace:

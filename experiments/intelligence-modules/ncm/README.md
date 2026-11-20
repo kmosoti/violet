@@ -24,4 +24,6 @@ workflow/run-cpu --receipt "$receipt" -- \
 
 The sandbox writes `predictions.jsonl` and `trace.jsonl`. Replace `adapter` with `direct` to write `native.jsonl` for XSum or TinyStories. The direct runner pins the upstream generation shard and adapts its device to CPU and its dataset loading to source-only requests. Compare the prediction objects and raw decoder IDs from the two independent executions. For conditioned XSum, compare the actual 512 prefix IDs as well.
 
+The adapter defaults to four PyTorch intra-op CPU threads and a maximum native group width of 16. Set `--threads` and `--batch-size` to choose explicit values. One loaded model serves the file's ordered requests. TinyStories reseeds each request and generates at width one.
+
 Use `observe` with `--batch-size 1` to trace the first public request. The trace marks model initialization and instrumented latency separately, gives the native parameter name and digest for selected live weights, and records the sampled codes, residual states and decoded outputs at each applicable scale. Tensor statistics include shape, dtype, finiteness, norm and a bounded sample digest. The diagnostic measures the instrumented path with extra tensor reads.

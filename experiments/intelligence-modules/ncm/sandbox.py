@@ -18,22 +18,7 @@ WEIGHTS = {
 }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("adapter", "direct", "observe"))
-    parser.add_argument("model", choices=WEIGHTS)
-    parser.add_argument("cases", type=Path)
-    parser.add_argument("output_directory", type=Path, help="Fresh directory for predictions and trace")
-    parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
-    parser.add_argument("--runtime", type=Path, default=DEFAULT_RUNTIME)
-    parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--timeout", type=int, default=180)
-    args = parser.parse_args()
-    if args.mode == "direct" and args.model == "sudoku":
-        parser.error("Upstream direct parity is implemented for XSum and TinyStories")
-    if args.timeout < 1 or args.batch_size < 1:
-        parser.error("--timeout and --batch-size must be positive")
-
+def isolated_command(args, *, measurement=None):
     registry, runtime = args.registry, args.runtime
     identifier, model_path = WEIGHTS[args.model]
     source = registry / "implementations/HazyResearch/ncm" / NCM_REVISION
@@ -59,6 +44,9 @@ def main():
         (weights, "/inputs/model"),
         (executable, "/app"),
     ]
+    if measurement is not None:
+        script, _ = measurement
+        mounts.append((script, "/measurement/runner.py"))
     for component in ("models", "tokenization", "utils", "config/eval", "scripts/eval_shard.py"):
         mounts.append((source / component, "/inputs/ncm-source/" + component))
     extra = []
@@ -72,15 +60,43 @@ def main():
     command += ["--bind", str(args.output_directory.resolve()), "/outputs",
                 "--remount-ro", "/", "--chdir", "/tmp", "--",
                 "/runtime/python/bin/python3.12", "-B", "-s"]
-    if args.mode == "direct":
+    if measurement is not None:
+        _, settings = measurement
+        command += ["/measurement/runner.py", "measure", *settings]
+    elif args.mode == "direct":
         command += ["/app/upstream.py", "--output", "/outputs/native.jsonl"]
     elif args.mode == "observe":
         command += ["/app/observe.py", "--output", "/outputs/observations.json"]
     else:
         command += ["/app/predict.py", "--output", "/outputs/predictions.jsonl", "--trace", "/outputs/trace.jsonl"]
     command += ["--model", args.model, "--implementation", "/inputs/ncm-source",
-                "--weights", "/inputs/model", "--cases", "/inputs/cases.jsonl",
-                "--batch-size", str(args.batch_size), *extra]
+                "--weights", "/inputs/model", "--cases", "/inputs/cases.jsonl", *extra]
+    if measurement is None:
+        command += ["--batch-size", str(args.batch_size)]
+    if args.threads is not None:
+        command += ["--threads", str(args.threads)]
+    return command
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("adapter", "direct", "observe"))
+    parser.add_argument("model", choices=WEIGHTS)
+    parser.add_argument("cases", type=Path)
+    parser.add_argument("output_directory", type=Path, help="Fresh directory for predictions and trace")
+    parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    parser.add_argument("--runtime", type=Path, default=DEFAULT_RUNTIME)
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--threads", type=int, help="PyTorch intra-op CPU threads for adapter inference (default: 4)")
+    args = parser.parse_args()
+    if args.mode == "direct" and args.model == "sudoku":
+        parser.error("Upstream direct parity is implemented for XSum and TinyStories")
+    if args.timeout < 1 or args.batch_size < 1 or (args.threads is not None and args.threads < 1):
+        parser.error("--timeout, --batch-size and --threads must be positive")
+    if args.threads is not None and args.mode != "adapter":
+        parser.error("--threads is available in adapter mode")
+    command = isolated_command(args)
     return subprocess.run(command, env={}, stdin=subprocess.DEVNULL).returncode
 
 

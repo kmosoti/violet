@@ -42,6 +42,20 @@ The input kind is `article` with a text field. The prediction kind is
 `text_likelihood_profile`. Each of its three measurements includes nominal
 byte cap, actual bytes, scored tokens, sum of NLL in nats, and forward nanoseconds.
 
+`run.py` accepts `--batch-size {1,2,3,4}` for the text arms and defaults to 1.
+It groups consecutive articles within the same byte tier and splits the group
+when padding would add more than 25% to its real token positions. Each call is
+limited to 1,024 positions per sequence and 4,096 padded positions in total.
+Right padding follows the real causal prefix, and scoring uses only real tokens.
+Predictions retain article order and ascending byte tiers.
+
+`forward_ns` measures the wall time of the model call containing the
+measurement. Rows in a shared call report the same duration. For throughput,
+sum each call once using `identity.json`'s `forward_calls`. The call records
+identify the byte tier, zero-based first case index, row count, padded width,
+and measured wall and process CPU nanoseconds. The interval covers the forward
+call, with model load, tokenization, warmup and loss reduction outside it.
+
 ## Discrete flow matching
 
 The Rust candidate starts with two masks and applies the paper's independent

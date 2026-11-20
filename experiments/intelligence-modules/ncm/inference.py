@@ -6,11 +6,11 @@ import torch
 
 
 class Ncm:
-    def __init__(self, weights, gpt2_tokenizer):
+    def __init__(self, weights, gpt2_tokenizer, *, threads=4):
         from models.next_concept import NextConceptTransformer
         from tokenization.vqvae_tokenizer import VQVAETokenizer
 
-        torch.set_num_threads(4)
+        torch.set_num_threads(threads)
         self.conf = conf = OmegaConf.load(weights / "config.yaml")
         conf.tokenizer.vqvae.checkpoint_path = str(weights / conf.checkpoints.tokenizer)
         for key, name in (("vocab_file_path", "bpe_vocab"), ("merges_file_path", "bpe_merges")):
