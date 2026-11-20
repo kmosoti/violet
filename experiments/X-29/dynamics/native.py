@@ -131,6 +131,29 @@ def mamba2():
                                "unchunked": unchunked.logits[:, -1]})
 
 
+def xlstm():
+    from safetensors.torch import load_file
+    from transformers import xLSTMConfig, xLSTMForCausalLM
+
+    source = json.loads(Path("/weights/config.json").read_text())
+    source["hidden_size"] = source.pop("embedding_dim")
+    source["mode"] = "inference"
+    model = xLSTMForCausalLM(xLSTMConfig(**source)).eval()
+    model.load_state_dict(load_file("/weights/model_0.safetensors", device="cpu"), strict=True)
+
+    rows = text_inputs()
+    tokens = torch.tensor([case["tokens"] for case in rows], dtype=torch.long)
+    bos = torch.zeros(len(rows), 1, dtype=torch.long)
+    prefix = torch.cat((bos, tokens[:, :64]), dim=1)
+    suffix = tokens[:, 64:]
+    cache = model(prefix, use_cache=True).cache_params
+    carried = model(suffix, cache_params=cache, use_cache=True).logits[:, -1]
+    model(prefix, use_cache=True)
+    reset = model(torch.cat((bos, suffix), dim=1), use_cache=True).logits[:, -1]
+    unchunked = model(torch.cat((bos, tokens), dim=1), use_cache=True).logits[:, -1]
+    return encode_logits(rows, {"carry": carried, "reset": reset, "unchunked": unchunked})
+
+
 def cfc():
     from torch_cfc import CfcCell, LTCCell
 
@@ -172,7 +195,7 @@ def main():
     torch.manual_seed(0)
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
-    cases = {"ctm": ctm, "rwkv": rwkv, "rwkv7": rwkv7, "mamba2": mamba2, "cfc": cfc}
+    cases = {"ctm": ctm, "rwkv": rwkv, "rwkv7": rwkv7, "mamba2": mamba2, "xlstm": xlstm, "cfc": cfc}
     with torch.no_grad():
         print(json.dumps(cases[sys.argv[1]](), separators=(",", ":"), allow_nan=False))
 

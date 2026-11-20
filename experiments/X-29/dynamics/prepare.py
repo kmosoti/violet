@@ -91,7 +91,7 @@ def main():
 
     output.mkdir()
     prepare_maze(assets, output)
-    for arm in ("rwkv", "mamba2"):
+    for arm in ("rwkv", "mamba2", "xlstm"):
         tokenizer = Tokenizer.from_file(str(assets / arm / "tokenizer.json"))
         prepare_text(assets, output, arm, lambda text: tokenizer.encode(text, add_special_tokens=False).ids)
     tokenizer = TRIE_TOKENIZER(str(assets / "rwkv7/vocab.txt"))

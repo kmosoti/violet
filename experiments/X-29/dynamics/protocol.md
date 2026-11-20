@@ -59,6 +59,16 @@ the comparison. Execute the suffix one token at a time in both conditions,
 following the CPU cache API. Use the same metrics and parity threshold.
 Each checkpoint comparison uses each model's own fixed, documented vocabulary.
 
+## xLSTM matrix memory
+
+Use NX-AI's 164.11M scaling checkpoint trained for 3.67B tokens, run ID
+`i5dhe6am` at revision `2ce74c14add515517ae6a32d3ae80cc766f62c03`.
+Use NX-AI's xLSTM-7B tokenizer revision `9dc507bd0939cf372a4a4f667335651d8e49dddb`
+and the upstream CPU fallback mLSTM in Transformers 4.57.6, with the authors'
+config translation and strict state-dict loading. Prepend BOS to the prefix,
+to the unchunked sequence and to the reset suffix. Use the same paired
+next-token metric and cache parity rubric.
+
 ## CfC and LTC
 
 Run the authors' PyTorch cells from `raminmh/CfC` at

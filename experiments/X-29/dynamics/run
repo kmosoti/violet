@@ -58,6 +58,13 @@ case "$phase" in
                           --ro-bind "$assets/rwkv7/checkpoint.pth" /weights/checkpoint.pth
                           --ro-bind "$inputs/rwkv7-input.json" /input.json)
                 ;;
+            xlstm)
+                sandbox+=(--ro-bind "$assets/xlstm/deps" /xlstm-deps
+                          --setenv PYTHONPATH /xlstm-deps:/site:/deps
+                          --ro-bind "$assets/xlstm/config.json" /weights/config.json
+                          --ro-bind "$assets/xlstm/model_0.safetensors" /weights/model_0.safetensors
+                          --ro-bind "$inputs/xlstm-input.json" /input.json)
+                ;;
             cfc)
                 sandbox+=(--ro-bind "$assets/cfc/torch_cfc.py" /source/torch_cfc.py
                           --ro-bind "$inputs/cfc-input.json" /input.json)
