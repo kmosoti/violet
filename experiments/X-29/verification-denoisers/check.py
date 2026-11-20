@@ -19,10 +19,12 @@ import torch
 REVISION = "7d79c6cf4dc7bd1285fbe5ec6ec0a03441b3e282"
 REPAIR_REVISION = "b9c3b77ba260454599e96aedf2463f5e5ee2a849"
 REPAIRED_RUN = "5de2fc3728724bd1ebcb65f1325b61789677aa2c167f2aa2e6f26dd3275fbbb0"
+COMPILER_REVISION = "9c89dcd70abab6b29ccab7dd76df62081ad04543"
+COMPILER_RUN = "f598b5ac41e10e31cfc65f2cc663c0c7374001002249ede5952fc6d13f9573bf"
 LAUNCHES = {
     "prepare": ("prepare-resume.worker.json", REVISION),
     "dit": ("dit-resume.worker.json", REVISION),
-    "jit": ("jit-repair.worker.json", REPAIR_REVISION),
+    "jit": ("jit-compiler.worker.json", COMPILER_REVISION),
 }
 STUDY_FILES = {
     "protocol.md": "436a2b4f82ae4c9f060445ce57ca11e0a101ccb36c52c706b5b0adcc5a525f9c",
@@ -58,7 +60,16 @@ def verify_assets(archive, study):
     for name, expected in STUDY_FILES.items():
         if name != "run":
             assert digest(study / name) == expected, name
-    repaired = (study / "run").read_bytes()
+    compiled = (study / "run").read_bytes()
+    assert hashlib.sha256(compiled).hexdigest() == COMPILER_RUN
+    compiler_environment = (
+        b"--setenv PATH /usr/bin\n"
+        b"               --ro-bind /etc/alternatives/ld /etc/alternatives/ld\n"
+        b"               --setenv TORCHINDUCTOR_COMPILE_THREADS 1\n"
+        b"               "
+    )
+    assert compiled.count(compiler_environment) == 1
+    repaired = compiled.replace(compiler_environment, b"")
     cache_user = b"--setenv USER violet-worker "
     assert hashlib.sha256(repaired).hexdigest() == REPAIRED_RUN
     assert repaired.count(cache_user) == 1
@@ -131,17 +142,23 @@ def terminal(archive, kind):
     }
 
 
-def verify_jit_startup_failure(archive):
-    receipt_path = archive / "jit-resume.worker.json"
-    failure = read_json(receipt_path)
-    assert failure["status"] == "failed" and failure["finished_at"]
-    assert failure["worker_exit"] == failure["service_exit"] == 1
-    assert failure["source_revision"] == REVISION and failure["command"][-1] == "jit"
-    log = archive / "jit-resume.log"
-    assert "getpass.getuser()" in log.read_text()
-    assert not any((archive / "results/jit-attempt1-import").iterdir())
-    return {"receipt_sha256": digest(receipt_path), "log_sha256": digest(log)}
-
+def verify_jit_startup_failures(archive):
+    attempts = {
+        "resume": (REVISION, "getpass.getuser()", "jit-attempt1-import"),
+        "repair": (REPAIR_REVISION, "cannot execute ‘cc1plus’", "jit-attempt2-compiler"),
+    }
+    reports = {}
+    for attempt, (revision, reason, empty_output) in attempts.items():
+        receipt_path = archive / f"jit-{attempt}.worker.json"
+        failure = read_json(receipt_path)
+        assert failure["status"] == "failed" and failure["finished_at"], attempt
+        assert failure["worker_exit"] == failure["service_exit"] == 1, attempt
+        assert failure["source_revision"] == revision and failure["command"][-1] == "jit", attempt
+        log = archive / f"jit-{attempt}.log"
+        assert reason in log.read_text(), attempt
+        assert not any((archive / "results" / empty_output).iterdir()), attempt
+        reports[attempt] = {"receipt_sha256": digest(receipt_path), "log_sha256": digest(log)}
+    return reports
 
 def verify_selection(archive):
     labels = read_json(archive / "inputs/labels.json")
@@ -249,7 +266,7 @@ def run(archive, study):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     receipts = {kind: terminal(archive, kind) for kind in LAUNCHES}
-    startup_failure = verify_jit_startup_failure(archive)
+    startup_failures = verify_jit_startup_failures(archive)
     inputs = [archive / "inputs" / name for name in ("labels.json", "dit.npy", "jit.npy")]
     targets = [archive / "targets" / name for name in ("records.json", "dit.npy", "jit.npy")]
     results = [
@@ -272,9 +289,13 @@ def run(archive, study):
     assert {kind: terminal(archive, kind) for kind in receipts} == receipts
     return {
         "assets": assets,
-        "source": {**STUDY_FILES, "run_with_cache_user": REPAIRED_RUN},
+        "source": {
+            **STUDY_FILES,
+            "run_with_cache_user": REPAIRED_RUN,
+            "run_with_compiler_environment": COMPILER_RUN,
+        },
         "terminal": receipts,
-        "jit_startup_failure": startup_failure,
+        "jit_startup_failures": startup_failures,
         "frozen_files": {str(path.relative_to(archive)): sha256 for path, sha256 in frozen.items()},
         "labels": {"correct": labels, "wrong": labels[1:] + labels[:1], "null": [1000] * 8},
         "checked_rows": 8,
