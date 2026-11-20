@@ -1,0 +1,145 @@
+"""Run narrow LongMemEval native-data baselines over sealed public projections."""
+
+from argparse import ArgumentParser
+from dataclasses import dataclass
+from functools import partial
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import selectors
+import subprocess
+from time import monotonic
+
+from probe import HERE, ROOT, offline, packed
+
+STATE_LIMIT = 32 * 1024
+REQUEST_LIMIT = 32 * 1024
+ANSWER_LIMIT = 8 * 1024
+
+
+@dataclass
+class Peer:
+    process: subprocess.Popen
+
+    def exchange(self, request, *, administration=False, snapshot=False):
+        wire = packed(request) + b"\n"
+        if not administration and len(wire) > REQUEST_LIMIT:
+            raise ValueError("candidate request exceeds the public boundary")
+        self.process.stdin.write(wire)
+        self.process.stdin.flush()
+        limit = STATE_LIMIT + 128 if snapshot else ANSWER_LIMIT
+        deadline = monotonic() + 120
+        with selectors.DefaultSelector() as poller:
+            poller.register(self.process.stdout, selectors.EVENT_READ)
+            data = bytearray()
+            while not data.endswith(b"\n"):
+                remaining = deadline - monotonic()
+                if remaining <= 0 or not poller.select(timeout=remaining):
+                    raise TimeoutError("candidate did not finish its JSONL reply")
+                chunk = os.read(self.process.stdout.fileno(), min(4096, limit + 1 - len(data)))
+                if not chunk:
+                    raise EOFError("candidate closed its JSONL output")
+                data += chunk
+                if len(data) > limit or data.count(b"\n") > 1:
+                    raise ValueError("candidate answer exceeds the protocol frame")
+        return json.loads(data)
+
+
+def run_session(binary, policy, callback):
+    command = offline.sandbox_argv(
+        ["/candidate/program", policy], [(binary, "/candidate/program")]
+    )
+    with subprocess.Popen(
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env={},
+        preexec_fn=partial(offline.limits, False),
+    ) as proc:
+        try:
+            answer = callback(Peer(proc))
+            proc.stdin.close()
+            if proc.wait(timeout=2):
+                raise RuntimeError("candidate did not exit cleanly")
+            return answer
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
+def execute(binary, policy, root, representation):
+    page_paths = sorted((root / representation).glob("page-*.json"))
+    if not page_paths:
+        raise ValueError("no public pages for the requested projection")
+    page_hashes = [sha256(path.read_bytes()).hexdigest() for path in page_paths]
+
+    def ingest(peer):
+        receipts = []
+        for page, path in enumerate(page_paths):
+            entries = json.loads(path.read_bytes())
+            response = peer.exchange({"op": "ingest", "page": page, "records": entries})
+            if response.get("status") != "ingested":
+                raise ValueError("candidate failed a public page update")
+            receipts.append(response)
+        saved = peer.exchange({"op": "snapshot"}, administration=True, snapshot=True)["state"]
+        if len(packed(saved)) > STATE_LIMIT:
+            raise ValueError("persisted state violates the frozen byte cap")
+        return receipts, saved
+
+    per_page, state = run_session(binary, policy, ingest)
+    question = json.loads((root / "query.json").read_bytes())
+    if set(question) != {"question"}:
+        raise ValueError("query projection includes fields other than the public question")
+
+    def query(peer):
+        restored = peer.exchange({"op": "restore", "state": state}, administration=True)
+        if restored.get("status") != "restored":
+            raise ValueError("candidate failed to reopen its saved state")
+        return peer.exchange({"op": "query", **question})
+
+    answer = run_session(binary, policy, query)
+    return {
+        "root": root.name,
+        "policy": policy,
+        "representation": representation,
+        "projection_sha256": page_hashes,
+        "query_sha256": sha256(packed(question)).hexdigest(),
+        "ingestion": per_page,
+        "serialized_state_sha256": sha256(packed(state)).hexdigest(),
+        "serialized_state_bytes": len(packed(state)),
+        "result": answer,
+    }
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("revision")
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("projection", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    for source in (Path(__file__), HERE / "src/bin/longmem-policy.rs", HERE / "Cargo.lock", HERE / "probe.py", ROOT / "experiments/local-benchmarks/run.py"):
+        pinned = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{args.revision}:{source.relative_to(ROOT)}"]
+        )
+        if pinned != source.read_bytes():
+            raise ValueError(f"execution input differs from the frozen source: {source}")
+    roots = sorted(args.projection.glob("root-*"))
+    if not roots:
+        raise ValueError("no projected roots")
+    args.output.mkdir(mode=0o700)
+    results = args.output / "predictions.jsonl"
+    offline.write_new(results, b"".join(
+        packed(execute(args.binary.resolve(), policy, root, representation)) + b"\n"
+        for root in roots
+        for representation in ("flat", "structured")
+        for policy in ("recent", "lexical")
+    ))
+    offline.write_new(args.output / "receipt.json", packed({
+        "candidate_revision": args.revision,
+        "binary_sha256": sha256(args.binary.read_bytes()).hexdigest(),
+        "prediction_sha256": sha256(results.read_bytes()).hexdigest(),
+        "roots": [root.name for root in roots],
+    }) + b"\n")
+
+
+if __name__ == "__main__":
+    main()
