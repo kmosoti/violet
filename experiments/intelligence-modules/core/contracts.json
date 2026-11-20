@@ -968,7 +968,9 @@
         },
         "cells": {
           "type": "string",
-          "pattern": "^[0-9]{81}$"
+          "pattern": "^[0-9]{81}$",
+          "minLength": 81,
+          "maxLength": 81
         }
       },
       "required": [
@@ -985,7 +987,9 @@
         },
         "cells": {
           "type": "string",
-          "pattern": "^[1-9]{81}$"
+          "pattern": "^[1-9]{81}$",
+          "minLength": 81,
+          "maxLength": 81
         }
       },
       "required": [
