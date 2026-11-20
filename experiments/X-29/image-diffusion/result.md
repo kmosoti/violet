@@ -1,0 +1,13 @@
+# One-step denoising on eight Imagenette validation images
+
+This test asks whether the released denoiser uses the corrupted image and whether changing its class label changes reconstruction accuracy. Each checkpoint receives the same eight source images. The input tensor and prediction target differ by checkpoint because their training objectives differ. Lower mean squared error is better within a row.
+
+| Released implementation | Prediction target | Correct label | Rotated label | No class | Simple control |
+| --- | --- | ---: | ---: | ---: | ---: |
+| DiT-XL/2-256 (Diffusers) | Noise in the VAE latent, scheduler step 500 | 0.037131 | 0.038162 | 0.037940 | 0.997255 |
+
+DiT improved on zero-noise prediction on all eight images. The correct class achieved lower error than the rotated class on six of eight and lower error than the unconditional class on six of eight. The checkpoint performed the large majority of the measured error reduction even without a class label. The released implementation loaded 749,826,464 parameters. The CPU worker used 3.64 GB peak and took 32.43 seconds for loading, 24 forwards and scoring. The median single-image forward took 1.095 seconds. [Per-image errors, weight digest and canonical FabricO11y record](dit-result.json)
+
+The source images belong to a public subset of ImageNet. Training overlap is possible. A controlled noise-reconstruction measurement does not measure full sampled-image fidelity or language reasoning. [Pinned releases, preprocessing and protocol](protocol.md)
+
+The first JiT process stopped during Torch compiler-cache initialization before any model output. The network-isolated namespace has no system password database. The repeat supplied the synthetic local account name `violet-worker` for cache naming. The model source, numerical conditions, targets and input bytes are unchanged.
