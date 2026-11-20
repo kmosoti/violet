@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Extend an admitted Small CPU run using the same published tokenizer and scorer.
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../../.."
+umask 077
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+assets="$archive/official/input"
+stage="$archive/official/download"
+runner=experiments/X-29/specialists/official/run
+base="$archive/workers/official-infer-lm1b-release.json"
+for arm in release no-penalties; do
+    jq -e '.status == "passed" and .service_exit == 0' \
+        "$archive/workers/official-score-lm1b-$arm.json" >/dev/null
+done
+peak=$(jq -er .memory_peak_bytes "$base")
+limit=$(jq -er .effective.effective_ram_bytes "$base")
+# Three extra container-byte equivalents cover a larger file cache, retained
+# state dictionary, and loaded model. The worker enforces the actual ceiling.
+new_bytes=4170645698
+added_large=2511045824
+estimated=$((peak + 3 * added_large))
+free=$(df --output=avail -B1 "$assets" | tail -n 1)
+if ((estimated >= limit || free <= new_bytes + 5000000000)); then
+    printf 'LM1B extension deferred. Peak estimate %s, memory cap %s, disk available %s\n' "$estimated" "$limit" "$free" >&2
+    exit 2
+fi
+mkdir -p "$stage"
+printf '{"small_worker_peak_bytes":%s,"large_estimate_bytes":%s,"workspace_free_bytes":%s,"new_generator_bytes":%s}\n' \
+    "$peak" "$estimated" "$free" "$new_bytes" > "$archive/official/scale-admission.json"
+
+fetch() {
+    local size=$1 expected=$2 file=$3
+    if [[ ! -f "$assets/$file" ]]; then
+        local subpath="${size}/generator.pt"
+        local release=d342ce8aaea58830eef3b8ad473664673e41f692
+        local source="https://huggingface.co/hazyresearch/ncm-checkpoints/resolve/$release/lm1b/$subpath?download=true"
+        curl -fLsS --retry 2 --connect-timeout 15 --max-time 500 --output "$stage/$file.part" "$source"
+        printf '%s  %s\n' "$expected" "$stage/$file.part" | sha256sum --check
+        mv -T "$stage/$file.part" "$assets/$file"
+    fi
+    printf '%s  %s\n' "$expected" "$assets/$file" | sha256sum --check
+}
+
+fetch medium 5aa4621472c2e658ab343e50d98abc808e4c2c6dd26eaf8535897b6a540c1604 lm1b-medium-generator.pt &
+medium=$!
+fetch large ec34d6c56a81f428303b2fa3a8e1615ceee81b7dec7f59380427f46808ec224c lm1b-large-generator.pt &
+large=$!
+wait "$medium"
+wait "$large"
+for size in medium large; do
+    for arm in release no-penalties; do
+        if "$runner" infer "lm1b-$size" "$arm"; then
+            "$runner" score "lm1b-$size" "$arm"
+        fi
+    done
+done
