@@ -22,7 +22,7 @@ PREVIOUS_EXERCISM = {
     "exercism": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa",
     "exercism-preliminary": "7f6e5eda6e8e5cdbdf0d14e0fc29bc72567c41aa8144a1b34e6e819196d40f04",
 }
-PREVIOUS_HUMANEVAL = "6dbabd2dc5fbe1d49e4ebdffa4cce029b59e25c2ccf4dd194def0b05089effdd"
+PREVIOUS_HUMANEVAL = "f0ea354c967d210053651fb3507ed23c3b2274fb1f6d1ee484d858032fa0cc3a"
 
 
 def digest(data):
@@ -55,9 +55,10 @@ def stage(args):
     }
     prior_sources = set()
     for row in checked_rows(args.previous_humaneval, PREVIOUS_HUMANEVAL):
-        case = json.loads(Path(row["case"]).read_bytes())
-        if digest(Path(row["case"]).read_bytes()) != row["case_sha256"]:
+        data = Path(row["case"]).read_bytes()
+        if digest(data) != row["case_sha256"]:
             raise ValueError("retained HumanEvalPack task digest mismatch")
+        case = json.loads(data)
         prior_sources.add(exercism.norm(case["prefix"] + case["reference"]))
     args.output.mkdir(mode=0o700)
     (args.output / "grader").mkdir(mode=0o700)
