@@ -10,6 +10,8 @@ The atlas exercises the released Coconut, CODI, and LeWM models at their runtime
 
 The intervention arms share the same SHA-256-pinned published checkpoints and alter runtime inputs only. The [survey inputs](../../intelligence-modules/latents/inputs.json) pin the native source and registered file fingerprints.
 
+The [claims](claims.json) summarize scoped findings. The [results](results.json) record denominators, paired comparisons, checkpoint and input hashes, worker costs, and readbacks.
+
 ## Replay
 
 Absolute paths and argument arrays are recorded in the worker receipts. The archive at `/data/violet/public-models/capability-atlas-01/latent` contains raw projections, outputs and logs. The isolated model processes receive only an explicit projection via standard input and read-only pinned dependencies. The Rust graders require Rust 1.100.0 and the checked-in lockfile.

@@ -10,6 +10,16 @@
     "result": "experiments/capability-atlas/latent/results.json"
   },
   {
+    "module": "codi-gpt2",
+    "capability": "Effect of CODI continuous projected feedback on arithmetic answers",
+    "site": "CODI.prj.{1,3,ln} BF16 [batch,1,768] projection consumed at each of six codi(inputs_embeds=...) positions before updating the KV cache",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "On 48 fresh published GSM8K test rows, native answered 20/48 correctly versus 12/48 with zero feedback and 3/48 with norm-preserving coordinate rotation. The primary paired contrast had 9 native-only and 1 zero-only successes (exact two-sided p=0.02148). The rotation diagnostic had 18 native-only and 1 rotation-only successes. All answers parsed.",
+    "limitation": "The comparison applies to this released GPT-2 CODI fit and public data slice. The interventions also alter the input distribution at the feedback site. Batch and serial generation were checked on the first case for all three arms.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  },
+  {
     "module": "lewm-pusht",
     "capability": "Two-step PushT latent prediction on logged actions",
     "site": "Three encoder/projector CLS states plus 10-D action blocks consumed by JEPA.predict and reduced by pred_proj; persistence uses the newest observed state",
