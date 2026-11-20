@@ -9,7 +9,8 @@ import struct
 
 
 def embedding(prefix):
-    data = prefix.read_bytes()[:16384]
+    with prefix.open("rb") as source:
+        data = source.read(16384)
     if data[:4] != b"PK\x03\x04" or struct.unpack_from("<H", data, 8)[0]:
         raise ValueError("expected an uncompressed ZIP local record")
     filename, extra = struct.unpack_from("<HH", data, 26)
