@@ -94,8 +94,9 @@ class EventAdmissionTests(unittest.TestCase):
         self.assertNotIn("code_mode_host", command)
 
     def test_blind_judge_keeps_packets_verbatim_and_uses_developer_role(self) -> None:
-        rows = run_blind_judge.load_packets()
-        manifest = run_blind_judge.load_manifest(rows)
+        rows = run_blind_judge.load_packets(run_blind_judge.PACKETS)
+        manifest = run_blind_judge.load_manifest(rows, run_blind_judge.MANIFEST,
+                                                run_blind_judge.PACKETS)
         self.assertEqual(len(rows), 20)
         self.assertEqual(manifest["instrument"], "native-rubric/Astra-developer-v1")
         self.assertEqual(manifest["instruction_role"], "developer_instructions")
@@ -105,7 +106,7 @@ class EventAdmissionTests(unittest.TestCase):
             codex_transport.digest(run_blind_judge.MANIFEST.read_bytes()),
             "224f2075b5ed2fbe04cc468fbcb5e92e866dcf778a361bdb44c96538ec38e325",
         )
-        command = run_blind_judge.command_for(Path("/tmp/judge-response.txt"))
+        command = run_blind_judge.command_for(Path("/tmp/judge-response.txt"), manifest)
         self.assertIn("--strict-config", command)
         self.assertIn('web_search="disabled"', command)
         developer_flags = [command[i + 1] for i, value in enumerate(command[:-1])
