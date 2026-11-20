@@ -3581,6 +3581,12 @@
           "score_peak_bytes": 181252096
         }
       },
+      "x29_attempts": [
+        "official-infer-wmt14-release",
+        "official-score-wmt14-release",
+        "official-infer-wmt14-guided",
+        "official-score-wmt14-guided"
+      ],
       "arm_difference": {
         "compared_to_release": "guided",
         "rows": [

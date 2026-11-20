@@ -30,9 +30,9 @@ for arm in release no-penalties; do
         exit 2
     fi
 done
-base=$(passed_receipt official-infer-lm1b-release)
-peak=$(jq -er .memory_peak_bytes "$base")
-limit=$(jq -er .effective.effective_ram_bytes "$base")
+base=("$(passed_receipt official-infer-lm1b-release)" "$(passed_receipt official-infer-lm1b-no-penalties)")
+peak=$(jq -ser 'map(.memory_peak_bytes) | max' "${base[@]}")
+limit=$(jq -ser 'map(.effective.effective_ram_bytes) | min' "${base[@]}")
 mkdir -p "$stage"
 
 fetch() {

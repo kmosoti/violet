@@ -338,6 +338,32 @@
       "status": "reported",
       "canonical_id": "1470",
       "source_id": "1470"
+    },
+    "ncm-wmt14": {
+      "record_id": "x29-native-specialist-ncm-wmt14-75711585548293e5fd74",
+      "content_sha256": "75711585548293e5fd7420160a5ad3a8006b76be7d0b1b745e10d69783885472",
+      "payload": {
+        "scope": "x29-local",
+        "path": "module-publication/x29-native-specialist-ncm-wmt14-75711585548293e5fd74.json",
+        "sha256": "8317b46aa33723373e3f6692420969973558d97b765710323287fc5cdc7f4201"
+      },
+      "bytes": 5575,
+      "reporter_log": {
+        "scope": "x29-local",
+        "path": "module-publication/x29-native-specialist-ncm-wmt14-75711585548293e5fd74.20261120T112502813250Z.log",
+        "sha256": "310c1f9e0c8f15e141a6bd604653f4c43967976f98b3e90e29b1c79b9cb6d120"
+      },
+      "report_id": "94924bdd-4f17-527d-9aac-7f9b807af0d4",
+      "record_sha256": "389bd1c394e4e1567237a7e0e6228079c4d36025ce8f021201dafe78726bbc7f",
+      "query_visible": true,
+      "receipt": {
+        "scope": "x29-custody",
+        "path": "telemetry/fabric-receipts/94924bdd-4f17-527d-9aac-7f9b807af0d4.json",
+        "sha256": "310c1f9e0c8f15e141a6bd604653f4c43967976f98b3e90e29b1c79b9cb6d120"
+      },
+      "status": "reported",
+      "canonical_id": "1515",
+      "source_id": "1515"
     }
   }
 }
