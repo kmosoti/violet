@@ -232,5 +232,16 @@
       },
       "fabric_receipt_sha256": "0aa416dc4da359fc2e354e0ae1298c51147ffa9340cc51150f082d6d6dd7449f"
     }
+  },
+  "public_input_verification": {
+    "arc-vsa-official-release-equivalence": {
+      "artifact_path": "arc-vsa-public-match.json",
+      "sha256": "4345d0a6f37518cfd5ce54e829e4f9cf6021e6567fc348b3b73b2ec581163011",
+      "original_releases": {
+        "arc-agi-1": "399030444e0ab0cc8b4e199870fb20b863846f34",
+        "arc-agi-2": "f3283f727488ad98fe575ea6a5ac981e4a188e49"
+      },
+      "matched_task_count": 8
+    }
   }
 }

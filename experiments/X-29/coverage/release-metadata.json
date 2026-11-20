@@ -202,6 +202,17 @@
         }
       ]
     },
+    "RetentionLabs/TTT-MLP-125M-Base-Books-2k": {
+      "revision": "41ae5c79b155272d054b8b28ed3a558ebc25797d",
+      "source": "https://huggingface.co/RetentionLabs/TTT-MLP-125M-Base-Books-2k/tree/41ae5c79b155272d054b8b28ed3a558ebc25797d",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 229217088,
+          "sha256_lfs": "9ac2008b8443ee3947944f319f08cb4deaf25fd079f161f9366b6ec787c7858b"
+        }
+      ]
+    },
     "SakanaAI/ctm-maze-large": {
       "revision": "dbe870b6f78b04288c65084c9c2ed5d221a362ae",
       "source": "https://huggingface.co/SakanaAI/ctm-maze-large/tree/dbe870b6f78b04288c65084c9c2ed5d221a362ae",
