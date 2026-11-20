@@ -75,6 +75,7 @@ fn main() {
         "structured-off",
         "structured-on",
         "timestamp",
+        "guarded-timestamp",
     ] {
         let mut count = serde_json::Map::new();
         let mut ok = [0u32; 12];
