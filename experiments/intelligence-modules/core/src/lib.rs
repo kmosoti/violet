@@ -133,6 +133,7 @@ impl Catalog {
     }
 
     pub fn batch(&self, module: &str, rows: Vec<Request>) -> Outcome<Vec<Invocation<'_>>> {
+        self.signature(module)?;
         let mut ids = HashSet::new();
         rows.into_iter()
             .map(|row| {
@@ -228,6 +229,7 @@ mod tests {
         );
         assert!(c.connect("ncm-tinystories", "ncm-xsum").is_err());
         assert!(c.connect("ncm-sudoku-easy", "sudoku-grid-checker").is_ok());
+        assert!(c.batch("unregistered-module", Vec::new()).is_err());
         assert!(
             c.batch("ncm-xsum", vec![request("a"), request("a")])
                 .is_err()

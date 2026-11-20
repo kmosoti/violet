@@ -221,6 +221,11 @@ def negative_checks(binary, archive, work):
         results[name] = reject(command(binary, "invoke", module, fixture, attempt, "--", "/usr/bin/false"),
                                diagnostic)
         check(not attempt.exists(), f"{name}: rejected case made it to launch")
+    empty = save(work / "empty.jsonl", b"")
+    results["unknown_module_empty_batch"] = reject(
+        command(binary, "invoke", "unregistered-module", empty, attempt, "--", "/usr/bin/false"),
+        "unknown module unregistered-module")
+    check(not attempt.exists(), "an unknown module made it to launch")
     sudoku["case"]["cells"] += "\n"
     results["sudoku_trailing_newline"] = reject(
         command(binary, "check-sudoku-grids", stdin=packed([sudoku])), "sudoku_solution /cells")
@@ -251,6 +256,11 @@ def invoke_evidence(archive, receipt, binary, build_receipt):
         "archived_replies": archive / "ncm/tinystories-02/predictions.jsonl",
         "archived_trace": archive / "ncm/tinystories-02/trace.jsonl",
     }
+    stdout = receipt.with_name(receipt.name.removesuffix(".worker.json") + ".stdout")
+    launcher_stdout = attempt / "launcher.stdout"
+    check(load(stdout) == {"module": "ncm-tinystories", "validated": 1}
+          and b"Total parameter count:" in launcher_stdout.read_bytes(),
+          "launcher diagnostics contaminated the CLI's JSON response")
     read = {name: json_lines(path.read_bytes()) for name, path in paths.items()}
     check(read["requests"] == read["source"] == [
         {"id": "tinystories-seed-42", "case": {"kind": "story_seed", "seed": 42}}],
@@ -260,6 +270,7 @@ def invoke_evidence(archive, receipt, binary, build_receipt):
     return {"count": 1, "unchanged_seed_and_reply": True, "native_ids_equal": True,
             "raw_tokens": len(read["native_trace"][0]["raw_ids"]), "worker": artifact(receipt),
             "build": artifact(build_receipt), "binary": artifact(binary), "source_revision": build["source_revision"],
+            "cli_stdout": artifact(stdout), "launcher_stdout": artifact(launcher_stdout),
             "launcher": {p.name: artifact(p) for p in sorted(Path(worker["command"][8]).parent.glob("*.py"))},
             **{name: artifact(path) for name, path in paths.items()}}
 
@@ -320,7 +331,11 @@ def main():
     if legacy.is_file():
         for row in load(legacy)["modules"]:
             module, cases, predictions = row["module"], archive / row["cases"], archive / row["predictions"]
-            results.append(replay(binary, module, cases, predictions, len(json_lines(cases.read_bytes())), legacy))
+            replayed = replay(binary, module, cases, predictions, row["records"], legacy)
+            check(replayed["cases"]["sha256"] == row["cases_sha256"]
+                  and replayed["predictions"]["sha256"] == row["predictions_sha256"],
+                  f"{module}: legacy projection changed after freeze")
+            results.append(replayed)
 
     build = load(args.build_receipt)
     check(build["status"] == "passed", "CLI binary build did not pass")
