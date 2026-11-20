@@ -119,7 +119,7 @@ def acquire_archive_lock() -> int:
     return fd
 
 
-def reserve() -> None:
+def reserve(_args: argparse.Namespace | None = None) -> None:
     rows = load_packets()
     manifest = load_manifest(rows)
     ARCHIVE.mkdir(parents=True, exist_ok=True, mode=0o700)
