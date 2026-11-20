@@ -52,8 +52,8 @@ def main():
             or verification["custody_sha256"] != public_digest):
         raise ValueError("independent page readback failed to bind the custody input")
     admission = json.loads((pages / "admission.json").read_bytes())
-    routes = [{"root": root["root"], "id": alias}
-              for root, alias in zip(admission["roots"], aliases, strict=True)]
+    roots = {root["root"]: alias for root, alias in zip(admission["roots"], aliases, strict=True)}
+    routes = (json.dumps(roots, indent=2) + "\n").encode()
     routing = {
         "source_sha256": SOURCE_SHA256, "answer_free_input_sha256": public_digest,
         "source_release_sha256": sha256(release).hexdigest(),
@@ -61,9 +61,10 @@ def main():
         "arm_order_sha256": policy["input_sha256"]["order"],
         "source_session_components": policy["longmem_session_components"],
         "exact_development_session_overlap": 0,
-        "roots": routes,
+        "routing_sha256": sha256(routes).hexdigest(),
     }
-    freeze(args.product / "root-routing.json", (json.dumps(routing, indent=2) + "\n").encode())
+    freeze(args.product / "root-routing.json", routes)
+    freeze(args.product / "bound-release.json", (json.dumps(routing, indent=2) + "\n").encode())
     freeze(args.product / "readback.json", proof)
 
 
