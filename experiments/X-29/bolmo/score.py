@@ -40,6 +40,10 @@ class StopAfterObservation(StoppingCriteria):
     def __init__(self, processor):
         self.processor = processor
 
+    def __deepcopy__(self, memo):
+        # The native loop copies stopping rules per batch item.
+        return type(self)(self.processor)
+
     def __call__(self, input_ids, scores, **kwargs):
         return torch.full((input_ids.shape[0],), len(self.processor.losses) == len(self.processor.target),
                           dtype=torch.bool, device=input_ids.device)
