@@ -13,7 +13,9 @@ This register covers the architectures, named variants and named devices in the 
 | 7 | [Physical substrates](07-substrates.md) |
 | Local | [Additional checkpoints and controls](local-variants.md) |
 
-- **X-29 development** identifies a new bounded comparison or an X-29 attempt with its outcome linked.
+- **X-29 measured** identifies a scored new bounded comparison or passing implementation checks.
+- **X-29 running** identifies a frozen dispatched, queued or grading-pending comparison. A terminal infrastructure failure remains evidence about admission.
+- **X-29 attempted** identifies a terminal infrastructure or candidate failure that yielded no valid benchmark score.
 - **Prior Violet** identifies an earlier measurement on the stated artifact and workload. Consult its own scope and preconditions.
 - **Runnable queue** identifies an official code and task combination with a credible path on this workstation. Follow the row's artifact and runtime checks before counting a score.
 - **Blocked** identifies a specific absent artifact, runtime or resource. **Research proposal** identifies a theory or design lacking an identified executable implementation and native task.
@@ -24,4 +26,4 @@ Reported file sizes for public Hugging Face releases describe the referenced rev
 
 ## Open CPU evaluation queue
 
-The individual rows record the remaining gates. The lowest-cost open full-model paths are SONAR text round trips with a matching fairseq2 CPU wheel, the compact published V-JEPA 2 encoder with a matched video probe, and the separately staged NCM LM1B Medium/Large releases after the Small path establishes sampler/scorer parity. Bolmo 1B has deployable weights within CPU RAM in principle, with native conversion and runtime compatibility still to check. Diffusion-LM needs its linked E2E checkpoint, conditioning classifier and legacy package set. A public ReProver Lean 3 goal panel also needs matching mathlib and retrieval index before the kernel-checked run.
+The individual rows record the remaining gates. The lowest-cost open full-model paths are SONAR text round trips with a matching fairseq2 CPU wheel, the compact published V-JEPA 2 encoder with a matched video probe, and the separately staged NCM LM1B Medium/Large releases after the Small path establishes sampler/scorer parity. Bolmo 1B has deployable weights within CPU RAM in principle, with native conversion and runtime compatibility still to check. Diffusion-LM's author-linked E2E generator needs its matching conditioning classifier and legacy package set. A public ReProver Lean 3 goal panel also needs matching mathlib and retrieval index before the kernel-checked run.
