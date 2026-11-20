@@ -42,17 +42,23 @@ def publish(module, record, attempts, campaign, wait):
             f.write(encoded + b"\n")
     invocation = [str(ROOT / "experiments/composite/fabric/report"), str(campaign), str(path),
                   "--query-timeout", str(wait)]
-    result = subprocess.run(invocation, capture_output=True, check=False, timeout=wait + 45)
+    try:
+        result = subprocess.run(invocation, capture_output=True, check=False, timeout=wait + 45)
+        transcript = result.stdout + result.stderr
+    except subprocess.TimeoutExpired as error:
+        result = None
+        transcript = (error.output or b"") + (error.stderr or b"") + b"\nreporter exceeded its deadline\n"
     observed = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     log = archive / f'{payload["record_id"]}.{observed}.log'
     with log.open("xb") as f:
-        f.write(result.stdout + result.stderr)
+        f.write(transcript)
     summary = {"record_id": payload["record_id"], "content_sha256": content,
                "payload": binding(path), "bytes": len(encoded), "reporter_log": binding(log)}
-    if result.returncode == 1:
-        summary.update(status="rejected", query_visible=False)
+    if result is not None and result.returncode == 1:
+        conflict = b"conflict" in transcript or b"already belongs" in transcript
+        summary.update(status="conflict" if conflict else "rejected", query_visible=False)
         return summary
-    if result.returncode not in (0, 2):
+    if result is None or result.returncode not in (0, 2):
         summary.update(status="unavailable", query_visible=False)
         return summary
     readback = json.loads(result.stdout)
