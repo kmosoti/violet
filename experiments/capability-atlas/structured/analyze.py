@@ -144,9 +144,10 @@ def score_pair_arms(task, source, key_rows, prediction, checkpoint_sha):
                 "absolute_margin_delta_above_threshold": sum(abs(delta) > EFFECT for delta in deltas),
                 "margin_increase_above_threshold": sum(delta > EFFECT for delta in deltas),
                 "margin_decrease_above_threshold": sum(delta < -EFFECT for delta in deltas),
+                "margins_by_case_order": margins,
             }
-        cohorts[label] = {"n": len(cohort), "arms": arm_summary}
-    return {"cohorts": cohorts, "cases": records, "score_evaluations_per_arm": 2 * len(records),
+        cohorts[label] = {"n": len(cohort), "ids": [row["id"] for row in cohort], "arms": arm_summary}
+    return {"cohorts": cohorts, "score_evaluations_per_arm": 2 * len(records),
             "legacy_baseline_replay": legacy_cram_parity(task, source, original, checkpoint_sha),
             "restore_bit_exact": restore_exact, "midpoint_max_abs_error": midpoint_error,
             "zero_reconstruction_max_abs_error": zero_error, "constraints_verified": sum(input_ok),
@@ -210,7 +211,7 @@ def structural_stats(key, source, keys, prediction, design):
         if len(episode["rows"]) != n:
             raise ValueError("arm denominator mismatch")
         by_depth = {str(step): [] for step in design["depths"]}
-        first_stages, raw_case_scores = Counter(), {}
+        first_stages = Counter()
         for idx, (row, base) in enumerate(zip(episode["rows"], anchor[:n], strict=True)):
             if set(row["depths"]) != set(by_depth):
                 raise ValueError("missing preregistered depth")
@@ -234,7 +235,6 @@ def structural_stats(key, source, keys, prediction, design):
 
             board, good = source[idx]["case"], keys[idx]["good"]
             case_id = keys[idx]["id"]
-            raw_case_scores[case_id] = {}
             for depth, point in row["depths"].items():
                 control = base["depths"][depth]
                 tokens = point["argmax"]
@@ -253,7 +253,6 @@ def structural_stats(key, source, keys, prediction, design):
                 if task.startswith("maze"):
                     sample["shortest"] = is_valid and len(output["path"]) == len(shortest_path(board))
                 by_depth[depth].append(sample)
-                raw_case_scores[case_id][depth] = sample
 
         if engine == "ebr":
             if any(first_stages[f"same_{name}"] != n for name in invariant):
@@ -287,13 +286,16 @@ def structural_stats(key, source, keys, prediction, design):
             d["median_rmse_vs_baseline"] = {
                 name: median(item["delta"][name]["rmse"] for item in samples)
                 for name in samples[0]["delta"]}
+            d["exact_case_ids"] = [item["id"] for item in samples if item["exact_reference"]]
+            if arm not in ("baseline", "restore"):
+                d["logits_rmse_by_case_order"] = [item["delta"]["logits"]["rmse"] for item in samples]
             plain[depth] = d
         low, high = map(str, design["depths"])
         transitions = list(zip(by_depth[low], by_depth[high], strict=True))
         exact_deltas = [after["exact_reference"] - before["exact_reference"]
                         for before, after in transitions]
         arm_summary[arm] = {"n": n, "weight": episode["weight"], "first_stage_counts": dict(first_stages),
-                            "depths": plain, "cases": raw_case_scores,
+                            "depths": plain, "ids": [item["id"] for item in source[:n]],
                             "depth_exact_gains": exact_deltas.count(1), "depth_exact_losses": exact_deltas.count(-1),
                             "depth_exact_unchanged": exact_deltas.count(0)}
         if "sham_weight" in episode:
