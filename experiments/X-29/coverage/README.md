@@ -19,3 +19,5 @@ This register covers the architectures, named variants and named devices in the 
 - **Blocked** identifies a specific absent artifact, runtime or resource. **Research proposal** identifies a theory or design lacking an identified executable implementation and native task.
 
 Reported file sizes for public Hugging Face releases describe the referenced revision's named weights or selected file. Per-file checksums, sizes and exact revision IDs live in [release metadata](release-metadata.json). An LFS digest is upstream metadata until fetched bytes are checked. The [Violet catalog](../../public-models/catalog.json) records the baseline bundles and their file digests. The 16 GB RAM and 4 GB qualified GPU limits are shared across one worker. CPU performance and GPU compatibility are separate admission questions. The layer rows distinguish official tasks, implementation diagnostics, past Violet tests and unresolved transfer claims. [Workstation policy](../../../workflow/policy.json) · [X-27 evidence](../../capability-atlas/README.md) · [Development protocol](protocol.md)
+
+[Native results and retained attempts](development-results.md)

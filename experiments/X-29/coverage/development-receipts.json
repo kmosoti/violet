@@ -1,0 +1,96 @@
+{
+  "schema": "violet-x29-coverage-readbacks-v1",
+  "archive": "/data/violet/x29-runs/coverage",
+  "attempts": {
+    "sudoku-build": {
+      "source_revision": "2f4800bdc4ca697d3d00b5a9b74265fe2683165f",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 0.263843,
+      "memory_peak_bytes": 72634368,
+      "worker_receipt_sha256": "6faa4075c234018804c016fa10768089098dd8e4215ab16f74265f348dd63181",
+      "artifact_sha256": {
+        "sudoku-exact": "5cf8cb5e3efff43823315e631b3bd84021609406ad0fa8ceb94e6cfab2f26087"
+      }
+    },
+    "ncm-medium": {
+      "source_revision": "5bdf8db605ad53d75ae72955a96a039bd92a105f",
+      "status": "failed",
+      "worker_exit": 1,
+      "elapsed_seconds": 3.466452,
+      "memory_peak_bytes": 631291904,
+      "worker_receipt_sha256": "c00c0d7529abd90e619e3e318871f4a01bf1cc0a9a8d403bfeaa9b29900a622d",
+      "artifact_sha256": {
+        "ncm-medium/inputs.json": "e29f9811a00ccb7b6310908934f3567c55d8b38364d1d428ed91bb323970d023"
+      },
+      "candidate_outcome": "Original Easy-only task guard refused the Medium checkpoint."
+    },
+    "ncm-medium-r2": {
+      "source_revision": "8ceae87ce8abd86a72d49ac2c27b13a3dc7f8b9b",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 6.519773,
+      "memory_peak_bytes": 479023104,
+      "worker_receipt_sha256": "40974e67faa225732d9d52b6399cbbb77e6032dadc2670424547b94ff305195a",
+      "artifact_sha256": {
+        "ncm-medium-r2/inputs.json": "94c886633b0002622464cfcac0e0b9ad8308acbde078b2287eacec7efd2fb264",
+        "ncm-medium-r2/outputs.json": "c1c6de25d8344d25dc1c134f604eb2b0aaaec7b047f4c7442e2891a406a7d39c",
+        "ncm-medium-r2/native-score.json": "fa590e984c9212f8c9f7d91cdc034266b0deaeabf561de11b3e96e425ba5eb68",
+        "ncm-medium-r2/control-score.json": "c773794273f5cc38a252af5b0381f24383f2f0fc7ce734043e9129a8c584722d"
+      }
+    },
+    "ncm-hard": {
+      "source_revision": "8ceae87ce8abd86a72d49ac2c27b13a3dc7f8b9b",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 6.768463,
+      "memory_peak_bytes": 829882368,
+      "worker_receipt_sha256": "2505ad2335eccfd4ec9a451437bda9f4b3a6e5bc77c8ca7245f88ea1d132d24d",
+      "artifact_sha256": {
+        "ncm-hard/inputs.json": "9141e98c15f33033fd2b94c12d2dc558eb6d22c1bb152b3531575ed2fc5061a4",
+        "ncm-hard/outputs.json": "69396207d15d5445339aabaae8b300c2be34887a65cb6df490ef80bfa4cb2dc6",
+        "ncm-hard/native-score.json": "2bb94dc7694107c8199255505bccd20acd4304bb8caec3c21d3622e539b871c5",
+        "ncm-hard/control-score.json": "bbd964d704f827138dff1690f43f1f49100ddd8ddc7b475ca32e0e20c38615bf"
+      }
+    },
+    "ncm-hard-r2": {
+      "source_revision": "bb931179374bfa7deea95baf056e2b8ad82e08a3",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 5.968997,
+      "memory_peak_bytes": 631816192,
+      "worker_receipt_sha256": "dad672ec8d474feb13872ca12070cc5c15d423edd1be2e9e8e4892dcea91cc67",
+      "artifact_sha256": {
+        "ncm-hard-r2/inputs.json": "2a69f2a0b460edf73caae6d3a3fddb9f33ed71474a19cacb77b8725ef7850b1d",
+        "ncm-hard-r2/outputs.json": "86b84eee6d743808fc06a5790ce71b149775d2036fdfa8d2c63676b0b51d8438"
+      },
+      "candidate_outcome": "Native predictions byte-identical to ncm-hard."
+    },
+    "arc-vsa": {
+      "source_revision": "5bdf8db605ad53d75ae72955a96a039bd92a105f",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 21.832561,
+      "memory_peak_bytes": 268161024,
+      "worker_receipt_sha256": "16245401b3b1bf124732b7bd45665666305e0487833a794b79a40fcc8c49a81e",
+      "artifact_sha256": {
+        "arc-vsa/inputs.json": "56e0450839196b5c54837fbff7d5b96e239a8ebcdc06ed5663dd8d96bbd30fdd",
+        "arc-vsa/result.json": "bd60a65cbc8394fd726339f7972558f003bcb40e9efab32d0b3befaf6e9bb15c"
+      },
+      "candidate_outcome": "Eight initialization failures, unpinned SSP API rejected constructor keyword."
+    },
+    "arc-vsa-r2": {
+      "source_revision": "8ffad8e7094d71a584ddd4d3c61259840bb92e6a",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 80.433726,
+      "memory_peak_bytes": 1976573952,
+      "worker_receipt_sha256": "e00002195e3c63d75afb732ff213063c392e3a6ff8be083535d46a693a68a172",
+      "artifact_sha256": {
+        "arc-vsa-r2/inputs.json": "ca2ac4016da8629f4e85abfdfe36ee27677c4f496c6ce02b487e33b833d4a36b",
+        "arc-vsa-r2/result.json": "e235fa634c4866562a465bf947577aba059d52913d7320a43b13d1fdccfde039"
+      },
+      "candidate_outcome": "Eight initialization failures after upstream sampler returned 4095 of its requested 4096 dimensions."
+    }
+  }
+}
