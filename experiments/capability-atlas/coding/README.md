@@ -8,7 +8,7 @@ The first replay stopped when the inherited native classifier returned a generic
 
 ## Native results
 
-All 30 canonical programs passed. Of the 30 alternate programs, one passed, 26 failed assertions, two failed to compile and one overflowed its stack. All model arms had zero argmax ties. The [result](result.json) binds the paired scores and the terminal receipts. The [atlas claims](claims.json) describe the tested scopes.
+All 30 canonical programs passed. Of the 30 alternate programs, one passed, 26 completed with failing tests, two failed to compile and one overflowed its stack. All model arms had zero argmax ties. The [result](result.json) binds the paired scores and the terminal receipts. The [atlas claims](claims.json) describe the tested scopes.
 
 | Release and intervention | Native passes |
 | --- | ---: |
