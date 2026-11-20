@@ -105,6 +105,8 @@ def records():
         dataset, evaluator, result = jobs[base]
         if base == "score-sequence" and name != base:
             result = ARCHIVE / f"logs/{name}.log"
+        if name != base and base.startswith(("official-infer-", "official-score-")):
+            result = ARCHIVE / "official" / name / "outputs.json"
         values = {key: receipt[key] for key in ("status", "source_revision", "memory_peak_bytes", "elapsed_seconds", "effective")
                   if key in receipt}
         values["physical_cores"] = len(receipt.get("cpu_placement", {}).get("effective_cpus", [])) or None
