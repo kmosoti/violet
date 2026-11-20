@@ -1,7 +1,7 @@
 """Run the rooted H3 memory cells and a reversible real ScienceWorld door task."""
 
 from argparse import ArgumentParser
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import subprocess
@@ -32,10 +32,11 @@ def play(world, args, task, variation, arm, condition):
     done = False
     moves = []
     stop = None
+    calls = 0
     step = 1
 
     def active(peer, end_step):
-        nonlocal observation, previous, score, reward, done, stop, step
+        nonlocal observation, previous, score, reward, done, stop, calls, step
         while step <= end_step and not done:
             if monotonic() - start >= 1200:
                 stop = "wall_limit"
@@ -44,8 +45,12 @@ def play(world, args, task, variation, arm, condition):
                         previous_action=previous, reward=reward)
             if arm.startswith("flat") or arm == "guarded-timestamp":
                 view = list(view.values())
+            calls += 1
             reply = peer.exchange({"op": "observe", "view": view})
-            action = reply["action"]
+            action = reply.get("action")
+            if "action" not in reply:
+                stop = "invalid_candidate_response"
+                return
             if action is None:
                 stop = "abstain"
                 return
@@ -55,7 +60,9 @@ def play(world, args, task, variation, arm, condition):
             observation, reward, done, info = world.step(action)
             score = info["score"]
             moves.append(dict(step=step, action=action, observation=observation,
-                              reward=reward, score=score, done=done))
+                              reward=reward, score=score, done=done,
+                              request_bytes=peer.request_bytes,
+                              response_bytes=peer.response_bytes))
             previous = action
             step += 1
 
@@ -81,10 +88,13 @@ def play(world, args, task, variation, arm, condition):
     restarted = stop is None and not done
     if restarted:
         run_session(args.binary, arm, after, additional_args=extra)
+    native_goal_flag = bool(world.server.getCompleted())
     return {
         "task": task, "variation": variation, "arm": arm, "condition": condition,
         "initial_observation": initial, "moves": moves, "native_final_score": score,
-        "native_stop": done, "native_completed": score == 100, "candidate_stop": stop, "restored_after_first_action": restarted,
+        "native_stop": done, "native_completed": native_goal_flag and score == 100,
+        "native_goal_flag": native_goal_flag, "candidate_stop": stop, "candidate_calls": calls,
+        "restored_after_first_action": restarted, "state_sha256": sha256(packed(saved)).hexdigest(),
         "state_bytes": len(packed(saved)),
     }
 
