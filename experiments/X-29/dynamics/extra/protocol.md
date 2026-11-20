@@ -33,3 +33,5 @@ It leaves trained sLSTM language capability and GPU parity open.
 Queue all native and grader jobs via the bounded Violet worker. Freeze
 model and input hashes before execution and pass only each candidate's
 input projection into its offline namespace.
+
+The G1 caller uses the published `state` interface. Its projection requests a single last-position logit vector per row.

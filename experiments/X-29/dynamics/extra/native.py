@@ -35,13 +35,14 @@ def g1(cases):
     opening = torch.zeros((len(cases), 1), dtype=torch.long)
     prefix = torch.cat((opening, tokens[:, :24]), dim=1)
     suffix = tokens[:, 24:]
-    cached = model(prefix, use_cache=True).past_key_values
+    cached = model(prefix, use_cache=True, logits_to_keep=1).state
+    assert cached is not None
     logits = {
-        "carry": model(suffix, past_key_values=cached, use_cache=True).logits[:, -1],
-        "full": model(torch.cat((opening, tokens), dim=1), use_cache=True).logits[:, -1],
+        "carry": model(suffix, state=cached, use_cache=True, logits_to_keep=1).logits[:, -1],
+        "full": model(torch.cat((opening, tokens), dim=1), use_cache=True, logits_to_keep=1).logits[:, -1],
     }
-    model(prefix, use_cache=True)
-    logits["reset"] = model(torch.cat((opening, suffix), dim=1), use_cache=True).logits[:, -1]
+    model(prefix, use_cache=True, logits_to_keep=1)
+    logits["reset"] = model(torch.cat((opening, suffix), dim=1), use_cache=True, logits_to_keep=1).logits[:, -1]
     assert all(torch.isfinite(vectors).all() for vectors in logits.values())
     return [{"id": case["id"], "logits": {
         name: base64.b64encode(values[index].numpy().astype("<f4").tobytes()).decode()
