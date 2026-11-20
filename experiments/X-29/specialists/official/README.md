@@ -37,7 +37,7 @@ runner=experiments/X-29/specialists/official/run
 "$runner" score lm1b no-penalties
 ```
 
-The per-arm reports retain source, tokenizer, frozen inputs and prediction
-hashes; checkpoint sizes and parameters; and the raw official scores.
+The per-arm reports retain hashes for sources, tokenizers, frozen inputs and
+predictions. They also record checkpoint sizes, parameters and official scores.
 The main [module evidence](../model-evidence.json) includes these identities
 and scores with task scope.

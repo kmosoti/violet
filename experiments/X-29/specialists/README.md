@@ -32,7 +32,7 @@ Use the [frozen protocol](protocol.md), [native launcher](run-native) and
 compiler. The host stages public releases in `/data/violet/public-models`.
 The job commands in terminal receipts identify the exact projections and
 checkpoints. Raw weights, candidate outputs and reference data are kept in the
-local archive. The source-level worker lock serializes with other X-29 lanes.
+local archive. The shared X-29 worker lock serializes these commands with the other lanes.
 
 ```sh
 experiments/X-29/specialists/run-native pusht
