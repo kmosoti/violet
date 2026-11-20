@@ -104,3 +104,20 @@ single-worker CPU run took 16.21 seconds and peaked at 1.398 GB. These are
 within-checkpoint results on native tokenizations of eight public texts.
 
 [Checkpoint](https://huggingface.co/RWKV/RWKV7-Goose-Pile-PTH/tree/baf4769de31464d3d400abaf81222ea32b3db935) · [Protocol](protocol.md#rwkv-7-pile-state-carry) · [Query-visible receipts](development-receipts.json)
+
+## ARC Prize TRM ARC-AGI-1 task index
+
+The native converter reconstructed 876,406 unique puzzle and augmentation
+identifiers, matching the learned table's 876,406 rows. The checked result
+contains the blank row at index 0 and canonical rows for all 381
+single-output public evaluation tasks. The SHA-256 of the complete
+reconstructed mapping is
+`d520203c18dfff43e4b45243928e4804bde75a884def4ee99a79b51180c71487`.
+The converter, grid helpers and ordered input/label files match the
+October 2025 source, with the published seed and augmentation allowance.
+This qualifies the reconstructed IDs for the registered CPU probe.
+Exact original row identity remains unverified without the
+checkpoint-producing run's mapping artifact. Reconstruction used 171.25
+seconds and 335 MB peak worker memory.
+
+[Publisher checkpoint](https://huggingface.co/arcprize/trm_arc_prize_verification/tree/55ced5dd59de74c52f53d47aa2898232b5a15b7a/arc_v1_public) · [Protocol](protocol.md#arc-prize-trm-arc-agi-1-task-identity-and-recursion) · [Query-visible receipt](development-receipts.json)
