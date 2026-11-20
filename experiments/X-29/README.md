@@ -2,6 +2,8 @@
 
 Violet asks three distinct questions about a proposed intelligence module. What can the released checkpoint do on its native task? Does changing the proposed mechanism change the answer or action? Does that change improve a held-out outcome against a competent simpler system? Each finding below identifies which question the evidence addresses.
 
+The [research pivots](research-pivots.md) connect measured capabilities to potential jobs in a composite system and identify what would overturn each choice.
+
 ## Measurements and decisions
 
 - LeWM improved recorded future-state prediction on 24 of 24 PushT clips. It ranked the recorded plan first, counting tied first ranks, on two. CRAM ranked the valid graph coloring ahead of its supplied corruption on 32 of 32 pairs. Terra independently recomputed these results from frozen outputs. [Native checkpoint evidence](knowledge/native-replay.md)

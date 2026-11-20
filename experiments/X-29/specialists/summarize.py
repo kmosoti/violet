@@ -19,8 +19,9 @@ MODELS = {
     "trm/attention-ppbench": ["trm-pencil", "score-structured"],
     "gpt2": ["gpt2", "score-sequence-retry1"],
     "mamba-130m": ["mamba-130m", "score-sequence-retry1"],
-    "coconut-prontoqa": ["prontoqa_boolean", "latent-weights", "score-latent-fresh"],
-    "codi-gpt2": ["gsm8k-first", "latent-weights", "score-latent-fresh", "score-latent-archived"],
+    "coconut-prontoqa": ["prontoqa_boolean", "latent-weights", "score-latent-fresh", "score-latent-archived-retry1"],
+    "codi-gpt2": ["gsm8k-batch", "gsm8k-first", "latent-weights", "score-latent-fresh",
+                 "score-latent-archived", "score-latent-archived-retry1"],
     "qwen-coder-instruct": ["w25-baseline", "w25-target", "w25-sham", "w25-restore",
                             "w25-restored", "score-w25", "score-rust-body-archived",
                             "score-rust-definition-archived"],
@@ -174,6 +175,13 @@ def w25():
                          "sham_target_cosine": fit["realized_cosine"], "fit": binding(fit_path)},
         "arms": model, "physical_restore": binding(ARCHIVE / "logs/w25-restore.log"),
     }
+    independent = ARCHIVE.parent / "custody/wsp-independent.json"
+    independent_worker = ARCHIVE.parent / "wsp-independent.worker.json"
+    if independent.is_file() and load(independent_worker)["status"] == "passed":
+        result["independent_operator_score"] = {
+            "artifact": binding(independent), "worker": binding(independent_worker),
+            "results": load(independent),
+        }
     score = SCORES / "score-w25/scores.json"
     if score.is_file():
         graded = load(score)
@@ -257,43 +265,82 @@ def output_evidence(modules):
                 }
 
 
+def official_result(root, base):
+    for path in (root / base, *sorted(root.glob(f"{base}-retry*"))):
+        if (path / "outputs.json").is_file():
+            receipt = ARCHIVE / "workers" / f"{path.name}.json"
+            if not receipt.is_file():
+                continue
+            observation = load(receipt)
+            if observation["status"] == "passed":
+                return path, observation
+    return None, None
+
+
 def official_models():
     root = ARCHIVE / "official"
     output = {}
-    for task, controls in (("wmt14", "guided"), ("lm1b", "no-penalties")):
-        module = "ncm-wmt14" if task == "wmt14" else "ncm-lm1b-small"
+    for task in ("wmt14", "lm1b", "lm1b-medium", "lm1b-large"):
+        family = "wmt14" if task == "wmt14" else "lm1b"
+        control = "guided" if family == "wmt14" else "no-penalties"
+        module = f"ncm-{task}" if task != "lm1b" else "ncm-lm1b-small"
         results = {}
         files = {}
-        for arm in ("release", controls):
-            name = f"official-infer-{task}-{arm}"
-            path = root / name
-            identity = path / "identity.json"
-            result = path / "model.json"
-            if not result.is_file() or not (path / "outputs.json").is_file():
+        predictions = {}
+        for arm in ("release", control):
+            candidate, worker = official_result(root, f"official-infer-{task}-{arm}")
+            if candidate is None:
                 continue
-            receipt = load(identity)
+            identity = candidate / "identity.json"
+            meta = load(identity)
             files.update({filename: {"sha256": wanted, "bytes": (root / "input" / filename).stat().st_size}
-                          for filename, wanted in receipt["model_sha256"].items()})
-            result = {"case_projection": binding(root / f"fixtures/{task}-cases.json"),
-                      "parameters": load(result), "candidate_identity": binding(identity),
-                      "frozen_predictions": binding(path / "predictions.json"),
-                      "candidate_worker": name}
-            score_name = f"official-score-{task}-{arm}"
-            score = root / score_name
-            if (score / "outputs.json").is_file():
+                          for filename, wanted in meta["model_sha256"].items()})
+            raw = candidate / "predictions.json"
+            raw_binding = binding(raw)
+            if load(candidate / "outputs.json")[raw.name] != raw_binding["sha256"]:
+                raise ValueError("official NCM output digest mismatch")
+            predictions[arm] = load(raw)
+            result = {"case_projection": binding(root / f"fixtures/{family}-cases.json"),
+                      "release_revision": meta["weights_revision"],
+                      "parameters": load(candidate / "model.json"), "candidate_identity": binding(identity),
+                      "frozen_predictions": raw_binding,
+                      "candidate_worker": candidate.name, "candidate_wall_s": worker["elapsed_seconds"],
+                      "candidate_peak_bytes": worker["memory_peak_bytes"]}
+            score, worker = official_result(root, f"official-score-{task}-{arm}")
+            if score is not None:
                 score_identity = load(score / "identity.json")
-                if score_identity["inputs_sha256"]["predictions.json"] != result["frozen_predictions"]["sha256"]:
+                if score_identity["inputs_sha256"]["predictions.json"] != raw_binding["sha256"]:
                     raise ValueError("official NCM score uses a different prediction file")
-                result.update({"external_score": load(score / "metrics.json"),
+                metric = score / "metrics.json"
+                if load(score / "outputs.json")[metric.name] != digest(metric):
+                    raise ValueError("official NCM metric digest mismatch")
+                result.update({"external_score": load(metric),
                                "external_score_identity": binding(score / "identity.json"),
-                               "score_worker": score_name})
+                               "score_worker": score.name, "score_wall_s": worker["elapsed_seconds"],
+                               "score_peak_bytes": worker["memory_peak_bytes"]})
+                if score_identity["model_sha256"]:
+                    result["scorer_weights"] = {
+                        key: {"sha256": value, "bytes": (root / "input" / key).stat().st_size}
+                        for key, value in score_identity["model_sha256"].items()
+                    }
             results[arm] = result
         if results:
             scope = ("new eight-item official public WMT14 test slice" if task == "wmt14"
-                     else "new generation using one draw per official LM1B Small seed")
+                     else "new generation using one draw per official LM1B seed")
             output[module] = {"scope": scope, "files": files, "arms": results}
+            if len(predictions) == 2:
+                key = "id" if task == "wmt14" else "seed"
+                pairs = list(zip(predictions["release"], predictions[control], strict=True))
+                if any(base[key] != changed[key] for base, changed in pairs):
+                    raise ValueError("official NCM paired inference cases drifted")
+                rows = [
+                    {key: base[key], "positions": len(base["raw_ids"]),
+                     "changed_positions": sum(a != b for a, b in zip(base["raw_ids"], changed["raw_ids"], strict=True)),
+                     "text_changed": base["text"] != changed["text"]}
+                    for base, changed in pairs
+                ]
+                output[module]["arm_difference"] = {"compared_to_release": control, "rows": rows}
     return output
-
 
 def main():
     parser = ArgumentParser(description=__doc__)

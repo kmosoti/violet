@@ -1,5 +1,7 @@
 # Violet experiment plan
 
+[X-29 · Testing the components of composite intelligence](X-29/README.md) records native runs, control comparisons, independent grades and revisions to the knowledge store.
+
 [X-28 · General reasoning, memory and symbols](reasoning-expedition/README.md) maps seven architectural layers onto transfer evidence and preregisters three comparisons for grounded rules, causal inference, and long-horizon revision.
 
 Violet's offline graph reasoning and compile-checked Rust replay reproduced both references and rejected both negative controls. The public fixtures qualify the local scoring path before candidate comparisons. The earlier transition-world benchmark independently replayed 6,548 traces with 621 disjoint normalized task groups. On that release, the lookup-table planner and grammar fixer led the five-seed held-out comparisons. [Independent replay](local-benchmarks/runs/terra-offline-v1/verification.md) · [Local benchmark dossier](../research/local-benchmarks/README.md) · [Results and gates](../workflow/ledger.json)

@@ -12,6 +12,7 @@ from probe import HERE, ROOT, offline, packed
 
 ARMS = ("flat-off", "flat-on", "structured-off", "structured-on", "guarded-timestamp")
 CASES = (("boil", 14), ("find-plant", 150))
+FRESH_DEVELOPMENT = (("boil", 15), ("find-plant", 151))
 
 
 def disk_hash(path):
@@ -83,7 +84,7 @@ def play(world, args, task, variation, arm, condition):
     return {
         "task": task, "variation": variation, "arm": arm, "condition": condition,
         "initial_observation": initial, "moves": moves, "native_final_score": score,
-        "native_stop": done, "candidate_stop": stop, "restored_after_first_action": restarted,
+        "native_stop": done, "native_completed": score == 100, "candidate_stop": stop, "restored_after_first_action": restarted,
         "state_bytes": len(packed(saved)),
     }
 
@@ -97,7 +98,9 @@ def main():
     p.add_argument("jar", type=lambda path: Path(path).resolve())
     p.add_argument("inventory", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--fresh-development", action="store_true")
     args = p.parse_args()
+    cases = FRESH_DEVELOPMENT if args.fresh_development else CASES
     for path in (Path(__file__), HERE / "longmem_run.py", HERE / "probe.py", HERE / "src/lib.rs",
                  HERE / "src/bin/science-grounded.rs", HERE / "Cargo.toml", HERE / "Cargo.lock"):
         if subprocess.check_output(["git", "show", f"{args.revision}:{path.relative_to(ROOT)}"],
@@ -105,7 +108,7 @@ def main():
             raise ValueError(f"source differs from the frozen revision: {path}")
     inventory = {row["task"]: row for row in json.loads(args.inventory.read_bytes())["tasks"]}
     if any(variation not in inventory[task]["dev"] or variation in inventory[task]["test"]
-           for task, variation in CASES):
+           for task, variation in cases):
         raise ValueError("a selected public development variation intersects test")
     args.output.mkdir(mode=0o700)
     world = ScienceWorldEnv(serverPath=str(args.jar), envStepLimit=51)
@@ -114,7 +117,7 @@ def main():
     count = 0
     try:
         with output.open("xb") as stream:
-            for index, (task, variation) in enumerate(CASES):
+            for index, (task, variation) in enumerate(cases):
                 for condition in ("native-goal", "door-round-trip"):
                     key = (task, variation, condition)
                     for arm in reversed(ARMS) if index % 2 else ARMS:
@@ -135,6 +138,7 @@ def main():
         "jar_sha256": disk_hash(args.jar),
         "trajectory_sha256": disk_hash(output),
         "trajectories": count,
+        "public_development_cases": cases,
     }) + b"\n")
 
 

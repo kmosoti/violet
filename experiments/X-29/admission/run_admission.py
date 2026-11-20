@@ -26,6 +26,7 @@ STUDY = HERE / "hosted-calls.json"
 FIXTURE = HERE / "public-h3-dev"
 CODEX = Path("/home/kmosoti/.local/bin/codex")
 ARCHIVE_ROOT = Path("/data/violet/x29-runs/admission")
+DISPATCH_LOCK = ARCHIVE_ROOT / ".subscription-dispatch.lock"
 EXPECTED_VERSION = "codex-cli 0.167.1"
 MODEL = "gpt-6-luna"
 EFFORT = "low"
@@ -63,6 +64,26 @@ def append_jsonl(path: Path, row: dict) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def write_private(path: Path, data: bytes) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def acquire_dispatch_lock() -> int:
+    DISPATCH_LOCK.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd = os.open(DISPATCH_LOCK, os.O_WRONLY | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        os.close(fd)
+        raise RuntimeError("another native admission block holds the subscription dispatcher") from exc
+    return fd
 
 
 def read_journal(path: Path) -> list[dict]:
@@ -130,6 +151,7 @@ def preflight() -> dict:
     return {"cli_version": version, "auth_route": "ChatGPT sign-in",
             "auth_status": "Logged in using ChatGPT", "api_key_environment": "absent",
             "model_selector": MODEL, "reasoning_effort": EFFORT,
+            "model_effort_source": "explicit Codex CLI model flag and model_reasoning_effort request configuration",
             "sandbox": "read-only", "ephemeral": True,
             "disabled_features": list(DISABLED_FEATURES)}
 
@@ -242,13 +264,16 @@ def run_call(item: dict, spec: dict, archive: Path, journal: Path,
     input_hash = digest(canonical({"prompt_utf8": prompt, "schema_sha256": digest(schema_path.read_bytes()),
                                    "image_sha256": image_digest}))
     attempt_dir = archive / "calls" / ident
-    attempt_dir.mkdir(parents=True, exist_ok=False)
+    calls_dir = archive / "calls"
+    calls_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(calls_dir, 0o700)
+    attempt_dir.mkdir(mode=0o700, exist_ok=False)
     os.chmod(attempt_dir, 0o700)
     workdir = attempt_dir / "cwd"
     workdir.mkdir(mode=0o700)
     if list(workdir.iterdir()):
         raise RuntimeError("request working directory is not empty")
-    (attempt_dir / "prompt.txt").write_bytes(prompt_bytes)
+    write_private(attempt_dir / "prompt.txt", prompt_bytes)
     command = [str(CODEX), "exec", "--model", MODEL, "--sandbox", "read-only", "--ephemeral",
                "--ignore-user-config", "--skip-git-repo-check", "-c", f'model_reasoning_effort="{EFFORT}"',
                "--color", "never", "--json", "--output-schema", str(schema_path),
@@ -284,6 +309,8 @@ def run_call(item: dict, spec: dict, archive: Path, journal: Path,
             timed_out = True
     elapsed = round(time.monotonic() - started, 3)
     response_bytes = (attempt_dir / "response.txt").read_bytes() if (attempt_dir / "response.txt").exists() else b""
+    if (attempt_dir / "response.txt").exists():
+        os.chmod(attempt_dir / "response.txt", 0o600)
     try:
         response = json.loads(response_bytes)
     except (ValueError, UnicodeDecodeError):
@@ -299,7 +326,7 @@ def run_call(item: dict, spec: dict, archive: Path, journal: Path,
     result = {"call_id": ident, "kind": item["kind"], "status": status,
               "cli_version": report["cli_version"], "auth_route": report["auth_route"],
               "model_selector": MODEL, "reasoning_effort": EFFORT,
-              "provider_model_verified": "ChatGPT sign-in route and explicit CLI selector; no server model telemetry exposed",
+              "model_effort_verification": "explicit CLI request configuration; CLI events do not expose server-selected model telemetry",
               "source_revision": revision, "input_sha256": input_hash,
               "prompt_sha256": digest(prompt_bytes), "schema_sha256": command_report["schema_sha256"],
               "image_sha256": image_digest, "submitted_answer_utf8_bytes": len(response_bytes),
@@ -307,7 +334,7 @@ def run_call(item: dict, spec: dict, archive: Path, journal: Path,
               "response": response, "response_schema_valid": valid,
               "exit_code": exit_code, "timed_out": timed_out, "elapsed_seconds": elapsed,
               "events": ev, "configuration": command_report}
-    (attempt_dir / "result.json").write_bytes(canonical(result))
+    write_private(attempt_dir / "result.json", canonical(result))
     append_jsonl(journal, {"event": "attempt_finished", "call_id": ident,
                            "at_utc": datetime.now(timezone.utc).isoformat(),
                            "status": status, "receipt_sha256": digest(canonical(result))})
@@ -353,13 +380,7 @@ def run(args: argparse.Namespace) -> None:
     spec = study_data()
     report = preflight()
     archive = args.archive.resolve()
-    lock_path = archive / ".admission.lock"
-    lock_fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT, 0o600)
-    try:
-        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError as exc:
-        os.close(lock_fd)
-        raise RuntimeError("another admission process holds the archive lock") from exc
+    lock_fd = acquire_dispatch_lock()
     journal = archive / "reservations.jsonl"
     rows = read_journal(journal)
     reserved = {row.get("call_id") for row in rows if row.get("event") == "reserved"}
@@ -374,7 +395,7 @@ def run(args: argparse.Namespace) -> None:
     )
     if prior_quota and not args.subscription_window_available:
         raise RuntimeError("prior quota response detected; resume only after the same subscription window is available, then pass --subscription-window-available")
-    (archive / "provider-model-report.json").write_bytes(canonical(report))
+    write_private(archive / "provider-model-report.json", canonical(report))
     runs = {}
     for item in spec["requests"]:
         result_path = archive / "calls" / item["id"] / "result.json"
@@ -394,14 +415,14 @@ def run(args: argparse.Namespace) -> None:
             # A quota response ends the block. The journal keeps all remaining
             # reservations, and a later invocation will only attempt those IDs.
             break
-    (archive / "provider-model-report.json").write_bytes(canonical(report))
+    write_private(archive / "provider-model-report.json", canonical(report))
     summary = {"study": spec["study"], "source_revision": revision,
                "provider_model_report": report, "calls_attempted_this_run": attempted_this_run,
                "accepted_count": sum(r["status"] == "accepted" for r in runs.values()),
                "invalid_or_indeterminate_count": sum(r["status"] != "accepted" for r in runs.values()),
                "reserved_not_started": sorted(reserved - started - set(attempted_this_run)),
                "calls": list(runs.values())}
-    (archive / "summary-latest.json").write_bytes(canonical(summary))
+    write_private(archive / "summary-latest.json", canonical(summary))
     print(json.dumps(summary, indent=2))
     os.close(lock_fd)
 

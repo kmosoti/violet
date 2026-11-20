@@ -16,6 +16,9 @@ from probe import HERE, ROOT, offline, packed
 STATE_LIMIT = 32 * 1024
 REQUEST_LIMIT = 32 * 1024
 ANSWER_LIMIT = 8 * 1024
+INLINE_STATE_LIMIT = 4 * 1024
+DEVELOPMENT_ADMISSION_SHA256 = "a11c7a92c4c9f33234d5388c9aa96db9d5a28beeefe96dc59178a40a342b89bc"
+INLINE_DEVELOPMENT_ROOTS = (("root-000", 23), ("root-001", 21))
 
 
 @dataclass
@@ -65,11 +68,14 @@ def run_session(binary, policy, callback, additional_args=()):
                 proc.kill()
 
 
-def execute(binary, policy, root, representation):
+def execute(binary, policy, root, representation, state_cap, expected_pages=None):
     page_paths = sorted((root / representation).glob("page-*.json"))
     if not page_paths:
         raise ValueError("no public pages for the requested projection")
+    if expected_pages is not None and len(page_paths) != expected_pages:
+        raise ValueError("public page count changed from the inline-state preregistration")
     page_hashes = [sha256(path.read_bytes()).hexdigest() for path in page_paths]
+    executable_args = ("inline-state-4096",) if state_cap == INLINE_STATE_LIMIT else ()
 
     def ingest(peer):
         receipts = []
@@ -80,11 +86,11 @@ def execute(binary, policy, root, representation):
                 raise ValueError("candidate failed a public page update")
             receipts.append(response)
         saved = peer.exchange({"op": "snapshot"}, administration=True, snapshot=True)["state"]
-        if len(packed(saved)) > STATE_LIMIT:
+        if len(packed(saved)) > state_cap:
             raise ValueError("persisted state violates the frozen byte cap")
         return receipts, saved
 
-    per_page, state = run_session(binary, policy, ingest)
+    per_page, state = run_session(binary, policy, ingest, additional_args=executable_args)
     question = json.loads((root / "query.json").read_bytes())
     if set(question) != {"question"}:
         raise ValueError("query projection includes fields other than the public question")
@@ -98,7 +104,7 @@ def execute(binary, policy, root, representation):
             raise ValueError("candidate restart changed its serialized state")
         return peer.exchange({"op": "query", **question})
 
-    answer = run_session(binary, policy, query)
+    answer = run_session(binary, policy, query, additional_args=executable_args)
     return {
         "root": root.name,
         "policy": policy,
@@ -119,6 +125,7 @@ def main():
     parser.add_argument("projection", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--grounded", action="store_true")
+    parser.add_argument("--inline-development", action="store_true")
     args = parser.parse_args()
     for source in (Path(__file__), HERE / "src/bin/longmem-policy.rs", HERE / "src/lib.rs", HERE / "Cargo.lock", HERE / "probe.py", ROOT / "experiments/local-benchmarks/run.py"):
         pinned = subprocess.check_output(
@@ -127,6 +134,15 @@ def main():
         if pinned != source.read_bytes():
             raise ValueError(f"execution input differs from the frozen source: {source}")
     roots = sorted(args.projection.glob("root-*"))
+    state_cap = STATE_LIMIT
+    required_pages = {}
+    if args.inline_development:
+        manifest = (args.projection / "admission.json").read_bytes()
+        if not args.grounded or sha256(manifest).hexdigest() != DEVELOPMENT_ADMISSION_SHA256:
+            raise ValueError("inline development requires the frozen grounded development cohort")
+        required_pages = dict(INLINE_DEVELOPMENT_ROOTS)
+        roots = [args.projection / root for root in required_pages]
+        state_cap = INLINE_STATE_LIMIT
     if not roots:
         raise ValueError("no projected roots")
     args.output.mkdir(mode=0o700)
@@ -141,7 +157,8 @@ def main():
     with results.open("xb") as stream:
         for index, root in enumerate(roots):
             for representation, policy in reversed(arms) if index % 2 else arms:
-                row = execute(args.binary.resolve(), policy, root, representation)
+                row = execute(args.binary.resolve(), policy, root, representation, state_cap,
+                              expected_pages=required_pages.get(root.name))
                 stream.write(packed(row) + b"\n")
                 stream.flush()
     results.chmod(0o400)
@@ -150,6 +167,7 @@ def main():
         "binary_sha256": sha256(args.binary.read_bytes()).hexdigest(),
         "prediction_sha256": sha256(results.read_bytes()).hexdigest(),
         "arms": arms,
+        "effective_durable_state_limit_bytes": state_cap,
         "roots": [root.name for root in roots],
     }) + b"\n")
 

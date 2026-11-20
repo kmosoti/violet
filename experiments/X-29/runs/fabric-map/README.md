@@ -5,3 +5,5 @@ The first published register contains 176 architecture and checkpoint rows from 
 The local service used the signed FabricO11y `v0.1.0-alpha.2` Fedora package, SHA-256 `14b180a38119844d2e64ecbfff30b8451d77611a58193a691a9c0c7cc5645f56`. The publisher generates a stable ID from the architecture name, table path and table digest. A study at a later revision can refer to the changed record and still recover the preceding version.
 
 Run `python3 -B knowledge/publish_map.py REVISION CAMPAIGN --publish` from this study's directory, saving its stdout to a JSON file. Run `python3 -B knowledge/fabric_readback.py FILE CAMPAIGN/fabric-receipts` to match every receipt to the pinned revision and payload. A partial query or missing record fails the check. [Publisher](../../knowledge/publish_map.py) · [Readback verifier](../../knowledge/fabric_readback.py)
+
+Ten additional records bind the nine independently reviewed findings and the CLadder supersession to exact FabricO11y query results. These IDs permit a reader to reconstruct which finding replaced the original public-development result. [Knowledge record IDs and hashes](knowledge.json)

@@ -59,6 +59,7 @@ def main():
     parser.add_argument("bundle", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("commit")
+    parser.add_argument("--case-count", type=int, choices=(4, 8), default=8)
     args = parser.parse_args()
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if revision != args.commit:
@@ -75,9 +76,9 @@ def main():
         raise ValueError("checkpoint files differ from locked hashes")
     dataset = (args.inputs / "cases.jsonl").read_bytes()
     rows = [json.loads(line) for line in dataset.splitlines()]
-    identifiers = [f"case-{index:02}" for index in range(8)]
+    identifiers = [f"case-{index:02}" for index in range(args.case_count)]
     if [row["id"] for row in rows] != identifiers:
-        raise ValueError("expected eight ordered development cases")
+        raise ValueError("case manifest differs from expected ordered public frame")
     mounts = [
         (RUNTIME / "python/cpython-3.12-linux-x86_64-gnu", "/runtime/python"),
         (RUNTIME / "venv/lib/python3.12/site-packages", "/runtime/packages"),

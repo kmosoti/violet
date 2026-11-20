@@ -123,6 +123,6 @@ esac
 
 (
     set -o noclobber
-    flock -w 600 "$lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
+    flock -w 1800 "$lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
         timeout --kill-after=5s "${limit}s" "${command[@]}" > "$archive/logs/$attempt.log" 2>"$archive/logs/$attempt.stderr"
 )

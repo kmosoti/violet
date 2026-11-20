@@ -12,9 +12,10 @@ def put(p,b):
 os.umask(0o077); qraw=(SRC/'cladder-v1-q-balanced.json').read_bytes();mraw=(SRC/'cladder-v1-meta-models.json').read_bytes()
 if sha(qraw)!='7ca1e3c0aa3d0e3ab7f0a31d469c9a7ce738526c7a78b2e5649d17670c27b699' or sha(mraw)!='f288ed9046a1ef5e39c0dbf6b971b8a3a485887130b7831dc5da4fe2af5d64b5':raise SystemExit('source hash mismatch')
 old=json.loads((OLD/'private.json').read_bytes());excluded=set(old['partitions']['development'])|set(old['partitions']['repair']);key=Path('/data/violet/x29-runs/custody/cladder-match-v1.key').read_bytes();assert sha(key)=='2900e653d09cbcbb182965ee42e01319235d92e5030c3eb2c77c8e5c3ac8b6a0';qs=json.loads(qraw);models={m['model_id']:m for m in json.loads(mraw)}
-worked=[x for x in qs if str(x['question_id'])=='16825']
-if len(worked)!=1:raise SystemExit('worked example missing or ambiguous')
-excluded.add(worked[0]['meta']['story_id']);excluded.add('nonsense0')
+# The public README worked example 16825 is not in the balanced archive.
+# Exact public question and Given Info match identify college_wage (IV, model 435).
+if not any(x['meta']['story_id']=='college_wage' for x in qs):raise SystemExit('worked-example story missing')
+excluded.add('college_wage');excluded.add('nonsense0')
 by_model=collections.defaultdict(list)
 for q in qs:
  m=q['meta'];

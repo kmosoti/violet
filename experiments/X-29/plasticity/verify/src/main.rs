@@ -37,17 +37,20 @@ fn summarize(arm: &Value, rate: f64) -> f64 {
 
 fn main() {
     let args: Vec<_> = env::args_os().collect();
-    assert_eq!(
-        args.len(),
-        3,
-        "usage: verify-ttt-plasticity RUN_DIR INPUT_LOCK"
+    assert!(
+        (3..=4).contains(&args.len()),
+        "usage: verify-ttt-plasticity RUN_DIR INPUT_LOCK [EXPECTED_CANDIDATE]"
     );
+    let candidate = args
+        .get(3)
+        .map(|value| value.to_str().unwrap())
+        .unwrap_or(CANDIDATE);
     let archive = Path::new(&args[1]);
     let lock = json_file(Path::new(&args[2]));
     let identity = json_file(&archive.join("identity.json"));
     let all_source = fs::read(archive.join("inputs.jsonl")).unwrap();
     let all_predictions = fs::read(archive.join("predictions.jsonl")).unwrap();
-    assert_eq!(identity["source_revision"], CANDIDATE);
+    assert_eq!(identity["source_revision"], candidate);
     assert_eq!(identity["input_sha256"], hash(&all_source));
     assert_eq!(lock["input_sha256"], identity["input_sha256"]);
     assert_eq!(identity["predictions_sha256"], hash(&all_predictions));
@@ -121,7 +124,7 @@ fn main() {
     }
     let descriptive_support = totals[0] < totals[1] && counts[0] >= 6;
     let report = json!({
-        "candidate_revision": CANDIDATE,
+        "candidate_revision": candidate,
         "predictions_sha256": hash(&all_predictions),
         "input_sha256": hash(&all_source),
         "roots": CASES,

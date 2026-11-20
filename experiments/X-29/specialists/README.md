@@ -13,8 +13,12 @@ apply to these releases, tasks and settings.
 | LeWM PushT | The independent reader scored 24/24 lower horizon-two errors than persistence, with mean squared errors 0.004446 and 0.040682. Its closest predicted alternative selected the logged plan on 2/24 queries. | Predicting the factual future in encoder space and choosing actions are separate capabilities. The clips come from the released training corpus. |
 | CRAM graph coloring | The independent reader found that the released coupling ranked 32/32 valid supplied colorings ahead of the matched foil. Zeroing retained 23/32, including 10/16 on the second public block. Restoration recovered all 32. | The model ranks supplied alternatives. |
 | EBR graph coloring | The independent reader found valid colorings on 4/4 boards at each measured descent depth and 0/4 after zeroing the energy projection. | The four-board structural check permits any color permutation. Exact reference replay asks for the published assignment. |
+| TRM PPBench | Four puzzles went from 0/4 exact at the first external refinement step to 4/4 at step four. Half-dosing or zeroing the selected attention projection returned 0/4 at step four. The first-board restoration exactly recovered the original logits. | This is the published PPBench fit. The [ARC-AGI-2 releases](arc-releases.md) use different checkpoint-specific puzzle tables. |
 | GPT-2 and Mamba | Fresh shard-one outputs matched all frozen token and projection digests. Prefix and intact/rotated suffix likelihoods matched exactly at recorded precision. Both gave the intact context higher suffix likelihood on all four cases. | The eight-case archive also retains both directions of the same-norm intervention comparison. The fresh run covers four shared byte strings. |
+| Coconut and CODI | Fresh exact-answer scoring of the archived cohorts gave Coconut 48/48 for native, zeroed and shifted latent feedback and direct decoding. CODI scored 20/48 native, 12/48 with feedback zeroed, and 3/48 with feedback shifted. | The dependence on the feedback channel differs across these task and checkpoint pairs. |
+| Qwen WSP | The native runs exercised the original, targeted, norm-matched sham and restored checkpoints. Independent operator scoring returned 22/30 for all four. Fresh upstream Rust tests passed 22/30 for the original, target and sham. Reversing 895 edited BF16 words restored the checkpoint digest, logits and chosen operators. | A near-orthogonal matched edit and byte-exact restoration isolate the observed operator changes. The targeted edit's paired changes cancel on this public panel. |
 | Text8 Edit Flow | Exact top-one recovery was 11/18 for the released EMA, 4/18 for the training bigram, and 5/18 after swapping insertion and deletion rate rows. Restored parameters reproduced the original outputs bit for bit. | Length-changing recovery fell after the swap, while substitution recovery stayed at 5/6. The panel contains one synthetic corruption per case. |
+| Open-dCoder operator selection | Fresh Rust tests passed 24/30 with the real suffix and 23/30 with the neutral suffix. Four tests passed only with the real suffix and three only with the neutral suffix. | Zeroing the selected projection left 24/30 passes with the real suffix and 16/30 with the neutral suffix. The restoration returned the original logits and 24/30 passes. |
 | Rust function generation | Fresh native tests of archived outputs passed 0/8 for both Qwen and Open-dCoder under the frozen body interface. Qwen passed 2/8 when its same emitted text was compiled as a full function. | The follow-up shows sensitivity to the response interface and retains its post hoc scope. |
 
 The [module evidence](model-evidence.json) lists release files, stored tensor
@@ -32,7 +36,7 @@ Use the [frozen protocol](protocol.md), [native launcher](run-native) and
 compiler. The host stages public releases in `/data/violet/public-models`.
 The job commands in terminal receipts identify the exact projections and
 checkpoints. Raw weights, candidate outputs and reference data are kept in the
-local archive. The source-level worker lock serializes with other X-29 lanes.
+local archive. The shared X-29 worker lock serializes these commands with the other lanes.
 
 ```sh
 experiments/X-29/specialists/run-native pusht

@@ -159,7 +159,7 @@ fn slot(question: &str) -> Option<&'static str> {
     }
 }
 
-fn ingest(state: &mut State, page: usize, records: Vec<Entry>) -> Value {
+fn ingest(state: &mut State, page: usize, records: Vec<Entry>, state_cap: usize) -> Value {
     if page != state.next_page || records.is_empty() {
         return json!({"status":"invalid_page"});
     }
@@ -178,10 +178,10 @@ fn ingest(state: &mut State, page: usize, records: Vec<Entry>) -> Value {
         proposed.turns.push(turn);
     }
     proposed.next_page += 1;
-    while state_size(&proposed) > STATE_CAP && !proposed.turns.is_empty() {
+    while state_size(&proposed) > state_cap && !proposed.turns.is_empty() {
         proposed.turns.remove(0);
     }
-    if state_size(&proposed) > STATE_CAP {
+    if state_size(&proposed) > state_cap {
         return json!({"status":"state_cap"});
     }
     *state = proposed;
@@ -231,7 +231,18 @@ fn answer(state: &State, question: &str, lexical: bool) -> Value {
 }
 
 fn main() -> io::Result<()> {
-    let mode = std::env::args().nth(1).unwrap_or_default();
+    let mut args = std::env::args().skip(1);
+    let mode = args.next().unwrap_or_default();
+    let state_cap = match args.next().as_deref() {
+        None => STATE_CAP,
+        Some("inline-state-4096") if args.next().is_none() => 4096,
+        _ => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "invalid state cap",
+            ));
+        }
+    };
     let arm = match mode.as_str() {
         "recent" | "lexical" => None,
         _ => Some(
@@ -250,10 +261,10 @@ fn main() -> io::Result<()> {
         let line = line?;
         let request = serde_json::from_str(&line)?;
         let response = match request {
-            Request::Ingest { page, records } => ingest(&mut state, page, records),
+            Request::Ingest { page, records } => ingest(&mut state, page, records, state_cap),
             Request::Snapshot => json!({"status":"ok","state":state}),
             Request::Restore { state: saved }
-                if state_size(&saved) <= STATE_CAP
+                if state_size(&saved) <= state_cap
                     && saved.bindings.as_ref().map(Bindings::arm) == arm =>
             {
                 state = saved;

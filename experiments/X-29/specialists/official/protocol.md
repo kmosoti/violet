@@ -30,3 +30,11 @@ reference projection or the GPT-2 Large weights. The worker lock serializes
 all inference and grading. Preserve actual per-arm resource use and
 terminal attempts. Use descriptive per-panel comparisons and retain all
 outputs even when a control scores better.
+
+The Medium and Large extension uses the same five LM1B seeds, BERT assets,
+VQ-VAE weights, decoding arms and frozen GPT-2 Large score. Only the task's
+published generator and associated config change. Run it after the Small
+pilot establishes the CPU path. The Medium and Large inference subprocesses
+have 280- and 420-second caps, with one cgroup per arm. Use measured Small
+memory and the additional generator bytes to assess headroom before loading.
+Keep any release that hits the cap as a separate resource outcome.

@@ -1,3 +1,5 @@
+mod extended;
+
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
@@ -45,6 +47,9 @@ enum Rule {
     },
     Scale {
         factor: usize,
+    },
+    Extended {
+        refiner: extended::Extended,
     },
 }
 
@@ -132,6 +137,7 @@ impl Rule {
         let height = input.len();
         let width = input[0].len();
         match *self {
+            Self::Extended { ref refiner } => return refiner.execute(input),
             Self::Transform {
                 orientation,
                 palette,
@@ -377,6 +383,11 @@ fn rules(examples: &[(Grid, Grid)]) -> Vec<Rule> {
             }
         }
     }
+    options.extend(
+        extended::library(examples)
+            .into_iter()
+            .map(|refiner| Rule::Extended { refiner }),
+    );
     options
 }
 

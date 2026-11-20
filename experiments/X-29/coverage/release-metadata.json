@@ -202,6 +202,17 @@
         }
       ]
     },
+    "RetentionLabs/TTT-MLP-125M-Base-Books-2k": {
+      "revision": "41ae5c79b155272d054b8b28ed3a558ebc25797d",
+      "source": "https://huggingface.co/RetentionLabs/TTT-MLP-125M-Base-Books-2k/tree/41ae5c79b155272d054b8b28ed3a558ebc25797d",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 229217088,
+          "sha256_lfs": "9ac2008b8443ee3947944f319f08cb4deaf25fd079f161f9366b6ec787c7858b"
+        }
+      ]
+    },
     "SakanaAI/ctm-maze-large": {
       "revision": "dbe870b6f78b04288c65084c9c2ed5d221a362ae",
       "source": "https://huggingface.co/SakanaAI/ctm-maze-large/tree/dbe870b6f78b04288c65084c9c2ed5d221a362ae",
@@ -528,6 +539,38 @@
         }
       ]
     },
+    "allenai/OLMo-2-0425-1B": {
+      "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/tree/a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "files": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4983360992,
+          "sha256_lfs": "c52e4ac8bf4867e698d908f9e8c2b84aa891b91dff066d46bf2a7cf453ad77fb"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 956326560,
+          "sha256_lfs": "5f80762572fe28aca49b01b98895d96ca529b9792fc10925a977a161ad768d30"
+        }
+      ]
+    },
+    "arcprize/trm_arc_prize_verification": {
+      "revision": "55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "source": "https://huggingface.co/arcprize/trm_arc_prize_verification/tree/55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "files": [
+        {
+          "path": "arc_v1_public/step_518071",
+          "bytes": 1822205258,
+          "sha256_lfs": "53689643ad1606d7c22c758f8af0a71b3b66275dea074f214d2f1048d9a01fb0"
+        },
+        {
+          "path": "arc_v2_public/step_723914",
+          "bytes": 2467988810,
+          "sha256_lfs": "8d7036b97e7ea38c7dd29d01216bfcfc4e212af3024d5233fe40dd3059e8f4a9"
+        }
+      ]
+    },
     "cartesia-ai/hnet_1stage_L": {
       "revision": "cdfb6a08a306047fe42047facb2d8d98c1b384be",
       "source": "https://huggingface.co/cartesia-ai/hnet_1stage_L/tree/cdfb6a08a306047fe42047facb2d8d98c1b384be",
@@ -740,6 +783,17 @@
           "path": "model.safetensors",
           "bytes": 21107192576,
           "sha256_lfs": "11a255dff005b77b612f1f700f8eeda69365f8233f96fa864067660871d590a8"
+        }
+      ]
+    },
+    "facebook/vjepa2-vitl-fpc16-256-ssv2": {
+      "revision": "4aa02df83918538fc21cfaf576382fa20e489a80",
+      "source": "https://huggingface.co/facebook/vjepa2-vitl-fpc16-256-ssv2/tree/4aa02df83918538fc21cfaf576382fa20e489a80",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1502018592,
+          "sha256_lfs": "35aeab96e8513d9cc60ee08c1642dd121c86452c926ce3599b3317896a320396"
         }
       ]
     },
@@ -1166,6 +1220,17 @@
           "path": "tokenizer.model",
           "bytes": 499723,
           "sha256_lfs": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+        }
+      ]
+    },
+    "sapientinc/HRM-checkpoint-ARC-2": {
+      "revision": "ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "source": "https://huggingface.co/sapientinc/HRM-checkpoint-ARC-2/tree/ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "files": [
+        {
+          "path": "checkpoint",
+          "bytes": 2250983821,
+          "sha256_lfs": "58719e51da6cd7712eb4197f908fbfdc88403ee48c42a3a92bab9f9c968df64d"
         }
       ]
     },

@@ -23,7 +23,8 @@ def infer(task, arm):
 
     config = OmegaConf.load("/input/config.yaml")
     config.tokenizer.pre_tokenizer.model_id = "/tokenizer"
-    ckpt = f"/weights/{task}" + ("/small" if task == "lm1b" else "")
+    size = task.partition("-")[2] or "small"
+    ckpt = "/weights/wmt14" if task == "wmt14" else f"/weights/lm1b/{size}"
     data = json.loads(Path("/input/cases.json").read_bytes())
     if task == "wmt14":
         with Path("/out", config.data.test).open("xb") as target:
@@ -89,7 +90,7 @@ def metrics(task, stdout):
 def score(task):
     release = OmegaConf.load("/input/config.yaml")
     release.tokenizer.pre_tokenizer.model_id = "/tokenizer"
-    if task == "lm1b":
+    if task != "wmt14":
         release.eval.ref_model = "/scorer-model"
     OmegaConf.save(release, "/out/config.yaml")
     rows = json.loads(Path("/input/predictions.json").read_bytes())
@@ -106,7 +107,7 @@ def score(task):
                      "refs": references, "seeds": [row["seed"] for row in rows if "seed" in row],
                      "raw_ids": [row["raw_ids"] for row in rows]}, target)
     merge = Path("/upstream/scripts/eval_merge.py")
-    source = merge.read_text().replace(".cuda()", ".cpu()").replace('"cuda"', '"cpu"') if task == "lm1b" else merge.read_text()
+    source = merge.read_text().replace(".cuda()", ".cpu()").replace('"cuda"', '"cpu"') if task != "wmt14" else merge.read_text()
     sys.argv = [str(merge), "--config", "/out/config.yaml", "--glob", "/out/frozen-shard.pickle"]
     captured = io.StringIO()
     with redirect_stdout(captured):

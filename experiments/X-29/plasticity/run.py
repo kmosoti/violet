@@ -17,14 +17,17 @@ def main():
     args.add_argument("directory", type=Path)
     args.add_argument("runtime", type=Path)
     args.add_argument("revision")
+    args.add_argument("--inputs", type=Path, default=HERE / "inputs.json")
+    args.add_argument("--stage-name", default="ttt-8925d60")
+    args.add_argument("--protocol", type=Path, default=HERE / "protocol.md")
     args = args.parse_args()
-    lock = json.loads((HERE / "inputs.json").read_text())
+    lock = json.loads(args.inputs.read_text())
     records = (args.directory / "inputs.jsonl").read_bytes()
     if sha256(records).hexdigest() != lock["input_sha256"]:
         raise ValueError("source data does not match the frozen projection")
     python = (args.runtime / "bin/python").resolve(strict=True)
     site = (args.runtime / "lib/python3.12/site-packages").resolve(strict=True)
-    stage = args.directory / "stage/ttt-8925d60"
+    stage = args.directory / "stage" / args.stage_name
     mounts = [
         (python, "/runtime/python/bin/python3.12"),
         (python.parent.parent / "lib", "/runtime/python/lib"),
@@ -64,8 +67,8 @@ def main():
     write_new(args.directory / "predictions.jsonl", output)
     identity = {
         "source_revision": args.revision,
-        "input_manifest_sha256": file_hash(HERE / "inputs.json"),
-        "protocol_sha256": file_hash(HERE / "protocol.md"),
+        "input_manifest_sha256": file_hash(args.inputs),
+        "protocol_sha256": file_hash(args.protocol),
         "bridge_sha256": file_hash(HERE / "infer.py"),
         "runner_sha256": file_hash(Path(__file__)),
         "sandbox_sha256": file_hash(ROOT / "experiments/local-benchmarks/run.py"),

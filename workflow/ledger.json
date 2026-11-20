@@ -184,10 +184,14 @@
       "experiments/X-29/knowledge/native-replay.md",
       "experiments/X-29/audit/compute-representation.md",
       "experiments/X-29/audit/objectives-memory.md",
-      "experiments/X-29/audit/agency-substrates.md"
+      "experiments/X-29/audit/agency-substrates.md",
+      "experiments/X-29/research-pivots.md",
+      "experiments/X-29/coverage/README.md",
+      "experiments/X-29/knowledge/claims.json",
+      "experiments/X-29/runs/fabric-map/knowledge.json"
     ],
     "next_action": "Complete matched panels, reconcile the coverage map and record the PI decision for each adoption gate.",
-    "outcome": "Independent native replay and design-power verification completed; new scores remain scoped to their registered comparison."
+    "outcome": "Independent scores, architecture-specific results and a reviewed CLadder supersession are available. Original charter adoption remains open pending matched evidence and independent adjudication."
   },
   {
     "study": "X-15",

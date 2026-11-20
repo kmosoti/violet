@@ -819,6 +819,87 @@
       "year": 2026,
       "scope": "Primary evidence for agency and substrates.",
       "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-PIVOTS",
+      "title": "What each module could contribute to Violet",
+      "url": "experiments/X-29/research-pivots.md",
+      "kind": "research synthesis",
+      "year": 2026,
+      "scope": "What each module could contribute to Violet.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-COVERAGE",
+      "title": "Architecture and checkpoint coverage",
+      "url": "experiments/X-29/coverage/README.md",
+      "kind": "evidence register",
+      "year": 2026,
+      "scope": "Architecture and checkpoint coverage.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-CLAIMS",
+      "title": "Reading the reviewed results",
+      "url": "experiments/X-29/knowledge/README.md",
+      "kind": "knowledge register",
+      "year": 2026,
+      "scope": "Reading the reviewed results.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-H1",
+      "title": "Development scores for the first rule engine",
+      "url": "experiments/X-29/knowledge/rule-development.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Development scores for the first rule engine.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-H2",
+      "title": "Causal operator, direct model and constant baselines",
+      "url": "experiments/X-29/knowledge/causal-comparison.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Causal operator, direct model and constant baselines.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-H3",
+      "title": "Grounded revision and guarded lookup across restart",
+      "url": "experiments/X-29/knowledge/symbol-restart.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Grounded revision and guarded lookup across restart.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-SONAR",
+      "title": "Sentence-code intervention and translation",
+      "url": "experiments/X-29/sonar/runs/native-v1/README.md",
+      "kind": "native comparison",
+      "year": 2026,
+      "scope": "Sentence-code intervention and translation.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-TTT",
+      "title": "Measurement of online updates in released weights",
+      "url": "experiments/X-29/plasticity/result.md",
+      "kind": "native ablation",
+      "year": 2026,
+      "scope": "Measurement of online updates in released weights.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
+    },
+    {
+      "id": "V-X29-WSP",
+      "title": "Restoration and Rust operator judgments",
+      "url": "experiments/X-29/knowledge/weight-operator.md",
+      "kind": "weight intervention",
+      "year": 2026,
+      "scope": "Restoration and Rust operator judgments.",
+      "caveat": "The study gives the artifact, workload and controls that bound this result."
     }
   ],
   "findings": [
@@ -2075,7 +2156,16 @@
         "V-X29-NATIVE",
         "V-X29-AUDIT1",
         "V-X29-AUDIT2",
-        "V-X29-AUDIT3"
+        "V-X29-AUDIT3",
+        "V-X29-PIVOTS",
+        "V-X29-COVERAGE",
+        "V-X29-CLAIMS",
+        "V-X29-H1",
+        "V-X29-H2",
+        "V-X29-H3",
+        "V-X29-SONAR",
+        "V-X29-TTT",
+        "V-X29-WSP"
       ]
     }
   ]

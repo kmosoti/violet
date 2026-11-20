@@ -93,7 +93,11 @@ def native_run(env, utilities, horizon, key, steps, information_gain):
     )
     _, info = rollout(agent, env, num_timesteps=steps, rng_key=key)
     # The source scan computes an additional action at the final observation.
-    trace = np.column_stack([np.asarray(a).reshape(steps + 1) for a in info["observation"]])
+    raw_observations = np.column_stack(
+        [np.asarray(a).reshape(steps + 1) for a in info["observation"]]
+    )
+    trace = raw_observations.astype(np.int32)
+    np.testing.assert_array_equal(raw_observations, trace)
     actions = np.asarray(info["action"]).reshape(steps + 1, 2)[:steps, 0]
     beliefs = np.asarray(info["qs"][1]).reshape(steps + 1, 2)
     return (

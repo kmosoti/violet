@@ -162,10 +162,7 @@ impl Parser<'_> {
             self.relation(verb, "ccomp", embedded);
             return Some(verb);
         }
-        if self.eat("to") {
-            if passive {
-                return None;
-            }
+        if !passive && self.eat("to") {
             self.relation(verb, "agent", subject);
             let embedded = self.verb_phrase(subject, depth + 1)?;
             self.relation(verb, "xcomp", embedded);
