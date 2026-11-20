@@ -1315,6 +1315,30 @@
         "V-WSP-SPARKS",
         "V-WSP-BENCH"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-26",
+        "family": "Standalone intelligence modules",
+        "question": "Which native tasks and resource costs can be independently reproduced for each released intelligence module, and does typed interchange preserve model behavior?",
+        "baseline": "Upstream direct inference, lead sentence and GPT-6 Luna Low on the same 16 public XSum article prefixes; native exact or simple controls on other domains.",
+        "treatment": "Use frozen pretrained checkpoints through typed model-specific adapters and compare on original public task contracts.",
+        "controls": "Blind independent public test projection, same task-specific inputs, immutable results, matched prompts or disclosure, separate synthetic controls for quantifiers and interface failures.",
+        "metrics": "Native task endpoints, XSum ROUGE-1/2/L and grounded factuality, adapter parity, resources, case counts, independent replay and feasibility.",
+        "decision_gate": "Require native validity and adapter conformance; apply the frozen XSum follow-up rule and retain each other module’s task-specific scope.",
+        "falsifier": "Typed and direct results disagree under matched parameters, the grader lacks source identity, or behavior fails the declared role and comparator.",
+        "device": "One shared CPU worker; qualified GPU only if measured. Hosted provider accounted separately.",
+        "dependencies": "X-21",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "in progress"
+      },
+      "origin": "experiments/intelligence-modules/protocol.md",
+      "sources": [
+        "V-NCM",
+        "V-LOCAL-BENCH",
+        "V-LOCAL-TRANSFER"
+      ]
     }
   ]
 }

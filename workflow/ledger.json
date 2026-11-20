@@ -75,6 +75,21 @@
     "outcome": "An edit to 895 parameters in column 247 reproduced the model’s measured margins across all 73 calibration inputs. All three checkpoints passed 22/30 fresh Exercism native cases. The target fixed Dominoes and broke Minesweeper, with exact one-sided p=0.75 against parent and sham. On the previously seen 37-function panel, baseline, target and sham passed 31, 30 and 32 respectively. Retain the original checkpoint."
   },
   {
+    "study": "X-26",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "in_progress",
+    "work_window": "Shared CPU",
+    "acceptance": "Measure native module behavior and record task-specific limitations. For XSum apply prospective ROUGE-L, support and adapter parity criteria on sixteen public articles.",
+    "evidence": [
+      "experiments/intelligence-modules/protocol.md"
+    ],
+    "next_action": "Collect frozen module results, independently grade, reconcile evidence and assess appropriate follow-up."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"
