@@ -24,3 +24,5 @@ The repaired run verified the exact sample order controls for eight recordings l
 The intact output incurred fewer normalized word errors than reversal or reassignment on all eight matched rows. Two intact recordings had zero normalized word errors. This public discovery slice measures English transcription and sensitivity to the supplied waveform. [Per-row word errors](runs/native-v2/grade.json)
 
 The worker took 167.93 seconds and peaked at 8,996,597,760 host bytes. The encode subprocess took 65.33 seconds, including 6.57 seconds measured for model loading and 55.74 for forward inference. The decode subprocess took 84.89 seconds, including 7.35 seconds measured for model loading and 75.05 for inference. The combined worker recorded 547.40 CPU seconds on four physical cores.
+
+The signed isolated FabricO11y deployment returned one complete canonical record for the terminal result. The canonical payload digest is `7c10caf10dd8595eca4c46f55bb232e21c731189b901ce32d764ba441b7bf1ce`. [Sanitized payload](runs/native-v2/fabric-payload.json) · [Verified readback](runs/native-v2/fabric-readback.json)
