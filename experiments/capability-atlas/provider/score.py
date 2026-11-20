@@ -43,9 +43,10 @@ def verify_hosted():
     behavior = load("behavior.json")
     assert manifest["behavior_sha256"] == launch["behavior_sha256"] == digest(read("behavior.json"))
     assert manifest["launch_sha256"] == digest(read("launch.json"))
+    assert Path(launch["build_receipt"]).name == launch["build_receipt"]
     for filename, field in {
         "violet-composite-providers": "binary_sha256", "source.tar": "source_archive_sha256",
-        "prepare-build.worker.json": "build_receipt_sha256", "protocol.md": "protocol_sha256",
+        launch["build_receipt"]: "build_receipt_sha256", "protocol.md": "protocol_sha256",
         "source/experiments/composite/providers/src/xsum.rs": "adapted_xsum_sha256",
     }.items():
         assert launch[field] == digest(read(filename))

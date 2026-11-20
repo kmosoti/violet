@@ -35,11 +35,13 @@ def now():
 
 
 def main():
-    wrapper_revision, = sys.argv[1:]
+    wrapper_revision, receipt_name = sys.argv[1:]
     wrapper = subprocess.check_output(["git", "show", f"{wrapper_revision}:{LANE}/launch.py"])
     if wrapper != Path(__file__).read_bytes():
         raise ValueError("launch wrapper differs from frozen source")
-    build_receipt = ARCHIVE / "prepare-build.worker.json"
+    if Path(receipt_name).name != receipt_name:
+        raise ValueError("build receipt must be in the hosted archive")
+    build_receipt = ARCHIVE / receipt_name
     build = json.loads(build_receipt.read_bytes())
     if build["status"] != "passed":
         raise ValueError("build receipt is not terminal and successful")
@@ -78,7 +80,8 @@ def main():
         "schema": "violet/atlas-luna-xsum-launch/v1", "argv": argv,
         "wrapper_revision": wrapper_revision, "wrapper_sha256": sha256(wrapper).hexdigest(),
         "source_revision": staged["source_revision"], "source_archive_sha256": digest(source),
-        "adapted_xsum_sha256": digest(adapted), "build_receipt_sha256": digest(build_receipt),
+        "adapted_xsum_sha256": digest(adapted), "build_receipt": receipt_name,
+        "build_receipt_sha256": digest(build_receipt),
         "binary_sha256": digest(binary), "behavior_sha256": sha256(behavior_bytes).hexdigest(),
         "cli_version": cli_version, "cli_path": str(cli), "cli_binary_sha256": digest(cli),
         "protocol_revision": behavior["protocol_revision"], "protocol_sha256": digest(protocol),
