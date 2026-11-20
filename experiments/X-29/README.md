@@ -23,6 +23,10 @@ The [scientific decision](scientific-decision.md) gives the adoption status of e
 
 The first formal family decision used the independent evidence released by 07:21 UTC on 20 November. Under the charter a missing required comparison receives a probability value of 1. That value records unavailable evidence and carries no estimate of a model's accuracy. Later local and hosted development measurements retain their own outcome and cutoff. [First formal decision](runs/initial-family-status/README.md)
 
+On the 87 enrolled CLadder questions, switching on causal operations raised the intervention score from 19/39 to 30/39 and the counterfactual score from 7/33 to 15/33. The direct Qwen baseline answered 16/33 counterfactual questions correctly. Only nine of ten required groups contributed both kinds of question. [Independent native scores](knowledge/causal-native.md)
+
+On four public Something-Something V2 clips, the V-JEPA 2 classifier put the correct action in its top five on all four with ordered video and on none with a single frame repeated. The control changed both motion and how much of the scene was visible across frames. [Verified video finding](knowledge/video-motion.md)
+
 ## Evidence register
 
 The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `9b3f7e48` have exact FabricO11y query receipts. That cutoff includes 33 measured entries and 30 entries with prior Violet evidence. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
@@ -31,4 +35,3 @@ The architecture register covers all seven layers and local checkpoint variants.
 
 The audit reads primary evidence and states what the reported metric, system boundary or intervention supports. [Compute, representations and inference](audit/compute-representation.md) · [Objectives and memory](audit/objectives-memory.md) · [Agency and physical computing](audit/agency-substrates.md)
 
-On four public Something-Something V2 clips, the V-JEPA 2 classifier put the correct action in its top five on all four with ordered video and on none with a single frame repeated. The control changed both motion and how much of the scene was visible across frames. [Verified video finding](knowledge/video-motion.md)

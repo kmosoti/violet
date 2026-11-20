@@ -927,6 +927,15 @@
       "year": 2026,
       "scope": "Released video classifier with temporal control.",
       "caveat": "The linked source states its evidence cutoff and scope."
+    },
+    {
+      "id": "V-X29-CAUSAL-NATIVE",
+      "title": "Native intervention and counterfactual outcomes across four arms",
+      "url": "experiments/X-29/knowledge/causal-native.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Native intervention and counterfactual outcomes across four arms.",
+      "caveat": "87 descriptive source rows. Nine of ten groups supplied both higher rungs."
     }
   ],
   "findings": [
@@ -2195,7 +2204,8 @@
         "V-X29-WSP",
         "V-X29-DECISION",
         "V-X29-CAPACITY",
-        "V-X29-VIDEO"
+        "V-X29-VIDEO",
+        "V-X29-CAUSAL-NATIVE"
       ]
     }
   ]

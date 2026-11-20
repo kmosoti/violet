@@ -1,6 +1,18 @@
 {
   "claims": [
     {
+      "id": "clm_b4ff1e4bb76a40c2b442e6962681ecde",
+      "text": "On six complete LongMemEval development histories at 32 KiB, all five local variants produced identical answers and evidence, with zero structured bindings admitted. On the two histories repeated at 4 KiB, all five agreed within budget, but both answers and cited evidence changed relative to 32 KiB. This is a capacity effect on outputs; correctness was not graded in this comparison.",
+      "reviewer": "x29-terra",
+      "query": "\"LongMemEval\" AND \"structured\" AND \"KiB\"",
+      "evidence": {
+        "evd_7ab48a8d9d83486187c11b038c328af3": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-capacity.md",
+          "sha256": "cceaae0e71ec1732adce4cacc6d9158d46afe178fb513b78d13371d204fbb9c8"
+        }
+      }
+    },
+    {
       "id": "clm_031d674578fa4383ae465452bed9e22b",
       "text": "On the same 14 public CLadder development questions the finite causal operator scored 13/14, association-only 10/14, always Yes 12/14, Qwen 0.5B direct 2/14, Qwen 1.5B direct 9/14 and Luna Low 0/14 under the frozen parser. Thirteen Luna responses were format-invalid and its single valid No was wrong. This is development evidence.",
       "reviewer": "x29-terra",
@@ -9,6 +21,18 @@
         "evd_062d0f4816964f2d8c69843af664328d": {
           "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-comparison.md",
           "sha256": "971ee763afa0fa59fe90515cb6f2b7c1ebc5fed021ea05dd255cb73aebcba39c"
+        }
+      }
+    },
+    {
+      "id": "clm_f41a87237f664a2b936edf6d5a6a4ff3",
+      "text": "On the enrolled 87-row CLadder panel, causal and association-only operators scored 30/39 versus 19/39 on interventions and 15/33 versus 7/33 on counterfactuals. Direct Qwen 1.5B scored 15/39 and 16/33 respectively. Luna scored 0/39 and 1/33 under its strict parser, with 86/87 responses format-invalid. Only nine groups had both higher rungs; these scores are descriptive.",
+      "reviewer": "x29-terra",
+      "query": "\"CLadder\" AND \"87\" AND \"Luna\"",
+      "evidence": {
+        "evd_92f0fe5be4114f53a7f8fd9b6627c2a4": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-native.md",
+          "sha256": "051fe97bf4af7691397068a197fd309ca0237ee8b5d26295d25c7e787c39aaea"
         }
       }
     },
@@ -93,6 +117,18 @@
         "evd_3e9f971beb334eff9e9e998477fa6c97": {
           "path": "Sources/Labs/violet/experiments/X-29/knowledge/rule-development.md",
           "sha256": "da2658276ebc40643e3334ec8460941796dd717fa6a306be9aeee7c9ad8a82b3"
+        }
+      }
+    },
+    {
+      "id": "clm_dc7212465d6e4afeab66d2802c3915e0",
+      "text": "On eight FLORES English-to-French devtest sentences, shuffling SONAR sentence vectors reduced chrF++ from 68.55 to 15.69, and restoration reproduced every original translation. Marian scored 74.48 on the same eight sentences.",
+      "reviewer": "x29-terra",
+      "query": "\"SONAR\" AND \"68.55\" AND \"15.69\"",
+      "evidence": {
+        "evd_4a02ded7147748d4b00dbe56e58972c5": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/translation-codes.md",
+          "sha256": "edeef597327fdf357f63e5a14b9250035e182406124e4d32a6ce34b4127f80a7"
         }
       }
     },

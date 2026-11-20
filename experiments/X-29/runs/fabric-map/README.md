@@ -11,3 +11,7 @@ Run `python3 -B knowledge/publish_map.py REVISION CAMPAIGN --publish` from this 
 The [knowledge record manifest](knowledge.json) binds each current independently reviewed finding and the CLadder supersession to an exact FabricO11y query result. The claim manifest hash identifies the reviewed knowledge revision.
 
 To refresh the finding manifest from independently reviewed claims, run `python3 -B knowledge/publish_findings.py CAMPAIGN` from the study directory. It verifies each returned canonical digest and complete query coverage before emitting the updated manifest. [Finding publisher](../../knowledge/publish_findings.py)
+
+Astra's 11:07 decision used a public review packet with 182 registry rows, the nine independently reviewed findings then available, and the original CLadder supersession. The exact evidence digest in the PI memo matches the projected FabricO11y record. [Review packet receipt](astra-review.json) · [PI decision](../../scientific-decision.md)
+
+The workstation’s default spool reached its active-generation limit during the November run. A successful worker and a pending-custody response identify different stages. The study archives both, and uses the isolated signed release to retain a canonical result when available. For example, the V-JEPA 2 grade has its own query receipt even though the original outer inference receipt was incomplete. [Video score and reporting boundaries](../../video-control/result.md)

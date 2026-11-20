@@ -1,12 +1,26 @@
 {
-  "claim_manifest_sha256": "bb421c60a2396f2f67f06d35c77163b851e6e986cd9b997263188af46a54aec0",
+  "claim_manifest_sha256": "893b2a396f9b19bc2c4947a05a70b6c56f5630105f360daff85873a07bb8bf91",
   "records": [
+    {
+      "knowledge_id": "clm_b4ff1e4bb76a40c2b442e6962681ecde",
+      "report_id": "a4a222dc-1ad4-540a-ad56-5992286284d9",
+      "record_sha256": "f68e865f1a4512879cd7fbf1ab81e672cc37a2310bde0368c38275df91c2ec25",
+      "record_id": "violet.x29.knowledge.clm_b4ff1e4bb76a40c2b442e6962681ecde.fa670dd2c014",
+      "canonical_id": "1527"
+    },
     {
       "knowledge_id": "clm_031d674578fa4383ae465452bed9e22b",
       "report_id": "7f9b670f-dc96-5ee7-8a6b-10a66a216651",
       "record_sha256": "2bef727ce5077d5755221ce4266407f41aa251c85e885468b06a1eddaf19209f",
       "record_id": "violet.x29.knowledge.clm_031d674578fa4383ae465452bed9e22b.dab86331acd2",
       "canonical_id": "1254"
+    },
+    {
+      "knowledge_id": "clm_f41a87237f664a2b936edf6d5a6a4ff3",
+      "report_id": "18de6e98-7064-500c-aabf-18864a08c091",
+      "record_sha256": "05d37b6a1a8d8cf09f9ffcb52f899dddf0578d5968fc025f2a6e2eb5bf978e8a",
+      "record_id": "violet.x29.knowledge.clm_f41a87237f664a2b936edf6d5a6a4ff3.89097350f7f6",
+      "canonical_id": "1528"
     },
     {
       "knowledge_id": "clm_372087e8cc5143bb89d8a4c0a4b47f58",
@@ -56,6 +70,13 @@
       "record_sha256": "fba4f99af29a20777b1121e34002c1e36e26893bfb635d661793dc8ecc2bc48d",
       "record_id": "violet.x29.knowledge.clm_bdd37f41c71c46b5934cdae22cc3a851.5ae013bb55e1",
       "canonical_id": "1263"
+    },
+    {
+      "knowledge_id": "clm_dc7212465d6e4afeab66d2802c3915e0",
+      "report_id": "8bd7a731-b4a5-5354-95af-0f3c235f2f86",
+      "record_sha256": "10614c5c9aa705c1cee1cc276acaa7865fbf3a133f88a1bc5c77e118e11aad39",
+      "record_id": "violet.x29.knowledge.clm_dc7212465d6e4afeab66d2802c3915e0.799a29b0e353",
+      "canonical_id": "1476"
     },
     {
       "knowledge_id": "clm_88502e7ab61a40e88e1789e7779a5ef0",
