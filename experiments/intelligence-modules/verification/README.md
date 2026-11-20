@@ -1,0 +1,15 @@
+# Independent secondary-track replay
+
+This verifier uses Rust 1.100.0 and edition 2024. The immutable base revision is `30674cb2613a4c6bbc97fb72c5ab048973a59177`. Raw input, output, worker receipts, and unsuccessful attempts are retained under `/data/violet/public-models/module-survey-01/verification`. The reference data and candidate outputs are read-only inputs to these checks. Commands use the shared CPU lock and `workflow/run-cpu`.
+
+The checker validates matching unique case, pair and key IDs, option-to-key correspondence, and independent solution constraints. All four puzzle tracks have 16 cases with valid good options and invalid broken options. Controls cover malformed solutions, invalid colors and edges, cross-task types, maze row wrap and out-of-range positions. These are supplied reference-derived solution/corruption pairs: discrimination between the two is not evidence of blind puzzle solving. Source files' SHA-256 hashes match `puzzles/selection.json`. This establishes staged option validity, not independent validation of all source-row transformations.
+
+The saved likelihood profiles have the same nine unique IDs and article texts as the selected public input. UTF-8 prefix boundaries and measurement fields match. Independent aggregate bits per byte and median forward latency replay matches the reported results for both models at 128, 512 and 2048 bytes. This checks arithmetic and data alignment, not independent model inference or comparability beyond the recorded runtime configuration.
+
+For the 15 masked diffusion examples, the independent two-variable endpoint oracle is `(1 - 1/N) * target + (1/N) * product_of_marginals`. Saved endpoints differ by at most `3.34e-16` absolute; target total variation is `0.35/N`, `0.413/N`, and zero for the three specified target families. Maximum observed sample-frequency cell deviation from this endpoint is `0.006172`; no confidence claim is implied by that descriptive maximum.
+
+The first 16 PrOntoQA questions and boolean keys match the source JSON. Frozen GPT-2 predictions reproduce 10/16 correct and zero invalid. The check does not establish generalization outside these 16 rows or training-data separation.
+
+The XSum quantifier diagnostic's six texts were independently classified before the permutation key was revealed. Every output was unclear: none expressed an intelligible admission or acceptance condition. Blinded input SHA-256 `efa7f1d29d21da9854386918b6ef0319edfc5959b9db767ceba2bc31e60b8885`; frozen classification SHA-256 `5b807d1b89b859717cdf6830013809b109fa9454cca8a0cb257aa8e818d61293`; separately held key SHA-256 `f685adbe0ab99a7d4e1508ae6cd94e1eadcb7dfda59ba078087bc253291138cd`. The primary factuality evaluation was unblinded.
+
+Frozen prediction SHA-256: GPT-2 likelihood `85f9d6e6b106f4fbba9baec0fd2898033f22fb09193a6ecd8164e798f1d5fa64`, Mamba likelihood `e42f67d860580fa291f2ca997011878fd100a9262432e51113e4ea4de7df4778`, DFM `26ca679509bf019a624df1c80cb3f762e0ca5d4e736ec17fc44d4878df6c205f`, GPT-2 PrOntoQA `f21bb15f65d4f2c6a851d12d24416a0fe24194c0f36e61dc5cc87f7596431e6a`.
