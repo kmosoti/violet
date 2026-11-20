@@ -72,6 +72,7 @@ pub struct Pair {
 #[serde(rename_all = "snake_case")]
 pub enum Outcome {
     Score(u64),
+    ScienceworldTerminalFailure(i16),
     CandidateFailure,
     InfrastructureFailure,
 }
@@ -93,10 +94,12 @@ pub struct Gate {
 pub struct ArmCounts {
     pub graded: usize,
     pub candidate_failures: usize,
+    pub scienceworld_terminal_failures: usize,
     pub infrastructure_failures: usize,
 }
 fn normalized(
     outcome: &Outcome,
+    cohort: &str,
     max: u64,
     counts: &mut ArmCounts,
 ) -> Result<Option<methods::Rational>, String> {
@@ -107,6 +110,14 @@ fn normalized(
         }
         Outcome::Score(value) => Err(format!(
             "score {value} outside 0..={max}; inspect native scoring contract"
+        )),
+        Outcome::ScienceworldTerminalFailure(-100) if cohort == "h3.scienceworld" && max == 100 => {
+            counts.graded += 1;
+            counts.scienceworld_terminal_failures += 1;
+            Ok(Some(fraction(0, 1)))
+        }
+        Outcome::ScienceworldTerminalFailure(raw) => Err(format!(
+            "invalid certified terminal-failure sentinel {raw} for {cohort}"
         )),
         Outcome::CandidateFailure => {
             counts.graded += 1;
@@ -136,6 +147,7 @@ pub struct Comparison {
 }
 
 fn compare(
+    cohort: &str,
     plan: Option<&Vec<Root>>,
     submission: Option<&Submission>,
 ) -> Result<Comparison, String> {
@@ -155,8 +167,8 @@ fn compare(
         if !seen.insert(pair.id.as_str()) {
             return Err(format!("duplicate score for {}", pair.id));
         }
-        let a = normalized(&pair.candidate, root.max, &mut candidate)?;
-        let b = normalized(&pair.control, root.max, &mut control)?;
+        let a = normalized(&pair.candidate, cohort, root.max, &mut candidate)?;
+        let b = normalized(&pair.control, cohort, root.max, &mut control)?;
         if let (Some(a), Some(b)) = (a, b) {
             let cluster = groups.entry(root.cluster.clone()).or_default();
             cluster.n += 1;
@@ -225,6 +237,11 @@ pub fn adjudicate<'a>(manifest: &Manifest, evidence: &'a Evidence) -> Result<Rep
             {
                 return Err(format!("{cohort}: invalid or duplicate root {}", root.id));
             }
+            if cohort == "h3.scienceworld" && root.max != 100 {
+                return Err(format!(
+                    "{cohort}: pinned ScienceWorld info.score maximum is 100"
+                ));
+            }
             if root.max != 1
                 && !cohort.contains("scienceworld")
                 && !cohort.contains("fresh_")
@@ -248,8 +265,12 @@ pub fn adjudicate<'a>(manifest: &Manifest, evidence: &'a Evidence) -> Result<Rep
     for (id, cohort) in &catalog.comparisons {
         comparisons.insert(
             id.clone(),
-            compare(manifest.cohorts.get(cohort), evidence.comparisons.get(id))
-                .map_err(|e| format!("{id}: {e}"))?,
+            compare(
+                cohort,
+                manifest.cohorts.get(cohort),
+                evidence.comparisons.get(id),
+            )
+            .map_err(|e| format!("{id}: {e}"))?,
         );
     }
     let mut decisions = BTreeMap::new();

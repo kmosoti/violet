@@ -48,8 +48,12 @@ fn bootstrap_and_holm_known_answers() {
 }
 #[test]
 fn cluster_weighting_and_native_progress() {
-    let roster = vec![root("x", "a", 100), root("y", "a", 80), root("z", "b", 2)];
-    let rows = vec![row("x", 50, 0), row("y", 40, 0), row("z", 0, 2)];
+    let roster = vec![
+        root("x", "a", 100),
+        root("y", "a", 100),
+        root("z", "b", 100),
+    ];
+    let rows = vec![row("x", 50, 0), row("y", 50, 0), row("z", 0, 100)];
     let report = result(
         json!({"cohorts":{"h3.scienceworld":roster}}),
         json!({"comparisons":{"h3.scienceworld.hosted":submission(rows)},"gates":{}}),
@@ -120,15 +124,16 @@ fn full_supported_lane_preserves_missing_family_positions_and_admission() {
 }
 #[test]
 fn exact_tie_and_five_point_boundary() {
-    let plan = json!({"cohorts":{"h3.scienceworld":[root("one","c",10),root("two","c",100)]}});
-    let e = |rows| json!({"comparisons":{"h3.scienceworld.hosted":submission(rows)},"gates":{}});
+    let plan =
+        json!({"cohorts":{"h3.scienceworld_correction":[root("one","c",10),root("two","c",100)]}});
+    let e = |rows| json!({"comparisons":{"h3.scienceworld_correction.flat_on":submission(rows)},"gates":{}});
     let tie = result(plan.clone(), e(vec![row("one", 1, 0), row("two", 0, 10)])).unwrap();
-    let s = &tie["comparisons"]["h3.scienceworld.hosted"]["paired_descriptives"];
+    let s = &tie["comparisons"]["h3.scienceworld_correction.flat_on"]["paired_descriptives"];
     assert_eq!(s["ties"], 1);
     assert!(s["conditional_win_interval_95"].is_null());
     let threshold = result(plan, e(vec![row("one", 1, 0), row("two", 0, 0)])).unwrap();
     assert_eq!(
-        threshold["comparisons"]["h3.scienceworld.hosted"]["paired_descriptives"]["practical_threshold_met"],
+        threshold["comparisons"]["h3.scienceworld_correction.flat_on"]["paired_descriptives"]["practical_threshold_met"],
         true
     );
 }
@@ -150,4 +155,27 @@ fn rejects_duplicate_roots_rows_unknown_scores_and_invalid_scale() {
     assert!(
         serde_json::from_str::<Manifest>(r#"{"cohorts":{"h2.rung3":[],"h2.rung3":[]}}"#).is_err()
     );
+}
+
+#[test]
+fn certified_scienceworld_sentinel_is_scoped_to_the_native_endpoint() {
+    let evaluate = |cohort: &str, id: &str, max: u64, raw: i16| {
+        let mut manifest = json!({"cohorts":{}});
+        manifest["cohorts"][cohort] = json!([root("episode", "task", max)]);
+        let mut grades = json!({"comparisons":{},"gates":{}});
+        grades["comparisons"][id] = submission(vec![
+            json!({"id":"episode","candidate":{"scienceworld_terminal_failure":raw},"control":{"score":0}}),
+        ]);
+        result(manifest, grades)
+    };
+    let id = "h3.scienceworld.hosted";
+    let r = evaluate("h3.scienceworld", id, 100, -100).unwrap();
+    assert_eq!(
+        r["comparisons"][id]["candidate_counts"]["scienceworld_terminal_failures"],
+        1
+    );
+    assert_eq!(r["comparisons"][id]["paired_descriptives"]["ties"], 1);
+    assert!(evaluate("h3.scienceworld", id, 100, -1).is_err());
+    assert!(evaluate("h3.scienceworld", id, 10, -100).is_err());
+    assert!(evaluate("h2.rung2", "h2.rung2.operator_off", 1, -100).is_err());
 }
