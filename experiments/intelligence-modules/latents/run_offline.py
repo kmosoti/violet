@@ -20,7 +20,7 @@ COCONUT = (
     "/src_coconut_multimode/coconut.py"
 )
 CODI = "zhenyi4/CODI/2c2314662c63e9f482ebc46614ffe9af17a241e5/src/model.py"
-LEWM = "lucas-maes/le-wm/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac/module.py"
+LEWM = "lucas-maes/le-wm/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac"
 
 
 def weights(name):
@@ -32,6 +32,7 @@ def mount_extra(name):
 
 
 def sandbox(command, mounts):
+    mounts.append((HERE / "stage_trace.py", "/adapter/stage_trace.py"))
     argv = [
         "/usr/bin/bwrap", "--unshare-all", "--unshare-user", "--disable-userns",
         "--new-session", "--die-with-parent", "--clearenv", "--cap-drop", "ALL",
@@ -54,7 +55,9 @@ def main():
     parser.add_argument("task", choices=("prontoqa_boolean", "gsm8k_numeric", "pusht_next_embedding"))
     parser.add_argument("mode", choices=("native", "zero", "direct", "gpt2", "persist", "shuffled", "encode"))
     parser.add_argument("--max-new-tokens", default=256, type=int)
+    parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
+    trace = ["--trace"] if args.trace else []
 
     if args.task == "pusht_next_embedding":
         if args.mode not in {"native", "persist", "shuffled", "encode"}:
@@ -62,10 +65,11 @@ def main():
         mounts = [(HERE / "infer_pusht.py", "/adapter/infer_pusht.py"),
                   (weights("lewm-pusht") / "weights.pt", "/weights"),
                   (weights("lewm-pusht") / "config.json", "/config.json"),
-                  (REGISTRY / "implementations" / LEWM, "/adapter/lewm_module.py")]
+                  (REGISTRY / "implementations" / LEWM / "module.py", "/adapter/lewm_module.py"),
+                  (REGISTRY / "implementations" / LEWM / "jepa.py", "/adapter/lewm_jepa.py")]
         mounts += ((REGISTRY / "runtime/cram-extras/einops", "/extra/einops"),)
         mounts += mount_extra("PIL") + mount_extra("pillow")
-        return sandbox(["/adapter/infer_pusht.py", args.mode], mounts)
+        return sandbox(["/adapter/infer_pusht.py", args.mode, *trace], mounts)
     if args.mode not in {"native", "zero", "direct", "gpt2"}:
         parser.error("unsupported text mode")
 
@@ -80,7 +84,7 @@ def main():
             for package in ("accelerate", "peft", "psutil"):
                 mounts += mount_extra(package)
     return sandbox(["/adapter/infer_text.py", args.task, args.mode,
-                    "--max-new-tokens", str(args.max_new_tokens)], mounts)
+                    "--max-new-tokens", str(args.max_new_tokens), *trace], mounts)
 
 
 if __name__ == "__main__":

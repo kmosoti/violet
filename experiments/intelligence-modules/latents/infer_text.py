@@ -6,8 +6,9 @@ import sys
 import time
 
 import torch
-from torch import nn
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from stage_trace import once, record
 
 BOCOT, EOCOT, LATENT = "<|bocot|>", "<|eocot|>", "<|latent|>"
 LATENT_STEPS = 6
@@ -55,18 +56,37 @@ def load_coconut(tokenizer):
         bocot_token_id=start,
         eocot_token_id=end,
     )
-    model.load_state_dict(torch.load("/weights", map_location="cpu", weights_only=True))
+    state = torch.load("/weights", map_location="cpu", weights_only=True)
+    duplicate = state.pop("embedding.weight")
+    if not torch.equal(duplicate, state["base_causallm.transformer.wte.weight"]):
+        raise ValueError("released Coconut embedding alias differs from the live embedding")
+    model.load_state_dict(state)
     model.eval()
     return model, start, end, latent
 
 
-def coconut_output(question, tokenizer, loaded, mode, budget):
+def coconut_output(question, tokenizer, loaded, mode, budget, trace):
     model, start, end, latent = loaded
     question = question if question.endswith("\n") else question + "\n"
     prompt = tokenizer.encode(question)
     if mode in {"native", "direct"}:
         reasoning = [start, *([latent] * LATENT_STEPS)] if mode == "native" else []
         ids = tensor([*prompt, *reasoning, end])
+        if trace:
+            record("prompt_and_mode_token_ids", None, ids)
+            once(model.get_embedding(), "prompt_and_mode_token_embedding", "base_causallm.transformer.wte")
+            once(model.base_causallm, "initial_latent_feedback", "base_causallm.transformer.h.* and ln_f",
+                 lambda output: output.hidden_states[-1][:, -1, :])
+            # The first pass has the question; later one-token passes consume prior hidden vectors.
+            def feedback(_module, _args, kwargs, output):
+                embeddings = kwargs["inputs_embeds"]
+                if embeddings.shape[1] == 1:
+                    record("latent_feedback_step_input", "base_causallm.transformer.h.* and ln_f", embeddings)
+                elif embeddings.shape[1] == 2 and output.hidden_states:
+                    record("end_marker_answer_logits", "base_causallm.lm_head", output.logits[:, -1, :])
+                    handle.remove()
+
+            handle = model.base_causallm.register_forward_hook(feedback, with_kwargs=True)
         generated = model.generate(
             input_ids=ids,
             attention_mask=torch.ones_like(ids),
@@ -123,16 +143,29 @@ def numeric_output(text):
     return float(matches[-1]) if matches else None
 
 
-def codi_output(question, tokenizer, model, mode, budget):
+def codi_output(question, tokenizer, model, mode, budget, trace):
     question = question.strip().replace("  ", " ")
     prompt = tokenizer.encode(question)
+    if trace:
+        record("prompt_and_begin_token_ids", None, tensor([*prompt, model.bot_id]))
+        base = model.codi.get_base_model()
+        once(base.transformer.wte, "prompt_and_begin_token_embedding",
+             "codi.base_model.model.transformer.wte")
+        once(base.transformer.h[0].attn.c_attn, "first_block_qkv",
+             "codi.base_model.model.transformer.h.0.attn.c_attn.{base_layer,lora_A,lora_B}")
     output = next_output(model.codi, [*prompt, model.bot_id], hidden=True)
     for _ in range(LATENT_STEPS):
         feedback = model.prj(output.hidden_states[-1][:, -1:, :])
+        if trace:
+            record("latent_feedback_hidden", "codi.base_model.model.transformer.h.* and ln_f",
+                   output.hidden_states[-1][:, -1:, :])
+            record("latent_feedback_projected", "prj.{1,3,ln}", feedback)
         if mode == "zero":
             feedback = torch.zeros_like(feedback)
         output = next_output(model.codi, embeddings=feedback, cache=output.past_key_values, hidden=True)
     output = next_output(model.codi, [model.eot_id], cache=output.past_key_values)
+    if trace:
+        record("end_marker_answer_logits", "codi.base_model.model.lm_head", output.logits[:, -1, :])
     tokens = greedy(model.codi, output, tokenizer.eos_token_id, budget, model.codi.config.vocab_size - 1)
     text = tokenizer.decode(tokens, skip_special_tokens=True)
     return numeric_output(text), text, len(tokens)
@@ -161,6 +194,7 @@ def main():
     parser.add_argument("task", choices=("prontoqa_boolean", "gsm8k_numeric"))
     parser.add_argument("mode", choices=("native", "zero", "direct", "gpt2"))
     parser.add_argument("--max-new-tokens", required=True, type=int)
+    parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
     if args.mode == "direct" and args.task != "prontoqa_boolean":
         parser.error("direct is a mode of the released multimode Coconut fit")
@@ -180,7 +214,8 @@ def main():
         model = load_codi()
     print(json.dumps({"load_seconds": time.perf_counter() - start}), file=sys.stderr, flush=True)
 
-    for line in sys.stdin:
+    for index, line in enumerate(sys.stdin):
+        trace = args.trace and args.mode == "native" and index == 0
         item = json.loads(line)
         if (set(item) != {"id", "case"} or set(item["case"]) != {"kind", "question"}
                 or item["case"]["kind"] != args.task):
@@ -192,9 +227,9 @@ def main():
         if args.mode == "gpt2":
             value, text, count = base_output(question, tokenizer, model, args.task, args.max_new_tokens)
         elif args.task == "prontoqa_boolean":
-            value, text, count = coconut_output(question, tokenizer, model, args.mode, args.max_new_tokens)
+            value, text, count = coconut_output(question, tokenizer, model, args.mode, args.max_new_tokens, trace)
         else:
-            value, text, count = codi_output(question, tokenizer, model, args.mode, args.max_new_tokens)
+            value, text, count = codi_output(question, tokenizer, model, args.mode, args.max_new_tokens, trace)
         kind = "boolean_answer" if args.task == "prontoqa_boolean" else "numeric_answer"
         print(json.dumps({"id": item["id"], "prediction": {"kind": kind, "answer": value}},
                          allow_nan=False), flush=True)
