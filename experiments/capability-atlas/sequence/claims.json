@@ -62,5 +62,29 @@
     "observation": "Rotating the early chunks raised baseline loss by 0.078636 bits per byte on 3,353 matched suffix bytes, with 8/8 paired increases. Within Mamba the 759 suffix token IDs and positions were held fixed.",
     "limitation": "Rotation changes early order, proximity and the joins. This estimates sensitivity to that perturbation for the tested suffixes.",
     "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "gpt2",
+    "capability": "Projection-versus-sham transfer to Wikipedia article prefixes",
+    "site": "Sixth attention block, merged attention heads projected to the residual stream",
+    "tensors": [
+      "h.5.attn.c_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Sham minus zeroed was +0.012130 bits per byte over 16 WikiText-2 articles and 4,096 scored UTF-8 bytes, with 13 positive, 0 tied and 3 negative cases. It met the preregistered descriptive rule of a positive weighted difference and at least 12/16 positive article signs. The four matrix hashes matched the XSum interventions.",
+    "limitation": "One named projection and one equal-norm sham on a different benchmark source at a single 256-byte prefix length. Pretraining overlap is unknown.",
+    "result": "experiments/capability-atlas/sequence/transfer/result.json"
+  },
+  {
+    "module": "mamba-130m",
+    "capability": "Projection-versus-sham transfer to Wikipedia article prefixes",
+    "site": "Twelfth mixer block, gated selective scan projected to the residual stream",
+    "tensors": [
+      "backbone.layers.11.mixer.out_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroed minus sham was +0.003074 bits per byte over 16 WikiText-2 articles and 4,096 scored UTF-8 bytes, with 9 positive, 0 tied and 7 negative cases. The weighted difference preserved the XSum sign and the 9/16 count fell below the preregistered 12/16 threshold. The four matrix hashes matched the XSum interventions.",
+    "limitation": "One named projection and one equal-norm sham on a different benchmark source at a single 256-byte prefix length. Pretraining overlap is unknown.",
+    "result": "experiments/capability-atlas/sequence/transfer/result.json"
   }
 ]

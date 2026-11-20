@@ -9,6 +9,11 @@ positive and at least 12 article deltas had to exceed 0.000001 bits/byte.
 The comparison was sham minus zeroed for GPT-2 and zeroed minus sham
 for Mamba. [Input manifest](inputs.json)
 
+Salesforce release commit `b08601e04326c79dfdd32d625aee71d232d685c3`
+provides test Parquet SHA-256 `5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91`.
+The projected JSONL SHA-256 is `cf037b1f58a02c40f86d936e83417a10f5629ff70a96a195b9277c04dba1afd4`.
+Both native workers used candidate commit `5fd1b72202c0568b546758dbae3c2a39ea83adb0`.
+
 | Model | Baseline | Zeroed | Sham | Zeroed − sham | Oriented signs +/0/− | Directional rule |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | GPT-2 | 1.360708 | 1.380524 | 1.392654 | -0.012130 | 13/0/3 | Met |
@@ -16,9 +21,9 @@ for Mamba. [Input manifest](inputs.json)
 
 Scores and differences are in bits per UTF-8 byte. The Rust readback
 matched the original, sham, zeroed and restored matrix hashes against
-the XSum study. Restoration reproduced all native scores exactly. The bounded workers took 10.41 seconds
-for GPT-2 and 23.98 seconds for Mamba, including preparation
-and all four model states. The report records separate forward wall and
+the XSum study. Restoration reproduced all native scores exactly. The
+bounded workers took 10.41 seconds for GPT-2 and 23.98 seconds for Mamba,
+including preparation and all four model states. The report records separate forward wall and
 process CPU time for each state.
 [Per-article results, controls and costs](result.json)
 
