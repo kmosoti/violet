@@ -18,7 +18,23 @@ The published abstraction produced the spurious path from red into the combined 
 - Receipt SHA-256 `093b88ef33757b0e5bcabe6976c09f73c0b01416f763decf9ba1fd04107fba1d`. Frozen output SHA-256 `6a47485965cd4857988c04199da10905ee74a2b144079398e18252dcf2c9d31f`. Checked summary SHA-256 `6bd9c6d45903ced5fda569f68e8bb6b32fdb04b3f599750f60edfe1f851c110e`. Fixture SHA-256 `9420f0730974e9e3e31060eb152a170caa9f642a8be8fc0a8b4c119b23ab7e57`. Fabric custody and query visibility were observed.
 - Attempt `traffic-01` timed out in the dispatcher queue with no worker start.
 
-## T-maze attempt history
+## Native pymdp T-maze
+
+All four frozen cases completed the ten-action panel and passed independent readback of legal transitions, planted-state-consistent observations, returns, and the separate reward-only control's values and posterior. The native results use the same pymdp agent twice with a single change to its state information-gain term. A third arm uses the same simulator priors, dynamics and utility through an adaptive Bayesian finite-horizon planner.
+
+| Case | Native gain on, first cue / arm | Native gain off, first cue / arm | Bayesian control, first cue / arm | Ten-action utility, on / off / control |
+|---|---|---|---|---:|
+| Deterministic left | 1 / left at 4 | none / none | none / none | 14 / 0 / 0 |
+| Deterministic right | 1 / right at 4 | none / none | none / none | 14 / 0 / 0 |
+| Noisy left | 1 / left at 4 | none / none | none / left at 2 | 18 / 0 / 5 |
+| Noisy right | 1 / right at 4 | none / none | none / left at 2 | 18 / 0 / 15 |
+
+The gain-on arm's belief on the planted side immediately after the cue was approximately 1.0 in both deterministic cases and 0.95 in both noisy cases. The gain-off arm stayed in the center throughout. The Bayesian start values matched the frozen arithmetic oracle within 1e-6. All five values in the two-step deterministic setting were zero, so the lowest-index tie rule selected action 0. The three-step noisy setting valued action 4 at 0.585 and the alternatives at zero, so the control reached an arm without seeing the cue. The native objective intervention caused a change in cue visits and observed arm selection in these four pairs. The result uses one common seeded episode per placement with known dynamics, and the two planning implementations have different within-horizon search structures. The observed utility values describe these specific trajectories.
+
+- Worker `tmaze-03` exited 0 on two physical CPU cores in a network-disabled sandbox. The worker checkout was `b6ff5edb3f24399a9bf3b01c40e2f9586482540a` and the final adapter source was frozen at `a3d4a90d2d8893164fd6f880e8e030605e4ecb66`. Backend readback reported CPU, JAX 0.12.1 and NumPy 2.5.5. The whole 12-trajectory invocation took 26.831 seconds including JAX compilation.
+- Receipt SHA-256 `cf465012337f0dbc85c9cacc4f4da40dc97ad34f6260d1152cd04f13a224ca71`. Output SHA-256 `ceae95cf37c2f88280d7effb07d50ff6193f0c14b40b10fad334a629f1531f9c`. Checked summary SHA-256 `cd2393d52c33dbb085f2c0d80aeb125ade80e016d05c9465522f72b798fee913`. Fixture SHA-256 `bf6ec2ea72e8be11874940a7f9fd7c7ad81c6bd575b98b5ac6bacbc6cf292afc`. Fabric custody and query visibility were observed.
+
+### Attempt history
 
 Queue attempt `tmaze-01` reached its wait limit before the worker started. Attempt `tmaze-02` exercised the native JAX rollout and reached result serialization on the first case; it failed on the adapter's indexing of discrete observations represented as floating-point values. The partial output contains environment metadata only. The bounded error receipt SHA-256 is `5154f7e997274ad12b6fbfd263b6d6aaec50b3c1d2863f772f13d8811974b328`, with Fabric custody and query visibility observed. Revision `a3d4a90d2d8893164fd6f880e8e030605e4ecb66` checks exact integrality before converting the observation indices.
 
