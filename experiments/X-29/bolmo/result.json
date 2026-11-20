@@ -67,7 +67,17 @@
           "sha256": "b69a6a9ae931c9c25c63e746da636d1a9aff0c21a4e91aabde2d2074c5cb47ce"
         }
       },
-      "completed_cases": 0
+      "completed_cases": 0,
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-bolmo-cpu-v2-20261120",
+        "canonical_id": "1481",
+        "source_id": "1481",
+        "query_visible": true,
+        "receipt": {
+          "path": "bolmo-r2.fabric.signed.json",
+          "sha256": "92c0387c373a4a86f1a570cfe72ffcd5022635a9c1f5d4ed9b50bc37df3a84f8"
+        }
+      }
     },
     "bolmo-r3": {
       "receipt": {
@@ -118,6 +128,20 @@
         "bits_per_byte": 1.1182904075368756,
         "first_case_seconds": 5.524163527996279,
         "warm_median_case_seconds": 2.3672136300010607
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-bolmo-cpu-v3-20261120",
+        "canonical_id": "1478",
+        "source_id": "1478",
+        "query_visible": true,
+        "receipt": {
+          "path": "bolmo-r3.fabric.signed.json",
+          "sha256": "fb4c911d29848aa313713f333c135896809283d6d1d453a4773d66f357ee753b"
+        }
+      },
+      "default_fabric_failure": {
+        "path": "bolmo-r3.fabric.default-failure.txt",
+        "sha256": "6f8598f826501711a8e62e914ff5048b1a335624d698cced4c23eb0d75cc7434"
       }
     },
     "bolmo": {
@@ -144,7 +168,17 @@
           "sha256": "41f28016ecb106d27eed63ea53623a5fdf903c3bd22d0fc07b650283024ac5c1"
         }
       },
-      "completed_cases": 0
+      "completed_cases": 0,
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-bolmo-cpu-v1-20261120",
+        "canonical_id": "1480",
+        "source_id": "1480",
+        "query_visible": true,
+        "receipt": {
+          "path": "bolmo.fabric.signed.json",
+          "sha256": "a98feacb6bddfcc8c7f8b67cadd307bec06fc641e60cca7691ebf0f57c37b9b7"
+        }
+      }
     },
     "olmo2": {
       "receipt": {
@@ -195,6 +229,16 @@
         "bits_per_byte": 0.6673127729213183,
         "first_case_seconds": 2.0386907380016055,
         "warm_median_case_seconds": 0.7005709180084523
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-olmo2-cpu-20261120",
+        "canonical_id": "1479",
+        "source_id": "1479",
+        "query_visible": true,
+        "receipt": {
+          "path": "olmo2.fabric.signed.json",
+          "sha256": "db35726f9763b3e9b994a1878eae913585c86b1cee68e4b864f379bce924ddfb"
+        }
       }
     }
   },
