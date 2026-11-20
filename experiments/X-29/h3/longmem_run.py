@@ -51,7 +51,7 @@ def run_session(binary, policy, callback):
         ["/candidate/program", policy], [(binary, "/candidate/program")]
     )
     with subprocess.Popen(
-        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env={},
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={},
         preexec_fn=partial(offline.limits, False),
     ) as proc:
         try:
@@ -93,6 +93,9 @@ def execute(binary, policy, root, representation):
         restored = peer.exchange({"op": "restore", "state": state}, administration=True)
         if restored.get("status") != "restored":
             raise ValueError("candidate failed to reopen its saved state")
+        reopened = peer.exchange({"op": "snapshot"}, administration=True, snapshot=True)["state"]
+        if packed(reopened) != packed(state):
+            raise ValueError("candidate restart changed its serialized state")
         return peer.exchange({"op": "query", **question})
 
     answer = run_session(binary, policy, query)
@@ -127,12 +130,14 @@ def main():
         raise ValueError("no projected roots")
     args.output.mkdir(mode=0o700)
     results = args.output / "predictions.jsonl"
-    offline.write_new(results, b"".join(
-        packed(execute(args.binary.resolve(), policy, root, representation)) + b"\n"
-        for root in roots
-        for representation in ("flat", "structured")
-        for policy in ("recent", "lexical")
-    ))
+    with results.open("xb") as stream:
+        for root in roots:
+            for representation in ("flat", "structured"):
+                for policy in ("recent", "lexical"):
+                    row = execute(args.binary.resolve(), policy, root, representation)
+                    stream.write(packed(row) + b"\n")
+                    stream.flush()
+    results.chmod(0o400)
     offline.write_new(args.output / "receipt.json", packed({
         "candidate_revision": args.revision,
         "binary_sha256": sha256(args.binary.read_bytes()).hexdigest(),
