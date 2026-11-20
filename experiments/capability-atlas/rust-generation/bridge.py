@@ -37,13 +37,19 @@ def qwen_setup():
 def dcoder_setup():
     from dcoder import Denoiser
     denoiser = Denoiser(CHECKPOINT)
+    model = denoiser.model
+    (native_mixin,) = (kind for kind in type(model).__mro__ if kind.__name__ == "MDMGenerationMixin")
+    for name in ("_prepare_generation_config", "_expand_inputs_for_generation", "_sample"):
+        # Transformers 4.51.3 inherits same-named autoregressive helpers first.
+        # Bind the checkpoint's own descriptors so its diffusion algorithm runs.
+        setattr(model, name, vars(native_mixin)[name].__get__(model, type(model)))
 
     def generate(prompt):
         tokens = denoiser.tokenizer.encode(prompt, add_special_tokens=False)
         verify_length(tokens)
         if denoiser.mask in tokens:
             raise ValueError("the public Rust source unexpectedly contains a native mask")
-        full = denoiser.model.diffusion_generate(
+        full = model.diffusion_generate(
             inputs=torch.tensor([tokens]), max_new_tokens=LIMIT, num_return_sequences=1, steps=STEPS,
             temperature=0.0, alg_temp=0.0, top_k=500, alg="entropy", mask_token_id=denoiser.mask,
             return_dict_in_generate=False, output_history=False)
