@@ -8,10 +8,10 @@ denominator per arm. The lossless projections lead to identical cell scores.
 |---|---:|---:|---:|---:|---:|
 | ConceptARC, 16 task roots (48 grids) | 0/16 | 0/16 | 0/16 | 0/16 | 0/16 |
 | COGS, official development split | 82/84 | 72/84 | 82/84 | 72/84 | 82/84 |
-| CoGenT raw pixels, valA | 2/8 | 2/8 | 2/8 | 2/8 | 3/8 |
-| CoGenT raw pixels, valB | 3/8 | 2/8 | 3/8 | 2/8 | 4/8 |
-| CoGenT oracle scene, valA | 3/8 | 8/8 | 3/8 | 8/8 | 4/8 |
-| CoGenT oracle scene, valB | 5/8 | 8/8 | 5/8 | 8/8 | 6/8 |
+| CoGenT raw pixels, valA | 3/8 | 2/8 | 3/8 | 2/8 | 4/8 |
+| CoGenT raw pixels, valB | 2/8 | 2/8 | 2/8 | 2/8 | 3/8 |
+| CoGenT oracle scene, valA | 4/8 | 8/8 | 4/8 | 8/8 | 5/8 |
+| CoGenT oracle scene, valB | 4/8 | 8/8 | 4/8 | 8/8 | 5/8 |
 
 The enabled ConceptARC search abstained on all 16 official tasks. Each direct
 control returned 2 of 48 individual grids exactly. The enabled search passed the
