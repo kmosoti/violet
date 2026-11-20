@@ -82,11 +82,10 @@ case "$job" in
         mkdir -m 700 -p "$stage"
         for name in inputs.json shard-1.jsonl shard-2.jsonl; do link "$atlas/sequence/$name" "$stage/$name"; done
         for name in gpt2 mamba; do
-            current="$name"
-            [[ "$name" != mamba ]] || current=mamba-130m
-            link "$atlas/sequence/$name-1" "$stage/$name-1"
-            link "$atlas/sequence/$name-2" "$stage/$name-2"
-            link "$native/sequence/$current" "$stage/$name-replay"
+            for suffix in 1 2 replay; do
+                link "$atlas/sequence/$name-$suffix" "$stage/$name-$suffix"
+                link "$atlas/sequence/$name-$suffix.worker.json" "$stage/$name-$suffix.worker.json"
+            done
         done
         command=(rustup run 1.100.0 cargo run --offline --locked --manifest-path "$study/sequence/verify/Cargo.toml"
             --target-dir "$scores/sequence-target" -- "$stage" "$study/sequence/inputs.json"
