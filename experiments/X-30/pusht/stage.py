@@ -39,8 +39,14 @@ def polygon(state):
 
 
 def official_shape(body):
-    return unary_union([Polygon([tuple(body.local_to_world(v)) for v in shape.get_vertices()])
-                        for shape in body.shapes])
+    # Join shared rectangle edges in body coordinates before applying the
+    # floating-point transform, which can otherwise separate coincident edges.
+    local = unary_union([Polygon([tuple(v) for v in shape.get_vertices()]) for shape in body.shapes])
+    basis = body.rotation_vector
+    origin = body.local_to_world((0, 0))
+    if local.geom_type != "Polygon":
+        raise ValueError("PushT body no longer has one connected silhouette")
+    return affinity.affine_transform(local, [basis.x, -basis.y, basis.y, basis.x, origin.x, origin.y])
 
 
 def start(seed, held):
