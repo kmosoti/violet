@@ -25,6 +25,12 @@ Reported file sizes for public Hugging Face releases describe the referenced rev
 
 [Native results and retained attempts](development-results.md)
 
+## Evidence for use and adoption
+
+- Native controls identify several bounded effects. Carried RWKV-7 Pile state lowered next-token loss on six of eight texts, the exact set control beat all six short-fit Hopfield variants, and TRM first-tick outputs depended on the supplied reconstructed identifiers. Each result applies to its pinned checkpoint or implementation, fixture and budget. [Native readbacks](development-results.md)
+- Some measured results leave the proposed use unqualified. SmolVLM failed crossed-image admission, the five H3 pager policies produced zero grounded outputs, and all eight ARC-VSA attempts at the final runtime cap ended before a grid. These outcomes identify the specific failed gate or tested operating limit. [Crossed-image result](../visual-control/pair-result.md) · [H3 readback](../h3/README.md) · [ARC-VSA attempts](development-results.md#arc-vsa-search)
+- Rows marked **Runnable queue** identify feasible release and task paths awaiting execution. Rows marked **Blocked** identify the exact missing prerequisite for the named capability claim. Earlier X-29 replays preserve their original panel and distinguish rerun inference from new scoring. [Specialist replay](../specialists/README.md)
+
 ## Open CPU evaluation queue
 
 The individual rows record the remaining gates. Open full-model paths include the earlier V-JEPA ViT-L/16 checkpoint with its release-matched attentive probe, the NCM LM1B Medium and Large releases after Small establishes sampler/scorer parity, and a SONAR speech asset with a public aligned audio test. Diffusion-LM's guided condition needs the paper's matching classifier. A public ReProver goal panel requires the exact legacy Lean toolchain, traced mathlib and retrieval index.
