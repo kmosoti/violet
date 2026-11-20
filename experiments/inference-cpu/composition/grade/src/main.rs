@@ -225,7 +225,7 @@ fn run() -> ResultString<()> {
             .ok_or("invalid choices")?;
         let choices: BTreeSet<_> = choices
             .iter()
-            .map(|v| v.as_str().ok_or("non-string choice"))
+            .map(|v| v.as_str().ok_or_else(|| "non-string choice".to_string()))
             .collect::<ResultString<_>>()?;
         ensure(
             choices.len() == 2 && choices.contains(target),
