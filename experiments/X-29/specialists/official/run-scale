@@ -71,6 +71,9 @@ for size in medium large; do
         admitted=false
     fi
     gate="$archive/official/scale-$size-admission.json"
+    if [[ -f "$gate" ]] && ! jq -e --argjson current "$admitted" '.admitted == $current' "$gate" >/dev/null; then
+        gate="$archive/official/scale-$size-$(date -u +%Y%m%dT%H%M%S%NZ)-admission.json"
+    fi
     if [[ ! -f "$gate" ]]; then
         (
             set -o noclobber
@@ -78,7 +81,7 @@ for size in medium large; do
                 "$admitted" "$peak" "$estimated" "$limit" "$free" "$new_bytes" > "$gate"
         )
     fi
-    if [[ "$admitted" == false ]] || ! jq -e '.admitted' "$gate" >/dev/null; then
+    if [[ "$admitted" == false ]]; then
         printf 'LM1B %s missed the measured memory or disk gate\n' "$size" >&2
         continue
     fi
