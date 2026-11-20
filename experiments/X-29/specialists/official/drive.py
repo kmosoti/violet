@@ -22,11 +22,16 @@ ASSETS = {
     "wmt14-sources.pickle": "62254653c32ce9e8b93576797597381babaab301b10ee0a2a3babec89576ea43",
     "wmt14-references.pickle": "3dcef81d8aeded13f79917cd6b794d2ca9f33223bf35c1fff1c5643eae0df52b",
     "lm1b-generator.pt": "b0789d5a2aad9114d40976d26bd1af09d8cea0b0bec7d385b6a44739f77256fe",
+    "lm1b-medium-generator.pt": "5aa4621472c2e658ab343e50d98abc808e4c2c6dd26eaf8535897b6a540c1604",
+    "lm1b-large-generator.pt": "ec34d6c56a81f428303b2fa3a8e1615ceee81b7dec7f59380427f46808ec224c",
     "lm1b-tokenizer.pt": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c",
     "gpt2-large/model.safetensors": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
 }
 BLOBS = {"wmt14-config.yaml": "6826002535d2b9b62298f4e041b929232055b6fa",
-         "lm1b-config.yaml": "7b8f55d9d966f8a38ab03272fe7ec2b60221bb5b"}
+         "lm1b-config.yaml": "7b8f55d9d966f8a38ab03272fe7ec2b60221bb5b",
+         "lm1b-medium-config.yaml": "702222c93354c77984a10ae163efe6d3626bfccc",
+         "lm1b-large-config.yaml": "4667606bb5b51920d25e6dc8cf77879450be676c"}
+LM_SIZES = {"lm1b": "small", "lm1b-medium": "medium", "lm1b-large": "large"}
 TOKENIZERS = {"wmt14": ("qwen-tokenizer", "c1899de289a04d12100db370d81485cdf75e47ca"),
               "lm1b": ("bert-tokenizer", "86b5e0934494bd15c9632b12f734a8a67f723594")}
 GPT2_LARGE_REVISION = "32b71b12589c2f8d625668d2335a01cac3249519"
@@ -123,7 +128,7 @@ def stage(asset, output):
                                      "sha256": {name.name: digest(name) for name in sorted(output.glob("*.json"))}})
 
 
-def launch(operation, task, arm, asset, fixtures, output, predictions=None):
+def launch(operation, task, arm, asset, fixtures, output, predictions, deadline):
     if subprocess.check_output(["git", "-C", str(SOURCE), "rev-parse", "HEAD"], text=True).strip() != NCM_REVISION:
         raise ValueError("native source identity changed")
     components = ("models", "tokenization", "utils", "scripts/eval_shard.py", "scripts/eval_merge.py")
@@ -132,7 +137,8 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
     config_bytes = config.read_bytes()
     if blob(config_bytes) != BLOBS[config.name]:
         raise ValueError("release config changed")
-    tokenizer, tokenizer_revision = TOKENIZERS[task]
+    family = "lm1b" if task in LM_SIZES else "wmt14"
+    tokenizer, tokenizer_revision = TOKENIZERS[family]
     output.mkdir(mode=0o700)
     mounts = [
         (Path("/usr/lib64"), "/lib64"),
@@ -146,7 +152,7 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
     token_files = support(asset, tokenizer, "/tokenizer", mounts)
     scorer_files = {}
     frozen = json.loads((fixtures / "fixtures.json").read_bytes())
-    case = fixtures / f"{task}-cases.json"
+    case = fixtures / f"{family}-cases.json"
     input_hashes = {case.name: checked(case, frozen["sha256"][case.name])}
     model_hashes = {}
     source_hashes = {"native_shard": checked(SOURCE / "scripts/eval_shard.py", SHARD),
@@ -155,10 +161,12 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
     if operation == "infer":
         mounts.append((case, "/input/cases.json"))
         for role in ("generator", "tokenizer"):
-            filename = f"{task}-{role}.pt"
+            filename = f"{task if role == 'generator' else family}-{role}.pt"
             path = asset / filename
             model_hashes[filename] = checked(path, ASSETS[filename])
-            place = f"/weights/{task}" + ("/small" if task == "lm1b" and role == "generator" else "")
+            place = f"/weights/{family}"
+            if family == "lm1b" and role == "generator":
+                place += f"/{LM_SIZES[task]}"
             mounts.append((path, f"{place}/{role}.pt"))
     else:
         output_hashes = json.loads((predictions / "outputs.json").read_bytes())
@@ -196,7 +204,7 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
                 "--", "/runtime/python/bin/python3.12", "-B", "-s", "/app/inside.py", operation, task]
     if operation == "infer":
         command.append(arm)
-    subprocess.run(command, env={}, stdin=subprocess.DEVNULL, timeout=205, check=True)
+    subprocess.run(command, env={}, stdin=subprocess.DEVNULL, timeout=deadline, check=True)
     results = {name.name: digest(name) for name in sorted(output.iterdir()) if name.is_file()}
     for name in results:
         (output / name).chmod(0o400)
@@ -208,10 +216,11 @@ def main():
     parser.add_argument("operation", choices=("stage", "infer", "score"))
     parser.add_argument("asset", type=Path)
     parser.add_argument("fixtures", type=Path)
-    parser.add_argument("--task", choices=TOKENIZERS)
+    parser.add_argument("--task", choices=("wmt14", *LM_SIZES))
     parser.add_argument("--arm", choices=("release", "guided", "no-penalties"))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--predictions", type=Path)
+    parser.add_argument("--deadline", type=int, default=205)
     args = parser.parse_args()
     if args.operation == "stage":
         stage(args.asset, args.fixtures)
@@ -220,7 +229,7 @@ def main():
             parser.error("provide task, arm, output and frozen predictions where appropriate")
         if args.arm not in {"release", "guided" if args.task == "wmt14" else "no-penalties"}:
             parser.error("arm does not belong to this task")
-        launch(args.operation, args.task, args.arm, args.asset, args.fixtures, args.output, args.predictions)
+        launch(args.operation, args.task, args.arm, args.asset, args.fixtures, args.output, args.predictions, args.deadline)
 
 
 if __name__ == "__main__":

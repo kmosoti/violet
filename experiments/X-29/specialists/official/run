@@ -8,6 +8,7 @@ fixtures="$archive/official/fixtures"
 stage=experiments/X-29/specialists/official/drive.py
 mode=${1:?expected stage, infer or score}
 shift
+worker_limit=230
 if [[ "$mode" == stage ]]; then
     attempt=${1:-official-stage}
     command=(python3 -B "$stage" stage "$assets" "$fixtures")
@@ -15,8 +16,15 @@ else
     task=${1:?expected wmt14 or lm1b}
     arm=${2:?expected release, guided or no-penalties}
     attempt=${3:-official-$mode-$task-$arm}
+    deadline=205
+    if [[ "$mode" == infer ]]; then
+        case "$task" in
+            lm1b-medium) deadline=280; worker_limit=320 ;;
+            lm1b-large) deadline=420; worker_limit=470 ;;
+        esac
+    fi
     command=(python3 -B "$stage" "$mode" "$assets" "$fixtures" --task "$task" --arm "$arm"
-            --output "$archive/official/$attempt")
+            --output "$archive/official/$attempt" --deadline "$deadline")
     if [[ "$mode" == score ]]; then
         command+=(--predictions "$archive/official/official-infer-$task-$arm")
     fi
@@ -26,6 +34,6 @@ mkdir -p "$archive/workers" "$archive/logs"
 (
     set -o noclobber
     flock -w 1200 /data/violet/x29-runs/queue.lock workflow/run-cpu --physical-cores 4 \
-        --receipt "$archive/workers/$attempt.json" -- timeout --kill-after=5s 230s "${command[@]}" \
+        --receipt "$archive/workers/$attempt.json" -- timeout --kill-after=5s "${worker_limit}s" "${command[@]}" \
         >"$archive/logs/$attempt.log" 2>&1
 )

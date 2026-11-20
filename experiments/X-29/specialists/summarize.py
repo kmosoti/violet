@@ -268,11 +268,13 @@ def output_evidence(modules):
 def official_models():
     root = ARCHIVE / "official"
     output = {}
-    for task, controls in (("wmt14", "guided"), ("lm1b", "no-penalties")):
-        module = "ncm-wmt14" if task == "wmt14" else "ncm-lm1b-small"
+    for task in ("wmt14", "lm1b", "lm1b-medium", "lm1b-large"):
+        family = "wmt14" if task == "wmt14" else "lm1b"
+        control = "guided" if family == "wmt14" else "no-penalties"
+        module = f"ncm-{task}" if task != "lm1b" else "ncm-lm1b-small"
         results = {}
         files = {}
-        for arm in ("release", controls):
+        for arm in ("release", control):
             name = f"official-infer-{task}-{arm}"
             path = root / name
             identity = path / "identity.json"
@@ -282,7 +284,7 @@ def official_models():
             receipt = load(identity)
             files.update({filename: {"sha256": wanted, "bytes": (root / "input" / filename).stat().st_size}
                           for filename, wanted in receipt["model_sha256"].items()})
-            result = {"case_projection": binding(root / f"fixtures/{task}-cases.json"),
+            result = {"case_projection": binding(root / f"fixtures/{family}-cases.json"),
                       "parameters": load(result), "candidate_identity": binding(identity),
                       "frozen_predictions": binding(path / "predictions.json"),
                       "candidate_worker": name}
@@ -298,7 +300,7 @@ def official_models():
             results[arm] = result
         if results:
             scope = ("new eight-item official public WMT14 test slice" if task == "wmt14"
-                     else "new generation using one draw per official LM1B Small seed")
+                     else "new generation using one draw per official LM1B seed")
             output[module] = {"scope": scope, "files": files, "arms": results}
     return output
 

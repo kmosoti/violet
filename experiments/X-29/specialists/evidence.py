@@ -77,11 +77,13 @@ def job_paths():
     official_source = HERE / "official"
     jobs["official-stage"] = (official / "input/wmt14-sources.pickle", official_source / "drive.py",
                               official / "fixtures/fixtures.json")
-    for task, arms in (("wmt14", ("release", "guided")), ("lm1b", ("release", "no-penalties"))):
+    for task in ("wmt14", "lm1b", "lm1b-medium", "lm1b-large"):
+        family = "wmt14" if task == "wmt14" else "lm1b"
+        arms = ("release", "guided" if family == "wmt14" else "no-penalties")
         for arm in arms:
             for operation in ("infer", "score"):
                 name = f"official-{operation}-{task}-{arm}"
-                jobs[name] = (official / f"fixtures/{task}-cases.json", official_source / "inside.py",
+                jobs[name] = (official / f"fixtures/{family}-cases.json", official_source / "inside.py",
                               official / name / "outputs.json")
     for model in ("gpt2", "mamba-130m"):
         jobs[model] = (ATLAS / "sequence/shard-1.jsonl", CAP / "sequence/verify/src/main.rs",
