@@ -97,6 +97,7 @@ fn run() -> ResultString<()> {
     let key = root.join("fixtures/grader/key.jsonl");
     let parquet = transfer.join("raw/humanevalpack-rust.parquet");
     let qualified = transfer.join("grader/humanevalfix.jsonl");
+    let qualified_public = transfer.join("public/humanevalfix.jsonl");
     let baseline = root.join("heldout-baseline/predictions.jsonl");
     let score = root.join("native-grade/scores.json");
     let replay = root.join("native-replay/scores.json");
@@ -116,7 +117,7 @@ fn run() -> ResultString<()> {
             "02570ed6a11d8801d26a9aae0db87cdc0fc6f4a7eb68adb3a9e37fb4f752da57",
         ),
         (
-            &qualified,
+            &qualified_public,
             "6dbabd2dc5fbe1d49e4ebdffa4cce029b59e25c2ccf4dd194def0b05089effdd",
         ),
         (
@@ -319,7 +320,7 @@ fn run() -> ResultString<()> {
             mismatch_equivalent_pass += usize::from(qp && dp);
         }
     }
-    let result = json!({"schema":"violet/composition-independent-native-grade/v1","cases":37,"candidate_sha256":sha(solver)?,"candidate_identity_sha256":sha(&identity_path)?,"candidate_worker_sha256":sha(candidate_receipt_path)?,"candidate_worker_elapsed_seconds":candidate_receipt["elapsed_seconds"],"qwen_sandbox_wall_ns":identity["qwen_sandbox_wall_ns"],"dcoder_sandbox_wall_ns":identity["dcoder"]["sandbox_wall_ns"],"dcoder_forward_wall_ns":identity["dcoder"]["forward_wall_ns"],"fixture_sha256":sha(&fixture)?,"key_sha256":sha(&key)?,"raw_parquet_sha256":sha(&parquet)?,"qualified_manifest_sha256":sha(&qualified)?,"native_score_sha256":sha(&score)?,"native_replay_sha256":sha(&replay)?,"native_worker_receipts":[sha(&first_receipt)?,sha(&second_receipt)?],"qwen_forced_pass":qwen_pass,"qwen_exact":qwen_exact,"dcoder_forced_pass":dcoder_pass,"dcoder_exact":dcoder_exact,"agreement":{"accepted":agree,"passed":accepted_pass,"wrong_accept":agree-accepted_pass,"selective_pass_rate":if agree>0 {Some(accepted_pass as f64/agree as f64)}else{None},"ids":ids_agreed},"deferred":{"count":37-agree,"qwen_would_pass":handoff_qwen_correct,"qwen_would_fail":handoff_qwen_wrong,"critic_would_pass":critic_wins+disagreement_both_pass,"both_operators_pass_tests":disagreement_both_pass,"ids":ids_deferred},"qwen_failure_capture_fraction":if 37>qwen_pass {Some(handoff_qwen_wrong as f64/(37-qwen_pass) as f64)}else{None},"coverage_matched_random_expected_pass_fraction":qwen_pass as f64/37.0,"critic_wins":critic_wins,"critic_losses":critic_losses,"both_fail":both_fail,"mismatched_both_pass":mismatch_equivalent_pass,"retrospective_oracle_union_pass":oracle,"all_defer":{"accepted":0,"passed":0,"selective_pass_rate":null},"limitations":"Retrospective union is not a deployed decision. Deferred cases remain unresolved. The public tests may not distinguish semantically inequivalent programs."});
+    let result = json!({"schema":"violet/composition-independent-native-grade/v1","cases":37,"candidate_sha256":sha(solver)?,"candidate_identity_sha256":sha(&identity_path)?,"candidate_worker_sha256":sha(candidate_receipt_path)?,"candidate_worker_elapsed_seconds":candidate_receipt["elapsed_seconds"],"qwen_sandbox_wall_ns":identity["qwen_sandbox_wall_ns"],"dcoder_sandbox_wall_ns":identity["dcoder"]["sandbox_wall_ns"],"dcoder_forward_wall_ns":identity["dcoder"]["forward_wall_ns"],"fixture_sha256":sha(&fixture)?,"key_sha256":sha(&key)?,"raw_parquet_sha256":sha(&parquet)?,"qualified_manifest_sha256":sha(&qualified)?,"qualified_public_manifest_sha256":sha(&qualified_public)?,"native_score_sha256":sha(&score)?,"native_replay_sha256":sha(&replay)?,"native_worker_receipts":[sha(&first_receipt)?,sha(&second_receipt)?],"qwen_forced_pass":qwen_pass,"qwen_exact":qwen_exact,"dcoder_forced_pass":dcoder_pass,"dcoder_exact":dcoder_exact,"agreement":{"accepted":agree,"passed":accepted_pass,"wrong_accept":agree-accepted_pass,"selective_pass_rate":if agree>0 {Some(accepted_pass as f64/agree as f64)}else{None},"ids":ids_agreed},"deferred":{"count":37-agree,"qwen_would_pass":handoff_qwen_correct,"qwen_would_fail":handoff_qwen_wrong,"critic_would_pass":critic_wins+disagreement_both_pass,"both_operators_pass_tests":disagreement_both_pass,"ids":ids_deferred},"qwen_failure_capture_fraction":if 37>qwen_pass {Some(handoff_qwen_wrong as f64/(37-qwen_pass) as f64)}else{None},"coverage_matched_random_expected_pass_fraction":qwen_pass as f64/37.0,"critic_wins":critic_wins,"critic_losses":critic_losses,"both_fail":both_fail,"mismatched_both_pass":mismatch_equivalent_pass,"retrospective_oracle_union_pass":oracle,"all_defer":{"accepted":0,"passed":0,"selective_pass_rate":null},"limitations":"Retrospective union is not a deployed decision. Deferred cases remain unresolved. The public tests may not distinguish semantically inequivalent programs."});
     println!(
         "{}",
         serde_json::to_string_pretty(&result).map_err(|e| e.to_string())?
