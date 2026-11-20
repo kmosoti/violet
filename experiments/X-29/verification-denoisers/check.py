@@ -17,6 +17,13 @@ import torch
 
 
 REVISION = "7d79c6cf4dc7bd1285fbe5ec6ec0a03441b3e282"
+REPAIR_REVISION = "b9c3b77ba260454599e96aedf2463f5e5ee2a849"
+REPAIRED_RUN = "5de2fc3728724bd1ebcb65f1325b61789677aa2c167f2aa2e6f26dd3275fbbb0"
+LAUNCHES = {
+    "prepare": ("prepare-resume.worker.json", REVISION),
+    "dit": ("dit-resume.worker.json", REVISION),
+    "jit": ("jit-repair.worker.json", REPAIR_REVISION),
+}
 STUDY_FILES = {
     "protocol.md": "436a2b4f82ae4c9f060445ce57ca11e0a101ccb36c52c706b5b0adcc5a525f9c",
     "assets.json": "c243a92c738a13bf9558b42bfe60c79d9a1e17ab4afb782d2e787015b67cfa8d",
@@ -49,7 +56,14 @@ def read_json(path):
 
 def verify_assets(archive, study):
     for name, expected in STUDY_FILES.items():
-        assert digest(study / name) == expected, name
+        if name != "run":
+            assert digest(study / name) == expected, name
+    repaired = (study / "run").read_bytes()
+    cache_user = b"--setenv USER violet-worker "
+    assert hashlib.sha256(repaired).hexdigest() == REPAIRED_RUN
+    assert repaired.count(cache_user) == 1
+    unchanged = repaired.replace(cache_user, b"")
+    assert hashlib.sha256(unchanged).hexdigest() == STUDY_FILES["run"]
     asset_hashes = {}
     for asset in read_json(study / "assets.json"):
         path = archive / "assets" / asset["path"]
@@ -100,11 +114,12 @@ def freeze_snapshot(files):
 
 
 def terminal(archive, kind):
-    path = archive / f"{kind}-resume.worker.json"
+    filename, revision = LAUNCHES[kind]
+    path = archive / filename
     receipt = read_json(path)
     assert receipt["status"] == "passed" and receipt["finished_at"], kind
     assert receipt["worker_exit"] == receipt["service_exit"] == 0, kind
-    assert receipt["source_revision"] == REVISION, kind
+    assert receipt["source_revision"] == revision, kind
     command = receipt["command"]
     assert any(command_part.endswith("image-diffusion/run") for command_part in command), kind
     assert command[-1] == kind, kind
@@ -114,6 +129,18 @@ def terminal(archive, kind):
         "worker_seconds": receipt["elapsed_seconds"],
         "peak_bytes": receipt["memory_peak_bytes"],
     }
+
+
+def verify_jit_startup_failure(archive):
+    receipt_path = archive / "jit-resume.worker.json"
+    failure = read_json(receipt_path)
+    assert failure["status"] == "failed" and failure["finished_at"]
+    assert failure["worker_exit"] == failure["service_exit"] == 1
+    assert failure["source_revision"] == REVISION and failure["command"][-1] == "jit"
+    log = archive / "jit-resume.log"
+    assert "getpass.getuser()" in log.read_text()
+    assert not any((archive / "results/jit-attempt1-import").iterdir())
+    return {"receipt_sha256": digest(receipt_path), "log_sha256": digest(log)}
 
 
 def verify_selection(archive):
@@ -221,7 +248,8 @@ def score_lane(archive, kind, visible, target, pinned):
 def run(archive, study):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    receipts = {kind: terminal(archive, kind) for kind in ("prepare", "dit", "jit")}
+    receipts = {kind: terminal(archive, kind) for kind in LAUNCHES}
+    startup_failure = verify_jit_startup_failure(archive)
     inputs = [archive / "inputs" / name for name in ("labels.json", "dit.npy", "jit.npy")]
     targets = [archive / "targets" / name for name in ("records.json", "dit.npy", "jit.npy")]
     results = [
@@ -244,8 +272,9 @@ def run(archive, study):
     assert {kind: terminal(archive, kind) for kind in receipts} == receipts
     return {
         "assets": assets,
-        "source": STUDY_FILES,
+        "source": {**STUDY_FILES, "run_with_cache_user": REPAIRED_RUN},
         "terminal": receipts,
+        "jit_startup_failure": startup_failure,
         "frozen_files": {str(path.relative_to(archive)): sha256 for path, sha256 in frozen.items()},
         "labels": {"correct": labels, "wrong": labels[1:] + labels[:1], "null": [1000] * 8},
         "checked_rows": 8,
