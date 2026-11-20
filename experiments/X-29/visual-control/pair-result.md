@@ -81,3 +81,11 @@ The isolated service also returned canonical ID `1537` for native inference and
 `1536` for the bounded scorer, with complete query coverage in each receipt.
 The passing worker statuses record completed executions. The score artifact
 records the failed scientific admission decision.
+
+The independent bounded readback confirmed 1/2 exact on each pair. It checked
+matching question hashes and distinct original PNG, processed tensor and gold
+answer identities. Its aggregate SHA-256 is
+`abb107865d87ff0e620fa4ebb1106092b7920fb82838cf22e19c6ec8cfa8053f`
+and the readback worker receipt SHA-256 is
+`2157cec9daa7faccc10d98cb48659973616b5adcd298c73ed90eeba28e5e56ec`.
+The independent execution recorded source `6ed41956005777e6ada09945bf173cdc3971dd6c`.
