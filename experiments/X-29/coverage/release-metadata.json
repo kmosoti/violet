@@ -169,6 +169,17 @@
         }
       ]
     },
+    "NX-AI/xlstm_scaling_laws": {
+      "revision": "2ce74c14add515517ae6a32d3ae80cc766f62c03",
+      "source": "https://huggingface.co/NX-AI/xlstm_scaling_laws/tree/2ce74c14add515517ae6a32d3ae80cc766f62c03",
+      "files": [
+        {
+          "path": "mlstm_v1--tokenparam--ctx-8192--params-164.11M--tokens-3.67B--id-i5dhe6am/model_0.safetensors",
+          "bytes": 328241392,
+          "sha256_lfs": "a90a112fcd8e476873d4bc4f4ca20e9553cece0ef6d53466cb5b74d010cbfb32"
+        }
+      ]
+    },
     "RWKV/rwkv-4-169m-pile": {
       "revision": "46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
       "source": "https://huggingface.co/RWKV/rwkv-4-169m-pile/tree/46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
