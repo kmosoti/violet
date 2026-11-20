@@ -7,6 +7,7 @@ Violet's offline graph reasoning and compile-checked Rust replay reproduced both
 The [ordered task ledger](../workflow/ledger.json) is the live queue. It carries the acceptance criterion and evidence for each study. The SQLite `study_plan` view exposes the same order together with the configured workstation policy. The 14 imported cards retain their original criteria and hardware assumptions in the `experiments` table. [Query guide](../knowledge/README.md)
 
 - **Standalone intelligence modules (X-26).** Measure the native strengths and costs of public checkpoints, starting with XSum and TinyStories. [Protocol](intelligence-modules/protocol.md)
+- **Checkpoint capability atlas (X-27).** Follow a measured capability back to its task, architecture component, and tested weights. [Frozen comparisons](capability-atlas/protocol.md)
 - **Qwen weight-space programming (X-25).** Program one column in the final MLP, then measure how often parent, edited and control models complete a Rust program that passes its published tests. [Protocol and decision rule](public-models/wsp-rust/protocol.md)
 - **Qwen weight surgery (X-24).** Measure what one directly edited weight changes in Rust operator selection and executable test outcomes. [Protocol and controls](public-models/rust-tune/protocol.md)
 - **Composite Rust repair (X-23).** Test whether mixing edit sources rescues grammar misses and whether a source-blind selector recognizes them. [Campaign protocol and replay](composite/README.md)

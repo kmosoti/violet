@@ -112,6 +112,21 @@
     "outcome": "The 14 released bundles cover 22 checkpoint files and 2,686 stored tensors/buffers. FabricO11y canonical row 710 links 314 verified records. Two CPU cohorts demonstrated simultaneous forwards with 2.02 and 4.80 GB peak. The typed interchange replayed 644 replies. Native NCM XSum missed its factuality gate. The independent reviewers confirmed recursive depth improvements on the small puzzle panels and four CODI-only arithmetic successes over its zero-feedback control. On the i7-10750H, four-item Mamba batches raised forward throughput by 24–27%; GPT-2 singletons remained faster for these article lengths. The pure coordinator routed two distinct Rust model adapters through the same typed operator question."
   },
   {
+    "study": "X-27",
+    "prerequisites": [
+      "X-26"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "in_progress",
+    "work_window": "Shared CPU and separately accounted provider",
+    "acceptance": "Cover the frozen native checkpoint panels; join each claim to its design site and weight identity when changed, preserve all attempted outcomes, and independently read back the eleven primary comparisons.",
+    "evidence": [
+      "experiments/capability-atlas/protocol.md"
+    ],
+    "next_action": "Freeze native outputs and grade each full and matched control arm. Join the results to Fabric’s weight map and the independent family analysis."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"

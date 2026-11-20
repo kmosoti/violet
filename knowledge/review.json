@@ -459,6 +459,15 @@
       "scope": "37 source-only questions in one batch for each of two models, input identity, decisions, unresolved cases and measured resource costs.",
       "caveat": "Fixed two-operator alternatives on a previously used panel and one CPU worker.",
       "year": 2026
+    },
+    {
+      "id": "V-CAPABILITY-PROTOCOL",
+      "title": "Checkpoint capability and intervention protocol",
+      "url": "experiments/capability-atlas/protocol.md",
+      "kind": "local protocol",
+      "scope": "Named weights, native process interventions, full and control arms, independent endpoints and a frozen family of 11 paired hypotheses.",
+      "caveat": "Published tasks and workstation constraints bound effect interpretation.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1443,6 +1452,30 @@
         "V-LOCAL-TRANSFER",
         "V-MODULE-SURVEY",
         "V-MODULE-EVALUATION"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-27",
+        "family": "Capability mapping across checkpoint designs",
+        "question": "Which components influence a checkpoint’s native output, which changes affect its task score, and when does combining distinct concerns beat the best constituent?",
+        "baseline": "Pinned released checkpoints, native isolated inference and public task-specific controls; hosted Luna Low on the same visible XSum inputs.",
+        "treatment": "Pair candidate edits, signal ablations, restoration and structurally matched controls across all 14 released bundles; audit trained task instances separately.",
+        "controls": "Exact source IDs, held-aside references, matched shams and restorations where supported, public benchmark lineage, independent paired readback, stronger standalone and deterministic baselines.",
+        "metrics": "Native functional pass, exact answer, task-specific validity, ROUGE-L, forecast loss, ranking, bits per UTF-8 byte, wall time and memory.",
+        "decision_gate": "Retain local evidence with its benchmark unit; familywise promotion follows the preregistered practical thresholds and Holm test over eleven hypotheses.",
+        "falsifier": "The effect disappears under a matched control, the measured endpoint fails to improve, the role lacks a compatible public test, or the result cannot be independently reconstructed.",
+        "device": "One shared CPU worker and separately metered hosted public baseline.",
+        "dependencies": "X-26",
+        "priority": "Local benchmark program",
+        "phase": "local benchmark",
+        "status": "in progress"
+      },
+      "origin": "experiments/capability-atlas/protocol.md",
+      "sources": [
+        "V-CAPABILITY-PROTOCOL",
+        "V-MODULE-SURVEY",
+        "V-OPERATOR-CRITIC"
       ]
     }
   ]

@@ -100,7 +100,8 @@ def compile_map(directory):
             if module['module_kind'] == 'learned-checkpoint':
                 indices[weight['id']] = prior.tensors(weight)
             files.append({'checkpoint_id': weight['id'], 'files': weight['native_files'],
-                          'tensor_count': weight['summary']['tensor_count'], 'fabric': ref})
+                          'revision': weight['revision'], 'tensor_count': weight['summary']['tensor_count'],
+                          'fabric': ref})
         rows = claims.pop(name, [])
         if module['module_kind'] == 'learned-checkpoint' and not rows:
             raise ValueError(f'no new lane evidence for released module {name}')
