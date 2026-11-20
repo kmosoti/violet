@@ -81,13 +81,26 @@
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
-    "state": "in_progress",
+    "state": "complete",
     "work_window": "Shared CPU",
     "acceptance": "Measure native module behavior and record task-specific limitations. For XSum apply prospective ROUGE-L, support and adapter parity criteria on sixteen public articles.",
     "evidence": [
-      "experiments/intelligence-modules/protocol.md"
+      "experiments/intelligence-modules/protocol.md",
+      "experiments/intelligence-modules/result-01.json",
+      "experiments/intelligence-modules/README.md",
+      "experiments/intelligence-modules/interoperability.json",
+      "experiments/intelligence-modules/observability.md",
+      "experiments/intelligence-modules/observations/README.md",
+      "experiments/intelligence-modules/evaluation/README.md",
+      "experiments/intelligence-modules/verification/README.md",
+      "experiments/intelligence-modules/puzzles/result.json",
+      "experiments/intelligence-modules/latents/results.json",
+      "experiments/intelligence-modules/other/result.json",
+      "experiments/intelligence-modules/codec/result.md",
+      "experiments/intelligence-modules/observations/coding/result-01.json"
     ],
-    "next_action": "Collect frozen module results, independently grade, reconcile evidence and assess appropriate follow-up."
+    "next_action": "Preregister fresh update-budget comparisons for TRM and HRM, and a larger matched CODI feedback ablation. Retain the exact-task controls and require gains over each constituent before promoting any composition.",
+    "outcome": "The 14 released bundles cover 22 checkpoint files and 2,686 stored tensors/buffers. FabricO11y canonical row 710 links 314 verified records. Two CPU cohorts demonstrated simultaneous forwards with 2.02 and 4.80 GB peak. The typed interchange replayed 644 replies. Native NCM XSum missed its factuality gate. The independent reviewers confirmed recursive depth improvements on the small puzzle panels and four CODI-only arithmetic successes over its zero-feedback control."
   },
   {
     "study": "X-15",

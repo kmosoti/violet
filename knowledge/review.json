@@ -1376,7 +1376,7 @@
         "dependencies": "X-21",
         "priority": "Local benchmark program",
         "phase": "local benchmark",
-        "status": "in progress"
+        "status": "completed native pilot"
       },
       "origin": "experiments/intelligence-modules/protocol.md",
       "sources": [
