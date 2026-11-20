@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "ports": {
+    "article": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "story": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "story_seed": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "sudoku_board": {
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "string",
+          "pattern": "^[0-9]{81}$"
+        }
+      },
+      "required": [
+        "cells"
+      ],
+      "additionalProperties": false
+    },
+    "sudoku_solution": {
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "string",
+          "pattern": "^[1-9]{81}$"
+        }
+      },
+      "required": [
+        "cells"
+      ],
+      "additionalProperties": false
+    },
+    "sudoku_grid_validity": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "valid"
+      ],
+      "additionalProperties": false
+    },
+    "prontoqa_boolean": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "gsm8k_numeric": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "boolean_answer": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "numeric_answer": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "pusht_next_embedding": {
+      "type": "object",
+      "properties": {
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 10,
+            "maxItems": 10
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "history",
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "latent_embedding": {
+      "type": "object",
+      "properties": {
+        "embedding": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 192,
+          "maxItems": 192
+        }
+      },
+      "required": [
+        "embedding"
+      ],
+      "additionalProperties": false
+    },
+    "masked_dfm": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "draws": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "target",
+        "steps",
+        "draws",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "dfm_endpoint": {
+      "type": "object",
+      "properties": {
+        "euler_endpoint": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "sample_counts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "euler_endpoint",
+        "sample_counts"
+      ],
+      "additionalProperties": false
+    },
+    "text_likelihood_profile": {
+      "type": "object",
+      "properties": {
+        "measurements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "byte_limit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "nll_nats": {
+                "type": "number"
+              },
+              "forward_ns": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "byte_limit",
+              "bytes",
+              "tokens",
+              "nll_nats",
+              "forward_ns"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "measurements"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "modules": {
+    "ncm-xsum": {
+      "input": "article",
+      "output": "summary"
+    },
+    "luna-low-xsum": {
+      "input": "article",
+      "output": "summary"
+    },
+    "lead-sentence": {
+      "input": "article",
+      "output": "summary"
+    },
+    "ncm-tinystories": {
+      "input": "story_seed",
+      "output": "story"
+    },
+    "ncm-sudoku-easy": {
+      "input": "sudoku_board",
+      "output": "sudoku_solution"
+    },
+    "sudoku-grid-checker": {
+      "input": "sudoku_solution",
+      "output": "sudoku_grid_validity"
+    },
+    "coconut-prontoqa": {
+      "input": "prontoqa_boolean",
+      "output": "boolean_answer"
+    },
+    "codi-gpt2": {
+      "input": "gsm8k_numeric",
+      "output": "numeric_answer"
+    },
+    "lewm-pusht": {
+      "input": "pusht_next_embedding",
+      "output": "latent_embedding"
+    },
+    "mamba-130m": {
+      "input": "article",
+      "output": "text_likelihood_profile"
+    },
+    "gpt2": {
+      "input": "article",
+      "output": "text_likelihood_profile"
+    },
+    "dfm-oracle": {
+      "input": "masked_dfm",
+      "output": "dfm_endpoint"
+    }
+  }
+}
