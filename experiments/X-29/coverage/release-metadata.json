@@ -528,6 +528,22 @@
         }
       ]
     },
+    "allenai/OLMo-2-0425-1B": {
+      "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/tree/a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "files": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4983360992,
+          "sha256_lfs": "c52e4ac8bf4867e698d908f9e8c2b84aa891b91dff066d46bf2a7cf453ad77fb"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 956326560,
+          "sha256_lfs": "5f80762572fe28aca49b01b98895d96ca529b9792fc10925a977a161ad768d30"
+        }
+      ]
+    },
     "cartesia-ai/hnet_1stage_L": {
       "revision": "cdfb6a08a306047fe42047facb2d8d98c1b384be",
       "source": "https://huggingface.co/cartesia-ai/hnet_1stage_L/tree/cdfb6a08a306047fe42047facb2d8d98c1b384be",
@@ -740,6 +756,17 @@
           "path": "model.safetensors",
           "bytes": 21107192576,
           "sha256_lfs": "11a255dff005b77b612f1f700f8eeda69365f8233f96fa864067660871d590a8"
+        }
+      ]
+    },
+    "facebook/vjepa2-vitl-fpc16-256-ssv2": {
+      "revision": "4aa02df83918538fc21cfaf576382fa20e489a80",
+      "source": "https://huggingface.co/facebook/vjepa2-vitl-fpc16-256-ssv2/tree/4aa02df83918538fc21cfaf576382fa20e489a80",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1502018592,
+          "sha256_lfs": "35aeab96e8513d9cc60ee08c1642dd121c86452c926ce3599b3317896a320396"
         }
       ]
     },

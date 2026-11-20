@@ -14,6 +14,7 @@ This register covers the architectures, named variants and named devices in the 
 | Local | [Additional checkpoints and controls](local-variants.md) |
 
 - **X-29 measured** identifies a scored new bounded comparison or passing implementation checks.
+- **X-29 runtime measured** identifies terminal timing and resource evidence with functional grading or broader capability still pending.
 - **X-29 running** identifies a frozen dispatched, queued or grading-pending comparison. A terminal infrastructure failure remains evidence about admission.
 - **X-29 attempted** identifies a terminal infrastructure or candidate failure that yielded no valid benchmark score.
 - **Prior Violet** identifies an earlier measurement on the stated artifact and workload. Consult its own scope and preconditions.
@@ -26,4 +27,4 @@ Reported file sizes for public Hugging Face releases describe the referenced rev
 
 ## Open CPU evaluation queue
 
-The individual rows record the remaining gates. The lowest-cost open full-model paths are SONAR text round trips with a matching fairseq2 CPU wheel, the compact published V-JEPA 2 encoder with a matched video probe, and the separately staged NCM LM1B Medium/Large releases after the Small path establishes sampler/scorer parity. Bolmo 1B has deployable weights within CPU RAM in principle, with native conversion and runtime compatibility still to check. Diffusion-LM's author-linked E2E generator needs its matching conditioning classifier and legacy package set. A public ReProver Lean 3 goal panel also needs matching mathlib and retrieval index before the kernel-checked run.
+The individual rows record the remaining gates. The lowest-cost open full-model paths are SONAR text round trips with a matching fairseq2 CPU wheel, the earlier V-JEPA ViT-L/16 checkpoint with release-matched attentive probe, and the separately staged NCM LM1B Medium/Large releases after the Small path establishes sampler/scorer parity. Diffusion-LM's author-linked E2E generator needs its matching conditioning classifier and legacy package set. A public ReProver Lean 3 goal panel also needs matching mathlib and retrieval index before the kernel-checked run.
