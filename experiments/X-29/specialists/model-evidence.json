@@ -3880,6 +3880,486 @@
           }
         ]
       }
+    },
+    "ncm-lm1b-medium": {
+      "scope": "new generation using one draw per official LM1B seed",
+      "files": {
+        "lm1b-medium-generator.pt": {
+          "sha256": "5aa4621472c2e658ab343e50d98abc808e4c2c6dd26eaf8535897b6a540c1604",
+          "bytes": 1268014283
+        },
+        "lm1b-tokenizer.pt": {
+          "sha256": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c",
+          "bytes": 597840331
+        }
+      },
+      "arms": {
+        "release": {
+          "case_projection": {
+            "scope": "x29-local",
+            "path": "official/fixtures/lm1b-cases.json",
+            "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+          },
+          "release_revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "parameters": {
+            "task": "lm1b-medium",
+            "arm": "release",
+            "cases": 5,
+            "torch_version": "2.8.0+cpu",
+            "generator_parameters": 316521344,
+            "tokenizer_parameters": 111404672,
+            "generator_stored_tensors": 381,
+            "generator_stored_elements": 316934149,
+            "tokenizer_runtime_state_elements": 149350016,
+            "levels": [
+              1,
+              8,
+              16,
+              24,
+              32,
+              40,
+              52,
+              64,
+              76,
+              92,
+              108,
+              128
+            ]
+          },
+          "candidate_identity": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-medium-release/identity.json",
+            "sha256": "092bbe165e6eae8d8c9109d678ccca2e6a9118fd36d4f873b7a96001787e388e"
+          },
+          "frozen_predictions": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-medium-release/predictions.json",
+            "sha256": "01956c3b9f27c7229ccc0050cbc4cbd20f639bbc430a1f5974cac1a462e7d11c"
+          },
+          "candidate_worker": "official-infer-lm1b-medium-release",
+          "candidate_wall_s": 27.537611,
+          "candidate_peak_bytes": 6662078464,
+          "external_score": {
+            "cases": 5,
+            "mean_gen_ppl": 93.9,
+            "mean_entropy": 4.3038,
+            "seeds": [
+              {
+                "seed": 42,
+                "gen_ppl": 95.44,
+                "entropy": 4.3488
+              },
+              {
+                "seed": 0,
+                "gen_ppl": 128.45,
+                "entropy": 4.2938
+              },
+              {
+                "seed": 1,
+                "gen_ppl": 103.24,
+                "entropy": 4.332
+              },
+              {
+                "seed": 2,
+                "gen_ppl": 80.68,
+                "entropy": 4.3101
+              },
+              {
+                "seed": 3,
+                "gen_ppl": 61.67,
+                "entropy": 4.2345
+              }
+            ]
+          },
+          "external_score_identity": {
+            "scope": "x29-local",
+            "path": "official/official-score-lm1b-medium-release/identity.json",
+            "sha256": "18c9f06e802096d08625ea7bc541f5302ce7f17334a00b065479382df82aa779"
+          },
+          "score_worker": "official-score-lm1b-medium-release",
+          "score_wall_s": 14.878332,
+          "score_peak_bytes": 3732054016,
+          "scorer_weights": {
+            "gpt2-large/model.safetensors": {
+              "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+              "bytes": 3247159078
+            }
+          }
+        },
+        "no-penalties": {
+          "case_projection": {
+            "scope": "x29-local",
+            "path": "official/fixtures/lm1b-cases.json",
+            "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+          },
+          "release_revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "parameters": {
+            "task": "lm1b-medium",
+            "arm": "no-penalties",
+            "cases": 5,
+            "torch_version": "2.8.0+cpu",
+            "generator_parameters": 316521344,
+            "tokenizer_parameters": 111404672,
+            "generator_stored_tensors": 381,
+            "generator_stored_elements": 316934149,
+            "tokenizer_runtime_state_elements": 149350016,
+            "levels": [
+              1,
+              8,
+              16,
+              24,
+              32,
+              40,
+              52,
+              64,
+              76,
+              92,
+              108,
+              128
+            ]
+          },
+          "candidate_identity": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-medium-no-penalties/identity.json",
+            "sha256": "c98c8d7977a411b3c30bc210a433d3ec76d55dcc6e6e59c1063c6d9a661a9a30"
+          },
+          "frozen_predictions": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-medium-no-penalties/predictions.json",
+            "sha256": "62edc398bafad1e63e2a360e5a058040b5bc2d7618ce6277a7c349a80ec022f0"
+          },
+          "candidate_worker": "official-infer-lm1b-medium-no-penalties",
+          "candidate_wall_s": 26.784132,
+          "candidate_peak_bytes": 4669599744,
+          "external_score": {
+            "cases": 5,
+            "mean_gen_ppl": 66.61,
+            "mean_entropy": 4.2284,
+            "seeds": [
+              {
+                "seed": 42,
+                "gen_ppl": 82.65,
+                "entropy": 4.2662
+              },
+              {
+                "seed": 0,
+                "gen_ppl": 63.07,
+                "entropy": 4.1941
+              },
+              {
+                "seed": 1,
+                "gen_ppl": 68.02,
+                "entropy": 4.2715
+              },
+              {
+                "seed": 2,
+                "gen_ppl": 63.25,
+                "entropy": 4.2033
+              },
+              {
+                "seed": 3,
+                "gen_ppl": 56.06,
+                "entropy": 4.2068
+              }
+            ]
+          },
+          "external_score_identity": {
+            "scope": "x29-local",
+            "path": "official/official-score-lm1b-medium-no-penalties/identity.json",
+            "sha256": "d8c5455363f62b1e341af8c3441aaaed3ae1a6286b26cde54fb3e614062aba72"
+          },
+          "score_worker": "official-score-lm1b-medium-no-penalties",
+          "score_wall_s": 15.375555,
+          "score_peak_bytes": 540217344,
+          "scorer_weights": {
+            "gpt2-large/model.safetensors": {
+              "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+              "bytes": 3247159078
+            }
+          }
+        }
+      },
+      "x29_attempts": [
+        "official-infer-lm1b-medium-release",
+        "official-score-lm1b-medium-release",
+        "official-infer-lm1b-medium-no-penalties",
+        "official-score-lm1b-medium-no-penalties"
+      ],
+      "arm_difference": {
+        "compared_to_release": "no-penalties",
+        "rows": [
+          {
+            "seed": 42,
+            "positions": 128,
+            "changed_positions": 10,
+            "text_changed": false
+          },
+          {
+            "seed": 0,
+            "positions": 128,
+            "changed_positions": 16,
+            "text_changed": false
+          },
+          {
+            "seed": 1,
+            "positions": 128,
+            "changed_positions": 11,
+            "text_changed": false
+          },
+          {
+            "seed": 2,
+            "positions": 128,
+            "changed_positions": 11,
+            "text_changed": false
+          },
+          {
+            "seed": 3,
+            "positions": 128,
+            "changed_positions": 9,
+            "text_changed": false
+          }
+        ]
+      }
+    },
+    "ncm-lm1b-large": {
+      "scope": "new generation using one draw per official LM1B seed",
+      "files": {
+        "lm1b-large-generator.pt": {
+          "sha256": "ec34d6c56a81f428303b2fa3a8e1615ceee81b7dec7f59380427f46808ec224c",
+          "bytes": 2901184267
+        },
+        "lm1b-tokenizer.pt": {
+          "sha256": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c",
+          "bytes": 597840331
+        }
+      },
+      "arms": {
+        "release": {
+          "case_projection": {
+            "scope": "x29-local",
+            "path": "official/fixtures/lm1b-cases.json",
+            "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+          },
+          "release_revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "parameters": {
+            "task": "lm1b-large",
+            "arm": "release",
+            "cases": 5,
+            "torch_version": "2.8.0+cpu",
+            "generator_parameters": 724800640,
+            "tokenizer_parameters": 111404672,
+            "generator_stored_tensors": 549,
+            "generator_stored_elements": 725213445,
+            "tokenizer_runtime_state_elements": 149350016,
+            "levels": [
+              1,
+              8,
+              16,
+              24,
+              32,
+              40,
+              52,
+              64,
+              76,
+              92,
+              108,
+              128
+            ]
+          },
+          "candidate_identity": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-large-release/identity.json",
+            "sha256": "c10c5920160bfee44fc21a273fe6e0a140fccf7d81f8e4942ee18b41398bc8fc"
+          },
+          "frozen_predictions": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-large-release/predictions.json",
+            "sha256": "eb8794ebc1b36b42fc2fff374bfecd67892b8191b2de5ee0d094b83ac6eba796"
+          },
+          "candidate_worker": "official-infer-lm1b-large-release",
+          "candidate_wall_s": 50.207287,
+          "candidate_peak_bytes": 9532428288,
+          "external_score": {
+            "cases": 5,
+            "mean_gen_ppl": 91.85,
+            "mean_entropy": 4.3977,
+            "seeds": [
+              {
+                "seed": 42,
+                "gen_ppl": 112.03,
+                "entropy": 4.4018
+              },
+              {
+                "seed": 0,
+                "gen_ppl": 110.31,
+                "entropy": 4.4619
+              },
+              {
+                "seed": 1,
+                "gen_ppl": 92.29,
+                "entropy": 4.3563
+              },
+              {
+                "seed": 2,
+                "gen_ppl": 88.17,
+                "entropy": 4.3872
+              },
+              {
+                "seed": 3,
+                "gen_ppl": 56.44,
+                "entropy": 4.3814
+              }
+            ]
+          },
+          "external_score_identity": {
+            "scope": "x29-local",
+            "path": "official/official-score-lm1b-large-release/identity.json",
+            "sha256": "dea48806accbbd9ee79da78ebdf406eb1bca1dcc51d398eaf5de50c1ca88de45"
+          },
+          "score_worker": "official-score-lm1b-large-release",
+          "score_wall_s": 17.075116,
+          "score_peak_bytes": 2392264704,
+          "scorer_weights": {
+            "gpt2-large/model.safetensors": {
+              "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+              "bytes": 3247159078
+            }
+          }
+        },
+        "no-penalties": {
+          "case_projection": {
+            "scope": "x29-local",
+            "path": "official/fixtures/lm1b-cases.json",
+            "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+          },
+          "release_revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "parameters": {
+            "task": "lm1b-large",
+            "arm": "no-penalties",
+            "cases": 5,
+            "torch_version": "2.8.0+cpu",
+            "generator_parameters": 724800640,
+            "tokenizer_parameters": 111404672,
+            "generator_stored_tensors": 549,
+            "generator_stored_elements": 725213445,
+            "tokenizer_runtime_state_elements": 149350016,
+            "levels": [
+              1,
+              8,
+              16,
+              24,
+              32,
+              40,
+              52,
+              64,
+              76,
+              92,
+              108,
+              128
+            ]
+          },
+          "candidate_identity": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-large-no-penalties/identity.json",
+            "sha256": "72f67b0783967bdb77d507bf6fa8efc5153e8ddd102dda99d0e487abec2e021d"
+          },
+          "frozen_predictions": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-large-no-penalties/predictions.json",
+            "sha256": "db1f8a73e5ccea1bbc1cd7a8c5e1e17e80adb047db3ea0ac2be688d911e67c5d"
+          },
+          "candidate_worker": "official-infer-lm1b-large-no-penalties",
+          "candidate_wall_s": 48.846667,
+          "candidate_peak_bytes": 9688686592,
+          "external_score": {
+            "cases": 5,
+            "mean_gen_ppl": 79.63,
+            "mean_entropy": 4.2876,
+            "seeds": [
+              {
+                "seed": 42,
+                "gen_ppl": 100.01,
+                "entropy": 4.3111
+              },
+              {
+                "seed": 0,
+                "gen_ppl": 92.55,
+                "entropy": 4.2885
+              },
+              {
+                "seed": 1,
+                "gen_ppl": 79.73,
+                "entropy": 4.2488
+              },
+              {
+                "seed": 2,
+                "gen_ppl": 72.07,
+                "entropy": 4.2879
+              },
+              {
+                "seed": 3,
+                "gen_ppl": 53.82,
+                "entropy": 4.3015
+              }
+            ]
+          },
+          "external_score_identity": {
+            "scope": "x29-local",
+            "path": "official/official-score-lm1b-large-no-penalties/identity.json",
+            "sha256": "902dad359c1aca7f1b3ca92a2387079b91368afb2d608ed82d07fc3658b752ce"
+          },
+          "score_worker": "official-score-lm1b-large-no-penalties",
+          "score_wall_s": 15.634352,
+          "score_peak_bytes": 2745331712,
+          "scorer_weights": {
+            "gpt2-large/model.safetensors": {
+              "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+              "bytes": 3247159078
+            }
+          }
+        }
+      },
+      "x29_attempts": [
+        "official-infer-lm1b-large-release",
+        "official-score-lm1b-large-release",
+        "official-infer-lm1b-large-no-penalties",
+        "official-score-lm1b-large-no-penalties"
+      ],
+      "arm_difference": {
+        "compared_to_release": "no-penalties",
+        "rows": [
+          {
+            "seed": 42,
+            "positions": 128,
+            "changed_positions": 8,
+            "text_changed": false
+          },
+          {
+            "seed": 0,
+            "positions": 128,
+            "changed_positions": 19,
+            "text_changed": false
+          },
+          {
+            "seed": 1,
+            "positions": 128,
+            "changed_positions": 10,
+            "text_changed": false
+          },
+          {
+            "seed": 2,
+            "positions": 128,
+            "changed_positions": 7,
+            "text_changed": false
+          },
+          {
+            "seed": 3,
+            "positions": 128,
+            "changed_positions": 8,
+            "text_changed": false
+          }
+        ]
+      }
     }
   },
   "codi_archive_check": {
@@ -3911,6 +4391,278 @@
         "tokens": true,
         "interventions": true
       }
+    }
+  },
+  "lm1b_native_display_check": {
+    "small": {
+      "configuration": {
+        "scope": "x29-local",
+        "path": "official/input/lm1b-config.yaml",
+        "sha256": "4db04299a87f7eb1627de0abb2f0b257e50e5ea0138edda771ad287cdabd7edf"
+      },
+      "vocabulary": {
+        "scope": "x29-local",
+        "path": "official/input/bert-tokenizer/vocab.txt",
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "eos_token": "[CLS]",
+      "eos_id": 101,
+      "arm_order": [
+        "release",
+        "no-penalties"
+      ],
+      "cases": [
+        {
+          "seed": 42,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 10,
+          "changes_after_both_eos": 10
+        },
+        {
+          "seed": 0,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 18,
+          "changes_after_both_eos": 18
+        },
+        {
+          "seed": 1,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 13,
+          "changes_after_both_eos": 13
+        },
+        {
+          "seed": 2,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 21,
+          "changes_after_both_eos": 21
+        },
+        {
+          "seed": 3,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 12,
+          "changes_after_both_eos": 12
+        }
+      ]
+    },
+    "medium": {
+      "configuration": {
+        "scope": "x29-local",
+        "path": "official/input/lm1b-medium-config.yaml",
+        "sha256": "93a42e0923b38f06f186072fdc37c1a2b4db5298c7577755390dd36c651d8142"
+      },
+      "vocabulary": {
+        "scope": "x29-local",
+        "path": "official/input/bert-tokenizer/vocab.txt",
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "eos_token": "[CLS]",
+      "eos_id": 101,
+      "arm_order": [
+        "release",
+        "no-penalties"
+      ],
+      "cases": [
+        {
+          "seed": 42,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 10,
+          "changes_after_both_eos": 10
+        },
+        {
+          "seed": 0,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 16,
+          "changes_after_both_eos": 16
+        },
+        {
+          "seed": 1,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 11,
+          "changes_after_both_eos": 11
+        },
+        {
+          "seed": 2,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 11,
+          "changes_after_both_eos": 11
+        },
+        {
+          "seed": 3,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 9,
+          "changes_after_both_eos": 9
+        }
+      ]
+    },
+    "large": {
+      "configuration": {
+        "scope": "x29-local",
+        "path": "official/input/lm1b-large-config.yaml",
+        "sha256": "4410e3710360cae162f8be4186a44a0c7c473be674a1ac3d1d940bfe45d5e70c"
+      },
+      "vocabulary": {
+        "scope": "x29-local",
+        "path": "official/input/bert-tokenizer/vocab.txt",
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "eos_token": "[CLS]",
+      "eos_id": 101,
+      "arm_order": [
+        "release",
+        "no-penalties"
+      ],
+      "cases": [
+        {
+          "seed": 42,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 8,
+          "changes_after_both_eos": 8
+        },
+        {
+          "seed": 0,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 19,
+          "changes_after_both_eos": 19
+        },
+        {
+          "seed": 1,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 10,
+          "changes_after_both_eos": 10
+        },
+        {
+          "seed": 2,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 7,
+          "changes_after_both_eos": 7
+        },
+        {
+          "seed": 3,
+          "first_eos_index": [
+            0,
+            0
+          ],
+          "empty_display": [
+            true,
+            true
+          ],
+          "same_display": true,
+          "changed_raw_positions": 8,
+          "changes_after_both_eos": 8
+        }
+      ]
     }
   }
 }

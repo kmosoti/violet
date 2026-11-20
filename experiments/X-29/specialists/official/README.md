@@ -40,6 +40,6 @@ experiments/X-29/specialists/official/run-scale
 ```
 
 The per-arm reports retain hashes for sources, tokenizers, frozen inputs and
-predictions. They also record checkpoint sizes, parameters and official scores.
+predictions. Each original protocol digest resolves to the worker’s source revision. They also record checkpoint sizes, parameters and official scores.
 The [scale runner](run-scale) stages Medium and Large after the Small scores
 pass and the observed Small memory leaves headroom. The [module evidence](../model-evidence.json) includes these identities and scores with task scope.

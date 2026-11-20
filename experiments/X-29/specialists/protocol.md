@@ -35,7 +35,7 @@ conditional on a release and task, with no cross-architecture ranking.
   the cases the edit harms.
 
 Current outputs and any historical inputs used for score-only replay are
-labelled separately. Do not use a worker failure as a task score.
+labelled separately. Report worker failures as execution outcomes.
 
 The eight-case CODI rerun had no completed output when the worker was stopped.
 Its historical source receipt records a 317-second run, beyond the 170-second

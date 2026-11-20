@@ -13,6 +13,7 @@ apply to these releases, tasks and settings.
 | NCM WMT14 | The released CFG0 scored 10.97 BLEU and 39.89 chrF on eight official translations. CFG1 scored 13.90 BLEU and 44.13 chrF. | Both arms used the same weights and source-only inputs. Guidance changed all eight texts and 249/512 raw decoder positions. The eight-item slice measures local behavior. |
 | NCM LM1B Small | Across one draw for each of five published seeds, mean GPT-2 Large generation perplexity was 76.10 with release penalties and 70.49 without them. Mean raw-token entropy was 4.2564 and 4.1406. | Removing penalties changed 74/640 raw decoder positions after the display cutoff and lowered raw-stream perplexity on three seeds. |
 | NCM LM1B Medium | Across the same five seeds, mean generation perplexity was 93.90 with release penalties and 66.61 with penalties disabled. Mean raw-token entropy was 4.3038 and 4.2284. | All five raw-stream perplexities fell. The edit changed 57/640 raw positions after the display cutoff. |
+| NCM LM1B Large | Across the same five seeds, mean generation perplexity was 91.85 with release penalties and 79.63 with penalties disabled. Mean raw-token entropy was 4.3977 and 4.2876. | All five raw-stream perplexities fell. The edit changed 52/640 raw positions after the display cutoff. |
 | LeWM PushT | The independent reader scored 24/24 lower horizon-two errors than persistence, with mean squared errors 0.004446 and 0.040682. Its closest predicted alternative selected the logged plan on 2/24 queries. | Predicting the factual future in encoder space and choosing actions are separate capabilities. The clips come from the released training corpus. |
 | CRAM graph coloring | The independent reader found that the released coupling ranked 32/32 valid supplied colorings ahead of the matched foil. Zeroing retained 23/32, including 10/16 on the second public block. Restoration recovered all 32. | The model ranks supplied alternatives. |
 | EBR graph coloring | The independent reader found valid colorings on 4/4 boards at each measured descent depth and 0/4 after zeroing the energy projection. | The four-board structural check permits any color permutation. Exact reference replay asks for the published assignment. |
@@ -25,10 +26,17 @@ apply to these releases, tasks and settings.
 | Rust function generation | Fresh native tests of archived outputs passed 0/8 for both Qwen and Open-dCoder under the frozen body interface. Qwen passed 2/8 when its same emitted text was compiled as a full function. | The follow-up shows sensitivity to the response interface and retains its post hoc scope. |
 
 The official LM1B shard uses BERT `[CLS]` as EOS and cuts its displayed string
-at the first EOS. The Small and Medium streams start with that token in all
-five draws in each arm, yielding empty displayed strings. The official FLM
+at the first EOS. Every LM1B stream across Small, Medium and Large starts with
+that token, yielding 30 empty displayed strings across the two arms. The official FLM
 scorer decodes the full raw IDs with special tokens before scoring with GPT-2
-Large. The paired effects above describe that raw stream.
+Large. The paired effects above describe that raw stream. The [signed
+display readback](fabric-publication.json) binds this check to the six sets
+of frozen predictions.
+
+LM1B Small, Medium and Large used 97.07 million, 316.52 million and
+724.80 million generator parameters, respectively. They shared the
+111.40 million parameter VQ-VAE. Maximum inference worker peaks by size
+were 2.98 GB, 6.66 GB and 9.69 GB. All stayed within the 16 GB cap.
 
 The [module evidence](model-evidence.json) lists release files, stored tensor
 counts, named matrix digests, fresh outputs and score artifacts. The
@@ -36,6 +44,7 @@ counts, named matrix digests, fresh outputs and score artifacts. The
 dataset and grader bindings, wall times, cgroup peaks and Fabric readback. The [signed module receipts](fabric-publication.json) bind each complete record to its canonical Fabric query.
 Stored entries can include buffers or tied storage. Worker peaks include model
 loading, inference, subprocesses and file cache within the worker cgroup.
+The serial runs used the host’s existing cache state.
 The numerical score artifacts retain the denominator and replay scope. The [official NCM protocol](official/protocol.md) fixes the WMT14 projection and shared LM1B seed settings.
 
 ## Reproduction
