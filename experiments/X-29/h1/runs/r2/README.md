@@ -49,3 +49,35 @@ The retained prediction digest is
 `3553df0de974f183f2d05102a2300a59c4da30120d78135366df332a74f09b9b`.
 The answer-free projection checker validates all paired representations and
 rejects that wrapper before candidate execution.
+
+## Matched fresh development and version selection
+
+The independent correction removed only 252 wrappers. All 500 case IDs,
+order and underlying evidence were retained. The corrected request SHA-256
+is `2dc4a029eb1775546fbb5bb32f65a6fbac009cab7dacde0e224265e532cef1b1`.
+Both frozen executables received this exact frame under the same runner.
+The 100 roots had no exact development, reserved or confirmation root
+overlap within the custodian's source audit. The concept and grammar
+families recur across source splits.
+
+| Fresh public input | R1 enabled | R2 enabled | Disabled in both | General control in both |
+|---|---:|---:|---:|---:|
+| ConceptARC, exact completion of three grids | 0/16 | 1/16 | 0/16 | 0/16 |
+| COGS, exact logical form | 70/84 | 84/84 | 77/84 | 77/84 |
+
+The two serializers gave the same native scores. The enabled operator
+abstained on 16 and 15 ConceptARC tasks respectively, and 14 and zero COGS
+sentences. Both versions completed the 500-call matrix. The 300 matched
+control payloads were equal. Worker times were 75.227 seconds (r1) and 75.228
+seconds (r2). All predictions were frozen before independent scoring.
+[First candidate](fresh-r1-results.json) · [Second candidate](fresh-r2-results.json)
+
+The pre-score rule weights ARC and COGS domain scores equally, with the common
+CoGenT contribution cancelling in the comparison. R2 was selected at 17/32
+versus 5/12, in the same direction for both representations. The
+[selected identity](selected-identity.json) has SHA-256
+`c9a49882e8cae604d83065d39de194d4f727ba9565cb2f7d580bb101e6384692`.
+The r1 and r2 prediction digests are
+`2ea41a13acec98e0d57228b8b327bc46ca9ea593df7e828d7ea60b6343e55302` and
+`037585b3110722c808873b4f21a2aa3800dc473767154f0a0e964a8f85cdbd86`.
+The initial malformed projection stayed outside selection.
