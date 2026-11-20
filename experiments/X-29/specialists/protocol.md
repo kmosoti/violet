@@ -36,3 +36,10 @@ conditional on a release and task, with no cross-architecture ranking.
 
 Current outputs and any historical inputs used for score-only replay are
 labelled separately. Do not use a worker failure as a task score.
+
+The eight-case CODI rerun had no completed output when the worker was stopped.
+Its historical source receipt records a 317-second run, beyond the 170-second
+worker command budget. Keep the interrupted attempt. Use the first public
+query for fresh batched-versus-serial parity and the original full 48-case
+archive for the exact answer comparison. The single replay has no inferential
+weight.

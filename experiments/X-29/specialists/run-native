@@ -28,8 +28,15 @@ case "$job" in
         case "$job" in pusht-encode) fixture=pusht.refs.jsonl;; *) fixture="$job.cases.jsonl";; esac
         command=(python3 -B "$study/latent/run.py" "$job" --stream "$atlas/latent/$fixture" "$native/$attempt.predictions.jsonl" "$native/$attempt.stderr")
         ;;
-    gsm8k-batch)
-        command=(python3 -B "$study/latent/run.py" "$job" --stream "$atlas/latent/gsm8k-chunk-00.jsonl" "$native/$attempt.predictions.jsonl" "$native/$attempt.stderr")
+    gsm8k-batch|gsm8k-first)
+        cases="$atlas/latent/gsm8k-chunk-00.jsonl"
+        if [[ "$job" == gsm8k-first ]]; then
+            cases="$native/gsm8k-first.cases.jsonl"
+            if [[ ! -f "$cases" ]]; then head -n 1 "$atlas/latent/gsm8k-chunk-00.jsonl" > "$cases"; fi
+            cmp "$cases" <(head -n 1 "$atlas/latent/gsm8k-chunk-00.jsonl")
+            chmod a-w "$cases"
+        fi
+        command=(python3 -B "$study/latent/run.py" gsm8k-batch --stream "$cases" "$native/$attempt.predictions.jsonl" "$native/$attempt.stderr")
         ;;
     cram-graph|ebr-graph|trm-pencil)
         command=(python3 -B "$study/structured/launch.py" "${job/-//}" "$atlas/structured/fixture-01" "$native/$attempt")

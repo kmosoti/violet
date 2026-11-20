@@ -57,15 +57,15 @@ case "$job" in
         mkdir -m 700 -p "$stage"
         for name in prontoqa_boolean.refs.jsonl gsm8k_numeric.refs.jsonl; do link "$atlas/latent/$name" "$stage/$name"; done
         if [[ "$job" == latent-fresh ]]; then
-            for name in pusht pusht-encode prontoqa_boolean gsm8k-batch; do
+            for name in pusht pusht-encode prontoqa_boolean gsm8k-first; do
                 ready "$name"
                 chmod a-w "$native/$name.predictions.jsonl"
             done
             for name in pusht pusht-encode prontoqa_boolean; do
                 link "$native/$name.predictions.jsonl" "$stage/$name-01.predictions.jsonl"
             done
-            link "$native/gsm8k-batch.predictions.jsonl" "$stage/gsm8k_numeric-01.predictions.jsonl"
-            count=8
+            link "$native/gsm8k-first.predictions.jsonl" "$stage/gsm8k_numeric-01.predictions.jsonl"
+            count=1
         else
             for name in pusht pusht-encode prontoqa_boolean gsm8k_numeric; do
                 link "$atlas/latent/$name-01.predictions.jsonl" "$stage/$name-01.predictions.jsonl"

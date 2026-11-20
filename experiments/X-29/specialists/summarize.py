@@ -20,7 +20,7 @@ MODELS = {
     "gpt2": ["gpt2", "score-sequence-retry1"],
     "mamba-130m": ["mamba-130m", "score-sequence-retry1"],
     "coconut-prontoqa": ["prontoqa_boolean", "latent-weights", "score-latent-fresh"],
-    "codi-gpt2": ["gsm8k-batch", "latent-weights", "score-latent-fresh", "score-latent-archived"],
+    "codi-gpt2": ["gsm8k-first", "latent-weights", "score-latent-fresh", "score-latent-archived"],
     "qwen-coder-instruct": ["w25-baseline", "w25-target", "w25-sham", "w25-restore",
                             "w25-restored", "score-w25", "score-rust-body-archived",
                             "score-rust-definition-archived"],
@@ -209,7 +209,7 @@ def output_evidence(modules):
             model["behavior"] = {"scope": "fresh native inference on reused X-27 graph or PPBench cases",
                                  "scorer": binding(path), "observed_weight": record["target"],
                                  "scope_breakdown": record["outcome"]}
-    for directory, case_count in (("latent-fresh-inputs", 8), ("latent-archived-inputs", 48)):
+    for directory, case_count in (("latent-fresh-inputs", 1), ("latent-archived-inputs", 48)):
         path = SCORES / directory / f"scores-codi-{case_count:02}.json"
         if not path.is_file():
             continue
