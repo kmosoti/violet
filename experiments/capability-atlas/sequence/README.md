@@ -16,9 +16,15 @@ articles per cap. Possible overlap with pretraining is unknown.
 | Mamba-130M | 0.965627 | 1.000878 | 0.992271 | 0.965627 | +0.035251 (8/8 positive) | +0.008608 (6/8 positive) |
 
 Values are bits per UTF-8 byte. Each model crossed the frozen degradation
-criterion against its own baseline. Only Mamba cleared the frozen criterion
-against the sham. Sham increased GPT-2 loss on seven of eight articles and
-Mamba loss on eight of eight. The Rust replay reads both original
+criterion against its own baseline. Mamba cleared the sequence study's
+**descriptive** sham criterion of a positive weighted effect and at least
+six positive cases. Its +0.008608 bits/byte missed the atlas-wide +0.01
+effect floor, and its raw one-sided sign-test p of 0.14453125 missed the
+0.05 threshold even before the family-wide Holm adjustment. GPT-2's
+weighted effect pointed in the opposite direction. Neither H10 nor H11
+qualified as a statistically supported directional finding in the atlas
+family. Sham increased GPT-2 loss on seven of eight articles and Mamba
+loss on eight of eight. The Rust replay reads both original
 Safetensors and independently reproduces the SHA-256 of the original,
 zeroed and signed-permutation sham matrices. Restoration reproduced the
 original matrix hash and all native scores in each process. A fresh-process

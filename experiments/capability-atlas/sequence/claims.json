@@ -49,7 +49,7 @@
       "backbone.layers.11.mixer.out_proj.weight"
     ],
     "evidence_kind": "weight_intervention",
-    "observation": "Zeroing 1,179,648 FP32 values increased loss by 0.035251 bits per byte on 6,656 prefix bytes, with 8/8 paired increases. Zeroed minus sham was +0.008608 with 6/8 paired increases. Both frozen criteria passed, and exact restoration reproduced baseline scores.",
+    "observation": "Zeroing 1,179,648 FP32 values increased loss by 0.035251 bits per byte on 6,656 prefix bytes, with 8/8 paired increases. Zeroed minus sham was +0.008608 with 6/8 paired increases. The lane’s descriptive thresholds passed, and exact restoration reproduced baseline scores. The sham contrast missed the atlas-wide +0.01 effect floor and Holm significance requirement.",
     "limitation": "One whole-matrix ablation and one equal-norm additive sham. The edit leaves individual weight meanings unresolved. The selected projection is bias-free.",
     "result": "experiments/capability-atlas/sequence/result.json"
   },
