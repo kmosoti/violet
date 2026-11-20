@@ -1,10 +1,10 @@
 # Public pretrained models
 
-Violet starts from published weights for six research tracks. The [catalog](catalog.json) pins the weight repositories, implementation revisions, selected files, upstream content digests and available license information. [Import and edit checks](runs/import-20261119.json) record local feasibility. File sizes below use decimal MB and include the selected configuration and tokenizer files.
+Violet starts from published weights for its local learned modules. The [catalog](catalog.json) pins the weight repositories, implementation revisions, selected files, upstream content digests and available license information. [Import and edit checks](runs/import-20261119.json) record local feasibility. File sizes below use decimal MB and include the selected configuration and tokenizer files.
 
 | Track | Local bundle ID and size | Suitable first comparison |
 | --- | --- | --- |
-| Next-concept modeling | `ncm-tinystories` 578 MB and `ncm-sudoku-easy` 162 MB | Measure reconstruction or generation on the appropriate language or board data. Each bundle includes the learned tokenizer and coarse-to-fine generator. [Authors’ models](https://github.com/HazyResearch/ncm) |
+| Next-concept modeling | `ncm-xsum` 654 MB, `ncm-tinystories` 578 MB and `ncm-sudoku-easy` 162 MB | Measure reconstruction or generation on the appropriate language or board data. Each bundle includes the learned tokenizer and coarse-to-fine generator. [Authors’ models](https://github.com/HazyResearch/ncm) |
 | Joint-embedding prediction | `lewm-pusht` 72 MB | Predict the consequences of actions on the published PushT manipulation task. Compare with repeating the last observation. [LeWM weights](https://huggingface.co/quentinll/lewm-pusht) |
 | Energy-based reasoning | `cram` 2.2 MB and `ebr` 85 MB | Measure whether a learned energy ranks a valid solution above a nearby invalid one. Include an exact constraint checker. Each bundle contains maze, Sudoku and graph-coloring weights. The maze releases use different tasks. [CRAM](https://github.com/Prefrontal-AI/CRAM) · [EBR](https://github.com/wwillchen/ebr) |
 | Recursive reasoning | `trm` 49 MB and `hrm-maze` 109 MB | Vary refinement steps on a fixed task and measure correctness and cost. TRM includes a Sudoku fit and a six-type pencil-puzzle fit from the GAR study. HRM uses Maze-Hard. [TRM checkpoints](https://huggingface.co/MaximeILL/GAR_ckpts) · [HRM](https://github.com/sapientinc/HRM) |
@@ -13,6 +13,8 @@ Violet starts from published weights for six research tracks. The [catalog](cata
 | Supporting controls | `gpt2` 551 MB and `qwen-coder-instruct` 1,000 MB | GPT-2 supplies the local base and tokenizer for latent-model experiments. Qwen supplies a local left-to-right coding control alongside the separately hosted Luna Low. [GPT-2](https://huggingface.co/openai-community/gpt2) · [Qwen Coder](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct) |
 
 NCM, LeWM, Coconut, CODI and GPT-2 declare MIT. CRAM, Open-dCoder and the Qwen coding control declare Apache-2.0. The EBR, TRM and HRM weight repositories do not declare a separate weight license in their Hub metadata. Their linked code licenses are recorded separately in the catalog. Public download alone does not establish redistribution rights.
+
+The [standalone module survey](../intelligence-modules/README.md) also measures the Mamba-130M state-space checkpoint against GPT-2 on the same news articles. The survey records its separately staged weights and execution recipe.
 
 ## Use the staged models
 
