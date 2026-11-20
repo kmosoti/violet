@@ -130,7 +130,10 @@ def freeze(args):
             raise ValueError("candidate differs from its offline build receipt")
         identity["build"] = build
         identity["entrypoint_sha256"] = checked_source(git_commit, HERE / "controls/src/main.rs")
-        output, elapsed = run_sandbox(["/candidate/program"], [
+        command = ["/candidate/program"]
+        if args.arm == "dfm-trace":
+            command.append("--trace")
+        output, elapsed = run_sandbox(command, [
             (args.binary.resolve(strict=True), "/candidate/program"),
         ], data)
     source_ids = [row["id"] for row in rows(data)]
@@ -151,7 +154,7 @@ def freeze(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("arm", choices=(*CHECKPOINTS, "dfm", "control"))
+    parser.add_argument("arm", choices=(*CHECKPOINTS, "dfm", "control", "dfm-trace"))
     parser.add_argument("revision")
     parser.add_argument("records", type=Path)
     parser.add_argument("output", type=Path)

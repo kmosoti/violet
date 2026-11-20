@@ -71,7 +71,13 @@ fn coordinate_transition(state: [usize; 2], target: &[f64; 4], reveal: f64) -> [
     kernel
 }
 
-fn dfm(target: [f64; 4], steps: usize, draws: u64, seed: u64) -> Result<Value, &'static str> {
+fn dfm(
+    target: [f64; 4],
+    steps: usize,
+    draws: u64,
+    seed: u64,
+    trace: bool,
+) -> Result<Value, &'static str> {
     if !(1..=256).contains(&steps)
         || !(1..=100_000).contains(&draws)
         || !target.iter().all(|x| x.is_finite() && *x > 0.0)
@@ -83,6 +89,7 @@ fn dfm(target: [f64; 4], steps: usize, draws: u64, seed: u64) -> Result<Value, &
     law[8] = 1.0;
     let mut samples = vec![8; draws as usize];
     let mut random = SplitMix64(seed);
+    let mut frames = Vec::new();
     for step in 0..steps {
         // For kappa(t) = t and h = 1/N, h * kappa'(t)/(1-kappa(t)) = 1/(N-step).
         let reveal = 1.0 / (steps - step) as f64;
@@ -94,6 +101,15 @@ fn dfm(target: [f64; 4], steps: usize, draws: u64, seed: u64) -> Result<Value, &
             for new in 0..9 {
                 next[new] += law[old] * kernel[0][new / 3] * kernel[1][new % 3];
             }
+        }
+        if trace {
+            frames.push(json!({
+                "step": step + 1,
+                "reveal_probability": reveal,
+                "mass_before": law,
+                "mass_after": next,
+                "both_masked_coordinate_kernels": kernels[8],
+            }));
         }
         law = next;
         for sample in &mut samples {
@@ -120,11 +136,15 @@ fn dfm(target: [f64; 4], steps: usize, draws: u64, seed: u64) -> Result<Value, &
     {
         return Err("masked states persisted past the terminal step");
     }
-    Ok(json!({
+    let mut prediction = json!({
         "kind": "dfm_endpoint",
         "euler_endpoint": FINAL.map(|state| law[state]),
         "sample_counts": FINAL.map(|state| counts[state]),
-    }))
+    });
+    if trace {
+        prediction["flow_trace"] = json!(frames);
+    }
+    Ok(prediction)
 }
 
 #[derive(Deserialize, PartialEq)]
@@ -210,6 +230,11 @@ fn admission(grant: Grant, value: Value) -> Value {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let trace = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
+        [] => false,
+        [option] if option == "--trace" => true,
+        _ => return Err("usage: violet-module-controls [--trace]".into()),
+    };
     let mut output = io::BufWriter::new(io::stdout().lock());
     for line in io::stdin().lock().lines() {
         let row: Row = serde_json::from_str(&line?)?;
@@ -219,7 +244,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 steps,
                 draws,
                 seed,
-            } => dfm(target, steps, draws, seed)?,
+            } => dfm(target, steps, draws, seed, trace)?,
             Case::MemoryReplay { journal, revision } => memory(&journal, revision),
             Case::TypedAdmission { grant, request } => admission(grant, request),
         };
