@@ -19,7 +19,7 @@ SCIENCE_BLOCK_ROOTS = 10
 LONGMEM_REVISION = "ec80e03d11c0e8c9859dc99892b6b7adf5439955"
 LONGMEM_BINARY = "286a86c0ade81d773553333fb73f2f07aea57e40e898db7c0c43d8dbfaf9ef56"
 LONGMEM_CLEANED_SOURCE = "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
-ROOT_ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
+ROOT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
 
 def verify_file(path, expected):
