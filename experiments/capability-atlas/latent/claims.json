@@ -1,0 +1,22 @@
+[
+  {
+    "module": "coconut-prontoqa",
+    "capability": "Coconut continuous feedback on deductive Boolean answers",
+    "site": "base_causallm.transformer.ln_f hidden_states[-1] consumed at six native inputs_embeds positions",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "Across 48 fresh published PrOntoQA test rows, native, zero feedback, cyclic feature rotation and trained direct mode each answered 48/48 correctly. Native versus zero had zero discordant pairs and exact sign-test p=1.",
+    "limitation": "The all-correct cohort gives this released multimode fit an accuracy ceiling. The result is specific to this public test slice and these interventions.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  },
+  {
+    "module": "lewm-pusht",
+    "capability": "Two-step PushT latent prediction on logged actions",
+    "site": "Three encoder/projector CLS states plus 10-D action blocks consumed by JEPA.predict and reduced by pred_proj; persistence uses the newest observed state",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "Native step-40 prediction beat persistence in all 24 fresh offline episodes, with mean MSE 0.00442 versus 0.04066 in the encoder space.",
+    "limitation": "One clip per episode in the published expert training corpus tests within-corpus offline forecasting.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  }
+]
