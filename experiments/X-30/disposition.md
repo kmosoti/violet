@@ -19,3 +19,15 @@ The journal is the canonical record. Rust reduces that record to a bounded view 
 Retain the guarded journal scan as the incumbent for this workload. It and the typed index each matched all 32 correction pairs across eight fixture templates, including provenance, rejection, and fresh-process replay. The historical X-29 adapter answered 24/32 after correction under its own chronology and conflict contract. The two matched arms share validation and review semantics. This workload supplied no index accuracy or latency advantage. [Independent state result](state/result.md)
 
 The final SQLite host proof, `state-host-proof-02`, covers exact retries, atomic window admission, missing event and window entries, and edited source objects. It rebuilt the identical read after restoring a missing window record.
+
+## Episode perception and rendered views
+
+Preserve the observational boundary before changing formats. On the 35-second fixture a direct RGB measuring adapter recovered both color states. The learned audio and vision routes omitted the second state, so the SVG projection carried only the first window's proposed colors. Its two readbacks could describe the layout without restoring the absent observation. The recipe for this input is measured color and position into the event journal, followed by optional visual readback. The same reasoning favors keeping a modality-specific observation path when programmatic projection adds an extra decoding step. [Media results](media/RESULTS.md)
+
+The rendered episode arm uses a research adapter for draft claims. The Rust `violet-project` entry point serves bounded verified inputs and does not admit facts from the draft arm. The simulator experiments use their own projection from visible pixels to control the information available to each policy.
+
+## Simulated action selection
+
+Keep rendered latent forecasts experimental on the held PushT workload. LeWM selected moves with mean terminal goal overlap of 0.262 from the default SVG view and 0.257 from native pixels. The geometry policy, given the same visible input and action options, reached 0.321. Default SVG minus geometry was −0.059, with a paired 95% interval of [−0.103, −0.019] across 32 held starts. The gap also persisted after the palette and layer-order change and under spatial reflection. Default SVG LeWM chose the retreat option on all 32 starts, and exact geometry ranked that option first on 17.
+
+Changing palette and layer order preserved the silhouette at pixel IoU 1.0 and changed eight of 32 latent-policy choices. The pixel geometry policy changed none. A rendered contract should name the task geometry and retain presentation as a controlled intervention. When PushT's true state and simulator are available, exact search of the same four action sequences reached 0.336 mean goal overlap at a measured p95 of 76 ms for four cold simulations. Warm native latent inference was 155 ms p95. Those timings apply to this four-action comparison on the bounded CPU worker. [PushT protocol](pusht/protocol.md)

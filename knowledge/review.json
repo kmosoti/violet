@@ -1017,6 +1017,42 @@
       "scope": "Episode perception, action selection from programmatic visual views, and operative memory corrections.",
       "caveat": "Record the evidence boundary and admission status of each lane.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-STATE",
+      "title": "Independently graded X-30 correction pairs",
+      "url": "experiments/X-30/state/result.md",
+      "kind": "study record",
+      "scope": "World-state correction, provenance, rejection, and fresh-process reconstruction.",
+      "caveat": "Thirty-two pairs from eight templates. The historical adapter uses a different contract.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-MEDIA",
+      "title": "X-30 audiovisual qualification",
+      "url": "experiments/X-30/media/RESULTS.md",
+      "kind": "study record",
+      "scope": "Synthetic video perception, proposed state, raster control, and five answer conditions.",
+      "caveat": "One 35-second clip and three questions per arm. No original episode was enrolled.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-PUSHT",
+      "title": "X-30 PushT latent and rendered action selection",
+      "url": "experiments/X-30/pusht/results.md",
+      "kind": "study record",
+      "scope": "Matched native and rendered views across 32 held controlled PushT v1 starts.",
+      "caveat": "Exact search has privileged simulator access. The model checkpoint and action bank are fixed.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-DISPOSITION",
+      "title": "X-30 architecture decisions",
+      "url": "experiments/X-30/disposition.md",
+      "kind": "study record",
+      "scope": "Contracts between source evidence, Rust state, reviews, and specialist views.",
+      "caveat": "Adoption decisions apply to the executed workloads.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1827,6 +1863,45 @@
       ],
       "statement": "The enabled grammar parser scored 83/84 versus 58/84 on COGS and fell below its disabled control on both visual tasks. The causal executor solved 270/270 generated full-table queries but scored 15/33 on native counterfactual prose against 20/33 for always No. Five memory policies took identical actions in 60 ScienceWorld episodes and earned 1/60 each on 60 LongMemEval histories under the calibrated alternate judge.",
       "limitation": "These are descriptive task-specific results. Source groups recur, required comparators and matched input budgets were incomplete, and the LongMemEval query interface omitted the separate source date."
+    },
+    {
+      "id": "F-57",
+      "as_of": "2026-11-20",
+      "basis": "independently graded matched correction pairs",
+      "sources": [
+        "V-X30-STATE"
+      ],
+      "subjects": [
+        "X-30"
+      ],
+      "statement": "The typed index and matched guarded journal scan each scored 32/32 on paired corrections, provenance, rejection and replay. The older adapter answered 24/32 after correction under a different contract. Retain the guarded scan as the accuracy incumbent.",
+      "limitation": "Eight correction templates under 4 KiB input evidence and output limits. Retrieval latency was unmeasured."
+    },
+    {
+      "id": "F-58",
+      "as_of": "2026-11-20",
+      "basis": "synthetic audiovisual qualification and independent fixture review",
+      "sources": [
+        "V-X30-MEDIA"
+      ],
+      "subjects": [
+        "X-30"
+      ],
+      "statement": "On the 35-second synthetic video, independent RGB measurement recovered red-to-green and Rust kept both states. All five model arms missed the final change. The four source-bearing arms answered 2/3 each, the prior arm answered 1/3, and none of 15 answers cited timestamps.",
+      "limitation": "One synthetic clip. The Veritasium, Kurzgesagt, and 3Blue1Brown episode scores are unavailable."
+    },
+    {
+      "id": "F-59",
+      "as_of": "2026-11-20",
+      "basis": "sealed held predictions and independently recomputed geometry outcomes",
+      "sources": [
+        "V-X30-PUSHT"
+      ],
+      "subjects": [
+        "X-30"
+      ],
+      "statement": "On 32 held PushT starts, LeWM SVG selected actions with mean terminal overlap 0.262 versus 0.321 for the matched pixel policy. The paired gap was −0.059 with 95% interval [−0.103, −0.019]. Privileged exact search reached 0.336 at 76 ms p95 for four cold branches.",
+      "limitation": "Applies to the frozen checkpoint, candidate bank, pinned simulator, wall-time boundaries and CPU worker."
     }
   ],
   "pinned_receipts": {
@@ -2328,12 +2403,16 @@
         "device": "Bounded Fedora CPU, existing gated GPU route if qualified.",
         "dependencies": "X-29",
         "priority": "Local research program",
-        "phase": "implementation and qualification",
-        "status": "in progress"
+        "phase": "sealed simulator and correction results, synthetic media qualification",
+        "status": "partial evidence verified; full episode inputs unavailable"
       },
       "origin": "experiments/X-30/README.md",
       "sources": [
-        "V-X30-PROTOCOL"
+        "V-X30-PROTOCOL",
+        "V-X30-STATE",
+        "V-X30-MEDIA",
+        "V-X30-PUSHT",
+        "V-X30-DISPOSITION"
       ]
     }
   ]

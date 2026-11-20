@@ -1,5 +1,7 @@
 # X-30 · Watching, revising, and acting
 
+The [architecture decisions](disposition.md) record the verified correction, PushT, and synthetic media outcomes. The [episode lane](media/README.md) accepts complete local sources. [Episode availability](media/availability.json) records which planned sources were available.
+
 X-30 measures three separate outcomes. The episode lane follows how observations turn into timestamped claims and what survives into later answers. The PushT lane checks whether a rendered view changes which action achieves an independent spatial goal. The correction lane tests whether a verified revision changes a later answer or action and survives replay.
 
 The Rust module coordinator owns the meaning of observations, proposals, checks, and corrections. Each model adapter exports its own view of the relevant state. The host carries out media decoding, inference, journaling and reporting. A picture or predicted future retains its source and hypothesis identity. An independent result can verify an action or a claim after the candidate output is frozen. [Composite interface](../intelligence-modules/composite-architecture.md) · [X-29 design evidence](../X-29/research-pivots.md)
