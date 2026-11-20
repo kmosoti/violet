@@ -31,6 +31,7 @@ def main():
         candidates = {p for folder in SURVEY_LOCATIONS for p in (archive / folder).glob("*worker*.json")}
         candidates.update((archive / "grader-private").glob("*-receipt.json"))
         candidates.update((archive / "core").glob("*-receipt.json"))
+        candidates.update((archive / "puzzles").glob("stage-source-attempt-*.json"))
     else:
         label = "X-23 composite research"
         candidates = {p for folder in LOCATIONS for p in (archive / folder).glob("*worker*.json")}
