@@ -548,7 +548,8 @@
             "+",
             "-",
             "==",
-            "!="
+            "!=",
+            null
           ]
         }
       },
@@ -940,6 +941,10 @@
       "output": "graph_reachability_result"
     },
     "qwen-coder-instruct": {
+      "input": "rust_operator_case",
+      "output": "rust_operator_prediction"
+    },
+    "opendcoder-rust-operator": {
       "input": "rust_operator_case",
       "output": "rust_operator_prediction"
     },
