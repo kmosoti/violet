@@ -81,7 +81,8 @@ def ctm(cases, fixtures):
 def text(cases, fixtures, arm):
     scores = []
     keys = read(fixtures / f"{arm}-key.json")
-    vocab = {"rwkv": 50277, "rwkv7": 65536, "mamba2": 50288, "xlstm": 50304}[arm]
+    vocab = {"rwkv": 50277, "rwkv7": 65536, "mamba2": 50288,
+             "mamba2-short": 50288, "xlstm": 50304}[arm]
     for case, key in zip(cases, keys, strict=True):
         assert case["id"] == key["id"]
         logits = {name: np.frombuffer(base64.b64decode(data, validate=True), dtype="<f4").astype(np.float64)
@@ -126,8 +127,8 @@ def cfc(cases, fixtures):
 def main():
     arm, predictions, fixtures = sys.argv[1:]
     cases = read(Path(predictions))
-    assert len(cases) == 8
-    if arm in ("rwkv", "rwkv7", "mamba2", "xlstm"):
+    assert len(cases) == (2 if arm == "mamba2-short" else 8)
+    if arm in ("rwkv", "rwkv7", "mamba2", "mamba2-short", "xlstm"):
         result = text(cases, Path(fixtures), arm)
     else:
         result = {"ctm": ctm, "cfc": cfc}[arm](cases, Path(fixtures))

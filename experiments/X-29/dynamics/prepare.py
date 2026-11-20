@@ -84,7 +84,20 @@ def prepare_text(assets, output, arm, encode):
     write(output / f"{arm}-key.json", keys)
 
 
+def prepare_mamba_short(output):
+    rows = json.loads((output / "mamba2-input.json").read_text())[:2]
+    sources = json.loads((output / "mamba2-key.json").read_text())[:2]
+    assert len(rows) == len(sources) == len({key["title"] for key in sources}) == 2
+    write(output / "mamba2-short-input.json",
+          [{"id": row["id"], "tokens": row["tokens"][:24]} for row in rows])
+    write(output / "mamba2-short-key.json",
+          [{**key, "target": row["tokens"][24]} for row, key in zip(rows, sources, strict=True)])
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "mamba2-short":
+        prepare_mamba_short(Path(sys.argv[2]))
+        return
     assets, output = map(Path, sys.argv[1:])
     sys.path.insert(0, str(assets / "rwkv7/runtime.whl"))
     from rwkv.rwkv_tokenizer import TRIE_TOKENIZER

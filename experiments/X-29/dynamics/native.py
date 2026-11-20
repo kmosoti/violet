@@ -13,7 +13,7 @@ import torch
 def ctm():
     from PIL import Image
     from models.ctm import ContinuousThoughtMachine
-    from safetensors.torch import load_model
+    from safetensors.torch import load_file
 
     with redirect_stdout(sys.stderr):
         model = ContinuousThoughtMachine(**json.loads(Path("/weights/config.json").read_text()))
@@ -22,7 +22,15 @@ def ctm():
         model.iterations = 1
         model(torch.zeros(1, 3, 99, 99))
         model.iterations = iterations
-        load_model(model, "/weights/model.safetensors", strict=True, device="cpu")
+        weights = load_file("/weights/model.safetensors", device="cpu")
+        assert model.neuron_select_type == "first-last"
+        for scope in ("action", "out"):
+            for side in ("left", "right"):
+                name = f"{scope}_neuron_indices_{side}"
+                expected = getattr(model, name)
+                assert weights[name].dtype == expected.dtype and torch.equal(weights[name], expected)
+        model.load_state_dict(weights, strict=True)
+        del weights
     results = []
     for case in range(8):
         with Image.open(f"/input/{case}.png") as image:
@@ -93,7 +101,7 @@ def rwkv7():
     return encode_logits(rows, {name: torch.stack(vectors) for name, vectors in results.items()})
 
 
-def mamba2():
+def mamba2(prefix_length):
     from transformers import Mamba2Config, Mamba2ForCausalLM
 
     source = json.loads(Path("/weights/config.json").read_text())
@@ -115,14 +123,14 @@ def mamba2():
 
     rows = text_inputs()
     tokens = torch.tensor([case["tokens"] for case in rows], dtype=torch.long)
-    prefix, suffix = tokens[:, :64], tokens[:, 64:]
+    prefix, suffix = tokens[:, :prefix_length], tokens[:, prefix_length:]
     carry = model(prefix, use_cache=True)
     model(prefix, use_cache=True)
     reset = model(suffix[:, :1], use_cache=True)
     for offset in range(suffix.shape[1]):
         next_token = suffix[:, offset:offset + 1]
         carry = model(next_token, cache_params=carry.cache_params,
-                      cache_position=torch.tensor([64 + offset]), use_cache=True)
+                      cache_position=torch.tensor([prefix_length + offset]), use_cache=True)
         if offset:
             reset = model(next_token, cache_params=reset.cache_params,
                           cache_position=torch.tensor([offset]), use_cache=True)
@@ -138,6 +146,9 @@ def xlstm():
     source = json.loads(Path("/weights/config.json").read_text())
     source["hidden_size"] = source.pop("embedding_dim")
     source["mode"] = "inference"
+    source["chunkwise_kernel"] = "chunkwise--native_autograd"
+    source["sequence_kernel"] = "native_sequence__native"
+    source["step_kernel"] = "native"
     model = xLSTMForCausalLM(xLSTMConfig(**source)).eval()
     model.load_state_dict(load_file("/weights/model_0.safetensors", device="cpu"), strict=True)
 
@@ -195,9 +206,13 @@ def main():
     torch.manual_seed(0)
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
-    cases = {"ctm": ctm, "rwkv": rwkv, "rwkv7": rwkv7, "mamba2": mamba2, "xlstm": xlstm, "cfc": cfc}
     with torch.no_grad():
-        print(json.dumps(cases[sys.argv[1]](), separators=(",", ":"), allow_nan=False))
+        arm = sys.argv[1]
+        if arm in ("mamba2", "mamba2-short"):
+            result = mamba2(prefix_length=16 if arm == "mamba2-short" else 64)
+        else:
+            result = {"ctm": ctm, "rwkv": rwkv, "rwkv7": rwkv7, "xlstm": xlstm, "cfc": cfc}[arm]()
+        print(json.dumps(result, separators=(",", ":"), allow_nan=False))
 
 
 if __name__ == "__main__":

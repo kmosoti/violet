@@ -94,3 +94,26 @@ namespace candidate execution, mount only its projection and public runtime,
 and freeze its output before running the grader. Development caps are four
 physical CPU cores, 180 seconds inference per checkpoint and 30 seconds per
 grading command. Retain terminal receipts, raw stdout, logs and Fabric records.
+
+## Compatibility follow-up and short Mamba-2 check
+
+The original results have their own immutable revision and worker receipts.
+For the CTM retry, load the complete checkpoint directly into the upstream
+PyTorch module with `strict=True`. Verify each of the four integer index
+tensors against the instantiated `first-last` buffers before loading. The
+released left and right copies are equal and represent the same ranges as
+the upstream slices. This avoids the safetensors alias-filter behavior.
+For mLSTM, use the published Transformers 5.15.0 native CPU runtime. It fixes
+the tensor call in 4.57.6 with the published reshape and preserves the
+existing forward and cache interface. Select the three CPU kernel names
+documented by NX-AI. Both retries retain original cases, metrics and caps.
+
+The 180-second Mamba-2 run on eight 96-token units reached its cap. Use a
+separate short CPU check with the first two distinct articles from that
+published selection rule. Use the first 16 tokens as prefix, following
+eight as suffix, and the 25th for scoring. Keep the same state-carry,
+reset and unchunked calculations and the same maximum absolute 0.001
+logit delta and all-argmax parity rubric. Run with four physical cores and
+the same 180-second cap. This check can establish short-context execution
+and state behavior for two units. The original timeout remains the
+result for the longer workload.
