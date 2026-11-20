@@ -65,6 +65,8 @@ The initial trajectory SHA-256 is `7e1c2bdf7bc12fe0b4adc68da6d4d4c38307b6a7ae940
 
 The public movement-feedback repair is pinned at `bc597efb6cbfd65f90e284379dcc85c2cda760bf`. Its development panel uses the next disjoint official development variations, boil 15 and find-plant 151. Use `--fresh-development` with this revision to select those variations. Results on the two panels use different simulator variations.
 
+The repaired policy completed all 20 trajectories with byte-identical snapshots across restart. All ten door reversals passed. The goal episodes no longer repeated the rejected movement command. All ten still used the 50-action limit and none completed; boil remained at 0 and find-plant at 25. Most remaining actions requested the current room again. The repaired trajectory SHA-256 is `3f6481cdddd5fc7a51af1122a4383e29f7e220c328bc77f291c3e3512099cdb5`. FabricO11y canonical row 1244 is report `30bd6155-dde7-5335-bca4-c2dd30d1c541`.
+
 ### LongMemEval utterance diagnostic
 
 Two invented natural-text histories exercise correction and retraction before restart. All five arms answered “Accra” after a valid residence correction and “I do not know.” after an explicit retraction. Each arm restored the same serialized bytes it had emitted. Since the projector generated an accepted predecessor link on every correction in both histories, these runs did not distinguish correction-admission behavior. The diagnostic output SHA-256 is `32c566fbedaf11dde070ecc0398c775041c16d6abe936ac210b1d878b2f2d94a`. FabricO11y canonical row 1240 is report `1aed0aa7-9ee4-5253-b04e-22094bf69822`.
@@ -80,6 +82,8 @@ Across the 30 trajectories, serialized state ranged from 29,117 to 32,137 bytes.
 ### Inline-state development sensitivity
 
 The local inline-state sensitivity uses the two official public development roots selected for the hosted transport block, `root-000` and `root-001`, with 23 and 21 full pages respectively followed by one question each. It keeps all five local variants and the frozen page manifest above. The durable state limit is 4,096 bytes, including serialization overhead, and the final ranker can directly read at most that persisted state after restart. The separate 32 KiB local panel remains the reference for the original memory capacity. Use `--grounded --inline-development` to reproduce the capacity sensitivity. Hosted matching requires independently verifying what state is actually retained and visible across calls.
+
+The inline-state run restored exact bytes on all ten trajectories. The final capsule used 1,869–3,540 bytes. Within each root, all five variants returned identical answers and evidence, with zero projected bindings. Relative to the 32 KiB local run on those same two roots, both answer strings and both evidence-ID lists changed, and one answer became an abstention. This is a capacity sensitivity without a correctness score. The candidate revision is `70243d13ffcc8ae2477464172a7c1eb812cd2177` and the prediction SHA-256 is `3999a84875b3206e57b6131945fd985cfe95e9682c14913f0a12e7d12dc576f1`. FabricO11y canonical row 1245 is report `e8a4a56e-6f45-569b-a1ad-716f381c68ee`.
 
 ### Native replay
 

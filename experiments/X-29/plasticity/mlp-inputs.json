@@ -64,5 +64,6 @@
   ],
   "contexts_tokens": 48,
   "prefix_tokens": 32,
-  "worker_timeout_seconds": 110
+  "worker_timeout_seconds": 110,
+  "native_learning_rate": 0.1
 }

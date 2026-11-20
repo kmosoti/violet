@@ -57,6 +57,11 @@ fn main() {
     assert_eq!(lock["checkpoint"], identity["checkpoint"]);
     assert_eq!(lock["prefix_tokens"], 32);
     assert_eq!(lock["contexts_tokens"], 48);
+    let native_rate = lock
+        .get("native_learning_rate")
+        .map(|rate| rate.as_f64().unwrap())
+        .unwrap_or(1.0);
+    assert!(native_rate.is_finite() && native_rate > 0.0);
 
     let mut output: Vec<Value> = std::str::from_utf8(&all_predictions)
         .unwrap()
@@ -100,9 +105,9 @@ fn main() {
                 );
             }
         }
-        let native = summarize(&arms["native"], 1.0);
+        let native = summarize(&arms["native"], native_rate);
         let zero = summarize(&arms["zero"], 0.0);
-        assert_eq!(native, summarize(&arms["restore"], 1.0));
+        assert_eq!(native, summarize(&arms["restore"], native_rate));
         for (index, arm) in ["native", "zero", "restore"].iter().enumerate() {
             let time = arms[arm]["forward_wall_seconds"].as_f64().unwrap();
             assert!(time.is_finite() && time > 0.0);
@@ -129,6 +134,7 @@ fn main() {
         "input_sha256": hash(&all_source),
         "roots": CASES,
         "target_tokens_per_root": TARGETS,
+        "native_learning_rate": native_rate,
         "native_bits_per_token": totals[0] / CASES as f64,
         "zero_bits_per_token": totals[1] / CASES as f64,
         "zero_minus_native_bits_per_token": (totals[1] - totals[0]) / CASES as f64,

@@ -28,6 +28,8 @@ case "$phase" in
         [[ -f "$study/assets.sha256" && -f "$study/inputs.sha256" ]]
         (cd "$assets" && sha256sum --status -c "$study/assets.sha256")
         (cd "$inputs" && sha256sum --status -c "$study/inputs.sha256")
+        (cd "$assets" && sha256sum --status -c "$study/recovery-assets.sha256")
+        (cd "$inputs" && sha256sum --status -c "$study/recovery-inputs.sha256")
         result="$runs/outputs/$attempt.json"
         limit=180
         sandbox=(/usr/bin/bwrap --unshare-all --unshare-user --disable-userns --new-session
@@ -47,9 +49,10 @@ case "$phase" in
                           --ro-bind "$assets/ctm-weight/model.safetensors" /weights/model.safetensors
                           --ro-bind "$inputs/ctm" /input)
                 ;;
-            rwkv|mamba2)
-                sandbox+=(--ro-bind "$assets/$arm/config.json" /weights/config.json
-                          --ro-bind "$assets/$arm/pytorch_model.bin" /weights/pytorch_model.bin
+            rwkv|mamba2|mamba2-short)
+                checkpoint=${arm%-short}
+                sandbox+=(--ro-bind "$assets/$checkpoint/config.json" /weights/config.json
+                          --ro-bind "$assets/$checkpoint/pytorch_model.bin" /weights/pytorch_model.bin
                           --ro-bind "$inputs/$arm-input.json" /input.json)
                 ;;
             rwkv7)
@@ -59,7 +62,7 @@ case "$phase" in
                           --ro-bind "$inputs/rwkv7-input.json" /input.json)
                 ;;
             xlstm)
-                sandbox+=(--ro-bind "$assets/xlstm/deps" /xlstm-deps
+                sandbox+=(--ro-bind "$assets/rwkv-g1/runtime" /xlstm-deps
                           --setenv PYTHONPATH /xlstm-deps:/site:/deps
                           --ro-bind "$assets/xlstm/config.json" /weights/config.json
                           --ro-bind "$assets/xlstm/model_0.safetensors" /weights/model_0.safetensors

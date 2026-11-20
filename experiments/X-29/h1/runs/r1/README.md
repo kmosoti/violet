@@ -49,3 +49,32 @@ The private stage is `/data/violet/x29-runs/h1`. Worker receipts use
 The native development outcomes support narrower rule execution assuming
 CoGenT scene annotations. They do not establish transfer on raw images or
 adoption of the cross-task rule engine.
+
+## Replay and independently scored hosted development
+
+The bounded replay reproduced all 1,745 prediction records byte for byte.
+Its receipt SHA-256 is
+`98ea9955e415468b000bd9942a3c7735ceb52fdaf3ca85673f952bec673b7bff`.
+A separate scorer reproduced all 1,745 per-item correctness decisions
+including the controls. The independent aggregate SHA-256 is
+`32191a3feae0f9b558ea762c6a3ccb1eddf0c664723614da7e12ee4c02f75e8e`.
+The flat and structured arms also emitted equal status, prediction and program
+payloads on all 698 matched pairs under the two operator conditions.
+
+The 16 approved hosted Codex Luna Low development calls received the original
+flat source evidence. The eight CoGenT calls received original image bytes.
+The [independent hosted score](hosted-results.json) keeps every approved call
+in its denominator.
+
+| Matched public development subset | Luna Low exact | Luna Low valid | Local off exact | Local on exact | Local general exact |
+|---|---:|---:|---:|---:|---:|
+| ConceptARC | 0/4 | 2/4 | 0/4 | 0/4 | 0/4 |
+| COGS | 0/4 | 3/4 | 4/4 | 2/4 | 4/4 |
+| CoGenT raw pixels | 7/8 | 8/8 | 1/8 | 0/8 | 3/8 |
+
+The public hosted projection digest is
+`2122e6f9a1a0f6628f581bbbb11d1731fdfc3028043b2f2544d64cde400e11a2`.
+The score digest is
+`ae3effc8f884459a2b3357774675f018964afa9d6f15fb575c6e207cc5c94df0`.
+These matched development pairs characterize the exact public subset and
+format contract. Scored official confirmation remains a separate decision.

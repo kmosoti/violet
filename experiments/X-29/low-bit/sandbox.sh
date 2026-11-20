@@ -7,6 +7,8 @@ runtime=/data/violet/composite-v1/proposals/upstream/python/cpython-3.12-linux-x
 packages=/data/violet/public-models/capability-atlas-01/editflow/venv/lib/python3.12/site-packages
 source_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 mkdir -m 700 -- "$out"
+cases="$root/cases.json"
+entry=(/inference.py "$arm")
 case "$arm" in
     i2s)
         model=(--ro-bind "$root/bitnet-i2s-retry.gguf" /inputs/model.gguf
@@ -15,9 +17,16 @@ case "$arm" in
         ;;
     packed) model=(--ro-bind "$root/bitnet-packed" /inputs/model) ;;
     bf16-master) model=(--ro-bind "$root/bitnet-bf16" /inputs/model) ;;
-    littlebit2)
+    littlebit2|littlebit2-likelihood)
         model=(--ro-bind "$root/littlebit2" /inputs/model
                --ro-bind "$root/samsung-src/quantization" /vendor/quantization)
+        if [[ "$arm" == littlebit2-likelihood ]]; then
+            model+=(--ro-bind "$source_dir/infer.py" /infer.py
+                    --ro-bind "$source_dir/likelihood.py" /likelihood.py
+                    --ro-bind "$source_dir/../bolmo/score.py" /score.py)
+            cases=/data/violet/x29-runs/bolmo/input/cases.json
+            entry=(/likelihood.py)
+        fi
         ;;
     *) exit 2 ;;
 esac
@@ -31,6 +40,6 @@ exec /usr/bin/timeout --kill-after=3 210 /usr/bin/bwrap \
     --setenv PYTHONPATH /vendor:/runtime/packages:/runtime/extras \
     --ro-bind "$runtime" /runtime/python --ro-bind "$packages" /runtime/packages \
     --ro-bind "$root/python-extras" /runtime/extras \
-    --ro-bind "$root/cases.json" /inputs/cases.json --ro-bind "$source_dir/infer.py" /inference.py \
+    --ro-bind "$cases" /inputs/cases.json --ro-bind "$source_dir/infer.py" /inference.py \
     "${model[@]}" --bind "$out" /outputs --remount-ro / --chdir /tmp -- \
-    /runtime/python/bin/python3.12 -B -s /inference.py "$arm"
+    /runtime/python/bin/python3.12 -B -s "${entry[@]}"

@@ -133,12 +133,15 @@ pub struct Summary {
     pub wins: usize,
     pub ties: usize,
     pub losses: usize,
-    pub descriptive_sign_p: f64,
+    pub descriptive_sign_p: Option<f64>,
     pub conditional_win_interval_95: Option<[f64; 2]>,
-    pub mean_difference_bootstrap_95: [f64; 2],
+    pub mean_difference_bootstrap_95: Option<[f64; 2]>,
 }
 
-pub fn summarize(groups: BTreeMap<String, Accumulator>) -> Option<Summary> {
+pub fn summarize(
+    groups: BTreeMap<String, Accumulator>,
+    inference_available: bool,
+) -> Option<Summary> {
     if groups.is_empty() {
         return None;
     }
@@ -168,8 +171,16 @@ pub fn summarize(groups: BTreeMap<String, Accumulator>) -> Option<Summary> {
     candidate /= &n_groups;
     control /= &n_groups;
     let delta = &candidate - &control;
-    let (p, interval) = sign(wins, losses);
-    let deltas = clusters.iter().map(|c| c.delta).collect::<Vec<_>>();
+    let (p, interval) = if inference_available {
+        let (p, interval) = sign(wins, losses);
+        (Some(p), interval)
+    } else {
+        (None, None)
+    };
+    let bootstrap_interval = inference_available.then(|| {
+        let deltas = clusters.iter().map(|c| c.delta).collect::<Vec<_>>();
+        bootstrap(&deltas)
+    });
     Some(Summary {
         clusters,
         candidate_mean: decimal(&candidate),
@@ -181,6 +192,6 @@ pub fn summarize(groups: BTreeMap<String, Accumulator>) -> Option<Summary> {
         losses,
         descriptive_sign_p: p,
         conditional_win_interval_95: interval,
-        mean_difference_bootstrap_95: bootstrap(&deltas),
+        mean_difference_bootstrap_95: bootstrap_interval,
     })
 }

@@ -83,7 +83,8 @@ def job_paths():
         for arm in arms:
             for operation in ("infer", "score"):
                 name = f"official-{operation}-{task}-{arm}"
-                jobs[name] = (official / f"fixtures/{family}-cases.json", official_source / "inside.py",
+                projection = "wmt14-references" if task == "wmt14" and operation == "score" else f"{family}-cases"
+                jobs[name] = (official / f"fixtures/{projection}.json", official_source / "inside.py",
                               official / name / "outputs.json")
     for model in ("gpt2", "mamba-130m"):
         jobs[model] = (ATLAS / "sequence/shard-1.jsonl", CAP / "sequence/verify/src/main.rs",
@@ -117,7 +118,23 @@ def records():
             values["result"] = binding(result)
         else:
             values["result"] = None
+            logs = [(ARCHIVE / "logs" / f"{name}.{suffix}") for suffix in ("log", "stderr")]
+            values["failure_logs"] = [binding(path) for path in logs if path.is_file() and path.stat().st_size]
         yield name, worker, values
+
+
+def queue_history():
+    directory = ARCHIVE / "queue-deferrals"
+    windows = {}
+    for path in sorted(directory.glob("*.json")):
+        state = "deferred_by_coordinator" if "coordinator-deferral" in path.name else load(path)["status"]
+        windows[path.stem] = {"status": state, "event": binding(path), "log": binding(path.with_suffix(".log"))}
+    for path in sorted(directory.glob("*-wait600.log")):
+        windows[path.stem] = {
+            "status": "lock_wait_timed_out", "wait_seconds": 600, "log": binding(path),
+            "stderr": binding(path.with_suffix(".stderr")),
+        }
+    return {"pre_admission": windows, "resumption_plan": binding(directory / "resume-plan.txt")}
 
 
 def fabric(name, worker, values, wait):
@@ -162,7 +179,8 @@ def main():
         values[name] = record
     if args.output:
         with args.output.open("x") as output:
-            json.dump({"schema": "violet-x29-specialist-evidence-v1", "attempts": values}, output, indent=2)
+            json.dump({"schema": "violet-x29-specialist-evidence-v1", "attempts": values,
+                       "queue": queue_history()}, output, indent=2)
             output.write("\n")
     for error in failures:
         print(error, flush=True)

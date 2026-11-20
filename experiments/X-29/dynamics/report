@@ -14,7 +14,7 @@ digest() {
 }
 case "$arm" in
     ctm) files=("$runs"/inputs/ctm/*.png "$runs/inputs/ctm-key.json") ;;
-    rwkv|rwkv7|mamba2|xlstm) files=("$runs/inputs/$arm-input.json" "$runs/inputs/$arm-key.json") ;;
+    rwkv|rwkv7|mamba2|mamba2-short|xlstm) files=("$runs/inputs/$arm-input.json" "$runs/inputs/$arm-key.json") ;;
     cfc) files=("$runs/inputs/cfc-input.json") ;;
     *) exit 2 ;;
 esac

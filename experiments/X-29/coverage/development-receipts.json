@@ -270,6 +270,17 @@
         "arc-agi-2": "f3283f727488ad98fe575ea6a5ac981e4a188e49"
       },
       "matched_task_count": 8
+    },
+    "trm-arc1-release-admission": {
+      "artifact_path": "trm-arc1-manifest.json",
+      "sha256": "fb082d49df97183ebfb64ea6cb27a6a23c875438471bdd90e28d96ebed236839",
+      "checkpoint_sha256": "53689643ad1606d7c22c758f8af0a71b3b66275dea074f214d2f1048d9a01fb0",
+      "checkpoint_revision": "55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "source_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "learned_table_shape": [
+        876406,
+        512
+      ]
     }
   }
 }
