@@ -91,7 +91,7 @@ def replay(binary, module, cases, predictions, count, receipt=None):
 
 def verified_replay(binary, module, cases, predictions, count, receipt):
     identity = load(receipt)
-    input_hash = next(identity[k] for k in ("input_sha256", "cases_sha256", "public_projection_sha256")
+    input_hash = next(identity[k] for k in ("input_sha256", "inputs_sha256", "cases_sha256", "public_projection_sha256")
                       if k in identity)
     output_hash = next(identity[k] for k in ("predictions_sha256", "prediction_sha256") if k in identity)
     result = replay(binary, module, cases, predictions, count, receipt)
@@ -140,16 +140,15 @@ def project_control(binary, archive, work):
     return results
 
 
-def route_sudoku(binary, archive, work):
-    cases, predictions = archive / NATIVE[3][1], archive / NATIVE[3][2]
+def route_sudoku(binary, work, module, cases, predictions, label):
     upstream = json_lines(predictions.read_bytes())
     expected = [{"id": row["id"], "case": row["prediction"]} for row in upstream]
-    route_args = ("route", "ncm-sudoku-easy", "sudoku-grid-checker", cases)
+    route_args = ("route", module, "sudoku-grid-checker", cases)
     routed = passed(command(binary, *route_args, predictions))
     check(json_lines(routed) == expected and len(expected) == 16, "route changed payloads, ordering or IDs")
-    routed_path = save(work / "sudoku.routed.jsonl", routed)
+    routed_path = save(work / f"{label}.routed.jsonl", routed)
     grids = passed(command(binary, "check-sudoku-grids", stdin=routed))
-    grid_path = save(work / "sudoku.grid-validity.jsonl", grids)
+    grid_path = save(work / f"{label}.grid-validity.jsonl", grids)
     validity = json_lines(grids)
     def valid(cells):
         target = set("123456789")
@@ -161,12 +160,36 @@ def route_sudoku(binary, archive, work):
     expected_validity = [{"id": row["id"], "prediction": {
         "kind": "sudoku_grid_validity", "valid": valid(row["case"]["cells"])}} for row in expected]
     check(validity == expected_validity, "grid checker disagrees with row, column and box sets")
-    reverse = save(work / "sudoku.reverse-predictions.jsonl", packed(reversed(upstream)))
+    reverse = save(work / f"{label}.reverse-predictions.jsonl", packed(reversed(upstream)))
     check(passed(command(binary, *route_args, reverse)) == routed, "reordering changed routed rows")
     semantic = sum(row["prediction"]["valid"] for row in validity)
-    return {"edge": ["ncm-sudoku-easy", "sudoku-grid-checker"], "validated": 16,
+    clues = [row["case"]["cells"] for row in json_lines(cases.read_bytes())]
+    preserved = sum(all(clue == "0" or clue == digit for clue, digit in zip(board, row["case"]["cells"], strict=True))
+                    for board, row in zip(clues, expected, strict=True))
+    return {"edge": [module, "sudoku-grid-checker"], "fixture": label, "validated": 16, "givens_preserved": preserved,
             "valid_grids": semantic, "invalid_grids": 16 - semantic, "reverse_order_replay": True,
             "routed": artifact(routed_path), "grid_checks": artifact(grid_path)}
+
+
+def replay_classical(binary, archive, work):
+    results, routes = [], []
+    for receipt in sorted((archive / "puzzles").glob("*-exact-*.control.json")):
+        task = receipt.name.partition("-exact-")[0]
+        module = "sudoku-classical" if task == "sudoku" else "maze-classical"
+        cases = receipt.parent / f"{task}.cases.jsonl"
+        predictions = receipt.with_name(receipt.name.removesuffix(".control.json") + ".jsonl")
+        results.append(verified_replay(binary, module, cases, predictions, 16, receipt))
+        if task == "sudoku":
+            routes.append(route_sudoku(binary, work, module, cases, predictions, "sudoku-extreme-classical"))
+
+    easy = archive / "evaluation/sudoku-control-predictions.jsonl"
+    if easy.is_file():
+        module, cases = "sudoku-classical", archive / NATIVE[3][1]
+        projected = save(work / "sudoku-easy-classical.predictions.jsonl", packed(
+            {"id": row["id"], "prediction": row["prediction"]} for row in json_lines(easy.read_bytes())))
+        results.append({**replay(binary, module, cases, projected, 16), "source_projection": artifact(easy)})
+        routes.append(route_sudoku(binary, work, module, cases, projected, "sudoku-easy-classical"))
+    return results, routes
 
 
 def negative_checks(binary, archive, work):
@@ -260,6 +283,8 @@ def main():
     lead_replay = replay(binary, "lead-sentence", prefix, save(work / "lead.predictions.jsonl", packed(lead)), 16)
     results.append({**lead_replay, "splitter_source_revision": "d2c0c3706ed2867686cb910d88ef7fb20e7b4062"})
     results.extend(project_control(binary, archive, work))
+    classical, classical_routes = replay_classical(binary, archive, work)
+    results.extend(classical)
     skipped = []
 
     for receipt in sorted((archive / "puzzles").glob("*.run.json")):
@@ -300,13 +325,14 @@ def main():
     build = load(args.build_receipt)
     check(build["status"] == "passed", "CLI binary build did not pass")
     controller_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    sudoku = route_sudoku(binary, work, NATIVE[3][0], archive / NATIVE[3][1], archive / NATIVE[3][2], "sudoku-easy-ncm")
     record = {"schema": "violet/x26-module-conformance/v1", "status": "passed",
               "source_revision": build["source_revision"], "build": artifact(args.build_receipt),
               "binary": artifact(binary), "controller": artifact(Path(__file__).resolve()),
               "controller_revision": controller_revision,
               "replay_count": len(results), "total_replies": sum(row["count"] for row in results),
-              "module_counts": dict(Counter(row["module"] for row in results)), "replays": results,
-              "excluded_attempts": skipped, "sudoku_route": route_sudoku(binary, archive, work),
+              "replays_by_module": dict(Counter(row["module"] for row in results)), "replays": results,
+              "excluded_attempts": skipped, "sudoku_route": sudoku, "classical_sudoku_routes": classical_routes,
               "negative_checks": negative_checks(binary, archive, work),
               "live_ncm": invoke_evidence(archive, args.invoke_receipt, args.invoke_binary, args.invoke_build_receipt)}
     save(args.output, (json.dumps(record, indent=2, sort_keys=True) + "\n").encode())

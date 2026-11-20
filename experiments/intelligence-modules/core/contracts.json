@@ -827,6 +827,9 @@
         "unscoped_control_admit"
       ],
       "additionalProperties": false
+    },
+    "path_solution": {
+      "$ref": "#/$defs/path_solution"
     }
   },
   "modules": {
@@ -969,6 +972,14 @@
     "lewm-pusht-shuffled": {
       "input": "pusht_next_embedding",
       "output": "latent_embedding"
+    },
+    "sudoku-classical": {
+      "input": "sudoku_board",
+      "output": "sudoku_solution"
+    },
+    "maze-classical": {
+      "input": "maze_path",
+      "output": "path_solution"
     }
   },
   "$defs": {
