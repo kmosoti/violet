@@ -3,13 +3,16 @@
 set -euo pipefail
 cd "$(dirname -- "${BASH_SOURCE[0]}")/../../.."
 root=$(pwd -P)
-archive=/data/violet/x29-runs/specialists
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+lock=/data/violet/x29-runs/queue.lock
+umask 077
 registry=/data/violet/public-models
 atlas="$registry/capability-atlas-01"
 wsp="$registry/wsp-rust-01"
 venv=/data/violet/composite-v1/proposals/upstream/venv
 study=experiments/capability-atlas
 native="$archive/native"
+mkdir -p "$native" "$archive/workers" "$archive/logs"
 candidate=$(git rev-parse HEAD)
 job=${1:?missing replay job}
 attempt=${2:-$job}
@@ -48,7 +51,9 @@ case "$job" in
     gpt2|mamba-130m)
         if [[ "$job" == gpt2 ]]; then checkpoint="$registry/baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e"; else checkpoint="$registry/module-survey-01/other/mamba-1e76775f"; fi
         mkdir -p "$native/sequence"
-        cp --no-clobber "$atlas/sequence/shard-1.jsonl" "$native/sequence/"
+        shard="$native/sequence/shard-1.jsonl"
+        if [[ ! -e "$shard" ]]; then ln -s -- "$atlas/sequence/shard-1.jsonl" "$shard" || test -f "$shard"; fi
+        cmp "$shard" "$atlas/sequence/shard-1.jsonl"
         command=(python3 -B "$study/sequence/run.py" --archive "$native/sequence" score "$candidate" "$job" 1 "$attempt" --checkpoint "$checkpoint" --venv "$venv")
         limit=70
         ;;
@@ -88,6 +93,6 @@ esac
 
 (
     set -o noclobber
-    flock -w 600 "$archive/../queue.lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
+    flock -w 600 "$lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
         timeout --kill-after=5s "${limit}s" "${command[@]}" > "$archive/logs/$attempt.log" 2>&1
 )

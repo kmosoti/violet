@@ -41,9 +41,8 @@ experiments/X-29/specialists/run-native xsum
 experiments/X-29/specialists/run-score xsum
 ```
 
-Use fresh attempt identifiers for new workers. The archived replay root above
-holds the current run and can be copied under a separate private namespace
-for a full repeated campaign. The sequence scorer's first staging attempt
+Set `VIOLET_X29_SPECIALISTS_ARCHIVE` to a fresh private directory when
+repeating the commands. The sequence scorer's first staging attempt
 omitted the published corpus asset and its retry used the original verified
 archive. The latent scorer's first attempt omitted the PushT case projection
 from its grading stage. The eight-case fresh CODI timeout setup was stopped

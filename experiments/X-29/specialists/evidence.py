@@ -3,13 +3,14 @@
 from argparse import ArgumentParser
 from hashlib import file_digest
 import json
+import os
 from pathlib import Path
 import re
 from subprocess import run
 
 
 ROOT = Path(__file__).resolve().parents[3]
-ARCHIVE = Path("/data/violet/x29-runs/specialists")
+ARCHIVE = Path(os.environ.get("VIOLET_X29_SPECIALISTS_ARCHIVE", "/data/violet/x29-runs/specialists")).absolute()
 REGISTRY = Path("/data/violet/public-models")
 ATLAS = REGISTRY / "capability-atlas-01"
 WSP = REGISTRY / "wsp-rust-01"
@@ -108,6 +109,7 @@ def records():
 def fabric(name, worker, values, wait):
     archive = ARCHIVE / "fabric"
     state = archive / "state"
+    archive.mkdir(mode=0o700, exist_ok=True)
     command = [str(ROOT / "workflow/report-run"), str(worker), "--study", "X-29 native specialists",
                "--run-id", f"x29-specialists-{name}", "--arm", name,
                "--state-dir", str(state), "--query-timeout", str(wait)]

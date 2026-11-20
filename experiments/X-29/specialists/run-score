@@ -3,7 +3,9 @@
 set -euo pipefail
 cd "$(dirname -- "${BASH_SOURCE[0]}")/../../.."
 root=$(pwd -P)
-archive=/data/violet/x29-runs/specialists
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+lock=/data/violet/x29-runs/queue.lock
+umask 077
 registry=/data/violet/public-models
 atlas="$registry/capability-atlas-01"
 wsp="$registry/wsp-rust-01"
@@ -11,7 +13,7 @@ native="$archive/native"
 scores="$archive/scores"
 study=experiments/capability-atlas
 toolchain=$(rustc +1.100.0 --print sysroot)
-mkdir -m 700 -p "$scores"
+mkdir -p "$scores" "$archive/workers" "$archive/logs"
 job=${1:?missing score job}
 attempt=${2:-score-$job}
 [[ "$attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
@@ -121,6 +123,6 @@ esac
 
 (
     set -o noclobber
-    flock -w 600 "$archive/../queue.lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
+    flock -w 600 "$lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
         timeout --kill-after=5s "${limit}s" "${command[@]}" > "$archive/logs/$attempt.log" 2>"$archive/logs/$attempt.stderr"
 )
