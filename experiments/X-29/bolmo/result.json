@@ -69,6 +69,57 @@
       },
       "completed_cases": 0
     },
+    "bolmo-r3": {
+      "receipt": {
+        "path": "bolmo-r3.worker.json",
+        "sha256": "a886f12663dc62d19272f0bd06985963eb2eddfe0a50bd6ae3c993f0d191d298"
+      },
+      "source_revision": "2ecfe11a9653dea311c9fe1fdd01abef6c202dde",
+      "status": "passed",
+      "exit": 0,
+      "seconds": 32.74686,
+      "peak_bytes": 5018963968,
+      "physical_cores": 4,
+      "oom_kills": 0,
+      "log": {
+        "path": "bolmo-r3.log",
+        "sha256": "4eb8b0fa59baef338695b5e2f59ca07b7ebf9803f764040bf4ddfe7f478895b1"
+      },
+      "observability": {
+        "run_id": "51c7deda-c8e5-5527-9632-9f4170ca5445",
+        "status": "pending_custody",
+        "receipt": {
+          "path": "bolmo-r3.fabric.json",
+          "sha256": "f5e5e60ceb6b089210226631ce812da20f6c6e508b0052d7d650c1f4425e7fa7"
+        }
+      },
+      "runtime": {
+        "startup_seconds": 1.871714923006948,
+        "torch": "2.13.0+cpu",
+        "transformers": "5.14.1",
+        "native_classes": [
+          "BolmoForCausalLM",
+          "BolmoTokenizer"
+        ]
+      },
+      "runtime_file": {
+        "path": "bolmo-r3/runtime.json",
+        "sha256": "120a67fdb1ee056b5f5cd8fba0a92e708faf94ee45edb26df93b7c436106a221"
+      },
+      "result_file": {
+        "path": "bolmo-r3/likelihood.jsonl",
+        "sha256": "5ae4eb57bd0fb3a91ec3ae1bc69f407b1375c658f624ecba25f24da3f564bf21"
+      },
+      "completed_cases": 8,
+      "likelihood": {
+        "nll_bits": 240.43243762042826,
+        "score_bytes": 215,
+        "score_tokens": 215,
+        "bits_per_byte": 1.1182904075368756,
+        "first_case_seconds": 5.524163527996279,
+        "warm_median_case_seconds": 2.3672136300010607
+      }
+    },
     "bolmo": {
       "receipt": {
         "path": "bolmo.worker.json",
@@ -146,5 +197,12 @@
         "warm_median_case_seconds": 0.7005709180084523
       }
     }
+  },
+  "paired": {
+    "case_count": 8,
+    "score_bytes": 215,
+    "bolmo_minus_olmo_2_bits_per_byte": 0.4509776346155573,
+    "bolmo_lower": 0,
+    "olmo_2_lower": 8
   }
 }
