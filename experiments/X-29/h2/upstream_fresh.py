@@ -75,7 +75,7 @@ def run(root):
     with patch.object(generator, "load_story", resolve):
         return list(generator.generate_questions(
             name, RandomBuilder(seed=seed), None, [create_query(kind) for kind in QUERIES],
-            spec_limit=1, include_reasoning=False, seed=seed, pbar=False,
+            spec_limit=1, include_background=True, include_reasoning=False, seed=seed, pbar=False,
         ))
 
 
@@ -94,6 +94,9 @@ def main():
                 meta = record["meta"]
                 if meta["story_id"] != root["id"] or meta["graph_id"] != root["topology"]:
                     raise ValueError("source generator emitted an out-of-scope root")
+                if any(not isinstance(record.get(field), str) or not record[field].strip()
+                       for field in ("background", "given_info", "question")):
+                    raise ValueError("source generator omitted required native prose")
                 counts[(root["topology"], meta["rung"])] += 1
                 stream.write(json.dumps(record, sort_keys=True, allow_nan=False).encode() + b"\n")
     pool.chmod(0o400)
