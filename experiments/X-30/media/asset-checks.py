@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from grade import grade
-from media import digest, wire
+from media import digest, source_manifest, wire
 from reason import ARMS, Context, extract_proposals, freeze_roster
 
 
@@ -42,6 +42,26 @@ class ContractTests(unittest.TestCase):
         roster["questions"][0]["at_ms"] = 31000
         with self.assertRaises(ValueError):
             freeze_roster(roster, timeline)
+
+    def test_publisher_intake_is_opt_in_and_excluded_from_scoring(self):
+        with TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            video = root / "video.mp4"
+            video.write_bytes(b"fixture bytes")
+            manifest = root / "source.json"
+            manifest.write_bytes(wire({"id": "ASuup2AEvMw", "media": video.name,
+                                       "media_sha256": digest(video),
+                                       "source_url": "https://svs.gsfc.nasa.gov/12117/",
+                                       "authorization": "Publisher download"}))
+            with self.assertRaisesRegex(ValueError, "unknown episode"):
+                source_manifest(manifest)
+            self.assertEqual(source_manifest(manifest, intake=True)[1], video)
+            video.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "input changed"):
+                source_manifest(manifest, intake=True)
+        with self.assertRaisesRegex(ValueError, "outside the scored roster"):
+            freeze_roster({"episode": "ASuup2AEvMw", "questions": []},
+                          {"episode": "ASuup2AEvMw", "intake_only": True})
 
     def test_grade_counts_unavailable_and_detects_incorrect_timestamp(self):
         with TemporaryDirectory() as scratch:

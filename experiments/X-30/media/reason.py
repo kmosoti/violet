@@ -153,11 +153,15 @@ def integrate(observations_path, directory, journal, world, db):
         }
     output = {"episode": source["episode"], "synthetic": source["synthetic"], "windows": timeline,
               "observations_sha256": digest(observations_path), "status_counts": Counter(status for per_window in statuses.values() for status in per_window)}
+    if source.get("intake_only"):
+        output["intake_only"] = True
     seal(directory / "timeline.json", wire(output))
     return output
 
 
 def freeze_roster(manifest, timeline):
+    if timeline.get("intake_only"):
+        raise ValueError("intake demonstrations are outside the scored roster")
     if set(manifest) != {"episode", "questions"} or manifest["episode"] != timeline["episode"]:
         raise ValueError("candidate roster refers to a different episode")
     questions = manifest["questions"]

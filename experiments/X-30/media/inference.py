@@ -285,6 +285,8 @@ def observations(directory, output, anchors=None):
                    "expected_speech_chunks": len(speech_input), "vision_windows": len(visual),
                    "ordered_reversed_diagnostics": len(comparison), "planned_movie_windows": len(admitted)},
     }
+    if projection.get("intake_only"):
+        result["intake_only"] = True
     seal(output / "observations.json", wire(result))
     return result
 

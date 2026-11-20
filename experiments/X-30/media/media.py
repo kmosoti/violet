@@ -12,6 +12,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlsplit
 import wave
 import zlib
 
@@ -25,6 +26,7 @@ AUDIO_MS = 10_000
 WIDTH, HEIGHT, FPS = 256, 256, 8
 PIXELS = WIDTH * HEIGHT * 3
 MAX_DURATION_MS = 120 * 60 * 1000
+YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 
 
 def digest(path):
@@ -61,16 +63,40 @@ def input_path(root, name):
     return path
 
 
-def source_manifest(path, synthetic=False):
-    document = read_json(path)
+def validate_source(document, synthetic=False, intake=False):
     if set(document) != {"id", "media", "media_sha256", "source_url", "authorization"}:
         raise ValueError("source manifest requires identity, media, hash, URL and authorization")
-    if document["id"] not in ({"synthetic-x30"} if synthetic else EPISODES):
+    episode = document["id"]
+    if not isinstance(episode, str):
+        raise ValueError("episode identity must be text")
+    allowed = {"synthetic-x30"} if synthetic else EPISODES
+    known_episode = YOUTUBE_ID.fullmatch(episode) if intake else episode in allowed
+    if not known_episode:
         raise ValueError("unknown episode")
     if not isinstance(document["authorization"], str) or not document["authorization"].strip():
         raise ValueError("provide the source's authorization in the private manifest")
-    if not synthetic and not document["source_url"].startswith("https://"):
-        raise ValueError("provide the creator source URL")
+    if not synthetic:
+        if not isinstance(document["source_url"], str):
+            raise ValueError("provide the creator source URL")
+        url = urlsplit(document["source_url"])
+        if url.scheme != "https" or not url.hostname or url.username is not None:
+            raise ValueError("provide the creator source URL")
+
+
+def register_source(episode, media, source_url, authorization, output):
+    if media.parent.resolve() != output.parent.resolve():
+        raise ValueError("the source and its manifest must share a directory")
+    source = input_path(media.parent, media.name)
+    document = {"id": episode, "media": source.name, "media_sha256": digest(source),
+                "source_url": source_url, "authorization": authorization}
+    validate_source(document, intake=True)
+    probe(source)
+    seal(output, wire(document))
+
+
+def source_manifest(path, synthetic=False, intake=False):
+    document = read_json(path)
+    validate_source(document, synthetic, intake)
     source = input_path(path.resolve().parent, document["media"])
     verify(source, document["media_sha256"])
     return document, source
@@ -189,8 +215,8 @@ def project_window(source, stage_dir, lo, hi):
     }
 
 
-def stage(manifest, destination, synthetic=False):
-    doc, source = source_manifest(manifest, synthetic)
+def stage(manifest, destination, synthetic=False, intake=False):
+    doc, source = source_manifest(manifest, synthetic, intake)
     streams, duration = probe(source)
     destination.mkdir(mode=0o700)
     windows = []
@@ -213,6 +239,8 @@ def stage(manifest, destination, synthetic=False):
         "ffmpeg_version": subprocess.check_output(["ffmpeg", "-version"], text=True).splitlines()[0],
         "pipeline_sha256": digest(Path(__file__)),
     }
+    if intake:
+        result["intake_only"] = True
     seal(destination / "manifest.json", wire(result))
     return result
 
@@ -306,13 +334,14 @@ def timeline(directory, diagnostics, output, state_path=None, control_path=None)
             state and (not diagnostics or state["observations_sha256"] != digest(diagnostics)) or
             checks and checks["fixture"] != projection["media_sha256"]):
         raise ValueError("timeline inputs refer to different projections")
-    name = EPISODES.get(projection["episode"], "Synthetic audiovisual qualification")
-    lines = [f"# {name}", "",
-             "**Full source projection**" if not projection["synthetic"] else
-             "**Synthetic fixture. The public episodes use separate source manifests.**",
-             "",
-             "Model reports remain provisional. A separate pixel control can establish fixture colors.",
-             ""]
+    scope = "Full source projection"
+    name = EPISODES.get(projection["episode"], projection["episode"])
+    if projection["synthetic"]:
+        name = "Synthetic audiovisual qualification"
+        scope = "Synthetic fixture. The public episodes use separate source manifests."
+    if projection.get("intake_only"):
+        scope = "Publisher-file intake demonstration. No benchmark scores."
+    lines = [f"# {name}", "", f"**{scope}**", "", "Model reports remain provisional.", ""]
     for window in projection["windows"]:
         status, name = window["status"], window["id"]
         row = events.get(name, {})
@@ -344,10 +373,18 @@ def main():
     command = parser.add_subparsers(dest="mode", required=True)
     fixture = command.add_parser("fixture")
     fixture.add_argument("destination", type=Path)
+    register = command.add_parser("register")
+    register.add_argument("episode")
+    register.add_argument("media", type=Path)
+    register.add_argument("source_url")
+    register.add_argument("authorization")
+    register.add_argument("manifest", type=Path)
     project = command.add_parser("stage")
     project.add_argument("manifest", type=Path)
     project.add_argument("destination", type=Path)
-    project.add_argument("--synthetic", action="store_true")
+    cohort = project.add_mutually_exclusive_group()
+    cohort.add_argument("--synthetic", action="store_true")
+    cohort.add_argument("--intake", action="store_true")
     inspect = command.add_parser("timeline")
     inspect.add_argument("directory", type=Path)
     inspect.add_argument("output", type=Path)
@@ -357,8 +394,10 @@ def main():
     args = parser.parse_args()
     if args.mode == "fixture":
         make_fixture(args.destination)
+    elif args.mode == "register":
+        register_source(args.episode, args.media, args.source_url, args.authorization, args.manifest)
     elif args.mode == "stage":
-        report = stage(args.manifest, args.destination, args.synthetic)
+        report = stage(args.manifest, args.destination, args.synthetic, args.intake)
         print(wire({"episode": report["episode"], "source_sha256": report["media_sha256"],
                     "windows_enrolled": len(report["windows"]),
                     "windows_available": sum(w["status"] == "ready" for w in report["windows"])}).decode(), end="")
