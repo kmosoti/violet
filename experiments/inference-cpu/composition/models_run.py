@@ -29,10 +29,10 @@ PROBES = [718, 752]
 DCODER_OPERATOR_IDS = {"+": 488, "-": 481, "==": 621, "!=": 961}
 
 
-def checked_sources(revision):
+def checked_sources(revision, extra=()):
     paths = [Path(__file__), HERE / "models_dcoder.py", QWEN / "qwen_bridge.py", QWEN / "model_run.py",
              OPEN_DCODER / "dcoder.py", OPEN_DCODER / "checkpoint.json", OPEN_DCODER / "python-resolved.txt",
-             ROOT / "experiments/local-benchmarks/run.py"]
+             ROOT / "experiments/local-benchmarks/run.py", *extra]
     digests = {}
     for path in paths:
         name = path.relative_to(ROOT).as_posix()
@@ -58,9 +58,10 @@ def dcoder_mounts(runtime_mounts, checkpoint):
     return mounts, pin
 
 
-def collect_dcoder(args, records, data, mounts, env):
-    mounts, pin = dcoder_mounts(mounts, args.dcoder_checkpoint)
+def score_dcoder(path, records, data, mounts, env, *, audit):
     command = ["/runtime/python/bin/python3.12", "-s", "/candidate/models_dcoder.py"]
+    if not audit:
+        command.append("--skip-audit")
     output, wall = run_sandbox(command, mounts, data, env)
     *lines, footer = output.splitlines(keepends=True)
     payload = b"".join(lines)
@@ -68,7 +69,7 @@ def collect_dcoder(args, records, data, mounts, env):
     if len(rows) != len(records):
         raise ValueError("Open-dCoder did not return every case")
     readback = json.loads(footer)["readback"]
-    if (readback["mask_token_id"] != 151643 or readback["audit_case"] != records[0]["id"]
+    if (readback["mask_token_id"] != 151643 or (audit and readback["audit_case"] != records[0]["id"])
             or readback["threads"] != 6 or readback["inter_op_threads"] != 1):
         raise ValueError("wrong pinned mask, audit case, or Open-dCoder threads")
     for row, scored in zip(records, rows, strict=True):
@@ -80,9 +81,9 @@ def collect_dcoder(args, records, data, mounts, env):
                 or any(not math.isfinite(value) for value in scored["logits"].values())
                 or any(scored[key] <= 0 for key in ("forward_wall_ns", "forward_process_cpu_ns"))):
             raise ValueError(f"invalid Open-dCoder operator evidence for {row['id']}")
-    write_new(args.output / "dcoder.jsonl", payload)
+    write_new(path, payload)
     return rows, {
-        "checkpoint": pin, "sandbox_wall_ns": wall, "readback": readback,
+        "sandbox_wall_ns": wall, "readback": readback,
         "runtime": {"precision": "FP32", "threads": 6, "inter_op_threads": 1,
                     "attention": "bidirectional SDPA", "batch": 1, "context_cap": 256, "cache": False},
         "forward_wall_ns": sum(row["forward_wall_ns"] for row in rows),
@@ -91,20 +92,29 @@ def collect_dcoder(args, records, data, mounts, env):
     }
 
 
-def collect_qwen(args, records, data, mounts, env, identity, weights):
+def collect_dcoder(args, records, data, mounts, env):
+    mounts, pin = dcoder_mounts(mounts, args.dcoder_checkpoint)
+    rows, metrics = score_dcoder(args.output / "dcoder.jsonl", records, data, mounts, env, audit=True)
+    return rows, {"checkpoint": pin, **metrics}
+
+
+def score_qwen(destination, records, data, mounts, env, identity, weights):
     command = ["/runtime/python/bin/python3.12", "-s", "/candidate/qwen_bridge.py", "predict", "/checkpoint",
                "--probe", *map(str, PROBES)]
     output, wall = run_sandbox(command, mounts, data, env)
     if file_hash(weights) != BASELINE_WEIGHTS:
         raise ValueError("Qwen weights changed during inference")
-    qwen_output = args.output / "qwen"
-    qwen_output.mkdir(mode=0o700)
-    identity.update({"cases": len(records), "records_sha256": CORPUS,
+    destination.mkdir(mode=0o700)
+    identity.update({"cases": len(records), "records_sha256": sha256(data).hexdigest(),
                      "sandbox_wall_ns_including_model_load": wall, "weight_sha256_rechecked": BASELINE_WEIGHTS,
                      "runtime": {"precision": "FP32", "threads": 6, "inter_op_threads": 1,
                                  "attention": "causal SDPA", "max_batch": 8, "context_cap": 256}})
-    freeze_predictions(qwen_output, records, output, identity, PROBES)
-    live = safe_read(qwen_output / "predictions.jsonl", 1024 * 1024)
+    freeze_predictions(destination, records, output, identity, PROBES)
+    return safe_read(destination / "predictions.jsonl", 1024 * 1024), wall
+
+
+def collect_qwen(args, records, data, mounts, env, identity, weights):
+    live, wall = score_qwen(args.output / "qwen", records, data, mounts, env, identity, weights)
     archived = safe_read(args.qwen_reference, 1024 * 1024)
     if sha256(archived).hexdigest() != QWEN_REFERENCE or live != archived:
         raise ValueError("live Qwen operator choices did not reproduce pinned X-24 output")

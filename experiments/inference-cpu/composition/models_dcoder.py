@@ -1,5 +1,6 @@
 """Score a single token-equivalent Rust operator slot with pinned Open-dCoder."""
 
+from argparse import ArgumentParser
 import json
 from pathlib import Path
 import sys
@@ -76,6 +77,9 @@ def audit_native(model, tokenizer, context, expected):
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--skip-audit", action="store_true")
+    args = parser.parse_args()
     records = [json.loads(line) for line in sys.stdin]
     torch.use_deterministic_algorithms(True)
     load_start = monotonic_ns()
@@ -100,13 +104,12 @@ def main():
                 "mask_index": slot, "tokens": tokens.shape[1], "truncated": truncated,
                 "forward_wall_ns": wall_ns, "forward_process_cpu_ns": cpu_ns,
             }, allow_nan=False))
-        ident, context, logits = first
-        audit = audit_native(denoiser.model, denoiser.tokenizer, context, logits)
-    print(json.dumps({"readback": {
-        "mask_token_id": denoiser.mask, "torch_version": torch.__version__, "load_ns": load_ns,
-        "threads": torch.get_num_threads(), "inter_op_threads": torch.get_num_interop_threads(),
-        "audit_case": ident, "audit": audit,
-    }}, allow_nan=False))
+        readback = {"mask_token_id": denoiser.mask, "torch_version": torch.__version__, "load_ns": load_ns,
+                    "threads": torch.get_num_threads(), "inter_op_threads": torch.get_num_interop_threads()}
+        if not args.skip_audit:
+            ident, context, logits = first
+            readback.update(audit_case=ident, audit=audit_native(denoiser.model, denoiser.tokenizer, context, logits))
+    print(json.dumps({"readback": readback}, allow_nan=False))
 
 
 if __name__ == "__main__":
