@@ -57,8 +57,11 @@ marginals. A sequential reveal draws the second bit conditioned on the first.
 The endpoint is the target joint law mixed with the product of its marginals
 at weight `1 / steps`. The grader checks the enumerated endpoint and the sampled
 histogram against this separately derived law. The product of marginals is a
-one-step control. A two-draw autoregressive oracle can recover the exact joint
-directly. This qualification uses oracle conditionals and two bits. X-05 still
+one-step control. Exact total variation from the target drops from 0.350 to
+0.005469 for the correlated law and from 0.413 to 0.006453 for the anticorrelated
+law at 64 steps. The independent law stays exact to floating-point precision.
+A two-draw autoregressive oracle can recover the exact joint directly. This
+qualification uses oracle conditionals and two bits. X-05 still
 requires a learned posterior and a matched executable-edit comparison. The
 masked predictor in X-04 trailed grammar on its separate native repair task.
 [Cases](dfm-cases.jsonl) · [Prior editing evidence](../../model-comparisons/README.md)
@@ -67,6 +70,12 @@ Input kind `masked_dfm` provides the target mass on `00, 01, 10, 11`, step count
 draw count and seed. Prediction kind `dfm_endpoint` reports the four exact Euler
 endpoint masses and four sample counts in that order.
 
+The instrumentation records the pre-step and post-step masses in the order
+`00, 01, 0M, 10, 11, 1M, M0, M1, MM`, where `M` is a mask. It also records both
+coordinate kernels at `MM`, with categories `0, 1, M`. The endpoint masses and
+sample counts must equal the original frozen output before the grader accepts
+the trace.
+
 ## Prior standalone results and control qualifications
 
 | Mechanism | Native input and outcome | Evidence scope |
@@ -74,6 +83,7 @@ endpoint masses and four sample counts in that order.
 | Typed retrieval, BM25 | Answer a knowledge graph question with a supporting witness. In the stricter X-14 validation, typed returned 10/10 correct conclusions and 8/10 with exact witnesses using 21 records. BM25 returned 6/10 and 4/10 using 80 records. | The independent validation grades answer and witness jointly. Two correct typed abstentions lacked an exact witness. The synthetic qualification reached 24/24 per arm. [Strict results](../../X-14/runs/validation-v2-report-schema-2/score.json) · [Independent verification](../../X-14/validation/sealed/verification.md) |
 | Harness²-style guidance | Fixed or adapted guidance receives a released retrieval context and returns a supported conclusion. The two exploratory X-14 cases scored 2/2 per arm at unequal token costs. | This two-case comparison reached ceiling. Larger matched-cost guidance gains remain open. [Pilot outcomes](../../X-14/qualification/exploratory/runs/guidance-v1/score.json) · [Original Harness² work](https://arxiv.org/abs/2610.14224v1) |
 | Typed grammar and classical exact baselines | Grammar enumerates edits to a bounded typed expression, then ranks them from public examples. It returned 22/32 correct first repairs with public ranking and 28/32 with a learned selector. Both covered 30/32 in the first eight candidates. The native evaluator tried all 81 input pairs. | X-23 used previously seen development cases. A separate 123-case, five-seed X-04 comparison favored grammar over the masked editor by 12.43 points in functional correctness and 13.34 points within 1 ms. [X-23 repair pipeline](../../composite/runs/development-20261119/README.md) · [X-04 score](../../model-comparisons/README.md) |
+| Exact search and table dynamics | BFS matched 256/256 whole reachability queries on X-15 development data. X-03's lookup-table planner led the action-conditioned latent planner by 13.05 points across five seeds on 697 held-out cases. | Reachability used an executable exact reference. Planning used the same frozen action semantics and search budget. The two studies have distinct tasks. [Reachability replay](../../campaign-verification/x15-development-score-replay.md) · [Planning comparison](../../model-comparisons/README.md) |
 | Licensed edit retrieval | A 1,320-pattern Rust edit index proposed first choices correct on 17/32, covering 18/32 in its first eight candidates. | X-23 used the same development cases and 81-input native oracle as grammar. Qualification for repository-scale patch generation remains open. [Standalone arms](../../composite/runs/development-20261119/result.json) |
 | Open-dCoder-0.5B | With the same X-23 four public examples and typed edit mask, the standalone eight-candidate pool scored 14/32 first and 17/32 covered with the public ranker. Unary learned ranking scored 16/32 first within the same coverage. | Historical offline model evidence on reused development cases. Fresh confirmation stayed sealed. [Release](https://huggingface.co/fredzzp/open-dcoder-0.5B/tree/d0d86d5b99960c05258bb1f8265dd91564dbac67) · [Per-arm evidence](../../composite/runs/development-20261119/result.json) |
 | Qwen2.5-Coder-0.5B-Instruct | Choose between two Rust operators given the surrounding program. The baseline passed 31/37 HumanEvalPack native tests and 22/30 Exercism native tests, where the majority operator per pair also passed 22/30. Unrestricted first-token exact match was 7/30 on the Exercism panel. | Historical offline checkpoint evidence. Each native test scores a single supplied gap, and hosted public code may overlap pretraining. X-24 and X-25 retained the original checkpoint after the edited and sham comparisons. [Released base](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/tree/ea3f2471cf1b1f0db85067f1ef93848e38e88c25) · [X-24 native receipt](../../public-models/rust-tune/result-01.json) · [X-25 native receipt](../../public-models/wsp-rust/result-01.json) |
@@ -89,3 +99,21 @@ reconstructed state or an unknown revision. The admission kind
 `typed_admission` supplies a simulated grant and a raw request. Its prediction
 kind `admission_decision` contains the decision, deterministic reason and
 unscoped control decision.
+
+The memory candidate reconstructed the expected result on all seven cases. Both
+admission rules accepted the two valid requests. Typed admission blocked all
+11 invalid requests. The unscoped rule admitted eight.
+
+## Replay and retained evidence
+
+The native candidate revisions are `9e6c6aec6e78fca0a217714775c953d214f067d3`
+for text and `3116e221d4ac40a845a093f28136ef83c797bb1b` for finite controls.
+The instrumented flow run and grader use
+`9cfabd38776c0312aac4dd4e88d402eca475868f`. The archive lives under
+`/data/violet/public-models/module-survey-01/other`. Each run directory contains
+the mounted input stream, the frozen prediction stream, and an identity record.
+Sibling worker receipts record host memory, configuration and elapsed time.
+XSum source text and model weights stay outside the repository.
+
+[Candidate runner](run.py) · [Pinned Rust build](controls/Cargo.lock) ·
+[Independent formulas and deterministic scoring](grade.py)
