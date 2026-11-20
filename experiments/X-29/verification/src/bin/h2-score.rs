@@ -19,7 +19,7 @@ fn main() {
         assert!((0..selected.len()).any(|i| *id == format!("dev-{i:03}")), "unknown ID");
     }
     let mut arms = serde_json::Map::new();
-    let choices:Vec<&str> = if pred.first().is_some_and(|x|x.get("direct").is_some()) {vec!["direct"]} else {vec!["causal", "association", "prior"]};
+    let choices:Vec<&str> = if pred.first().is_some_and(|x|x.get("response").is_some()) {vec!["response"]} else if pred.first().is_some_and(|x|x.get("direct").is_some()) {vec!["direct"]} else {vec!["causal", "association", "prior"]};
     for arm in choices {
         let mut n = 0;
         let mut correct = 0;
@@ -31,7 +31,9 @@ fn main() {
             let id = format!("dev-{i:03}");
             let result = byid.get(id.as_str());
             if result.is_none() { missing += 1; }
-            let got = result.and_then(|r| r[arm].as_str()).unwrap_or("");
+            let raw = result.and_then(|r| r[arm].as_str()).unwrap_or("");
+            let normalized = raw.trim().to_lowercase();
+            let got = if arm == "response" { normalized.as_str() } else { raw };
             let truth = key["answer"].as_str().unwrap();
             if got == "yes" {yes+=1;} if got=="no" {no+=1;} if truth=="yes" {gold_yes+=1;}
             let rung = key["rung"].as_str().unwrap().to_owned();
