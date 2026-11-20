@@ -1,7 +1,7 @@
 """Bind official NCM artifacts and isolate native CPU inference and grading."""
 
 from argparse import ArgumentParser
-from hashlib import file_digest, sha1
+from hashlib import file_digest, sha1, sha256
 import json
 from pathlib import Path
 import pickle
@@ -30,6 +30,28 @@ BLOBS = {"wmt14-config.yaml": "6826002535d2b9b62298f4e041b929232055b6fa",
 TOKENIZERS = {"wmt14": ("qwen-tokenizer", "c1899de289a04d12100db370d81485cdf75e47ca"),
               "lm1b": ("bert-tokenizer", "86b5e0934494bd15c9632b12f734a8a67f723594")}
 GPT2_LARGE_REVISION = "32b71b12589c2f8d625668d2335a01cac3249519"
+SUPPORT = {
+    "qwen-tokenizer": {
+        "config.json": "f5c3703b78ae2a478ae15b247e9f855e0ce2107b",
+        "merges.txt": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "417d038a63fa3de29cfde265caedae14d1a58d92",
+        "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    },
+    "bert-tokenizer": {
+        "config.json": "45a2321a7ecfdaaf60a6c1fd7f5463994cc8907d",
+        "tokenizer.json": "949a6f013d67eb8a5b4b5b46026217b888021b88",
+        "tokenizer_config.json": "e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb",
+        "vocab.txt": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+    },
+    "gpt2-large": {
+        "config.json": "31587029033088429a7e344901883fa792f75bcc",
+        "merges.txt": "226b0752cac7789c48f0cb3ec53eda48b7be36cc",
+        "tokenizer.json": "4b988bccc9dc5adacd403c00b4704976196548f8",
+        "tokenizer_config.json": "be4d21d94f3b4687e5a54d84bf6ab46ed0f8defd",
+        "vocab.json": "1f1d9aaca301414e7f6c9396df506798ff4eb9a6",
+    },
+}
 SHARD = "e1eb550123ec76601d1af9c59c2bb7a81d5ca683a662948fcb4d8164dd510c4a"
 MERGE = "6452cb5cc06a2355ab7cd16b9809b7144a557418e9041e4617f3c50aef5655fc"
 
@@ -44,6 +66,23 @@ def checked(path, expected):
     if value != expected:
         raise ValueError(f"unexpected SHA-256 for {path.name}")
     return value
+
+
+def blob(data):
+    return sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def support(root, bundle, destination, mounts):
+    result = {}
+    for name, expected in SUPPORT[bundle].items():
+        path = root / bundle / name
+        content = path.read_bytes()
+        digest = sha256(content).hexdigest()
+        if (blob(content) if len(expected) == 40 else digest) != expected:
+            raise ValueError(f"{bundle}/{name} differs from its pinned release")
+        mounts.append((path, f"{destination}/{name}"))
+        result[name] = digest
+    return result
 
 
 def write(path, value):
@@ -91,7 +130,7 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
     subprocess.run(["git", "-C", SOURCE, "diff", "--exit-code", "HEAD", "--", *components], check=True)
     config = asset / f"{task}-config.yaml"
     config_bytes = config.read_bytes()
-    if sha1(f"blob {len(config_bytes)}\0".encode() + config_bytes).hexdigest() != BLOBS[config.name]:
+    if blob(config_bytes) != BLOBS[config.name]:
         raise ValueError("release config changed")
     tokenizer, tokenizer_revision = TOKENIZERS[task]
     output.mkdir(mode=0o700)
@@ -101,9 +140,11 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
         (RUNTIME / "venv/lib/python3.12/site-packages", "/runtime/packages"),
         (REGISTRY / "runtime/ncm-extras", "/runtime/extras"),
         (HERE / "inside.py", "/app/inside.py"), (DIRECT, "/app/upstream.py"),
-        (asset / tokenizer, "/tokenizer"), (config, "/input/config.yaml"),
+        (config, "/input/config.yaml"),
     ]
     mounts += [(SOURCE / name, "/upstream/" + name) for name in components]
+    token_files = support(asset, tokenizer, "/tokenizer", mounts)
+    scorer_files = {}
     frozen = json.loads((fixtures / "fixtures.json").read_bytes())
     case = fixtures / f"{task}-cases.json"
     input_hashes = {case.name: checked(case, frozen["sha256"][case.name])}
@@ -131,12 +172,8 @@ def launch(operation, task, arm, asset, fixtures, output, predictions=None):
         else:
             weight = "gpt2-large/model.safetensors"
             model_hashes[weight] = checked(asset / weight, ASSETS[weight])
-            mounts.append((asset / "gpt2-large", "/scorer-model"))
-    token_files = {name.name: digest(name) for name in sorted((asset / tokenizer).iterdir()) if name.is_file()}
-    scorer_files = {}
-    if operation == "score" and task == "lm1b":
-        scorer_files = {name.name: digest(name) for name in sorted((asset / "gpt2-large").iterdir())
-                        if name.is_file() and name.suffix != ".safetensors"}
+            mounts.append((asset / weight, "/scorer-model/model.safetensors"))
+            scorer_files = support(asset, "gpt2-large", "/scorer-model", mounts)
     write(output / "identity.json", {
         "operation": operation, "task": task, "arm": arm, "weights_revision": RELEASE_REVISION,
         "inputs_sha256": input_hashes, "model_sha256": model_hashes, "source_sha256": source_hashes,
