@@ -11,7 +11,10 @@ def score(g,arm):return sum((sum((Fraction(v,n) for n,v in strata(g,d,arm).value
 for arm in arms:
  for d in domains:
   a,b=strata(g1,d,arm),strata(g2,d,arm);assert a.keys()==b.keys() and all(a[k][0]==b[k][0] for k in a)
-s1,s2=score(g1,'flat_on'),score(g2,'flat_on');t1,t2=score(g1,'structured_on'),score(g2,'structured_on');ident1=json.loads((d1/'identity.json').read_bytes());ident2=json.loads((d2/'identity.json').read_bytes())
+s1,s2=score(g1,'flat_on'),score(g2,'flat_on');t1,t2=score(g1,'structured_on'),score(g2,'structured_on')
+if (s1-s2)*(t1-t2)<0:
+ print(json.dumps({'status':'representation_direction_reversal','flat':[str(s1),str(s2)],'structured':[str(t1),str(t2)]},sort_keys=True));raise SystemExit(2)
+ident1=json.loads((d1/'identity.json').read_bytes());ident2=json.loads((d2/'identity.json').read_bytes())
 for p,i in ((d1,ident1),(d2,ident2)):
  for f in ('predictions','timing'):assert hashlib.sha256((p/(f+'.jsonl')).read_bytes()).hexdigest()==i[f+'_sha256']
  assert i['manifest_sha256']=='2dc4a029eb1775546fbb5bb32f65a6fbac009cab7dacde0e224265e532cef1b1'
