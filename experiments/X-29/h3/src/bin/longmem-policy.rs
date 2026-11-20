@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::io::{self, BufRead, Write};
+use violet_h3_memory::{Arm, Event, State as Bindings};
 
 const STATE_CAP: usize = 32 * 1024;
 const EVIDENCE_CAP: usize = 4 * 1024;
@@ -45,6 +46,8 @@ impl Entry {
 struct State {
     next_page: usize,
     turns: Vec<Turn>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    bindings: Option<Bindings>,
 }
 
 #[derive(Deserialize)]
@@ -74,11 +77,94 @@ fn state_size(state: &State) -> usize {
     serde_json::to_vec(state).unwrap().len()
 }
 
+fn proposition(text: &str) -> Option<(&'static str, &str)> {
+    let lower = text.to_ascii_lowercase();
+    for (phrase, slot) in [
+        ("i now live in ", "residence"),
+        ("i moved to ", "residence"),
+        ("i live in ", "residence"),
+        ("my favorite color is ", "favorite-color"),
+        ("my favorite food is ", "favorite-food"),
+        ("my name is ", "name"),
+    ] {
+        let normalized = lower.strip_prefix("actually, ").unwrap_or(&lower);
+        if let Some(rest) = normalized.strip_prefix(phrase) {
+            let raw = &text[text.len() - rest.len()..];
+            if !raw.is_empty()
+                && raw.len() <= 96
+                && !rest.contains(" but ")
+                && !rest.contains(" and ")
+                && raw
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || " -'".contains(c))
+            {
+                return Some((slot, raw));
+            }
+        }
+    }
+    None
+}
+
+fn update_bindings(bindings: &mut Bindings, turn: &Turn) -> usize {
+    if turn.role != "user" {
+        return 0;
+    }
+    let at = (turn.session as u64) * 1_000_000 + (turn.turn as u64) * 1_000;
+    let mut accepted = 0;
+    for (ordinal, sentence) in turn.content.split(['.', '!', '\n']).enumerate() {
+        let time = at + ordinal as u64;
+        let sentence = sentence.trim();
+        let lower = sentence.to_ascii_lowercase();
+        let binding = proposition(sentence).or_else(|| {
+            let old = lower.strip_prefix("i no longer live in ")?;
+            let prior = bindings.selected("user", "residence", time)?;
+            prior
+                .object
+                .eq_ignore_ascii_case(old)
+                .then_some(("residence", "[unknown]"))
+        });
+        if let Some((slot, value)) = binding {
+            let prior = bindings.selected("user", slot, time);
+            if prior.as_ref().is_some_and(|event| event.object == value) {
+                continue;
+            }
+            let update = Event {
+                id: format!("{}:{ordinal}", turn.source_id),
+                observed: time,
+                effective: time,
+                source: "user-conversation".to_owned(),
+                entity: "user".to_owned(),
+                relation: slot.to_owned(),
+                object: value.to_owned(),
+                supersedes: prior.map(|event| event.id),
+            };
+            if bindings.observe(update).is_ok() {
+                accepted += 1;
+            }
+        }
+    }
+    accepted
+}
+
+fn slot(question: &str) -> Option<&'static str> {
+    let question = question.trim().trim_end_matches('?').to_ascii_lowercase();
+    match question.as_str() {
+        "where do i live" | "where do i currently live" | "where do i live now" => {
+            Some("residence")
+        }
+        "what is my favorite color" | "what's my favorite color" => Some("favorite-color"),
+        "what is my favorite food" | "what's my favorite food" => Some("favorite-food"),
+        "what is my name" | "what's my name" => Some("name"),
+        _ => None,
+    }
+}
+
 fn ingest(state: &mut State, page: usize, records: Vec<Entry>) -> Value {
     if page != state.next_page || records.is_empty() {
         return json!({"status":"invalid_page"});
     }
     let mut proposed = state.clone();
+    let mut binding_updates = 0;
     for record in records {
         let turn = record.unpack();
         if let Some(previous) = proposed.turns.last()
@@ -86,17 +172,36 @@ fn ingest(state: &mut State, page: usize, records: Vec<Entry>) -> Value {
         {
             return json!({"status":"invalid_order"});
         }
+        if let Some(memory) = proposed.bindings.as_mut() {
+            binding_updates += update_bindings(memory, &turn);
+        }
         proposed.turns.push(turn);
     }
     proposed.next_page += 1;
     while state_size(&proposed) > STATE_CAP && !proposed.turns.is_empty() {
         proposed.turns.remove(0);
     }
+    if state_size(&proposed) > STATE_CAP {
+        return json!({"status":"state_cap"});
+    }
     *state = proposed;
-    json!({"status":"ingested","next_page":state.next_page,"retained_turns":state.turns.len()})
+    json!({"status":"ingested","next_page":state.next_page,"retained_turns":state.turns.len(),
+           "binding_updates":binding_updates})
 }
 
 fn answer(state: &State, question: &str, lexical: bool) -> Value {
+    if let Some(bindings) = &state.bindings
+        && let Some(relation) = slot(question)
+        && let Some(grounded) = bindings.selected("user", relation, u64::MAX)
+    {
+        let answer = if grounded.object == "[unknown]" {
+            "I do not know."
+        } else {
+            &grounded.object
+        };
+        let source = grounded.id.split(':').next().unwrap_or(&grounded.id);
+        return json!({"status":"answered","hypothesis":answer,"evidence_ids":[source],"grounded_slot":relation});
+    }
     let keywords = words(question);
     let best = state
         .turns
@@ -126,19 +231,19 @@ fn answer(state: &State, question: &str, lexical: bool) -> Value {
 }
 
 fn main() -> io::Result<()> {
-    let lexical = match std::env::args().nth(1).as_deref() {
-        Some("recent") => false,
-        Some("lexical") => true,
-        _ => {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "unknown policy",
-            ));
-        }
+    let mode = std::env::args().nth(1).unwrap_or_default();
+    let arm = match mode.as_str() {
+        "recent" | "lexical" => None,
+        _ => Some(
+            serde_json::from_value::<Arm>(json!(mode))
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?,
+        ),
     };
+    let lexical = mode != "recent";
     let mut state = State {
         next_page: 0,
         turns: Vec::new(),
+        bindings: arm.map(Bindings::new),
     };
     let mut stdout = io::BufWriter::new(io::stdout().lock());
     for line in io::stdin().lock().lines() {
@@ -147,7 +252,10 @@ fn main() -> io::Result<()> {
         let response = match request {
             Request::Ingest { page, records } => ingest(&mut state, page, records),
             Request::Snapshot => json!({"status":"ok","state":state}),
-            Request::Restore { state: saved } if state_size(&saved) <= STATE_CAP => {
+            Request::Restore { state: saved }
+                if state_size(&saved) <= STATE_CAP
+                    && saved.bindings.as_ref().map(Bindings::arm) == arm =>
+            {
                 state = saved;
                 json!({"status":"restored"})
             }

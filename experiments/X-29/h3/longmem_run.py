@@ -46,9 +46,9 @@ class Peer:
         return json.loads(data)
 
 
-def run_session(binary, policy, callback):
+def run_session(binary, policy, callback, additional_args=()):
     command = offline.sandbox_argv(
-        ["/candidate/program", policy], [(binary, "/candidate/program")]
+        ["/candidate/program", policy, *additional_args], [(binary, "/candidate/program")]
     )
     with subprocess.Popen(
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={},
@@ -118,8 +118,9 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("projection", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--grounded", action="store_true")
     args = parser.parse_args()
-    for source in (Path(__file__), HERE / "src/bin/longmem-policy.rs", HERE / "Cargo.lock", HERE / "probe.py", ROOT / "experiments/local-benchmarks/run.py"):
+    for source in (Path(__file__), HERE / "src/bin/longmem-policy.rs", HERE / "src/lib.rs", HERE / "Cargo.lock", HERE / "probe.py", ROOT / "experiments/local-benchmarks/run.py"):
         pinned = subprocess.check_output(
             ["git", "-C", str(ROOT), "show", f"{args.revision}:{source.relative_to(ROOT)}"]
         )
@@ -130,18 +131,25 @@ def main():
         raise ValueError("no projected roots")
     args.output.mkdir(mode=0o700)
     results = args.output / "predictions.jsonl"
+    arms = (
+        (("flat", "flat-off"), ("flat", "flat-on"), ("structured", "structured-off"),
+         ("structured", "structured-on"), ("flat", "guarded-timestamp"))
+        if args.grounded else (
+            ("flat", "recent"), ("flat", "lexical"), ("structured", "recent"), ("structured", "lexical")
+        )
+    )
     with results.open("xb") as stream:
-        for root in roots:
-            for representation in ("flat", "structured"):
-                for policy in ("recent", "lexical"):
-                    row = execute(args.binary.resolve(), policy, root, representation)
-                    stream.write(packed(row) + b"\n")
-                    stream.flush()
+        for index, root in enumerate(roots):
+            for representation, policy in reversed(arms) if index % 2 else arms:
+                row = execute(args.binary.resolve(), policy, root, representation)
+                stream.write(packed(row) + b"\n")
+                stream.flush()
     results.chmod(0o400)
     offline.write_new(args.output / "receipt.json", packed({
         "candidate_revision": args.revision,
         "binary_sha256": sha256(args.binary.read_bytes()).hexdigest(),
         "prediction_sha256": sha256(results.read_bytes()).hexdigest(),
+        "arms": arms,
         "roots": [root.name for root in roots],
     }) + b"\n")
 
