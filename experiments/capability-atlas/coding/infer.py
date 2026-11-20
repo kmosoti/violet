@@ -59,8 +59,19 @@ def qwen(args, data, records, identity):
             verify_checkpoint_delta(parent, weights, offset)
         if released.file_hash(parent) != released.BASELINE_WEIGHTS:
             raise ValueError("parent weight digest changed")
-        receipt.update(identity, arm=arm, coordinate=index, bf16_byte_offset=offset, parent_sha256=released.BASELINE_WEIGHTS)
-        released.score_qwen(args.output / arm, records, data, mounts, env, receipt, weights)
+        command = ["/runtime/python/bin/python3.12", "-s", "/candidate/qwen_bridge.py", "predict",
+                   "/checkpoint", "--probe", *map(str, PROBE_INDICES)]
+        result, wall = released.run_sandbox(command, mounts, data, env)
+        if released.file_hash(weights) != expected:
+            raise ValueError("checkpoint changed during inference")
+        receipt.update(identity, arm=arm, coordinate=index, bf16_byte_offset=offset,
+                       parent_sha256=released.BASELINE_WEIGHTS, weight_sha256_rechecked=expected,
+                       sandbox_wall_ns_including_model_load=wall,
+                       runtime={"precision": "FP32", "threads": 6, "inter_op_threads": 1,
+                                "attention": "causal SDPA", "max_batch": 8, "context_cap": 256, "cache": False})
+        destination = args.output / arm
+        destination.mkdir(mode=0o700)
+        released.freeze_predictions(destination, records, result, receipt, PROBE_INDICES)
 
 
 def dcoder(args, data, records, identity):
