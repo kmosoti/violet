@@ -25,7 +25,7 @@ for split in ('valA','valB'):
   i=q['image_index']
   if i<8 and (i not in chosen or q['question_index']<chosen[i]['question_index']):chosen[i]=q
  assert len(scenes)==len(chosen)==8
- def official(x):return str(x).lower() if isinstance(x,bool) else str(x)
+ def official(x):return ('yes' if x else 'no') if isinstance(x,bool) else str(x)
  assert all(official(evaluate(q['program'],scenes[i]))==q['answer'] for i,q in chosen.items())
  checks[split]=len(chosen)
 print(json.dumps({'engine_sha256':hashlib.sha256(P.read_bytes()).hexdigest(),'manual_cases':['same-color before and after edit','ambiguous unique rejected'],'development_original_answer_agreement':checks,'scope':'hand examples and 16 public dev scenes only; not a relevance predicate or confirmation roster'},sort_keys=True))
