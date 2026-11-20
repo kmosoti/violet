@@ -2,7 +2,7 @@
 """Grade frozen finite causal transformations at dependent parent-pair level."""
 import collections,hashlib,json,sys
 from pathlib import Path
-assert len(sys.argv)==3;raw=Path(sys.argv[1]).read_bytes();assert hashlib.sha256(raw).hexdigest()==sys.argv[2];truth=json.loads(Path('/data/violet/x29-runs/custody/finite-scm-v1/private.json').read_bytes())['truth'];pred={}
+assert len(sys.argv)==4;raw=Path(sys.argv[2]).read_bytes();assert hashlib.sha256(raw).hexdigest()==sys.argv[3];truth=json.loads(Path(sys.argv[1]).read_bytes())['truth'];pred={}
 for line in raw.splitlines():
  x=json.loads(line);assert x['id'] in truth and x['id'] not in pred;pred[x['id']]=x
 pairs=collections.defaultdict(dict)
