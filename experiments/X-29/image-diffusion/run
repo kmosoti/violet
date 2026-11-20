@@ -10,7 +10,7 @@ common=(bwrap --die-with-parent --new-session --unshare-all --clearenv
     --ro-bind /usr /usr --symlink usr/lib64 /lib64 --symlink usr/lib /lib
     --ro-bind "$base" /python --ro-bind "$venv/lib/python3.12/site-packages" /pkgs
     --ro-bind "$root/deps" /deps --ro-bind "$vision" /vision
-    --ro-bind "$here" /study --ro-bind "$root/src" /upstream
+    --ro-bind "$here" /study --ro-bind "$root/src_cpu" /upstream
     --dev /dev --proc /proc --tmpfs /tmp --chdir /tmp
     --setenv HOME /tmp --setenv HF_HUB_OFFLINE 1 --setenv TRANSFORMERS_OFFLINE 1
     --setenv PYTHONPATH /deps:/vision:/pkgs:/upstream --setenv PYTHONHOME /python
