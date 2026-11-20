@@ -84,3 +84,17 @@ flock "$archive/cpu.lock" workflow/run-cpu -- "$archive/core/target/debug/violet
 ```
 
 The attempt directory contains the combined validated predictions and a `shards.json` with the zero-based starting row and count for each submission. The runner checks the entire group before launching and publishes `predictions.jsonl` after every reply has passed validation. TinyStories supports the same operation with `ncm-tinystories` and `adapter tinystories`. Each story keeps its own random seed and generates individually with the shared checkpoint. GPT-2 and Mamba use the native text runner’s `--batch-size` on their public likelihood task. [CPU batching protocol](../inference-cpu/protocol.md) · [Text runner](other/README.md)
+
+## Coordinate two modules on one question
+
+The pure Rust core describes an inference request and waits for typed replies. A shell owns the processes, model weights and resource limits. The current coordinator can pair distinct modules that both answer a Rust operator question or both answer a PrOntoQA Boolean question. Other native ports already represent state predictions and energy comparisons. Combining those operations requires a policy that relates their distinct inputs and outputs. [Core and state transitions](core/src/coordination.rs)
+
+The Rust study pairs Qwen’s next-token answer with Open-dCoder’s reconstruction of a masked operator. From the repository root, pass a trusted plan, a newline-delimited batch of typed cases, and a fresh output directory to the built binary.
+
+```sh
+violet-modules coordinate experiments/composite/operator-critic/plan.json CASES.jsonl NEW_DIR
+```
+
+The core makes both inference requests available together. This shell runs them successively within one worker. Each adapter gets its own copy of the cases, and each reply is matched by case ID. The default policy, `on_disagreement`, accepts matching answers with an `agreement` origin. Conflicts generate an `evidence-requests.jsonl` containing the original question and the proposed answers. With `"evidence_policy": "every_case"`, even a shared answer needs a check. The latter policy addresses a failure observed in the Rust study, where both models chose the same wrong operator twice. [Study decision](../composite/operator-critic/decision.md) · [Independent readback of the live run](../composite/operator-critic/runtime-result.json)
+
+An optional `evidence` endpoint in the plan names the independent evaluator and gives its executable and arguments. The shell appends the endpoint name, the requests file and a new output path, just as it does for a model. The evaluator writes `verdicts.jsonl` there with each case ID and a pass/fail for each requested candidate. Exactly one passing candidate earns a decision with the evaluator’s name. Cases with missing evidence, zero passing candidates, or several passing candidates stay open. Model outputs, requests and the event journal remain in the attempt directory. A successful run writes `decisions.jsonl` in the original case order. Use only plans from a trusted operator because their commands execute locally.
