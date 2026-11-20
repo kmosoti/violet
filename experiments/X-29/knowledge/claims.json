@@ -73,6 +73,18 @@
       }
     },
     {
+      "id": "clm_daa4cbe283684ec5ba321c48ea34629f",
+      "text": "On 60 enrolled LongMemEval S histories, all five policies returned the same answer and evidence on every question. The harness reported restoration on 300 trajectories. Each policy admitted four structured bindings and no final query used one. For each retained journal scanned, the harness calculated a serialized size of 29,491\u201332,588 bytes, above the registered 4,096-byte allowance on all 300 trajectories. Physical memory I/O was uninstrumented. Absolute semantic accuracy requires separate grading.",
+      "reviewer": "x29-terra",
+      "query": "\"LongMemEval\" AND \"60\" AND \"300\"",
+      "evidence": {
+        "evd_1f4fd7e8c097476aa501523016356887": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-native.md",
+          "sha256": "4d299f5dee42fc40c38296da0cdb7922745b797026cb07428322761961c51d6b"
+        }
+      }
+    },
+    {
       "id": "clm_da7e71e8a73040b8b0a3ac6675948a0e",
       "text": "On 30 frozen Rust operator-choice items, Qwen baseline, targeted weight-space program, matched sham and restored arms each scored 22/30. Baseline and restored prediction files were byte-identical. The endpoint was operator-label selection.",
       "reviewer": "x29-terra",

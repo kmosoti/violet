@@ -348,6 +348,23 @@ def official_models():
                 output[module]["arm_difference"] = {"compared_to_release": control, "rows": rows}
     return output
 
+def latent_archive_check():
+    worker = ARCHIVE / "workers/gsm8k-first.json"
+    if not worker.is_file() or load(worker)["status"] != "passed":
+        return None
+    fresh = NATIVE / "gsm8k-first.predictions.jsonl"
+    archived = ATLAS / "latent/gsm8k-batch-00.predictions.jsonl"
+    current, = rows(fresh)
+    previous, = (row for row in rows(archived) if row["id"] == current["id"])
+    fields = ("answer", "tokens", "interventions")
+    arm_matches = {
+        arm: {field: current["arms"][arm][field] == previous["arms"][arm][field] for field in fields}
+        for arm in ("native", "zero", "shift")
+    }
+    return {"scope": "one public CODI case", "id": current["id"], "fresh": binding(fresh),
+            "archived": binding(archived), "matches": arm_matches}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -373,7 +390,8 @@ def main():
     modules.update(official_models())
     with args.output.open("x") as target:
         json.dump({"schema": "violet-x29-specialist-modules-v1", "atlas_map": binding(ATLAS_MAP),
-                   "modules": modules}, target, indent=2, allow_nan=False)
+                   "modules": modules, "codi_archive_check": latent_archive_check()},
+                  target, indent=2, allow_nan=False)
         target.write("\n")
 
 

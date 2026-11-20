@@ -8,6 +8,8 @@ The [scientific decision](scientific-decision.md) gives the adoption status of e
 
 ## Measurements and decisions
 
+On 60 original ScienceWorld variations, the five policies took the same actions on every variation. Each earned 11.15/100 mean progress and finished zero goals. The simulator distinguished reaching a milestone from completing a task. On 60 separate LongMemEval histories, all five gave the same answer and evidence to each final question. Four structured bindings per policy were admitted and zero reached a final answer. [ScienceWorld native actions](knowledge/scienceworld-native.md) · [LongMemEval final reads](knowledge/memory-native.md)
+
 - LeWM improved recorded future-state prediction on 24 of 24 PushT clips. It ranked the recorded plan first, counting tied first ranks, on two. CRAM ranked the valid graph coloring ahead of its supplied corruption on 32 of 32 pairs. Terra independently recomputed these results from frozen outputs. [Native checkpoint evidence](knowledge/native-replay.md)
 - The statistical decision depends on the number of independent families. Under the registered 25% tie rate and 70% win probability among other families, a single sign comparison reaches the first Holm cutoff about 7% of the time with ten families. These assumptions describe sensitivity. [Power calculation](runs/design-power/README.md)
 - The three decisions concern explicit rule execution, causal inference, and persistent symbolic revision. The [design](design.md) records the allowed comparisons. The [X-28 charter](../reasoning-expedition/decision-charter.md) fixes their adoption gates.
@@ -29,7 +31,7 @@ On four public Something-Something V2 clips, the V-JEPA 2 classifier put the cor
 
 ## Evidence register
 
-The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `9b3f7e48` have exact FabricO11y query receipts. That cutoff includes 33 measured entries and 30 entries with prior Violet evidence. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
+The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `08ba9e41` have exact FabricO11y query receipts. That cutoff includes 45 measured entries and 30 entries with prior Violet evidence. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
 
 ## Source audit
 

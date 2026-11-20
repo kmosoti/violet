@@ -28,7 +28,10 @@ dit|jit)
     mkdir "$output"
     model=(--ro-bind "$root/assets/transformer" /model)
     if [[ "$kind" == jit ]]; then
-        model=(--dir /model --ro-bind "$root/assets/jit-b-16.pth" /model/checkpoint.pth)
+        model=(--setenv USER violet-worker --setenv PATH /usr/bin
+               --ro-bind /etc/alternatives/ld /etc/alternatives/ld
+               --setenv TORCHINDUCTOR_COMPILE_THREADS 1
+               --dir /model --ro-bind "$root/assets/jit-b-16.pth" /model/checkpoint.pth)
     fi
     "${common[@]}" "${model[@]}" --ro-bind "$root/inputs" /inputs --bind "$output" /out \
         -- /python/bin/python3.12 -Bs /study/forward.py "$kind"

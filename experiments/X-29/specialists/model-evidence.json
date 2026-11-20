@@ -3640,6 +3640,277 @@
           }
         ]
       }
+    },
+    "ncm-lm1b-small": {
+      "scope": "new generation using one draw per official LM1B seed",
+      "files": {
+        "lm1b-generator.pt": {
+          "sha256": "b0789d5a2aad9114d40976d26bd1af09d8cea0b0bec7d385b6a44739f77256fe",
+          "bytes": 390138443
+        },
+        "lm1b-tokenizer.pt": {
+          "sha256": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c",
+          "bytes": 597840331
+        }
+      },
+      "arms": {
+        "release": {
+          "case_projection": {
+            "scope": "x29-local",
+            "path": "official/fixtures/lm1b-cases.json",
+            "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+          },
+          "release_revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "parameters": {
+            "task": "lm1b",
+            "arm": "release",
+            "cases": 5,
+            "torch_version": "2.8.0+cpu",
+            "generator_parameters": 97065600,
+            "tokenizer_parameters": 111404672,
+            "generator_stored_tensors": 213,
+            "generator_stored_elements": 97478405,
+            "tokenizer_runtime_state_elements": 149350016,
+            "levels": [
+              1,
+              8,
+              16,
+              24,
+              32,
+              40,
+              52,
+              64,
+              76,
+              92,
+              108,
+              128
+            ]
+          },
+          "candidate_identity": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-release/identity.json",
+            "sha256": "c9b28854c77ff4ca20ffaec9e7bf3965982258e304f7ce9a9b8affb33751496c"
+          },
+          "frozen_predictions": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-release/predictions.json",
+            "sha256": "454a76930641b5d6a809407fa40e4e94b599a590d49098f95718147341910c40"
+          },
+          "candidate_worker": "official-infer-lm1b-release",
+          "candidate_wall_s": 12.773107,
+          "candidate_peak_bytes": 2984394752,
+          "external_score": {
+            "cases": 5,
+            "mean_gen_ppl": 76.1,
+            "mean_entropy": 4.2564,
+            "seeds": [
+              {
+                "seed": 42,
+                "gen_ppl": 90.11,
+                "entropy": 4.2364
+              },
+              {
+                "seed": 0,
+                "gen_ppl": 62.35,
+                "entropy": 4.2366
+              },
+              {
+                "seed": 1,
+                "gen_ppl": 93.81,
+                "entropy": 4.2681
+              },
+              {
+                "seed": 2,
+                "gen_ppl": 83.51,
+                "entropy": 4.2457
+              },
+              {
+                "seed": 3,
+                "gen_ppl": 50.74,
+                "entropy": 4.2954
+              }
+            ]
+          },
+          "external_score_identity": {
+            "scope": "x29-local",
+            "path": "official/official-score-lm1b-release/identity.json",
+            "sha256": "3c6a7b5f75f7b5c5ed969038624bd40002e29b60a499cdd8eccfb2a85e308291"
+          },
+          "score_worker": "official-score-lm1b-release",
+          "score_wall_s": 22.714689,
+          "score_peak_bytes": 4001845248,
+          "scorer_weights": {
+            "gpt2-large/model.safetensors": {
+              "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+              "bytes": 3247159078
+            }
+          }
+        },
+        "no-penalties": {
+          "case_projection": {
+            "scope": "x29-local",
+            "path": "official/fixtures/lm1b-cases.json",
+            "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+          },
+          "release_revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "parameters": {
+            "task": "lm1b",
+            "arm": "no-penalties",
+            "cases": 5,
+            "torch_version": "2.8.0+cpu",
+            "generator_parameters": 97065600,
+            "tokenizer_parameters": 111404672,
+            "generator_stored_tensors": 213,
+            "generator_stored_elements": 97478405,
+            "tokenizer_runtime_state_elements": 149350016,
+            "levels": [
+              1,
+              8,
+              16,
+              24,
+              32,
+              40,
+              52,
+              64,
+              76,
+              92,
+              108,
+              128
+            ]
+          },
+          "candidate_identity": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-no-penalties/identity.json",
+            "sha256": "a4476458a96a1b62129a917594c8e4b8a9ad930b304974ef20084931535f912c"
+          },
+          "frozen_predictions": {
+            "scope": "x29-local",
+            "path": "official/official-infer-lm1b-no-penalties/predictions.json",
+            "sha256": "88033ffd589aa18dfb7d0ed66c57b0163f1094457d8c7c841e3f2e360a0c1ba2"
+          },
+          "candidate_worker": "official-infer-lm1b-no-penalties",
+          "candidate_wall_s": 13.880261,
+          "candidate_peak_bytes": 2021289984,
+          "external_score": {
+            "cases": 5,
+            "mean_gen_ppl": 70.49,
+            "mean_entropy": 4.1406,
+            "seeds": [
+              {
+                "seed": 42,
+                "gen_ppl": 84.11,
+                "entropy": 4.139
+              },
+              {
+                "seed": 0,
+                "gen_ppl": 63.23,
+                "entropy": 4.1771
+              },
+              {
+                "seed": 1,
+                "gen_ppl": 95.62,
+                "entropy": 4.115
+              },
+              {
+                "seed": 2,
+                "gen_ppl": 59.14,
+                "entropy": 4.0408
+              },
+              {
+                "seed": 3,
+                "gen_ppl": 50.37,
+                "entropy": 4.231
+              }
+            ]
+          },
+          "external_score_identity": {
+            "scope": "x29-local",
+            "path": "official/official-score-lm1b-no-penalties/identity.json",
+            "sha256": "95b808549c97ad91f2a98437985667bc2b010eceaae0a861fb0b1f30bc48a06b"
+          },
+          "score_worker": "official-score-lm1b-no-penalties",
+          "score_wall_s": 15.325429,
+          "score_peak_bytes": 441200640,
+          "scorer_weights": {
+            "gpt2-large/model.safetensors": {
+              "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+              "bytes": 3247159078
+            }
+          }
+        }
+      },
+      "x29_attempts": [
+        "official-infer-lm1b-release",
+        "official-score-lm1b-release",
+        "official-infer-lm1b-no-penalties",
+        "official-score-lm1b-no-penalties"
+      ],
+      "arm_difference": {
+        "compared_to_release": "no-penalties",
+        "rows": [
+          {
+            "seed": 42,
+            "positions": 128,
+            "changed_positions": 10,
+            "text_changed": false
+          },
+          {
+            "seed": 0,
+            "positions": 128,
+            "changed_positions": 18,
+            "text_changed": false
+          },
+          {
+            "seed": 1,
+            "positions": 128,
+            "changed_positions": 13,
+            "text_changed": false
+          },
+          {
+            "seed": 2,
+            "positions": 128,
+            "changed_positions": 21,
+            "text_changed": false
+          },
+          {
+            "seed": 3,
+            "positions": 128,
+            "changed_positions": 12,
+            "text_changed": false
+          }
+        ]
+      }
+    }
+  },
+  "codi_archive_check": {
+    "scope": "one public CODI case",
+    "id": "gsm8k_numeric-test-128",
+    "fresh": {
+      "scope": "x29-local",
+      "path": "native/gsm8k-first.predictions.jsonl",
+      "sha256": "902b570113646043c6f45e1de3b7d3311e6c620a421924d27a8b9a6edf30a826"
+    },
+    "archived": {
+      "scope": "local-registry",
+      "path": "capability-atlas-01/latent/gsm8k-batch-00.predictions.jsonl",
+      "sha256": "acfd20b74de50bff578e8a2626e564845b8d66842aab50c7e723ba16d31dda44"
+    },
+    "matches": {
+      "native": {
+        "answer": true,
+        "tokens": true,
+        "interventions": true
+      },
+      "zero": {
+        "answer": true,
+        "tokens": true,
+        "interventions": true
+      },
+      "shift": {
+        "answer": true,
+        "tokens": true,
+        "interventions": true
+      }
     }
   }
 }

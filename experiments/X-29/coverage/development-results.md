@@ -121,3 +121,35 @@ checkpoint-producing run's mapping artifact. Reconstruction used 171.25
 seconds and 335 MB peak worker memory.
 
 [Publisher checkpoint](https://huggingface.co/arcprize/trm_arc_prize_verification/tree/55ced5dd59de74c52f53d47aa2898232b5a15b7a/arc_v1_public) · [Protocol](protocol.md#arc-prize-trm-arc-agi-1-task-identity-and-recursion) · [Query-visible receipt](development-receipts.json)
+
+### Fixed-depth run
+
+The 240-second first/16th-tick probe completed two of eight planned
+case pairs and timed out during the next case. With reconstructed IDs,
+one of the two scored grids was exactly correct at tick 1 and tick 16.
+Blank-ID and identity controls scored 0/2 on those same cases. The
+exact match was case `00576224`, and `009d5c81` missed under every
+readout. The bounded worker took 240.10 seconds and peaked at 4.136 GB.
+The two completed paired forwards took 82.68 and 45.51 seconds.
+Independent grading from the frozen public grids reproduced each
+exactness outcome. The elapsed cap leaves six planned depth-16
+outcomes missing.
+
+[Probe protocol](protocol.md#arc-prize-trm-arc-agi-1-task-identity-and-recursion) · [Query-visible receipt](development-receipts.json)
+
+### First-tick-only run
+
+The separately frozen first-tick worker produced all eight planned pairs.
+Reconstructed identifiers returned 4/8 exact grids. The blank-ID and
+identity controls each returned 0/8. The two overlapping first-tick
+pairs also matched the earlier fixed-depth run grid for grid. An
+independent scorer checked each recorded output against the original
+release's answers. The worker took 28.30 seconds and peaked at 4.224 GB.
+
+The result shows dependence on the supplied reconstructed task
+identifiers in this configuration. The checkpoint was fit with
+demonstrations from these public tasks, and the run used canonical
+orientation with a single prediction. The original release evaluates
+with augmented voting. Six of eight depth-16 outcomes remain missing.
+
+[First-tick protocol](protocol.md#first-tick-only-follow-up) · [Query-visible receipt](development-receipts.json)

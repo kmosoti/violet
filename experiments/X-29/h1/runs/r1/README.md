@@ -66,7 +66,7 @@ flat source evidence. The eight CoGenT calls received original image bytes.
 The [independent hosted score](hosted-results.json) keeps every approved call
 in its denominator.
 
-| Matched public development subset | Luna Low exact | Luna Low valid | Local off exact | Local on exact | Local general exact |
+| Matched public development subset | Luna Low exact | Luna Low accepted output | Local off exact | Local on exact | Local general exact |
 |---|---:|---:|---:|---:|---:|
 | ConceptARC | 0/4 | 2/4 | 0/4 | 0/4 | 0/4 |
 | COGS | 0/4 | 3/4 | 4/4 | 2/4 | 4/4 |
@@ -76,5 +76,5 @@ The public hosted projection digest is
 `2122e6f9a1a0f6628f581bbbb11d1731fdfc3028043b2f2544d64cde400e11a2`.
 The score digest is
 `ae3effc8f884459a2b3357774675f018964afa9d6f15fb575c6e207cc5c94df0`.
-These matched development pairs characterize the exact public subset and
-format contract. Scored official confirmation remains a separate decision.
+COGS accepted-format counts use nonempty submissions. These matched
+development pairs characterize the exact public subset and format contract. Scored official confirmation remains a separate decision.

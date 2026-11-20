@@ -2,7 +2,7 @@
 
 The first published register contains 176 architecture and checkpoint rows from Violet revision `ac5f423587fb194953c06ef887077047c77f2227`. All 176 payloads were read from the canonical query service and verified by digest. Each record describes its evidence status, so a paper, a blocked hardware evaluation and a measured native run remain distinguishable. The manifest gives a report ID and canonical row for each entry. [First register and receipt IDs](initial.json)
 
-The 20 November register at `9b3f7e48` has 182 architecture and local-variant records. All 182 have complete canonical query receipts with exact payload digests. This is a count of registered entries across all evidence states. [Register readback](current.json)
+The 20 November register at `08ba9e41` has 182 architecture and local-variant records. All 182 have complete canonical query receipts with exact payload digests. This is a count of registered entries across all evidence states. [Register readback](current.json)
 
 The local service used the signed FabricO11y `v0.1.0-alpha.2` Fedora package, SHA-256 `14b180a38119844d2e64ecbfff30b8451d77611a58193a691a9c0c7cc5645f56`. The publisher generates a stable ID from the architecture name, table path and table digest. A study at a later revision can refer to the changed record and still recover the preceding version.
 

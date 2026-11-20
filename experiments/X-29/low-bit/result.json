@@ -303,5 +303,54 @@
         }
       }
     }
-  ]
+  ],
+  "littlebit2_text_likelihood": {
+    "checkpoint": "6b2c47aa9707e624e2e737d16d64a66be8090ae9",
+    "source_revision": "a6fe10519e570456bf4df9e0c1dc8199df6903ac",
+    "case_input_archive": "/data/violet/x29-runs/bolmo/input/cases.json",
+    "case_input_sha256": "62ef22c5617a57a0830f4a77862753ad2ce065283804dcecf0bcff3bc773bdc1",
+    "evaluator_sha256": "66570955614898fdcacaf4b9a571327a362023af5e60d30a863989b43924e6e9",
+    "adapter_sha256": "ac90b2d47480199064d0d0b140b9917abe477e822738a24fe7cd78ae9b062cdb",
+    "status": "passed",
+    "completed_cases": 8,
+    "planned_cases": 8,
+    "nll_bits": 258.7834229594578,
+    "score_bytes": 215,
+    "score_tokens": 57,
+    "bits_per_byte": 1.2036438277184085,
+    "worker_peak_bytes": 9731284992,
+    "worker_elapsed_seconds": 83.05849,
+    "physical_cores": 3,
+    "startup_seconds": 18.607967453019228,
+    "first_case_seconds": 6.519058144011069,
+    "warm_median_case_seconds": 6.25953053298872,
+    "files": [
+      {
+        "path": "littlebit2-likelihood.worker.json",
+        "sha256": "6dff04f80d44db1ad38e05105d2e217c6cb3dc2149a751c16b4fa602220f625e"
+      },
+      {
+        "path": "littlebit2-likelihood/likelihood.jsonl",
+        "sha256": "a628488827c251323dcdce097e122ddff1fb7f00c01d668e1fe7503a5598386d"
+      },
+      {
+        "path": "littlebit2-likelihood/runtime.json",
+        "sha256": "977eda21769886e28de0f93bb863b5e8213a1d55269ffaddf6764b78a44149ec"
+      },
+      {
+        "path": "littlebit2-likelihood.deferred.log",
+        "sha256": "cc2cbb28733324835dfd2b9c16ff557eae3af09c1bd953aab4ffc3b3a0e9f242"
+      }
+    ],
+    "signed_fabric": {
+      "record_id": "composite-v1.worker.x29-low-bit-littlebit2-likelihood-20261120",
+      "canonical_id": "1532",
+      "source_id": "1532",
+      "query_visible": true,
+      "receipt": {
+        "path": "littlebit2-likelihood.fabric.signed.json",
+        "sha256": "b1ed27350f96a0537755f34a680ddb444dc209721a4ef607f51e4a88570263b6"
+      }
+    }
+  }
 }
