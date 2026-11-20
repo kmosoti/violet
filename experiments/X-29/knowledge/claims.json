@@ -59,6 +59,18 @@
           "sha256": "3ec8964356f92776c5973fb953c510f34b04a7cc2e75ac8a66766b1a549c1386"
         }
       }
+    },
+    {
+      "id": "clm_d39708dcdd5349fa96502f7a69f39331",
+      "text": "In V-JEPA Table 2 the authors held batch size at 3,072 and training at 90,000 updates while comparing pretraining corpora. For ViT-L/16, K710 alone and the three-source mixture scored 75.8% versus 73.7% on Kinetics-400 and 63.2% versus 66.2% on Something-Something v2.",
+      "reviewer": "x29-terra",
+      "query": "\"V-JEPA\" AND \"75.8\" AND \"73.7\"",
+      "evidence": {
+        "evd_104a2894a0664bfaa1d52bef870d5265": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/vjepa-correction.md",
+          "sha256": "c8169137f275ef7742e0f87a94832ec7301bc96d77614c3c6bd65ec1ebddc74d"
+        }
+      }
     }
   ]
 }

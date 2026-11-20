@@ -1,0 +1,170 @@
+"""Bind specialist artifacts and report terminal worker events to local Fabric."""
+
+from argparse import ArgumentParser
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import re
+from subprocess import run
+
+
+ROOT = Path(__file__).resolve().parents[3]
+ARCHIVE = Path(os.environ.get("VIOLET_X29_SPECIALISTS_ARCHIVE", "/data/violet/x29-runs/specialists")).absolute()
+REGISTRY = Path("/data/violet/public-models")
+ATLAS = REGISTRY / "capability-atlas-01"
+WSP = REGISTRY / "wsp-rust-01"
+NATIVE = ARCHIVE / "native"
+SCORES = ARCHIVE / "scores"
+CAP = ROOT / "experiments/capability-atlas"
+CODE = ROOT / "experiments/public-models/wsp-rust"
+HERE = Path(__file__).resolve().parent
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def binding(path):
+    if path is None or not path.is_file():
+        return None
+    for directory, name in ((ARCHIVE, "x29-local"), (ARCHIVE.parent, "x29-custody"), (REGISTRY, "local-registry"), (ROOT, "source")):
+        if path.is_relative_to(directory):
+            return {"scope": name, "path": path.relative_to(directory).as_posix(), "sha256": digest(path)}
+    raise ValueError(f"unrecognized evidence path {path}")
+
+
+def job_paths():
+    structured = ATLAS / "structured/fixture-01"
+    text = ATLAS / "latent"
+    latent_grade = CAP / "latent/src/main.rs"
+    xsum_grade = ROOT / "experiments/intelligence-modules/evaluation/score_xsum.py"
+    coding_grade = CAP / "coding/grade.py"
+    w25_grade = CODE / "grade_exercism.py"
+    jobs = {
+        "latent-weights": (text / "model-inputs.sha256", None, ARCHIVE / "logs/latent-weights.log"),
+        "pusht": (text / "pusht.cases.jsonl", latent_grade, NATIVE / "pusht.predictions.jsonl"),
+        "pusht-encode": (text / "pusht.refs.jsonl", latent_grade, NATIVE / "pusht-encode.predictions.jsonl"),
+        "prontoqa_boolean": (text / "prontoqa_boolean.cases.jsonl", latent_grade, NATIVE / "prontoqa_boolean.predictions.jsonl"),
+        "gsm8k-first": (NATIVE / "gsm8k-first.cases.jsonl", latent_grade, NATIVE / "gsm8k-first.predictions.jsonl"),
+        "gsm8k-batch": (text / "gsm8k-chunk-00.jsonl", latent_grade, NATIVE / "gsm8k-batch.predictions.jsonl"),
+        "cram-graph": (structured / "graph.cram.pairs.jsonl", CAP / "structured/analyze.py", NATIVE / "cram-graph.json"),
+        "ebr-graph": (structured / "graph.cases.jsonl", CAP / "structured/analyze.py", NATIVE / "ebr-graph.json"),
+        "trm-pencil": (structured / "pencil.cases.jsonl", CAP / "structured/analyze.py", NATIVE / "trm-pencil.json"),
+        "xsum": (ATLAS / "ncm/panels/cases/xsum.jsonl", xsum_grade, NATIVE / "xsum/outputs.json"),
+        "tinystories": (ATLAS / "ncm/panels/cases/tinystories.jsonl", CAP / "ncm/atlas.py", NATIVE / "tinystories/outputs.json"),
+        "dcoder": (ATLAS / "coding/cohort/cases.jsonl", coding_grade, NATIVE / "dcoder/native-raw.jsonl"),
+        "editflow": (NATIVE / "editflow/cases.jsonl", CAP / "editflow/grade.rs", NATIVE / "editflow/readback.json"),
+        "w25-restore-build": (HERE / "restore-wsp.rs", None, NATIVE / "restore-wsp"),
+        "w25-restore": (WSP / "fit/target.bin", HERE / "restore-wsp.rs", ARCHIVE / "logs/w25-restore.log"),
+        "score-xsum": (ATLAS / "ncm/panels/cases/xsum.jsonl", xsum_grade, SCORES / "score-xsum.json"),
+        "score-latent-fresh": (text / "inputs.json", latent_grade, SCORES / "latent-fresh-inputs/scores-codi-01.json"),
+        "score-latent-archived": (text / "inputs.json", latent_grade, SCORES / "latent-archived-inputs/scores-codi-48.json"),
+        "score-structured": (structured / "fixture.json", CAP / "structured/analyze.py", SCORES / "score-structured/result.json"),
+        "score-sequence": (ATLAS / "sequence/inputs.json", CAP / "sequence/verify/src/main.rs", ARCHIVE / "logs/score-sequence.log"),
+        "score-w25": (WSP / "exercism/heldout.jsonl", w25_grade, SCORES / "score-w25/scores.json"),
+        "score-coding": (ATLAS / "coding/cohort/cases.jsonl", coding_grade, SCORES / "score-coding/result.json"),
+        "score-coding-archived": (ATLAS / "coding/cohort/cases.jsonl", coding_grade, SCORES / "score-coding-archived/result.json"),
+        "score-rust-body-archived": (ATLAS / "rust-generation/cohort/public.jsonl", CAP / "rust-generation/grade.py", SCORES / "score-rust-body-archived/result.json"),
+        "score-rust-definition-archived": (ATLAS / "rust-generation/cohort/public.jsonl", CAP / "rust-generation/replay_definition.py", SCORES / "score-rust-definition-archived/result.json"),
+    }
+    official = ARCHIVE / "official"
+    official_source = HERE / "official"
+    jobs["official-stage"] = (official / "input/wmt14-sources.pickle", official_source / "drive.py",
+                              official / "fixtures/fixtures.json")
+    for task, arms in (("wmt14", ("release", "guided")), ("lm1b", ("release", "no-penalties"))):
+        for arm in arms:
+            for operation in ("infer", "score"):
+                name = f"official-{operation}-{task}-{arm}"
+                jobs[name] = (official / f"fixtures/{task}-cases.json", official_source / "inside.py",
+                              official / name / "outputs.json")
+    for model in ("gpt2", "mamba-130m"):
+        jobs[model] = (ATLAS / "sequence/shard-1.jsonl", CAP / "sequence/verify/src/main.rs",
+                       NATIVE / "sequence" / model / "predictions.jsonl")
+    for arm in ("baseline", "target", "sham", "restored"):
+        job = f"w25-{arm}"
+        jobs[job] = (WSP / "exercism/heldout.jsonl", w25_grade, NATIVE / job / "predictions.jsonl")
+    return jobs
+
+
+def records():
+    jobs = job_paths()
+    for worker in sorted((ARCHIVE / "workers").glob("*.json")):
+        receipt = load(worker)
+        if not isinstance(receipt.get("service_exit"), int):
+            continue
+        name = worker.stem
+        base = re.sub(r"-retry[0-9]+$", "", name)
+        dataset, evaluator, result = jobs[base]
+        if base == "score-sequence" and name != base:
+            result = ARCHIVE / f"logs/{name}.log"
+        values = {key: receipt[key] for key in ("status", "source_revision", "memory_peak_bytes", "elapsed_seconds", "effective")
+                  if key in receipt}
+        values["physical_cores"] = len(receipt.get("cpu_placement", {}).get("effective_cpus", [])) or None
+        values["worker"] = binding(worker)
+        values["dataset"] = binding(dataset)
+        values["evaluator"] = binding(evaluator)
+        if receipt["status"] == "passed":
+            values["result"] = binding(result)
+        else:
+            values["result"] = None
+        yield name, worker, values
+
+
+def fabric(name, worker, values, wait):
+    archive = ARCHIVE / "fabric"
+    state = archive / "state"
+    archive.mkdir(mode=0o700, exist_ok=True)
+    command = [str(ROOT / "workflow/report-run"), str(worker), "--study", "X-29 native specialists",
+               "--run-id", f"x29-specialists-{name}", "--arm", name,
+               "--state-dir", str(state), "--query-timeout", str(wait)]
+    for kind in ("dataset", "evaluator", "result"):
+        if values[kind] is not None:
+            command.extend((f"--{kind}-sha256", values[kind]["sha256"]))
+    result = run(command, text=True, capture_output=True, check=False)
+    (archive / f"{name}.log").write_text(result.stdout + result.stderr)
+    if result.returncode not in (0, 2):
+        raise ValueError(f"Fabric reporter rejected {name}: {result.stderr.strip()}")
+    observation = json.loads(result.stdout)
+    return observation
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--report", action="store_true")
+    parser.add_argument("--wait", default=2, type=int)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    values = {}
+    failures = []
+    for name, worker, record in records():
+        if args.report:
+            try:
+                observation = fabric(name, worker, record, args.wait)
+                print(name, observation.get("status"), flush=True)
+            except (ValueError, OSError) as error:
+                failures.append(str(error))
+        log = ARCHIVE / "fabric" / f"{name}.log"
+        if log.is_file():
+            try:
+                record["fabric"] = json.loads(log.read_text().splitlines()[0])
+            except (IndexError, ValueError):
+                record["fabric"] = {"status": "reporter_failed"}
+        values[name] = record
+    if args.output:
+        with args.output.open("x") as output:
+            json.dump({"schema": "violet-x29-specialist-evidence-v1", "attempts": values}, output, indent=2)
+            output.write("\n")
+    for error in failures:
+        print(error, flush=True)
+    if failures:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

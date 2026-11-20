@@ -20,7 +20,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             serde_json::to_writer_pretty(output, &adjudicate(&manifest, &grades)?)?;
         }
         _ => {
-            return Err("usage: violet-x29-statistics catalog | MANIFEST.json EVIDENCE.json".into());
+            return Err(
+                "usage: violet-x29-statistics catalog | MANIFEST.json EVIDENCE.json".into(),
+            );
         }
     }
     println!();

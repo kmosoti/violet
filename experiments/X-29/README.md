@@ -8,6 +8,10 @@ Violet asks three distinct questions about a proposed intelligence module. What 
 - The statistical decision depends on the number of independent families. Under the registered 25% tie rate and 70% win probability among other families, a single sign comparison reaches the first Holm cutoff about 7% of the time with ten families. These assumptions describe sensitivity. [Power calculation](runs/design-power/README.md)
 - The three decisions concern explicit rule execution, causal inference, and persistent symbolic revision. The [design](design.md) records the allowed comparisons. The [X-28 charter](../reasoning-expedition/decision-charter.md) fixes their adoption gates.
 
+## Evidence register
+
+The architecture register covers all seven layers and local checkpoint variants. The first 176 rows have exact FabricO11y query receipts. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
+
 ## Source audit
 
 The audit reads primary evidence and states what the reported metric, system boundary or intervention supports. [Compute, representations and inference](audit/compute-representation.md) · [Objectives and memory](audit/objectives-memory.md) · [Agency and physical computing](audit/agency-substrates.md)
