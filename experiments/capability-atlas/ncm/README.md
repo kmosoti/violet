@@ -42,9 +42,38 @@ The first learned head at scale 1 changed at least a quarter of the 128 raw posi
 
 Changing the first learned projection changed sampled code indices at that level and subsequent levels. That cascade can account for large output drift even while the initial draw remains fixed. Narrative quality and causal support for global planning remain unmeasured.
 
+## Sudoku Easy solving
+
+Both generator edits changed some codes, with 14 code differences on one board after the first-head edit and two code differences across two boards after the final-head edit. All 712 raw decoder IDs and all eight rendered boards stayed exact under each head edit and the fixed-code decoder edit. Omitting only the last residual scale changed 95 raw IDs across all eight boards. This particular specialist tolerated the three single-weight perturbations at the output level while remaining sensitive to dropping finer residual contributions.
+
+| Arm | Changed boards | Raw IDs changed | Valid solves with givens | Published exact |
+| --- | ---: | ---: | ---: | ---: |
+| Native | — | — | 8 / 8 | 8 / 8 |
+| First head | 0 / 8 | 0 / 712 | 8 / 8 | 8 / 8 |
+| Last head | 0 / 8 | 0 / 712 | 8 / 8 | 8 / 8 |
+| Decoder on identical codes | 0 / 8 | 0 / 712 | 8 / 8 | 8 / 8 |
+| Restored decoder | 0 / 8 | 0 / 712 | 8 / 8 | 8 / 8 |
+| Keep scale 0 | 8 / 8 | 563 / 712 | 0 / 8 | 0 / 8 |
+| Keep through scale 6 | 8 / 8 | 427 / 712 | 0 / 8 | 0 / 8 |
+| Keep through scale 10 | 8 / 8 | 95 / 712 | 0 / 8 | 0 / 8 |
+
+Each scale cutoff had eight paired losses and crossed the frozen two-solve threshold. Each rendered seven boards of the required shape, and no boards preserved all givens or satisfied every Sudoku constraint. This identifies a capability dependency on the last residual contribution under this design intervention. The tested 25% single-tensor edits all had zero losses.
+
+## Intervention identities and cost
+
+All tensor names below are keys within the checkpoint's `model` dictionary. The [weight manifest](weights.json) records the full key as `model/<name>`, per-tensor hashes and exact measured deltas. Every edited tensor restored to its original SHA-256. The four-thread worker times include digest verification, initialization and all eight arms.
+
+| Bundle | Generator tensors in `generator.pt` | Decoder tensor in `tokenizer.pt` | Wall time | Cgroup peak |
+| --- | --- | --- | ---: | ---: |
+| XSum | `lm_heads.0.proj.weight`, `lm_heads.8.proj.weight`, 294,912 FP32 elements each | `decoder.middle_block.mlp.c_proj.weight`, 589,824 elements | 115.45 s | 1.63 GB |
+| TinyStories | `lm_heads.0.proj.weight`, `lm_heads.10.proj.weight`, 294,912 FP32 elements each | `decoder.middle_block.mlp.c_proj.weight`, 589,824 elements | 26.45 s | 1.55 GB |
+| Sudoku Easy | `lm_heads.0.weight`, `lm_heads.11.weight`, 8,192 FP32 elements each | `decoder.middle_block.mlp.c_proj.weight`, 262,144 elements | 12.08 s | 0.54 GB |
+
+Equal weight-norm fractions can induce unequal activation shifts. These effects describe the selected direction, magnitude, checkpoint, sampler and panel. The fresh IDs and payloads were checked against the previous survey's fixtures. Public test data and references can have appeared in training.
+
 ## Evidence and replay
 
-The local archive is `/data/violet/public-models/capability-atlas-01/ncm`. Per-arm typed predictions, original raw decoder IDs, full sampled codes and SHA-256 manifests are in the three `*-02/` run directories. Each run's `report.json` records all per-case changes, exact before/perturbed/restored tensor digests, achieved norms and arm timings. The separate grading directory retains the original XSum ROUGE output and Sudoku constraint scores. Source-only inputs and public references were separated in `panels/`. The immutable protocol commit is `3945dbf62bb3aa125ba63ad812e7ef8e931fce8c` and the inference receipt source is `073e799764b8a9da410ca9d9a6c8ef92ef17532d`. The three `*-01` attempts failed in the sandbox launcher before any inference and are retained. A host path fix left the frozen methodology unchanged.
+The local archive is `/data/violet/public-models/capability-atlas-01/ncm`. Per-arm typed predictions, original raw decoder IDs, full sampled codes and SHA-256 manifests are in the three `*-02/` run directories. Each run's `report.json` records all per-case changes, exact before/perturbed/restored tensor digests, achieved norms and arm timings. The separate `grade-01/` directory retains the original XSum ROUGE output and Sudoku constraint scores. Its XSum ROUGE artifact reproduced the standalone grader output byte for byte. The [paired table](per-case.tsv) tracks all 192 model–arm–case combinations. A dash marks an inapplicable field. Source-only inputs and public references were separated in `panels/`. The immutable protocol commit is `3945dbf62bb3aa125ba63ad812e7ef8e931fce8c` and the inference receipt source is `073e799764b8a9da410ca9d9a6c8ef92ef17532d`. The three model `*-01` attempts failed in the sandbox launcher before any inference and are retained. A host path fix left the frozen methodology unchanged.
 
 Replay from the Violet root using the existing CPU runner, pinned bundles and grading dependencies. Assign `archive` to a fresh archive directory and create it before running the commands.
 

@@ -151,14 +151,15 @@ def main():
             for arm, value in report["arms"].items():
                 for row in value["rows"]:
                     grade = row.get("grade", {})
-                    writer.writerow((model, arm, row["id"], int(row["prediction_changed"]),
-                                     row["first_changed_level"],
-                                     ",".join(map(str, row["changed_positions_by_level"])),
-                                     row["raw_ids_changed"], row["raw_width"],
-                                     row["first_raw_id_change"], row["visible_token_count"],
-                                     grade.get("rougeL"), grade.get("valid_grid"),
-                                     grade.get("clues_preserved"), grade.get("solved"),
-                                     grade.get("published_solution_match")))
+                    fields = (model, arm, row["id"], int(row["prediction_changed"]),
+                              row["first_changed_level"],
+                              ",".join(map(str, row["changed_positions_by_level"])),
+                              row["raw_ids_changed"], row["raw_width"],
+                              row["first_raw_id_change"], row["visible_token_count"],
+                              grade.get("rougeL"), grade.get("valid_grid"),
+                              grade.get("clues_preserved"), grade.get("solved"),
+                              grade.get("published_solution_match"))
+                    writer.writerow("-" if value is None else value for value in fields)
 
 
 if __name__ == "__main__":
