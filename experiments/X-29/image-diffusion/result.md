@@ -11,3 +11,5 @@ DiT improved on zero-noise prediction on all eight images. The correct class ach
 The source images belong to a public subset of ImageNet. Training overlap is possible. A controlled noise-reconstruction measurement does not measure full sampled-image fidelity or language reasoning. [Pinned releases, preprocessing and protocol](protocol.md)
 
 The first JiT process stopped during Torch compiler-cache initialization before any model output. The network-isolated namespace has no system password database. The repeat supplied the synthetic local account name `violet-worker` for cache naming. The model source, numerical conditions, targets and input bytes are unchanged.
+
+The second JiT attempt loaded the checkpoint and stopped before a prediction while Torch Inductor invoked the C++ compiler. A namespace smoke test identified two environment dependencies: the compiler needs `PATH=/usr/bin` to locate its internal programs and Fedora links its default linker through `/etc/alternatives/ld`. With both supplied, the same sandbox built and executed a C++ program. The next attempt uses the author-decorated compiled path and limits compile concurrency to one.
