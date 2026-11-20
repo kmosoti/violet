@@ -957,6 +957,18 @@
     "typed-admission-control": {
       "input": "typed_admission",
       "output": "admission_decision"
+    },
+    "codi-gpt2-zero": {
+      "input": "gsm8k_numeric",
+      "output": "numeric_answer"
+    },
+    "lewm-pusht-persistence": {
+      "input": "pusht_next_embedding",
+      "output": "latent_embedding"
+    },
+    "lewm-pusht-shuffled": {
+      "input": "pusht_next_embedding",
+      "output": "latent_embedding"
     }
   },
   "$defs": {
