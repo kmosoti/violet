@@ -18,7 +18,13 @@ limit=170
 cores=6
 
 case "$job" in
+    latent-weights)
+        command=(sha256sum --check "$atlas/latent/model-inputs.sha256")
+        cores=1
+        limit=45
+        ;;
     pusht|pusht-encode|prontoqa_boolean)
+        [[ "$job" != prontoqa_boolean ]] || limit=240
         case "$job" in pusht-encode) fixture=pusht.refs.jsonl;; *) fixture="$job.cases.jsonl";; esac
         command=(python3 -B "$study/latent/run.py" "$job" --stream "$atlas/latent/$fixture" "$native/$attempt.predictions.jsonl" "$native/$attempt.stderr")
         ;;

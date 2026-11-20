@@ -46,6 +46,7 @@ def job_paths():
     coding_grade = CAP / "coding/grade.py"
     w25_grade = CODE / "grade_exercism.py"
     jobs = {
+        "latent-weights": (text / "model-inputs.sha256", None, ARCHIVE / "logs/latent-weights.log"),
         "pusht": (text / "pusht.cases.jsonl", latent_grade, NATIVE / "pusht.predictions.jsonl"),
         "pusht-encode": (text / "pusht.refs.jsonl", latent_grade, NATIVE / "pusht-encode.predictions.jsonl"),
         "prontoqa_boolean": (text / "prontoqa_boolean.cases.jsonl", latent_grade, NATIVE / "prontoqa_boolean.predictions.jsonl"),
