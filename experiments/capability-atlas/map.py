@@ -5,6 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
 import json
+from math import prod
 import os
 from pathlib import Path
 from runpy import run_path
@@ -88,6 +89,35 @@ def observations():
     return rows
 
 
+def edit_flow():
+    path = HERE / 'editflow/module.json'
+    extra = read(path)
+    result_path = path.with_name('result.json')
+    result = read(result_path)
+    checkpoint, = extra['checkpoints']
+    manifest = ROOT / checkpoint['tensor_manifest']
+    if (extra['result_sha256'] != file_ref(result_path)['sha256'] or checkpoint != result['weights']
+            or checkpoint['tensor_manifest_sha256'] != file_ref(manifest)['sha256']):
+        raise ValueError('supplementary checkpoint, manifest or result identity mismatch')
+    inventory = read(manifest)
+    shapes = {name: (shape, dtype) for name, shape, dtype in inventory['tensors']}
+    if (inventory['checkpoint_sha256'] != checkpoint['sha256'] or len(shapes) != checkpoint['tensor_count']
+            or sum(prod(shape) for shape, _ in shapes.values()) != checkpoint['parameters']):
+        raise ValueError('supplementary tensor inventory mismatch')
+    for row in extra['observations']:
+        if (set(row['tensors']) != {b['native_path'] for b in row['bindings']}
+                or row['evidence_kind'] not in KINDS or ROOT / row['evidence'] != result_path):
+            raise ValueError(f'unbound supplementary evidence in {row["capability"]}')
+        row.update(source=file_ref(result_path), lane='editflow')
+        for binding in row['bindings']:
+            name = binding['native_path']
+            intervention = result['intervention']['tensors'][name]
+            if (shapes[name] != (binding['shape'], binding['dtype'])
+                    or {binding['sha256']} != {intervention['original_sha256'], intervention['restored_sha256']}):
+                raise ValueError(f'supplementary tensor mismatch at {name}')
+    return dict(extra, cohort='supplementary', source=file_ref(path))
+
+
 def compile_map(directory):
     prior = Inventory(directory)
     overview = prior.get(OVERVIEW)
@@ -127,17 +157,13 @@ def compile_map(directory):
                         'checkpoints': files, 'observations': rows})
     if claims:
         raise ValueError(f'unmapped modules: {sorted(claims)}')
-    supplemental = HERE / 'editflow/module.json'
-    extra = read(supplemental)
+    extra = edit_flow()
     if extra['module'] in {m['module'] for m in modules} or not extra['checkpoints'] or not extra['observations']:
         raise ValueError('supplemental checkpoint identity or evidence is missing or duplicated')
-    for row in extra['observations']:
-        if set(row['tensors']) - {b['native_path'] for b in row['bindings']}:
-            raise ValueError(f'unbound supplementary tensor in {row["capability"]}')
-    modules.append(dict(extra, cohort='supplementary', source=file_ref(supplemental)))
+    modules.append(extra)
     return dict(schema='violet.capability-atlas/v1', parent=OVERVIEW,
                 protocol=file_ref(HERE / 'protocol.md'),
-                claim_sources=[file_ref(HERE / lane / 'claims.json') for lane in LANES]+[file_ref(supplemental)],
+                claim_sources=[file_ref(HERE / lane / 'claims.json') for lane in LANES] + [extra['source']],
                 modules=modules)
 
 

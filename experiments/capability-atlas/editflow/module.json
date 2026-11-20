@@ -54,7 +54,8 @@
           "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
         }
       ],
-      "evidence": "experiments/capability-atlas/editflow/result.json"
+      "evidence": "experiments/capability-atlas/editflow/result.json",
+      "evidence_kind": "task_performance"
     },
     {
       "capability": "Separate learned insertion and deletion log-rate channels",
@@ -84,7 +85,8 @@
           "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
         }
       ],
-      "evidence": "experiments/capability-atlas/editflow/result.json"
+      "evidence": "experiments/capability-atlas/editflow/result.json",
+      "evidence_kind": "weight_intervention"
     },
     {
       "capability": "Sample a length-changing sequence with a learned edit process",
@@ -114,7 +116,8 @@
           "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
         }
       ],
-      "evidence": "experiments/capability-atlas/editflow/result.json"
+      "evidence": "experiments/capability-atlas/editflow/result.json",
+      "evidence_kind": "task_performance"
     }
   ]
 }

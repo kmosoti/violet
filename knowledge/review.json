@@ -468,6 +468,78 @@
       "scope": "Named weights, native process interventions, full and control arms, independent endpoints and a frozen family of 11 paired hypotheses.",
       "caveat": "Published tasks and workstation constraints bound effect interpretation.",
       "year": 2026
+    },
+    {
+      "id": "V-CAP-MAZE",
+      "title": "Maze-Hard proposal and ranking outcomes",
+      "url": "experiments/capability-atlas/composition/result.json",
+      "kind": "local measured evidence",
+      "scope": "Twelve official boards, four HRM depths, identical EBR proposals, path checks and breadth-first search.",
+      "caveat": "The small panel rarely produced distinct eligible proposals.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-WEIGHTS",
+      "title": "Cross-release weight identities and distances",
+      "url": "experiments/capability-atlas/backbones/result.json",
+      "kind": "local measured evidence",
+      "scope": "Exact joins across 22 weight files and 734 layer-coordinate comparisons, including CODI low-rank updates.",
+      "caveat": "Compatible numeric coordinates do not independently establish the origin or function of a parameter.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-EDITFLOW",
+      "title": "Trained Text8 Edit Flow restoration",
+      "url": "experiments/capability-atlas/editflow/result.json",
+      "kind": "local measured evidence",
+      "scope": "Released 180M Edit Flow on held-out single edits, a controlled swap of operation rows, and native generation.",
+      "caveat": "One corruption protocol and one sampling seed; this is a supplemental comparison.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-GROUND",
+      "title": "Case-by-case XSum factual support",
+      "url": "experiments/capability-atlas/grounding/result.md",
+      "kind": "local measured evidence",
+      "scope": "Two readers checked the same visible article prefixes and recorded unsupported claims.",
+      "caveat": "Eight articles; extractive language was recognizable, and the provider arrived separately.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-CODE",
+      "title": "Published Rust operator repair tests",
+      "url": "experiments/capability-atlas/coding/result.json",
+      "kind": "local measured evidence",
+      "scope": "Models chose between two alternatives on thirty new, independently compiled Exercism cases.",
+      "caveat": "One decision per supplied repair site.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-STRUCT",
+      "title": "Recurrent and energy interventions on nine learned fits",
+      "url": "experiments/capability-atlas/structured/result.json",
+      "kind": "local measured evidence",
+      "scope": "Four-board rollout tests and paired scoring of sixteen fresh proposals for each contrastive energy model.",
+      "caveat": "Task-specific weights; very small rollout panels.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-NCM",
+      "title": "NCM scale intervention and task performance",
+      "url": "experiments/capability-atlas/ncm/README.md",
+      "kind": "local measured evidence",
+      "scope": "Three task-trained releases, early and late head perturbations, code-resolution changes and exact restorations.",
+      "caveat": "Seed divergence measures sensitivity and leaves narrative quality ungraded.",
+      "year": 2026
+    },
+    {
+      "id": "V-CAP-PROVIDER",
+      "title": "Luna Low on the matched XSum prefixes",
+      "url": "experiments/capability-atlas/provider/result.md",
+      "kind": "local measured evidence",
+      "scope": "Eight separate hosted sessions, independent ROUGE scoring and visible-source comparison.",
+      "caveat": "Internal model weights, execution and billing were unobserved.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1108,6 +1180,74 @@
       ],
       "statement": "Qwen passed 31/37 and Open-dCoder passed 35/37. They agreed on 33 cases, including two failing choices. All four disagreements were Qwen failures and Open-dCoder successes. The agreement rule accepted 31 passing repairs, accepted two failures and deferred four.",
       "limitation": "Previously used public developmental cohort and single-token alternatives. Evidence supports selective review of Qwen on these cases; the stronger constituent alone delivered more correct repairs."
+    },
+    {
+      "id": "F-45",
+      "as_of": "2026-11-19",
+      "basis": "aligned released values, precision control and independent replay",
+      "sources": [
+        "V-CAP-WEIGHTS"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "All 124,439,808 aligned CODI base values matched the GPT-2 release after round-to-nearest-even BF16 conversion. The released low-rank update on its 48 target matrices had a Frobenius norm 20.074 percent of the target base norm.",
+      "limitation": "A parameter difference locates an intervention candidate. A causal contribution to a particular answer requires a behavioral comparison."
+    },
+    {
+      "id": "F-46",
+      "as_of": "2026-11-19",
+      "basis": "published XSum reference metric and two independent readers",
+      "sources": [
+        "V-CAP-NCM",
+        "V-CAP-GROUND",
+        "V-CAP-PROVIDER"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "NCM, Luna Low and visible lead scored 38.44, 28.93 and 13.69 macro ROUGE-L points on eight articles. Both readers fully supported 0/8 NCM and 8/8 lead summaries. The readers scored Luna Low 2/8 and 1/8 respectively.",
+      "limitation": "Paths through the hosted service are opaque. Readers recognized the separately delivered provider block. Public benchmark exposure is unknown."
+    },
+    {
+      "id": "F-47",
+      "as_of": "2026-11-19",
+      "basis": "common candidate pool, retained competing outputs and separate graph checks",
+      "sources": [
+        "V-CAP-MAZE"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "On 12 Maze-Hard boards, the best available HRM proposals included nine exact published answers. Its final depth selected all nine. Raw EBR selected five, and a topology gate selected nine with or without EBR. Breadth-first search independently returned shortest paths on all 12.",
+      "limitation": "The canonical exact endpoint penalized alternate shortest paths. Only one case offered competing legal proposals."
+    },
+    {
+      "id": "F-48",
+      "as_of": "2026-11-19",
+      "basis": "held-out Text8 restoration and reversible learned-rate row swap",
+      "sources": [
+        "V-CAP-EDITFLOW"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "On 18 corrupted text spans, the released 180M Edit Flow restored 11 in its first choice and 15 in its top five. A context bigram restored four and six. Swapping the two operation-rate rows reduced the model to five and six; restoring its weights exactly restored measured outputs.",
+      "limitation": "The panel measures one edit per sequence and is separate from the eleven confirmatory tests."
+    },
+    {
+      "id": "F-49",
+      "as_of": "2026-11-19",
+      "basis": "stage-specific interventions with verified restorations",
+      "sources": [
+        "V-CAP-STRUCT",
+        "V-CAP-NCM"
+      ],
+      "subjects": [
+        "X-27"
+      ],
+      "statement": "Removing the final residual scale from the Sudoku NCM decoder changed native validity from 8/8 to 0/8, while each of three single-weight edits preserved all eight solutions. In HRM, removing the probed high-level and low-level projections changed depth-four canonical solves from 4/4 to 3/4 and 0/4 respectively.",
+      "limitation": "Two separate tasks and different intervention strengths. These results identify sensitivity within each checkpoint on these cases."
     }
   ],
   "pinned_receipts": {
@@ -1132,7 +1272,15 @@
     "experiments/X-00/runs/unattended-v3-20261118.json": "6bf3443c0287d6d852913a3cfe6436cf7413f5c2936e6af9d0e46d34636a8c95",
     "experiments/inference-cpu/decision.md": "6bba74da1df0f84810a0b4081890253888fec922b177670b744aaad41d0c3348",
     "experiments/composite/operator-critic/decision.md": "264f15c967e4b1db2911531e2d1c750feb5ab5498077217a5d9f9f449d433682",
-    "experiments/composite/operator-critic/runtime-result.json": "f0a524b0dbb0d96dc4511b5b4de72687d2bd0c6b89cec38b91d565dc1d3e69b0"
+    "experiments/composite/operator-critic/runtime-result.json": "f0a524b0dbb0d96dc4511b5b4de72687d2bd0c6b89cec38b91d565dc1d3e69b0",
+    "experiments/capability-atlas/composition/result.json": "8de155e4df26143c457ca9c40f9f4279aba6ec9090138a42992652ef9c2c40f8",
+    "experiments/capability-atlas/backbones/result.json": "e416fef173707e583a8656073891b1755e965047b96c744db7ea64b4875f685e",
+    "experiments/capability-atlas/editflow/result.json": "1dd4be48a9d77dbc3f1b1cccd2368900ce9e508b012d800f308a28c1f1cc6835",
+    "experiments/capability-atlas/grounding/result.md": "38883558d951a1aee4936e4b4a86f73c606e3cc74df03fc259805be9644405d3",
+    "experiments/capability-atlas/coding/result.json": "127e62a249912ff380b79ccd1af02bf13757beddc15ab00358383c1db0ff66a8",
+    "experiments/capability-atlas/structured/result.json": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc",
+    "experiments/capability-atlas/ncm/README.md": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395",
+    "experiments/capability-atlas/provider/result.md": "320aaff857f4656ea5936c8706f72632af5c23f22ca613929ee9d132d1ee0d1b"
   },
   "experiments": [
     {
@@ -1475,7 +1623,15 @@
       "sources": [
         "V-CAPABILITY-PROTOCOL",
         "V-MODULE-SURVEY",
-        "V-OPERATOR-CRITIC"
+        "V-OPERATOR-CRITIC",
+        "V-CAP-MAZE",
+        "V-CAP-WEIGHTS",
+        "V-CAP-EDITFLOW",
+        "V-CAP-GROUND",
+        "V-CAP-CODE",
+        "V-CAP-STRUCT",
+        "V-CAP-NCM",
+        "V-CAP-PROVIDER"
       ]
     }
   ]
