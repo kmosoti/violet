@@ -6,7 +6,7 @@ assert len(sys.argv)==3,'frozen block-hash JSON and its expected SHA required'
 B=Path('/data/violet/x29-runs');blob=Path(sys.argv[1]).read_bytes();sha=lambda x:hashlib.sha256(x).hexdigest();assert sha(blob)==sys.argv[2];expected=json.loads(blob);assert set(expected)=={str(x) for x in range(6)}
 roster=[json.loads(x) for x in (B/'h3/source-release-v1/scienceworld.jsonl').read_bytes().splitlines()];assert len(roster)==60;byid={x['id']:x for x in roster};assert len(byid)==60
 full=hashlib.sha256();[full.update((B/f'h3/scienceworld-sealed/block-{i}/trajectories.jsonl').read_bytes()) for i in range(6)];assert full.hexdigest()=='4f5196b88bd5e36b412b0532c52509a37e718ce2134f6d72a962dde6002f9ce3'
-arms=('flat-off','flat-on','structured-off','structured-on','guarded-timestamp');rows={};traces={};stats={a:{'n':0,'sum_raw_progress':0,'native_failures':0,'completed':0,'harness_restore_flags':0} for a in arms}
+arms=('flat-off','flat-on','structured-off','structured-on','guarded-timestamp');rows={};traces={};stats={a:{'n':0,'sum_raw_progress':0,'native_failures':0,'completed':0,'harness_restore_flags':0,'action_cap':0} for a in arms}
 for block in range(6):
  data=(B/f'h3/scienceworld-sealed/block-{block}/trajectories.jsonl').read_bytes();assert sha(data)==expected[str(block)]
  for line in data.splitlines():
@@ -14,7 +14,7 @@ for block in range(6):
   raw=x['native_final_score'];assert type(raw) is int and (0<=raw<=100 or raw==-100);assert not m or m[-1]['score']==raw
   if raw==-100:assert x['native_stop'] and x['normalized_progress']==0 and not x['completed'];value={'scienceworld_terminal_failure':-100};score=0
   else:assert abs(x['normalized_progress']-raw/100)<1e-12 and x['completed']==(raw==100 and x['native_goal_flag']);value={'score':raw};score=raw
-  rows[rid,arm]=value;traces[rid,arm]=[(z['action'],z['score'],z['done']) for z in m];s=stats[arm];s['n']+=1;s['sum_raw_progress']+=score;s['native_failures']+=raw==-100;s['completed']+=x['completed'];s['harness_restore_flags']+=x['restored_after_first_action']
+  rows[rid,arm]=value;traces[rid,arm]=[(z['action'],z['score'],z['done']) for z in m];s=stats[arm];s['n']+=1;s['sum_raw_progress']+=score;s['native_failures']+=raw==-100;s['completed']+=x['completed'];s['harness_restore_flags']+=x['restored_after_first_action'];s['action_cap']+=x['terminal_reason']=='fifty_action_limit'
 assert len(rows)==300 and all(s['n']==60 for s in stats.values())
 key=os.urandom(32);cohorts={'h3.scienceworld':[{'id':r['id'],'cluster':hmac.new(key,r['task'].encode(),hashlib.sha256).hexdigest()[:24],'max':100} for r in roster]}
 comparisons={};descriptive={}
