@@ -137,7 +137,7 @@ fn run() -> VerifyResult<()> {
         .filter(|x| x.len() == 2)
         .ok_or("missing shards")?;
     for (index, shard) in shards.iter().enumerate() {
-        let path = child(root, &format!("shard-{i}.jsonl"));
+        let path = child(root, &format!("shard-{index}.jsonl"));
         check(
             shard["sha256"] == sha256(&path)?
                 && shard["bytes"].as_u64() == Some(read_bytes(&path)?.len() as u64)
@@ -167,13 +167,13 @@ fn run() -> VerifyResult<()> {
     ];
     let mut runs = Vec::new();
     for (index, block) in blocks.iter().enumerate() {
-        let block_dir = child(root, &format!("block-{i}"));
+        let block_dir = child(root, &format!("block-{index}"));
         let results = block["results"]
             .as_array()
             .filter(|x| x.len() == 2)
             .ok_or("missing results")?;
         check(
-            block["block"] == format!("block-{i}")
+            block["block"] == format!("block-{index}")
                 && block["warmup"] == (index == 0)
                 && read_json(&child(&block_dir, "timings.json"))? == block["results"],
             "block identity/order mismatch",
@@ -197,7 +197,7 @@ fn run() -> VerifyResult<()> {
             let mut evidence = Vec::new();
             if arm == "split" {
                 for index in 0..2 {
-                    let path = child(&block_dir, &format!("split/{k}"));
+                    let path = child(&block_dir, &format!("split/{index}"));
                     evidence.push(verify_native(
                         &path,
                         &requests[index * 8..index * 8 + 8],
@@ -239,7 +239,7 @@ fn run() -> VerifyResult<()> {
     let mut seed_traces = Vec::new();
     let mut seed_requests = Vec::new();
     for index in 0..2 {
-        let attempt = child(&seed, &format!("split/{k}"));
+        let attempt = child(&seed, &format!("split/{index}"));
         let pred = read_rows(&child(&attempt, "native/predictions.jsonl"))?;
         let trace = read_rows(&child(&attempt, "native/trace.jsonl"))?;
         check(
