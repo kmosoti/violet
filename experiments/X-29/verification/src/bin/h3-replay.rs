@@ -77,7 +77,7 @@ fn main() {
         "timestamp",
     ] {
         let mut count = serde_json::Map::new();
-        let mut ok = [0u32; 11];
+        let mut ok = [0u32; 12];
         for c in &cases {
             let mut p = Process::new(&args[1], arm);
             for name in ["base", "unrelated", "correction"] {
@@ -99,15 +99,31 @@ fn main() {
             if p.call(q(&c["other"], 25))["value"] == c["old"] {
                 ok[4] += 1;
             }
-            let action=p.call(json!({"op":"query","query":{"entity":c["entity"],"relation":c["relation"],"at":25},"action":{"verb":"inspect"}}));
+            let action=p.call(json!({"op":"query","query":{"entity":c["entity"],"relation":c["relation"],"at":25},"action":{"verb":"deliver"}}));
             if action["action"]["target"] == c["entity"]
                 && action["action"]["argument"] == c["new"]
-                && action["action"]["verb"] == "inspect"
+                && action["action"]["verb"] == "deliver"
             {
                 ok[9] += 1;
             }
             if action["evidence_ids"] == json!([c["correction"]["id"]]) {
                 ok[10] += 1;
+            }
+            let mut delivered = std::collections::BTreeMap::new();
+            let planned = &action["action"];
+            if planned["verb"] == "deliver" {
+                if let (Some(target), Some(value)) =
+                    (planned["target"].as_str(), planned["argument"].as_str())
+                {
+                    delivered.insert(target.to_owned(), value.to_owned());
+                }
+            }
+            if delivered
+                .get(c["entity"].as_str().unwrap())
+                .map(String::as_str)
+                == c["new"].as_str()
+            {
+                ok[11] += 1;
             }
             let snap = p.call(json!({"op":"snapshot"}))["state"].clone();
             p.done();
@@ -140,6 +156,7 @@ fn main() {
             "current_value_after_restart",
             "correct_grounded_action",
             "correct_evidence_id",
+            "toy_delivery_goal_reached",
         ]
         .iter()
         .enumerate()
