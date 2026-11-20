@@ -349,6 +349,29 @@
         "query_visible": true
       },
       "fabric_receipt_sha256": "20ba6a744bc4dd81e0ec66c796e1f73a880d5f694ab6b57dea243c8c4317e3f0"
+    },
+    "trm-arc1-first": {
+      "source_revision": "9c39abfe7dd7752a6670e0c4dc012b712cb2d6b4",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 28.296207,
+      "memory_peak_bytes": 4223655936,
+      "worker_receipt_sha256": "1ce7d74ff896ad5aadb1f633d3f188488b5f53b78df3493aeeb16b381edde2fd",
+      "artifact_sha256": {
+        "trm-arc1-first/inputs.sha256": "18ab363d952b8c63a2929474bf50cc144c4cb1aade316131814f83284b044598",
+        "trm-arc1-first/fixtures.json": "9ac7a427de69308e45a9c6aa986bdff286a51b68e7f492bb3ee54808deca2461",
+        "trm-arc1-first/predictions.jsonl": "0c9aad2ae1f38541100da5e44fbc31c138319f5742617f5004486b2b71ae4b5e",
+        "trm-arc1-first/result.json": "cd04250adc4b422fc02a0cd9c330cc8bce9dab5b20f5a0a4fd337f001b613d32",
+        "trm-arc1-first/independent-readback.json": "7f01aab5ac4938d77ef79d33acafae91bdeff0519707d0df207d603917b932e4"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-trm-arc1-first",
+        "report_id": "adb04806-a236-5585-a5f1-fa34f26157d7",
+        "canonical_id": "1555",
+        "record_sha256": "5c6b3ab6ce464f735d65f161a7a4b05bd45c314c5ab2dbaa333409401be6eec1",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "199dfd26d239bf31593ae67db44634e696455d94b0c70ad53eba1002c42cc3e9"
     }
   },
   "public_input_verification": {

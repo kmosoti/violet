@@ -136,3 +136,20 @@ exactness outcome. The elapsed cap leaves six planned depth-16
 outcomes missing.
 
 [Probe protocol](protocol.md#arc-prize-trm-arc-agi-1-task-identity-and-recursion) · [Query-visible receipt](development-receipts.json)
+
+### First-tick-only run
+
+The separately frozen first-tick worker produced all eight planned pairs.
+Reconstructed identifiers returned 4/8 exact grids. The blank-ID and
+identity controls each returned 0/8. The two overlapping first-tick
+pairs also matched the earlier fixed-depth run grid for grid. An
+independent scorer checked each recorded output against the original
+release's answers. The worker took 28.30 seconds and peaked at 4.224 GB.
+
+The result shows dependence on the supplied reconstructed task
+identifiers in this configuration. The checkpoint was fit with
+demonstrations from these public tasks, and the run used canonical
+orientation with a single prediction. The original release evaluates
+with augmented voting. Six of eight depth-16 outcomes remain missing.
+
+[First-tick protocol](protocol.md#first-tick-only-follow-up) · [Query-visible receipt](development-receipts.json)
