@@ -5,9 +5,11 @@ from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from runpy import run_path
 import subprocess
+from tempfile import NamedTemporaryFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -57,7 +59,7 @@ class Inventory:
                 name = tensor['native_path']
                 if name in index:
                     raise ValueError(f'duplicate {weights["id"]} tensor {name}')
-                index[name] = {k: tensor[k] for k in ('native_path', 'shape', 'dtype', 'sha256')}
+                index[name] = {k: tensor[k] for k in ('native_path', 'shape', 'dtype', 'sha256', 'element_count', 'stored_bytes')}
                 index[name].update(checkpoint_id=weights['id'], tensor_page=ref)
         if len(index) != weights['summary']['tensor_count']:
             raise ValueError(f'incomplete tensor inventory for {weights["id"]}')
@@ -101,6 +103,7 @@ def compile_map(directory):
                 indices[weight['id']] = prior.tensors(weight)
             files.append({'checkpoint_id': weight['id'], 'files': weight['native_files'],
                           'revision': weight['revision'], 'tensor_count': weight['summary']['tensor_count'],
+                          'stored_element_count': weight['summary']['element_count'],
                           'fabric': ref})
         rows = claims.pop(name, [])
         if module['module_kind'] == 'learned-checkpoint' and not rows:
@@ -127,7 +130,16 @@ def compile_map(directory):
 
 
 def save(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + '\n')
+    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as stream:
+        pending = Path(stream.name)
+        try:
+            json.dump(value, stream, ensure_ascii=False, allow_nan=False, indent=2)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+            pending.replace(path)
+        finally:
+            pending.unlink(missing_ok=True)
 
 
 def publish(atlas, campaign, supporting):
