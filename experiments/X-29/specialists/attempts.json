@@ -913,6 +913,196 @@
         "status": "reported"
       }
     },
+    "official-infer-lm1b-no-penalties": {
+      "status": "passed",
+      "source_revision": "e6f59b923af82d20db019ace60a2ba65e449801f",
+      "memory_peak_bytes": 2021289984,
+      "elapsed_seconds": 13.880261,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-infer-lm1b-no-penalties.json",
+        "sha256": "478e8d13c4fdfcdca58840e19d01d0423214650ee3015da262b8710fdaa12319"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/fixtures/lm1b-cases.json",
+        "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/inside.py",
+        "sha256": "02f2fe617f9f8487d5a242ca5042002ec338310e6bdd87b32f153643e5fe329f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/official-infer-lm1b-no-penalties/outputs.json",
+        "sha256": "b91f4a82ac6b84eb87996ea1f1e6e0c93694d8a29d3e3a69e6acad304c1d5259"
+      },
+      "fabric_signed": {
+        "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+        "canonical_id": "1541",
+        "local_receipt": {
+          "duplicate": false,
+          "id": 1541
+        },
+        "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+        "query_coverage": {
+          "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+          "canonical_frontier": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1541"
+          },
+          "complete": true,
+          "consumed": {
+            "elapsed_ms": 4,
+            "output_bytes": 2733,
+            "scanned_rows": 1
+          },
+          "observed_gaps": [],
+          "projection": {
+            "checkpoint": "1541",
+            "frontiers": {
+              "spindle-96065d7a16b35a6f674d1830dba3777e": "1541"
+            }
+          },
+          "schemas": [
+            "fabrico11y/3"
+          ],
+          "scope": [
+            "spindle-96065d7a16b35a6f674d1830dba3777e"
+          ],
+          "snapshot": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1541"
+          },
+          "transform": "fabrico11y/investigation/1",
+          "truncated": false
+        },
+        "query_visible": true,
+        "record_id": "composite-v1.worker.x29-specialists-official-infer-lm1b-no-penalties",
+        "record_sha256": "ae8e420b03bb70a5e316f81edd71918583ba1a27a4c910825d734e50b9180b08",
+        "report_id": "ff70f501-8927-5ecc-84e4-df4f15900a81",
+        "source_id": "1541",
+        "receipt": {
+          "scope": "x29-custody",
+          "path": "telemetry/fabric-receipts/ff70f501-8927-5ecc-84e4-df4f15900a81.json",
+          "sha256": "77879a35eaa8baa0ddea7c8cc71bcaf70c78a1ab51233414de3a21e9ee2dd752"
+        },
+        "status": "reported"
+      }
+    },
+    "official-infer-lm1b-release": {
+      "status": "passed",
+      "source_revision": "e6f59b923af82d20db019ace60a2ba65e449801f",
+      "memory_peak_bytes": 2984394752,
+      "elapsed_seconds": 12.773107,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-infer-lm1b-release.json",
+        "sha256": "ef32b96e6d09abfccfe3b13456b47bdbd69e832f86469f1b36ae7924fef96c7d"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/fixtures/lm1b-cases.json",
+        "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/inside.py",
+        "sha256": "02f2fe617f9f8487d5a242ca5042002ec338310e6bdd87b32f153643e5fe329f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/official-infer-lm1b-release/outputs.json",
+        "sha256": "2487e8ebce7907e294d6db0139d9180241312ed3059e9b0289d69601b96f1691"
+      },
+      "fabric_signed": {
+        "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+        "canonical_id": "1542",
+        "local_receipt": {
+          "duplicate": false,
+          "id": 1542
+        },
+        "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+        "query_coverage": {
+          "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+          "canonical_frontier": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1542"
+          },
+          "complete": true,
+          "consumed": {
+            "elapsed_ms": 4,
+            "output_bytes": 2713,
+            "scanned_rows": 1
+          },
+          "observed_gaps": [],
+          "projection": {
+            "checkpoint": "1542",
+            "frontiers": {
+              "spindle-96065d7a16b35a6f674d1830dba3777e": "1542"
+            }
+          },
+          "schemas": [
+            "fabrico11y/3"
+          ],
+          "scope": [
+            "spindle-96065d7a16b35a6f674d1830dba3777e"
+          ],
+          "snapshot": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1542"
+          },
+          "transform": "fabrico11y/investigation/1",
+          "truncated": false
+        },
+        "query_visible": true,
+        "record_id": "composite-v1.worker.x29-specialists-official-infer-lm1b-release",
+        "record_sha256": "755c68c2ec15c4aa881c7e04316f8cf2855c70dbe4324fee7a54a303354f6554",
+        "report_id": "f03574e6-1a09-5889-8a9d-c041155c0d66",
+        "source_id": "1542",
+        "receipt": {
+          "scope": "x29-custody",
+          "path": "telemetry/fabric-receipts/f03574e6-1a09-5889-8a9d-c041155c0d66.json",
+          "sha256": "b89e77daa3d5bb165492b025558e51d039c6be96a210905eb8c83e6e8d8a7afb"
+        },
+        "status": "reported"
+      }
+    },
     "official-infer-wmt14-guided": {
       "status": "passed",
       "source_revision": "058a56e12f92cb2b62c56e394aabff1814e4c819",
@@ -1115,6 +1305,196 @@
           "scope": "x29-custody",
           "path": "telemetry/fabric-receipts/17cfc7c3-a020-55bb-afad-10383bc5ef49.json",
           "sha256": "bda62512be703593c53ed8103659cdd9a8dccdddfc5830f8dfd0d126807ab693"
+        },
+        "status": "reported"
+      }
+    },
+    "official-score-lm1b-no-penalties": {
+      "status": "passed",
+      "source_revision": "35e406741e49f230f3e25c1688cf9e385844f11e",
+      "memory_peak_bytes": 441200640,
+      "elapsed_seconds": 15.325429,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-score-lm1b-no-penalties.json",
+        "sha256": "a4005952316041b854b9ed4d5bbe14195de4fa5094299d7700475011869292fc"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/fixtures/lm1b-cases.json",
+        "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/inside.py",
+        "sha256": "02f2fe617f9f8487d5a242ca5042002ec338310e6bdd87b32f153643e5fe329f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/official-score-lm1b-no-penalties/outputs.json",
+        "sha256": "7f4d39e82d995515f7779490be798592f31b5511d90d1fd31807a97c2257e872"
+      },
+      "fabric_signed": {
+        "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+        "canonical_id": "1549",
+        "local_receipt": {
+          "duplicate": false,
+          "id": 1549
+        },
+        "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+        "query_coverage": {
+          "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+          "canonical_frontier": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1549"
+          },
+          "complete": true,
+          "consumed": {
+            "elapsed_ms": 5,
+            "output_bytes": 2732,
+            "scanned_rows": 1
+          },
+          "observed_gaps": [],
+          "projection": {
+            "checkpoint": "1549",
+            "frontiers": {
+              "spindle-96065d7a16b35a6f674d1830dba3777e": "1549"
+            }
+          },
+          "schemas": [
+            "fabrico11y/3"
+          ],
+          "scope": [
+            "spindle-96065d7a16b35a6f674d1830dba3777e"
+          ],
+          "snapshot": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1549"
+          },
+          "transform": "fabrico11y/investigation/1",
+          "truncated": false
+        },
+        "query_visible": true,
+        "record_id": "composite-v1.worker.x29-specialists-official-score-lm1b-no-penalties",
+        "record_sha256": "91674d677328bd1e62cdff2a7fee959000051a0d574badf4fbcd1fcb4f3b2ce0",
+        "report_id": "71bd2d9a-42bd-5ad9-9b1c-32a1ba901eab",
+        "source_id": "1549",
+        "receipt": {
+          "scope": "x29-custody",
+          "path": "telemetry/fabric-receipts/71bd2d9a-42bd-5ad9-9b1c-32a1ba901eab.json",
+          "sha256": "2176e9dafdb4e071aaa14d26b1c712093f2aff92d4d463fe07022b95418c7554"
+        },
+        "status": "reported"
+      }
+    },
+    "official-score-lm1b-release": {
+      "status": "passed",
+      "source_revision": "35e406741e49f230f3e25c1688cf9e385844f11e",
+      "memory_peak_bytes": 4001845248,
+      "elapsed_seconds": 22.714689,
+      "effective": {
+        "memory.max": "16000000000",
+        "memory.swap.max": "0",
+        "cpu.max": "max 100000",
+        "cpu.weight": "10",
+        "io.weight": "default 10",
+        "cpu_hierarchy": {
+          "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+          "user.slice/user-1000.slice/user@1000.service": "max 100000",
+          "user.slice/user-1000.slice": "max 100000",
+          "user.slice": "max 100000"
+        },
+        "effective_ram_bytes": 16000000000,
+        "available_cpus": 4,
+        "nice": 10,
+        "cuda_visible": ""
+      },
+      "physical_cores": 4,
+      "worker": {
+        "scope": "x29-local",
+        "path": "workers/official-score-lm1b-release.json",
+        "sha256": "d63e00a50464bc1dab3f596d58d94a6e7af8874612be85bfba5c177de8f15eca"
+      },
+      "dataset": {
+        "scope": "x29-local",
+        "path": "official/fixtures/lm1b-cases.json",
+        "sha256": "04de83c9a996ed0edf25cd918e15e99c17eda56554ee4345dc86b6bf5c7c955c"
+      },
+      "evaluator": {
+        "scope": "source",
+        "path": "experiments/X-29/specialists/official/inside.py",
+        "sha256": "02f2fe617f9f8487d5a242ca5042002ec338310e6bdd87b32f153643e5fe329f"
+      },
+      "result": {
+        "scope": "x29-local",
+        "path": "official/official-score-lm1b-release/outputs.json",
+        "sha256": "e9ca2f551cac975f81bd870baaa982ee52ad895e2ae62a696c4ff4c43d0a0379"
+      },
+      "fabric_signed": {
+        "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+        "canonical_id": "1550",
+        "local_receipt": {
+          "duplicate": false,
+          "id": 1550
+        },
+        "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+        "query_coverage": {
+          "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+          "canonical_frontier": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1550"
+          },
+          "complete": true,
+          "consumed": {
+            "elapsed_ms": 4,
+            "output_bytes": 2713,
+            "scanned_rows": 1
+          },
+          "observed_gaps": [],
+          "projection": {
+            "checkpoint": "1550",
+            "frontiers": {
+              "spindle-96065d7a16b35a6f674d1830dba3777e": "1550"
+            }
+          },
+          "schemas": [
+            "fabrico11y/3"
+          ],
+          "scope": [
+            "spindle-96065d7a16b35a6f674d1830dba3777e"
+          ],
+          "snapshot": {
+            "spindle-96065d7a16b35a6f674d1830dba3777e": "1550"
+          },
+          "transform": "fabrico11y/investigation/1",
+          "truncated": false
+        },
+        "query_visible": true,
+        "record_id": "composite-v1.worker.x29-specialists-official-score-lm1b-release",
+        "record_sha256": "0fbe77c4cbce8c426fe831fe37b6e1f911cf3fadc2dcbdf53a93f24e82330747",
+        "report_id": "df292493-7ea6-53e7-81bc-659f58b95847",
+        "source_id": "1550",
+        "receipt": {
+          "scope": "x29-custody",
+          "path": "telemetry/fabric-receipts/df292493-7ea6-53e7-81bc-659f58b95847.json",
+          "sha256": "4ec37c091f7b5bce13c42b2355d583107fe0e2383c592e4b538f59bf1a0e33ef"
         },
         "status": "reported"
       }

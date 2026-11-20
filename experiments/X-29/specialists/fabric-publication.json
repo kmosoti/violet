@@ -364,6 +364,32 @@
       "status": "reported",
       "canonical_id": "1515",
       "source_id": "1515"
+    },
+    "ncm-lm1b-small": {
+      "record_id": "x29-native-specialist-ncm-lm1b-small-f457eb9ab0f8133f5bbb",
+      "content_sha256": "f457eb9ab0f8133f5bbb112dfb66153f126c8e1ecab4f3dd044cec50b040daff",
+      "payload": {
+        "scope": "x29-local",
+        "path": "module-publication/x29-native-specialist-ncm-lm1b-small-f457eb9ab0f8133f5bbb.json",
+        "sha256": "729b1f9102774574704c711a31bd21c100878d730459859649882bfb83be9bba"
+      },
+      "bytes": 6005,
+      "reporter_log": {
+        "scope": "x29-local",
+        "path": "module-publication/x29-native-specialist-ncm-lm1b-small-f457eb9ab0f8133f5bbb.20261120T114306922401Z.log",
+        "sha256": "062d4b5872d44a4baf1d8c0926aa120d2274f67bd0c62a5925ef3b16c7be87b8"
+      },
+      "report_id": "c524ee55-fde6-5b15-8eec-0f954a9bfe13",
+      "record_sha256": "a4d59e76dd9fb07a9f912944c8fdf9654710b00fd8eb63861780cfe0f6a2b13f",
+      "query_visible": true,
+      "receipt": {
+        "scope": "x29-custody",
+        "path": "telemetry/fabric-receipts/c524ee55-fde6-5b15-8eec-0f954a9bfe13.json",
+        "sha256": "062d4b5872d44a4baf1d8c0926aa120d2274f67bd0c62a5925ef3b16c7be87b8"
+      },
+      "status": "reported",
+      "canonical_id": "1551",
+      "source_id": "1551"
     }
   }
 }

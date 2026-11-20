@@ -15,6 +15,7 @@ The registry and checkpoint revisions are also recorded by the driver.
 | `wmt14-generator.pt`, `wmt14-tokenizer.pt`, `wmt14-config.yaml` | `wmt14/{generator.pt,tokenizer.pt,config.yaml}` in the [NCM checkpoint release](https://huggingface.co/hazyresearch/ncm-checkpoints/tree/d342ce8aaea58830eef3b8ad473664673e41f692/wmt14) |
 | `wmt14-sources.pickle`, `wmt14-references.pickle` | The [public WMT14 data release](https://huggingface.co/datasets/hazyresearch/ncm-datasets/tree/6580ba41a4b0a976dde876fbe84d25327617b0e6/wmt14) files `sources.pickle` and `reference_translations.pickle` |
 | `lm1b-generator.pt`, `lm1b-config.yaml`, `lm1b-tokenizer.pt` | `lm1b/{small/generator.pt,small/config.yaml,tokenizer.pt}` in the [NCM checkpoint release](https://huggingface.co/hazyresearch/ncm-checkpoints/tree/d342ce8aaea58830eef3b8ad473664673e41f692/lm1b) |
+| `lm1b-medium-config.yaml`, `lm1b-large-config.yaml` | Exact `config.yaml` from the corresponding release directory, with generators staged on admission |
 | `qwen-tokenizer/` | Config, tokenizer, tokenizer config, vocabulary and merges from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca) |
 | `bert-tokenizer/` | Config, tokenizer, tokenizer config and vocabulary from [BERT base uncased](https://huggingface.co/google-bert/bert-base-uncased/tree/86b5e0934494bd15c9632b12f734a8a67f723594) |
 | `gpt2-large/` | Safetensors, config, tokenizer, vocabulary and merges from [GPT-2 Large](https://huggingface.co/openai-community/gpt2-large/tree/32b71b12589c2f8d625668d2335a01cac3249519) |
@@ -35,6 +36,7 @@ runner=experiments/X-29/specialists/official/run
 "$runner" infer lm1b no-penalties
 "$runner" score lm1b release
 "$runner" score lm1b no-penalties
+experiments/X-29/specialists/official/run-scale
 ```
 
 The per-arm reports retain hashes for sources, tokenizers, frozen inputs and
