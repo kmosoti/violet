@@ -11,7 +11,7 @@ The 14-question development sample spans ten graph topologies. One story supplie
 
 The sample contains 12 `yes` and two `no` labels. The independently graded causal, association and prior table has SHA-256 `a38f291abf73617a3b22032155ef25e3ce0789b2b2c92a3fd3c87585ddf08bc2`. The coder comparator made 14 `no` decisions and thus reproduced the predictions of the fixed prior. It qualified transport. Development provided no evidence of answer discrimination by that checkpoint. The prospective slate includes the 1.5B Instruct checkpoint with the same question projection and answer choice operation. [Official Qwen release](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306)
 
-The alternated execution order replay was byte-identical to the first frozen result. Six independent hand-derived semantic checks passed in both bounded runs. The development score qualifies the local candidate for prospective evaluation under the declared scope. The small, label-imbalanced development set cannot establish performance on untouched stories.
+The alternated execution order replay was byte-identical to the first frozen result. Six hand-derived semantic checks passed in both bounded runs. The development score qualifies the local candidate for prospective evaluation under the declared scope. The small, label-imbalanced development set cannot establish performance on untouched stories.
 
 | Frozen local evidence | Identity |
 | --- | --- |
@@ -23,3 +23,9 @@ The alternated execution order replay was byte-identical to the first frozen res
 | Fabric development run | `a163c161-e6cd-573a-9715-11ae9203b47d` |
 | Fabric counterbalanced replay | `103e1fea-7e97-50a5-bbf7-45887000bb11` |
 | Fabric Qwen coder run | `e4eedf0a-7120-5393-8b95-1b5118dfc6d1` |
+
+## Finite SCM public checks
+
+The [five public inputs](finite-public-development.jsonl) use explicit mechanisms and independently worked probability comparisons. The solver answered 5/5. Association-only answered 3/5. The causal arm recovered the two distinctions in the confounded model. Its `P(Y=1|do(X=1))=0.45` is below `P(Y=1|do(X=0))=0.55` despite the increased observational conditional probability. Conditioning on the same unit's factual `X=1` raises the counterfactual probability under `do(X=0)` to `0.83`, above the `0.55` population query. Changing the outcome mechanism reverses the intervention comparison while retaining the direction of association.
+
+The fixture's expected outputs are `yes`, `yes`, `yes`, `no`, `yes`. The third case contrasts same-unit with population action. The fifth uses factual mediator evidence to constrain the shared disturbance. Both observed and fresh-population comparisons can be reproduced with the conditional probabilities in the fixture. Frozen prediction digest `465b408a1b4231c14cbb189f967f1de5d068f9d04b7b2e9e58797e531e8853ff`.
