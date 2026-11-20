@@ -756,6 +756,69 @@
       "year": 2026,
       "scope": "Scope and findings of independent source and design verification.",
       "caveat": "Published claims and existing observations retain their own evaluation conditions. X-28 scored no candidate."
+    },
+    {
+      "id": "V-X29-OVERVIEW",
+      "title": "Composite intelligence experiment results",
+      "url": "experiments/X-29/README.md",
+      "kind": "study record",
+      "year": 2026,
+      "scope": "Composite intelligence experiment results.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-DESIGN",
+      "title": "Frozen execution and comparison decisions",
+      "url": "experiments/X-29/design.md",
+      "kind": "preregistration",
+      "year": 2026,
+      "scope": "Frozen execution and comparison decisions.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-POWER",
+      "title": "Probability of clearing the first sign-test cutoff",
+      "url": "experiments/X-29/runs/design-power/README.md",
+      "kind": "design calculation",
+      "year": 2026,
+      "scope": "Probability of clearing the first sign-test cutoff.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-NATIVE",
+      "title": "Native forecast and graph replay",
+      "url": "experiments/X-29/knowledge/native-replay.md",
+      "kind": "independent experimental replay",
+      "year": 2026,
+      "scope": "Native forecast and graph replay.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-AUDIT1",
+      "title": "Primary evidence for compute, representation and dynamics",
+      "url": "experiments/X-29/audit/compute-representation.md",
+      "kind": "source audit",
+      "year": 2026,
+      "scope": "Primary evidence for compute, representation and dynamics.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-AUDIT2",
+      "title": "Primary evidence for objectives and plastic memory",
+      "url": "experiments/X-29/audit/objectives-memory.md",
+      "kind": "source audit",
+      "year": 2026,
+      "scope": "Primary evidence for objectives and plastic memory.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
+    },
+    {
+      "id": "V-X29-AUDIT3",
+      "title": "Primary evidence for agency and substrates",
+      "url": "experiments/X-29/audit/agency-substrates.md",
+      "kind": "source audit",
+      "year": 2026,
+      "scope": "Primary evidence for agency and substrates.",
+      "caveat": "See the cited conditions, uncertainty and evidence gates for each comparison."
     }
   ],
   "findings": [
@@ -1536,6 +1599,19 @@
       ],
       "statement": "In ReaSCAN, supervision on the consequences of an internal substitution improved transfer to novel sizes. In Othello, both systems encoded board ownership but steering had different effects on predicted moves. These results motivate testing behavioral use of a binding.",
       "limitation": "The navigation work supplied an oracle and the steering intervention was task specific. Neither study established persistent general reasoning in Violet."
+    },
+    {
+      "id": "F-55",
+      "as_of": "2026-11-20",
+      "basis": "fresh native inference and independently recomputed metrics",
+      "sources": [
+        "V-X29-NATIVE"
+      ],
+      "subjects": [
+        "X-29"
+      ],
+      "statement": "LeWM predicted future PushT embeddings more accurately than persistence on all 24 logged training-corpus clips. The recorded action sequence ranked first, including ties, on two clips. CRAM ranked the valid graph coloring first on all 32 supplied pairs.",
+      "limitation": "This measured prediction and ranking on reused panels. Closed-loop PushT control and open-ended graph solving have different endpoints."
     }
   ],
   "pinned_receipts": {
@@ -1972,6 +2048,34 @@
         "V-X28-H3",
         "V-X28-PINS",
         "V-X28-VERIFY"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-29",
+        "family": "Composite intelligence mechanisms",
+        "question": "Which native module capabilities and causal interventions survive independent replay and matched comparisons?",
+        "baseline": "Timestamped lookup, disabled or restored operators, task-specific controls and hosted Codex Luna Low.",
+        "treatment": "Executable rule induction, causal interventions, event revision and fitted architecture-native tasks.",
+        "controls": "Public development is separate from sealed scoring. Matched information, sham interventions, simple controls, frozen outputs and independent scores.",
+        "metrics": "Native task outcomes, clustered paired effects, exact sign tests, resource usage and scoped weight effects.",
+        "decision_gate": "All required comparisons satisfy the charter before adoption of each engine. Development and replay results qualify their stated task only.",
+        "falsifier": "A simpler matched control reproduces the result, or the proposed mechanism fails to change the expected action on held-out inputs.",
+        "device": "Bounded local CPU or qualified GPU. Separate subscription-backed Luna Low.",
+        "dependencies": "X-28",
+        "priority": "Local research program",
+        "phase": "execution and independent validation",
+        "status": "in progress"
+      },
+      "origin": "experiments/X-29/README.md",
+      "sources": [
+        "V-X29-OVERVIEW",
+        "V-X29-DESIGN",
+        "V-X29-POWER",
+        "V-X29-NATIVE",
+        "V-X29-AUDIT1",
+        "V-X29-AUDIT2",
+        "V-X29-AUDIT3"
       ]
     }
   ]

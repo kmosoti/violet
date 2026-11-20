@@ -168,6 +168,28 @@
     "outcome": "The literature and preregistration are complete. The first discriminating question is whether a verified correction changes the next action through an operative symbolic binding when retrieved evidence is identical. The three proposed tests have no Violet scores."
   },
   {
+    "study": "X-29",
+    "prerequisites": [
+      "X-28"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "in_progress",
+    "work_window": "One bounded local worker and included Luna quota",
+    "acceptance": "Test native mechanisms and all three registered adoption decisions with independent grading and knowledge-store readback.",
+    "evidence": [
+      "experiments/X-29/README.md",
+      "experiments/X-29/design.md",
+      "experiments/X-29/runs/design-power/README.md",
+      "experiments/X-29/knowledge/native-replay.md",
+      "experiments/X-29/audit/compute-representation.md",
+      "experiments/X-29/audit/objectives-memory.md",
+      "experiments/X-29/audit/agency-substrates.md"
+    ],
+    "next_action": "Complete matched panels, reconcile the coverage map and record the PI decision for each adoption gate.",
+    "outcome": "Independent native replay and design-power verification completed; new scores remain scoped to their registered comparison."
+  },
+  {
     "study": "X-15",
     "prerequisites": [
       "X-21"

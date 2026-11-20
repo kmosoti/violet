@@ -1,0 +1,52 @@
+{
+  "claims": [
+    {
+      "id": "clm_372087e8cc5143bb89d8a4c0a4b47f58",
+      "text": "On 32 supplied graph-coloring choice pairs, the native CRAM energy ranked the valid coloring ahead of its corruption on 32 of 32 pairs. Zeroing the tested component gave 23 of 32.",
+      "reviewer": "x29-terra",
+      "query": "\"CRAM\" AND \"23\" AND \"32\"",
+      "evidence": {
+        "evd_b50fb2da8c364076a1c8cd3912a391ad": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/native-replay.md",
+          "sha256": "d4b0b97e48c869aa333631c80c228fde59fc47f39011f864232ea00f9fb54950"
+        }
+      }
+    },
+    {
+      "id": "clm_f5697b7607fc40458e1b0791def9f9c3",
+      "text": "On four native graph-coloring cases, both tested EBR depths produced four valid solutions each. Zeroing the tested component produced none.",
+      "reviewer": "x29-terra",
+      "query": "\"EBR\" AND \"depths\"",
+      "evidence": {
+        "evd_b50fb2da8c364076a1c8cd3912a391ad": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/native-replay.md",
+          "sha256": "d4b0b97e48c869aa333631c80c228fde59fc47f39011f864232ea00f9fb54950"
+        }
+      }
+    },
+    {
+      "id": "clm_7ce6f07470ab404ab537e2f7143f3d0f",
+      "text": "On 24 logged PushT training-corpus clips, LeWM lowered step-40 mean embedding error from 0.04068244 for persistence to 0.00444610, with lower error on every clip. The recorded action sequence ranked first, counting tied first ranks, on 2 of 24.",
+      "reviewer": "x29-terra",
+      "query": "\"LeWM\" AND \"0.04068244\"",
+      "evidence": {
+        "evd_b50fb2da8c364076a1c8cd3912a391ad": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/native-replay.md",
+          "sha256": "d4b0b97e48c869aa333631c80c228fde59fc47f39011f864232ea00f9fb54950"
+        }
+      }
+    },
+    {
+      "id": "clm_610a501440fc4280ac72cfd9aa457a95",
+      "text": "Under the X-29 design assumptions of 25% ties and 70% wins among non-tied independent clusters, a single sign comparison clears the first Holm cutoff with probability 7.0% at ten clusters and 13.3% at sixteen. These are design calculations about sensitivity.",
+      "reviewer": "x29-terra",
+      "query": "\"Holm\" AND \"sensitivity\"",
+      "evidence": {
+        "evd_a80a95ad82d7424aa45bc20739ec5147": {
+          "path": "Sources/Labs/violet/experiments/X-29/runs/design-power/README.md",
+          "sha256": "3ec8964356f92776c5973fb953c510f34b04a7cc2e75ac8a66766b1a549c1386"
+        }
+      }
+    }
+  ]
+}
