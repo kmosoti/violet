@@ -20,7 +20,8 @@ OVERVIEW = {'record_id': 'violet.x26.map.302c458926dc.index.overview.94cb0e8d876
             'report_id': 'a42e2d8a-2a67-563f-ad67-9bce7fab40b5',
             'record_sha256': '6e34bbefd0aac9acd1dbce3e0056bdab45efa5824fbfc941c6630848d22db36d'}
 ARCHIVE = Path('/data/violet/public-models/capability-atlas-01')
-LANES = ('ncm', 'structured', 'latent', 'sequence', 'coding', 'composition', 'concepts', 'provider')
+LANES = ('ncm', 'structured', 'latent', 'sequence', 'coding', 'composition', 'concepts',
+         'provider', 'rust-generation')
 KINDS = {'weight_intervention', 'activation_intervention', 'architecture_control', 'task_performance'}
 fabric = run_path(str(FABRIC_MAP))
 read, reference, canonical = (fabric[k] for k in ('read', 'reference', 'canonical'))
@@ -126,9 +127,17 @@ def compile_map(directory):
                         'checkpoints': files, 'observations': rows})
     if claims:
         raise ValueError(f'unmapped modules: {sorted(claims)}')
+    supplemental = HERE / 'editflow/module.json'
+    extra = read(supplemental)
+    if extra['module'] in {m['module'] for m in modules} or not extra['checkpoints'] or not extra['observations']:
+        raise ValueError('supplemental checkpoint identity or evidence is missing or duplicated')
+    for row in extra['observations']:
+        if set(row['tensors']) - {b['native_path'] for b in row['bindings']}:
+            raise ValueError(f'unbound supplementary tensor in {row["capability"]}')
+    modules.append(dict(extra, cohort='supplementary', source=file_ref(supplemental)))
     return dict(schema='violet.capability-atlas/v1', parent=OVERVIEW,
                 protocol=file_ref(HERE / 'protocol.md'),
-                claim_sources=[file_ref(HERE / lane / 'claims.json') for lane in LANES],
+                claim_sources=[file_ref(HERE / lane / 'claims.json') for lane in LANES]+[file_ref(supplemental)],
                 modules=modules)
 
 
