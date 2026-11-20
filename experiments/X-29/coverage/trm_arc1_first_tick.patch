@@ -1,0 +1,41 @@
+--- a/trm_arc1_probe.py
++++ b/trm_arc1_probe.py
+@@ -1,4 +1,4 @@
+-"""Compare reconstructed and blank identifiers with the pinned ARC Prize TRM."""
++"""Compare reconstructed and blank identifiers at the first tick of the pinned ARC Prize TRM."""
+ 
+ import argparse
+ import hashlib
+@@ -81,16 +81,13 @@
+                 "puzzle_identifiers": torch.tensor([row["puzzle_identifier"], 0], dtype=torch.int32),
+             }
+             carry = model.initial_carry(batch)
+-            snapshots = {}
+-            for step in range(1, 17):
+-                carry, result = model(carry, batch)
+-                if step in (1, 16):
+-                    tokens = result["logits"].argmax(-1).cpu().numpy()
+-                    snapshots[str(step)] = {
+-                        "reconstructed": _crop.py_func(tokens[0]).tolist(),
+-                        "blank": _crop.py_func(tokens[1]).tolist(),
+-                    }
+-            assert carry.steps.tolist() == [16, 16] and carry.halted.tolist() == [True, True]
++            carry, result = model(carry, batch)
++            tokens = result["logits"].argmax(-1).cpu().numpy()
++            snapshots = {"1": {
++                "reconstructed": _crop.py_func(tokens[0]).tolist(),
++                "blank": _crop.py_func(tokens[1]).tolist(),
++            }}
++            assert carry.steps.tolist() == [1, 1] and carry.halted.tolist() == [False, False]
+             stream.write(json.dumps({
+                 "id": row["id"],
+                 "predictions": snapshots,
+@@ -108,7 +105,7 @@
+     prediction_ids = [row["id"] for row in rows]
+     if prediction_ids != expected_ids[:len(rows)]:
+         raise ValueError("predictions do not match the frozen task order")
+-    totals = {arm: 0 for arm in ("depth1_reconstructed", "depth1_blank", "depth16_reconstructed", "depth16_blank", "identity")}
++    totals = {arm: 0 for arm in ("depth1_reconstructed", "depth1_blank", "identity")}
+     per_case = []
+     for row, fixture in zip(rows, fixtures):
+         target, = expected[row["id"]]

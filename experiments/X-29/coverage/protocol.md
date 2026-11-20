@@ -47,3 +47,17 @@ When the count matches, use the first eight lexically ordered evaluation IDs wit
 Use the official 164M Pile checkpoint `RWKV-x070-Pile-164M-L33-D512-20241218-ctx4096.pth` in repository revision `baf4769de31464d3d400abaf81222ea32b3db935`, the authors' `rwkv` runtime 0.8.32 and the original GPT-NeoX-20B tokenizer `c292233c833e336628618a88a648727eb3dff0a7`. The complete 328,874,758-byte checkpoint matches SHA-256 `9c2e586c4a09ef4c0f0ba973a84f229dd87d1eb5c27a210401731a04a021f36b`. Its learned output layer has 50,304 rows. Freeze the WikiText-2 raw test archive digest `5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91` and reuse the registered [dynamics panel](../dynamics/protocol.md#rwkv-4-pile) selection rule under Pile tokenization. [Publisher checkpoint](https://huggingface.co/RWKV/RWKV7-Goose-Pile-PTH/tree/baf4769de31464d3d400abaf81222ea32b3db935) · [GPT-NeoX tokenizer](https://huggingface.co/EleutherAI/gpt-neox-20b/tree/c292233c833e336628618a88a648727eb3dff0a7)
 
 Use the first qualifying paragraph per article across the first eight distinct articles, with 64 prefix tokens, 32 fixed suffix tokens and one sealed next token. In matched CPU FP32 arms, process the prefix and either carry or reset the recurrent state before the suffix. An uninterrupted 96-token pass checks state parity. Measure exact next-token predictions, natural-log likelihood of the held-out token, paired likelihood wins, carried/uninterrupted argmax agreement and maximum absolute logit gap. The three arms use the same checkpoint and held-out target. The measured workload is WikiText-2 continuation under native Pile tokenization. [Runner](rwkv7_pile_cpu.sh) · [Scorer](rwkv7_pile.py)
+
+### First-tick-only follow-up
+
+Freeze a separate follow-up while the original 240-second probe is still in
+progress, before inspecting scored outcomes. Use the same exact eight
+input projections, weights, FP32 native model config, reconstructed and
+blank identifiers, program environment and reference scorer. Stop after
+the first native model call and retain all eight first-tick grid pairs if
+they finish within a separate 120-second worker limit. The released
+`halt_max_steps` stays at 16, and the readback asserts the first step has
+not halted. This follow-up measures early output coverage and preserves
+the original depth-16 attempt and its completion denominator. The small
+[adapter patch](trm_arc1_first_tick.patch) applies to
+`trm_arc1_probe.py` at revision `3e574c85c91bbc0f0bc7347c525ea07a521b150c`.
