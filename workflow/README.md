@@ -45,6 +45,8 @@ From the project root, this checks the knowledge base under the aggregate RAM ce
 ./workflow/run-cpu -- python3 -B knowledge/build.py --check
 ```
 
+Pass `--physical-cores N` before `--` on a CPU launch to pin the workload and its children to one allowed logical CPU per physical core. The worker selects the lowest allowed logical CPU for each socket and core pair. It verifies the applied mask before starting the command. The receipt's `cpu_placement` records selection and affinity readback. CPU receipts also record `command_cpu` with the service cgroup's CPU time during the foreground command, its wall time and the ratio in CPU core-equivalents.
+
 The exact clean-checkout replay of the first two pilots is recorded with their [independent verification](../experiments/X-02/terra/reproduction.md).
 
 Press Ctrl+C in the launching terminal or run `systemctl --user stop violet-research.service` to stop the worker and its children. The [worker regression test](test_worker.py) checks interrupt handling, concurrent launch refusal and receipt preservation. Run it with `python3 -B workflow/test_worker.py` while the worker slot is free. Use `run-cpu` for CPU-only workloads. The GPU launcher uses the same manually launched user service by default. [Workstation limits and measurements](../research/workstation.md)
