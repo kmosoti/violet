@@ -31,13 +31,15 @@ From the Violet repository root on the Fedora workstation:
 map=./experiments/intelligence-modules/observations/fabric-map
 "$map" show overview
 "$map" show ncm-xsum
+"$map" get ncm-xsum
 "$map" find transformer.wte.weight
 "$map" find model.layers.23.mlp.down_proj.weight
 "$map" verify
 ```
 
 `show` accepts a module ID, immutable record label or Fabric run UUID. `find`
-returns matching runtime and tensor rows. `verify` queries Fabric again for
+returns matching runtime and tensor rows. `get` queries and checks one record.
+`verify` queries Fabric again for
 every reachable record, checks the complete projection and compares the
 canonical bytes, digest and custody identity. Use `--snapshot <overview UUID>`
 after a subcommand to examine an older publication. The active snapshot, exact

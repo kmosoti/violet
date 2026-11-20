@@ -6,7 +6,7 @@ use std::{
     fs::{self, File},
     io::{self, BufRead, BufReader, Write},
     path::Path,
-    process::Command,
+    process::{Command, Stdio},
 };
 use violet_modules::{CONTRACTS, Catalog, Outcome, Reply, Request, finish};
 
@@ -89,7 +89,9 @@ fn run(args: &[String]) -> Outcome<()> {
             let requests: Vec<_>=calls.iter().map(|c| &c.request).collect();
             write_rows(&mut File::create_new(&frozen).map_err(|e|e.to_string())?,&requests)?;
             let native=path.join("native");
+            let launcher_stdout = File::create_new(path.join("launcher.stdout")).map_err(|e| e.to_string())?;
             let status=Command::new(launcher).args(rest).arg(&frozen).arg(&native)
+                .stdout(Stdio::from(launcher_stdout))
                 .status().map_err(|e| format!("launcher failed: {e}"))?;
             if !status.success() {return Err(format!("launcher returned {status}"));}
             let predictions=File::open(native.join("predictions.jsonl")).map_err(|e|e.to_string())?;

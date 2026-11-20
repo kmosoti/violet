@@ -34,6 +34,8 @@ struct Definition {
     version: u32,
     ports: BTreeMap<String, Value>,
     modules: BTreeMap<String, Signature>,
+    #[serde(default, rename = "$defs")]
+    definitions: BTreeMap<String, Value>,
 }
 
 pub struct Catalog {
@@ -56,11 +58,30 @@ impl Catalog {
         }
         let mut ports = BTreeMap::new();
         for (name, mut schema) in definition.ports {
-            let fields = schema
-                .get_mut("properties")
-                .and_then(Value::as_object_mut)
-                .ok_or_else(|| format!("missing object properties for {name}"))?;
-            fields.insert("kind".into(), json!({"const": name}));
+            let object = schema
+                .as_object_mut()
+                .ok_or_else(|| format!("expected a schema object for {name}"))?;
+            if let Some(fields) = object.get_mut("properties").and_then(Value::as_object_mut) {
+                if !fields.contains_key("kind") {
+                    fields.insert("kind".into(), json!({"const": name}));
+                    object
+                        .entry("required")
+                        .or_insert_with(|| json!([]))
+                        .as_array_mut()
+                        .ok_or_else(|| format!("expected a required field list for {name}"))?
+                        .push(json!("kind"));
+                }
+            }
+            if !definition.definitions.is_empty() {
+                let local = object
+                    .entry("$defs")
+                    .or_insert_with(|| json!({}))
+                    .as_object_mut()
+                    .ok_or_else(|| format!("expected a definition object for {name}"))?;
+                for (key, schema) in &definition.definitions {
+                    local.entry(key.clone()).or_insert_with(|| schema.clone());
+                }
+            }
             let validator = jsonschema::validator_for(&schema).map_err(|e| e.to_string())?;
             ports.insert(name, validator);
         }
@@ -82,9 +103,6 @@ impl Catalog {
     }
 
     fn validate(&self, expected: &str, value: &Value) -> Outcome<()> {
-        if value.get("kind").and_then(Value::as_str) != Some(expected) {
-            return Err(format!("expected port {expected}"));
-        }
         self.ports[expected]
             .validate(value)
             .map_err(|e| format!("{expected} {}: {e}", e.instance_path()))
@@ -115,6 +133,7 @@ impl Catalog {
     }
 
     pub fn batch(&self, module: &str, rows: Vec<Request>) -> Outcome<Vec<Invocation<'_>>> {
+        self.signature(module)?;
         let mut ids = HashSet::new();
         rows.into_iter()
             .map(|row| {
@@ -210,6 +229,7 @@ mod tests {
         );
         assert!(c.connect("ncm-tinystories", "ncm-xsum").is_err());
         assert!(c.connect("ncm-sudoku-easy", "sudoku-grid-checker").is_ok());
+        assert!(c.batch("unregistered-module", Vec::new()).is_err());
         assert!(
             c.batch("ncm-xsum", vec![request("a"), request("a")])
                 .is_err()

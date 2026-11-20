@@ -7,7 +7,7 @@
     "task": "Summarize 16 frozen XSum prefixes and probe six separately preregistered Rust specifications.",
     "input": "First 512 GPT-2 IDs from a public article, padded as in the release.",
     "output": "Up to 48 positions decoded to a one-sentence summary.",
-    "calculation": "GPT-2 pretokenization; learned encoder and residual quantization; nine coarse-to-fine generator levels with frequency, adjacency, top-k and EOS logic; learned token decoder.",
+    "calculation": "GPT-2 pretokenizes the input. The learned encoder quantizes residuals, nine generator levels use frequency, adjacency, top-k and EOS logic, and the learned decoder reconstructs tokens.",
     "related_modules": ["gpt2", "lead-sentence", "luna-low-xsum"]
   },
   "ncm-tinystories": {
@@ -28,22 +28,31 @@
     "task": "Solve Sudoku-Easy and score validity, exactness and cell agreement independently.",
     "input": "Puzzle conditioning only.",
     "output": "Decoded 81-cell board.",
-    "calculation": "Encode condition with the learned tokenizer; generate hierarchical codes conditioned on the puzzle; decode digits and check clues, rows, columns and boxes externally.",
-    "related_modules": ["sudoku-solver", "sudoku-grid-checker"]
+    "calculation": "Encode condition with the learned tokenizer. Generate hierarchical codes conditioned on the puzzle. Decode digits and check clues, rows, columns and boxes externally.",
+    "related_modules": ["sudoku-easy-solver", "sudoku-grid-checker"]
   },
   "lewm-pusht": {
     "weights": {"lewm-pusht": "weights.pt"},
     "task": "PushT next-latent prediction against persistence on staged trajectories.",
     "input": "Three image observations and three actions.",
     "output": "Predicted next 192-dimensional embedding.",
-    "calculation": "The vision encoder CLS representation goes through a projector; encoded actions and latent history condition the predictor and final latent projection."
+    "calculation": "The vision encoder CLS representation goes through a projector. Encoded actions and latent history condition the predictor and final latent projection.",
+    "related_modules": ["pusht-persistence"]
+  },
+  "pusht-persistence": {
+    "kind": "deterministic-control",
+    "task": "PushT latent forecast by persistence.",
+    "input": "The last observed embedding from the same learned PushT encoder.",
+    "output": "The identical input embedding as the next-step forecast.",
+    "calculation": "Copy the latest latent vector. The forecasting rule has no learned weights.",
+    "related_modules": ["lewm-pusht"]
   },
   "cram/graph-coloring": {
     "weights": {"cram/graph-coloring": "checkpoints/graph-coloring-8/model/model.npz"},
     "task": "CRAM graph coloring, eight nodes.",
     "input": "Graph and proposed color assignment.",
     "output": "Energy, bounded search trajectory or valid assignment, as reported by the run.",
-    "calculation": "Apply the saved graph energy parameters to the candidate coloring; the released search uses the learned energy to compare candidates."
+    "calculation": "Apply the saved graph energy parameters to the candidate coloring. The released search uses the learned energy to compare candidates."
   },
   "cram/maze-unique": {
     "weights": {"cram/maze-unique": "checkpoints/maze-unique/seed0/model.pt"},
@@ -65,7 +74,7 @@
     "task": "CRAM Sudoku-Extreme energy/search.",
     "input": "Fixed clues and candidate grid.",
     "output": "Energy, bounded search trajectory or checked board, as reported by the run.",
-    "calculation": "Score assignments with the learned Sudoku energy; guide constrained search using the scores."
+    "calculation": "Score assignments with the learned Sudoku energy. Guide constrained search using the scores."
   },
   "ebr/graph-coloring": {
     "weights": {"ebr/graph-coloring": "graph-coloring/gc8.pth"},
@@ -79,42 +88,42 @@
     "task": "EBR Maze-Hard.",
     "input": "Maze-Hard encoding and candidate path state.",
     "output": "Learned energy or bounded candidate trajectory.",
-    "calculation": "Maze conditions the path energy function; the released sampler refines candidate path states and ranks them by energy."
+    "calculation": "Maze conditions the path energy function. The released sampler refines candidate path states and ranks them by energy."
   },
   "ebr/sudoku-extreme": {
     "weights": {"ebr/sudoku-extreme": "sudoku-extreme/sudoku.pth"},
     "task": "EBR Sudoku-Extreme.",
     "input": "Fixed clues and continuous candidate board state.",
     "output": "Learned energy or bounded candidate trajectory.",
-    "calculation": "The conditioned energy network scores candidate board states; the released sampler descends and selects with that energy."
+    "calculation": "The conditioned energy network scores candidate board states. The released sampler descends and selects with that energy."
   },
   "trm/attention-ppbench": {
     "weights": {"trm/attention-ppbench": "TRM-Att-PPBench.pt"},
     "task": "TRM attention on PPBench pencil puzzles.",
     "input": "Encoded puzzle and recurrent state.",
     "output": "Puzzle token logits and halting head output.",
-    "calculation": "Attention-based shared recursion refines latent and answer state; readout maps the answer state to puzzle tokens."
+    "calculation": "Attention-based shared recursion refines latent and answer state. The readout maps the answer state to puzzle tokens."
   },
   "trm/mlp-sudoku-extreme": {
     "weights": {"trm/mlp-sudoku-extreme": "TRM-MLP-Sudoku-Extreme.pt"},
     "task": "TRM MLP on Sudoku-Extreme.",
     "input": "Encoded clues and recurrent state.",
     "output": "81-cell logits and halting head output.",
-    "calculation": "MLP-based shared recursion refines latent and answer state; readout decodes cell digits."
+    "calculation": "MLP-based shared recursion refines latent and answer state. The readout decodes cell digits."
   },
   "hrm-maze": {
     "weights": {"hrm-maze": "checkpoint"},
     "task": "HRM Maze-Hard.",
     "input": "Maze-Hard grid and recurrent state.",
     "output": "Path token logits and halting head output.",
-    "calculation": "The low-level recurrence updates within slower high-level updates; the high-level state supplies path logits and halting scores."
+    "calculation": "The low-level recurrence updates within slower high-level updates. The high-level state supplies path logits and halting scores."
   },
   "opendcoder": {
     "weights": {"opendcoder": "model.safetensors"},
     "task": "Fresh one-case masked Rust readout diagnostic and historical native Rust repair suite.",
     "input": "Frozen Rust repair prompt and masked program-choice token positions.",
     "output": "Restricted choice logits, with historical proposals graded by executable native checks.",
-    "calculation": "Qwen2-based diffusion denoising uses masked positions for bidirectional token readout; its repair harness assembles and evaluates candidate programs."
+    "calculation": "Qwen2-based diffusion denoising uses masked positions for bidirectional token readout. Its repair harness assembles and evaluates candidate programs."
   },
   "qwen-coder-instruct": {
     "weights": {"qwen-coder-instruct": "model.safetensors"},
@@ -189,7 +198,7 @@
     "task": "Finite-state discrete flow matching endpoint and sampling check.",
     "input": "Four explicit target probabilities, step count, draw count and seed.",
     "output": "Euler endpoint distribution and sampled target counts.",
-    "calculation": "Condition coordinate transition kernels on each mask state and propagate a nine-state distribution; sample with SplitMix64."
+    "calculation": "Condition coordinate transition kernels on each mask state and propagate a nine-state distribution. Sample with SplitMix64."
   },
   "typed-admission": {
     "kind": "deterministic-control",
@@ -205,12 +214,63 @@
     "output": "First sentence, or full prefix if no sentence delimiter is found.",
     "calculation": "Split the stripped prefix at the first .!? followed by whitespace."
   },
+  "memory-replay": {
+    "kind": "deterministic-control",
+    "task": "Synthetic in-memory journal replay with duplicates, conflicts and rollback.",
+    "input": "Frozen journal events and selected revision.",
+    "output": "State replay verdict, duplicate count and conflict count.",
+    "calculation": "Replay the admitted event prefix, skip identical duplicate IDs and flag conflicting reused IDs."
+  },
+  "sudoku-easy-solver": {
+    "kind": "deterministic-control",
+    "task": "Exact Sudoku control on the same 16 public puzzles as NCM Sudoku-Easy.",
+    "input": "The identical solver-visible clues.",
+    "output": "Completed puzzle boards and a solution count capped at two.",
+    "calculation": "Use exact row, column and box constraints and choose the unfilled cell with the fewest legal digits."
+  },
   "sudoku-solver": {
     "kind": "deterministic-control",
-    "task": "Classical Sudoku solution control.",
+    "task": "Exact Sudoku-Extreme control on the first 16 frozen public rows.",
     "input": "Public puzzle clues.",
     "output": "Complete puzzle board.",
-    "calculation": "Search only clue-compatible assignments satisfying Sudoku constraints."
+    "calculation": "Search only clue-compatible assignments satisfying Sudoku constraints, selecting the empty cell with fewest allowed digits."
+  },
+  "maze-hard-solver": {
+    "kind": "deterministic-control",
+    "task": "Classical Maze-Hard shortest-path control.",
+    "input": "Public Maze-Hard grid and endpoints.",
+    "output": "A shortest valid path or a no-path result.",
+    "calculation": "Traverse adjacent open cells in breadth-first order and recover the path through predecessors."
+  },
+  "maze-unique-solver": {
+    "kind": "deterministic-control",
+    "task": "Classical Maze-Unique shortest-path control.",
+    "input": "Public Maze-Unique grid and endpoints.",
+    "output": "A shortest valid path or a no-path result.",
+    "calculation": "Traverse adjacent open cells in breadth-first order and recover the path through predecessors."
+  },
+  "graph-reachability-reference": {
+    "kind": "deterministic-control",
+    "task": "Replay the historical graph reachability reference through the typed interface.",
+    "input": "Frozen graph and reachability query.",
+    "output": "Reachable nodes and associated reference result.",
+    "calculation": "Traverse edges in breadth-first order from the selected source."
+  },
+  "rust-grammar": {
+    "kind": "deterministic-control",
+    "task": "Historical bounded grammar proposal control in the Rust repair study.",
+    "input": "Frozen Rust repair prompt and restricted candidate grammar.",
+    "output": "Ordered program choices tested by the native repair harness.",
+    "calculation": "Enumerate the permitted grammar choices and pass candidates to the executable repair verifier.",
+    "related_modules": ["opendcoder", "rust-retrieval", "luna-low-rust"]
+  },
+  "rust-retrieval": {
+    "kind": "deterministic-control",
+    "task": "Historical bounded retrieval proposal control in the Rust repair study.",
+    "input": "Frozen Rust repair prompt and frozen retrieval examples.",
+    "output": "Ordered program choices tested by the native repair harness.",
+    "calculation": "Retrieve proposal patterns from the public examples and pass candidate programs to the executable repair verifier.",
+    "related_modules": ["opendcoder", "rust-grammar", "luna-low-rust"]
   },
   "sudoku-grid-checker": {
     "kind": "deterministic-control",
