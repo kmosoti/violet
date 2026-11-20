@@ -1243,7 +1243,7 @@ fn answer(result: Result<bool>) -> String {
     }
 }
 
-fn solve(input: &str) -> (String, String, String) {
+fn solve(input: &str, association_first: bool) -> (String, String, String) {
     let fields: Vec<_> = input.split('\0').collect();
     let [background, given_info, question] = fields.as_slice() else {
         return (
@@ -1257,11 +1257,16 @@ fn solve(input: &str) -> (String, String, String) {
             .map(|query| (graph, query))
     });
     match parsed {
-        Ok((graph, query)) => (
-            answer(query.run(&graph, true)),
-            answer(query.run(&graph, false)),
-            format!("{graph:?} {query:?}"),
-        ),
+        Ok((graph, query)) => {
+            let first = answer(query.run(&graph, !association_first));
+            let second = answer(query.run(&graph, association_first));
+            let parsed = format!("{graph:?} {query:?}");
+            if association_first {
+                (second, first, parsed)
+            } else {
+                (first, second, parsed)
+            }
+        }
         Err(error) => (answer(Err(error)), answer(Err(error)), String::new()),
     }
 }
@@ -1277,7 +1282,17 @@ fn main() -> io::Result<()> {
             "oversize request",
         ));
     }
-    let (enabled, disabled, parse) = solve(&packet);
+    let association_first = match std::env::args().nth(1).as_deref() {
+        None | Some("causal-first") => false,
+        Some("association-first") => true,
+        Some(_) => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "unknown arm ordering",
+            ));
+        }
+    };
+    let (enabled, disabled, parse) = solve(&packet, association_first);
     println!("{enabled}\n{disabled}\n{parse}");
     Ok(())
 }
@@ -1616,8 +1631,10 @@ mod tests {
                 "we know that {z} causes {x}. {z} and {x} causes {y}. we observed an individual is {z}."
             );
             let disjunction = conjunction.replace(&format!("{z} and {x}"), &format!("{z} or {x}"));
-            let a = solve(&format!("{background}\0{conjunction}\0{question}"));
-            let b = solve(&format!("{background}\0{disjunction}\0{question}"));
+            let original = format!("{background}\0{conjunction}\0{question}");
+            let a = solve(&original, false);
+            assert_eq!(a, solve(&original, true));
+            let b = solve(&format!("{background}\0{disjunction}\0{question}"), false);
             assert_eq!(a.0, "no");
             assert_eq!(b.0, "yes");
             assert_eq!(a.1, "error:impossible-factual");

@@ -49,11 +49,14 @@ def requests(path):
         yield row["id"], data
 
 
-def evaluate(input_path, output_path, check):
+def evaluate(input_path, output_path, check, arm_order):
     cases = list(requests(input_path))
     if not cases:
         raise ValueError("empty cohort")
-    git = subprocess.check_output(["jj", "log", "-r", "@", "--no-graph", "-T", "commit_id"], cwd=HERE, text=True, timeout=10)
+    order = json.loads(arm_order.read_bytes(), object_pairs_hook=pairs) if arm_order else None
+    if order is not None and (set(order) != {ident for ident, _ in cases} or not set(order.values()) <= {"causal", "association"}):
+        raise ValueError("arm ordering does not match the input cohort")
+    git = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=HERE, text=True, timeout=10)
     status = subprocess.check_output(["jj", "diff", "--summary"], cwd=HERE, text=True, timeout=10)
     if status.strip():
         raise ValueError("pin the candidate and runner before scoring")
@@ -75,16 +78,20 @@ def evaluate(input_path, output_path, check):
         executable_hash = digest(executable)
         results = []
         micros = []
-        for ident, data in cases:
+        for index, (ident, data) in enumerate(cases):
+            first = order[ident] if order else ("causal" if index % 2 == 0 else "association")
             started = perf_counter_ns()
             try:
-                output = runner.run_candidate(executable, data, timeout=120)
+                status, output, diagnostic = runner.sandbox(
+                    ["/candidate/program", f"{first}-first"], [(executable, "/candidate/program")],
+                    stdin=data, timeout=120,
+                )
+                if status != 0:
+                    if diagnostic.startswith("bwrap:"):
+                        raise ValueError(f"offline isolation failed: {diagnostic}")
+                    output = b"error:execution\nerror:execution\n\n"
             except subprocess.TimeoutExpired:
                 output = b"error:timeout\nerror:timeout\n\n"
-            except ValueError as error:
-                if "candidate execution failed" not in str(error):
-                    raise
-                output = b"error:execution\nerror:execution\n\n"
             micros.append((perf_counter_ns() - started) // 1000)
             parsed = output.decode("utf-8", errors="replace").splitlines() if len(output) <= 8192 else []
             if len(parsed) != 3 or not all(text in ("yes", "no") or text.startswith("error:") for text in parsed[:2]):
@@ -96,6 +103,7 @@ def evaluate(input_path, output_path, check):
         "git_revision": git.strip(), "candidate_sha256": source_hash,
         "runner_sha256": digest(Path(__file__)), "sandbox_sha256": digest(OFFLINE),
         "input_sha256": digest(input_path), "binary_sha256": executable_hash,
+        "arm_order_sha256": digest(arm_order) if arm_order else None,
         "predictions_sha256": digest(prediction), "rust_version": version,
         "source_unchanged": digest(source) == source_hash,
         "cases": len(cases), "parsed": sum(bool(r["parse"]) for r in results),
@@ -113,8 +121,9 @@ def main():
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--arm-order", type=Path)
     args = parser.parse_args()
-    evaluate(args.input.resolve(), args.output.resolve(), args.check)
+    evaluate(args.input.resolve(), args.output.resolve(), args.check, args.arm_order)
 
 
 if __name__ == "__main__":
