@@ -10,9 +10,11 @@ On the 16 public XSum articles the NCM adapter matched every native summary, inc
 
 GPT-2 and Mamba-130M ran concurrently inside one CPU worker. Their uninstrumented forward calls overlapped for 1.166 seconds and the measured worker peak was 2,024,177,664 bytes. Each model's complete output scores were bit-identical with and without the hooks on the tested prefix. GPT-2 used 512 token positions and Mamba used 517 for the same text. The full weight inventory includes stored buffers and separately serialized copies, so its element totals can exceed a model card's trainable parameter count. [Concurrent observation design](observability.md)
 
+A second CPU cohort ran Qwen Coder and Open-dCoder together on their respective public Rust cases. Their uninstrumented forwards overlapped for 0.819 seconds. The whole worker peaked at 4,801,888,256 bytes. Qwen chose `==` and Open-dCoder chose `001` both alone and together. Hooking left scores identical within each run. Changing from isolated to paired execution introduced small numerical differences, up to 0.000021 in the recorded scores. The two cohorts demonstrate co-residency and real concurrent calculation for those pairs on CPU.
+
 ## What fits on disk
 
-The sizes below were measured from the native checkpoint containers, in decimal MB. They include stored tensors and buffers. Inference also needs activations, temporary workspace, framework memory and sometimes a different precision. Use the measured worker peak when deciding what to run together. [Weight and computation map](observations/README.md)
+The inventory covers 14 released model bundles, 22 native weight files and 2,686 named tensors and buffers. It counted 2,202,959,186 stored elements. The sizes below were measured from the native checkpoint containers, in decimal MB. They include stored tensors and buffers. Inference also needs activations, temporary workspace, framework memory and sometimes a different precision. Use the measured worker peak when deciding what to run together. [Weight and computation map](observations/README.md)
 
 | Released module | Weight MB | What Violet asks it to do |
 | --- | ---: | --- |
