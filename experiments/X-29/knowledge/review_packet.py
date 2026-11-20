@@ -35,6 +35,22 @@ def build(decision_path, manifests):
              for name, decision in decisions.items()}
     if set(gates) != {"h1", "h2", "h3"}:
         raise ValueError("expected all three registered decisions")
+    current_claims = {row["id"] for row in source["claims"]}
+    successors = {row["to"]: row["from"] for row in source["supersessions"]}
+    lineage = []
+    for row in source["supersessions"]:
+        latest = row["from"]
+        prior = {row["to"]}
+        while latest not in current_claims:
+            if latest in prior or latest not in successors:
+                raise ValueError("supersession does not reach a current finding")
+            prior.add(latest)
+            latest = successors[latest]
+        item = {"previous": row["to"], "current": latest,
+                "fabric_report": verified[row["id"]]["report_id"]}
+        if row["from"] != latest:
+            item["immediate_successor"] = row["from"]
+        lineage.append(item)
     evidence = {
         "charter_decision_sha256": digest(decision_bytes),
         "decisions": gates,
@@ -42,9 +58,7 @@ def build(decision_path, manifests):
         "findings": [{"finding": row["text"], "reviewer": row["reviewer"],
                       "claim": row["id"], "fabric_report": verified[row["id"]]["report_id"]}
                      for row in source["claims"]],
-        "supersessions": [{"previous": row["to"], "current": row["from"],
-                           "fabric_report": verified[row["id"]]["report_id"]}
-                          for row in source["supersessions"]],
+        "supersessions": lineage,
     }
     for path in manifests:
         data = path.read_bytes()

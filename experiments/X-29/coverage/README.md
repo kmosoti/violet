@@ -2,6 +2,8 @@
 
 This register covers the architectures, named variants and named devices in the [seven X-28 layers](../../reasoning-expedition/README.md), plus locally pinned model bundles used as comparisons. Each row identifies the native task, the evidence state in X-29, and the smallest step that could change that state. A variant with several hardware or serialization formats has one capability row and separate artifact entries.
 
+The register contains 182 rows. X-29 measured 52 rows and attempted one additional native endpoint. Another 30 rows carry prior Violet evidence. The 90 blocked rows give their specific reopening conditions, and nine rows describe research proposals.
+
 | Layer | Coverage |
 | --- | --- |
 | 1 | [Weight geometry, arithmetic and binding](01-compute.md) |

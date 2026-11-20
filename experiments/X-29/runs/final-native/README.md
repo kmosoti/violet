@@ -11,7 +11,7 @@ comparison convention. These values represent the decision rule for unmet gates.
 | --- | --- | --- |
 | H1 | The selected operator scored 83/84 against 58/84 on COGS, 0/32 against 1/32 on ConceptARC, and 21/64 against 24/64 on raw CoGenT B. The off and direct controls produced the same registered counts. | Dependency and input budget. Comparator competence. |
 | H2 | On the 87-question native roster, causal execution scored 30/39 on intervention and 15/33 on counterfactual questions. The corresponding association scores were 19/39 and 7/33. Direct Qwen scored 15/39 and 16/33. | Topology and dependency requirements. |
-| H3 | The five ScienceWorld policies averaged 11.15/100 each and completed zero of 60 goals per policy. Each LongMemEval policy scored 1/60 under the calibrated alternative semantic judge. | Dependency and visible-read budget. |
+| H3 | The five ScienceWorld policies averaged 11.15/100 each and completed zero of 60 goals per policy. Each LongMemEval policy scored 1/60 under the calibrated alternative judge on the question-only input, which omitted the separate source query date. | Dependency and visible-read budget. |
 
 The exact machine result is bound by SHA-256
 `25b60fc5b3a4892f232f22db3a6c435cb37e2a2775fba81644d5a1c0a306b69c`.

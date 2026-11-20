@@ -85,14 +85,14 @@
       }
     },
     {
-      "id": "clm_d3cc28ebb835494596bcc0c6b5b94ce8",
-      "text": "On 60 LongMemEval S histories, all five policies returned identical answers and evidence. Each policy recorded four structured binding updates and used none in a final answer. The harness reported restoration on 300 trajectories and computed 29,491\u201332,588 serialized bytes for each retained journal scanned, over its 4,096-byte allowance. With 12/12 calibration controls and 15/15 study repeats passed, the independent alternative Astra-high judge scored every policy 1/60; this is a descriptive grade on eight shared-session components.",
+      "id": "clm_0f978d706c134fba9423423e507bf682",
+      "text": "The LongMemEval S question-only interface omitted the separate source question_date. On 60 histories in eight shared-session components all five local policies produced identical answers and evidence. A calibrated alternative Astra-high judge scored each 1/60, passing all 12 calibration controls and all 15 repeats. Four structured binding updates per policy went unused in final answers. The harness reported restoration on 300 trajectories and calculated 29,491\u201332,588 serialized bytes per scanned retained journal, exceeding the 4,096-byte allowance. The effect of the omitted date on individual misses is unresolved.",
       "reviewer": "x29-terra",
       "query": "\"LongMemEval\" AND \"60\" AND \"300\"",
       "evidence": {
-        "evd_b430f30f6eae444eb525c7df81cff82e": {
-          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-native-graded.md",
-          "sha256": "55792e88601a56e3aeaf2454276eeba2aa044c5f8f35aa6e805233a7226a7b7a"
+        "evd_80dd31ae4266408c928e3a11c365ee49": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-query-projection.md",
+          "sha256": "c2b59465aac517b8c8dd1a30189fec0cf10a48ef70746c784fec89d163faef18"
         }
       }
     },
@@ -221,6 +221,15 @@
       "to": "clm_daa4cbe283684ec5ba321c48ea34629f",
       "kind": "supersedes",
       "previous_text": "On 60 enrolled LongMemEval S histories, all five policies returned the same answer and evidence on every question. The harness reported restoration on 300 trajectories. Each policy admitted four structured bindings and no final query used one. For each retained journal scanned, the harness calculated a serialized size of 29,491\u201332,588 bytes, above the registered 4,096-byte allowance on all 300 trajectories. Physical memory I/O was uninstrumented. Absolute semantic accuracy requires separate grading.",
+      "previous_revision": 3,
+      "query": "\"LongMemEval\" AND \"60\" AND \"300\""
+    },
+    {
+      "id": "rel_303f32555518465f974966d3d518e954",
+      "from": "clm_0f978d706c134fba9423423e507bf682",
+      "to": "clm_d3cc28ebb835494596bcc0c6b5b94ce8",
+      "kind": "supersedes",
+      "previous_text": "On 60 LongMemEval S histories, all five policies returned identical answers and evidence. Each policy recorded four structured binding updates and used none in a final answer. The harness reported restoration on 300 trajectories and computed 29,491\u201332,588 serialized bytes for each retained journal scanned, over its 4,096-byte allowance. With 12/12 calibration controls and 15/15 study repeats passed, the independent alternative Astra-high judge scored every policy 1/60; this is a descriptive grade on eight shared-session components.",
       "previous_revision": 3,
       "query": "\"LongMemEval\" AND \"60\" AND \"300\""
     },

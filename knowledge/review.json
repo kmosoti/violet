@@ -990,6 +990,15 @@
       "year": 2026,
       "scope": "Calibrated semantic grade on 60 native memory histories.",
       "caveat": "Alternative judge using the source question-type rubric; eight history components."
+    },
+    {
+      "id": "V-X29-MEMORY-QUERY",
+      "title": "Question-only memory interface and independent semantic grade",
+      "url": "experiments/X-29/knowledge/memory-query-projection.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "All sixty candidate questions lacked the separate source query date.",
+      "caveat": "Contribution of missing dates to individual misses is unknown."
     }
   ],
   "findings": [
@@ -1783,6 +1792,23 @@
       ],
       "statement": "LeWM predicted future PushT embeddings more accurately than persistence on all 24 logged training-corpus clips. The recorded action sequence ranked first, including ties, on two clips. CRAM ranked the valid graph coloring first on all 32 supplied pairs.",
       "limitation": "This measured prediction and ranking on reused panels. Closed-loop PushT control and open-ended graph solving have different endpoints."
+    },
+    {
+      "id": "F-56",
+      "as_of": "2026-11-20",
+      "basis": "matched native comparisons and independent scoring",
+      "sources": [
+        "V-X29-RULE-NATIVE",
+        "V-X29-CAUSAL-CONSTANT",
+        "V-X29-CAUSAL-FINITE",
+        "V-X29-SCIENCEWORLD-NATIVE",
+        "V-X29-MEMORY-QUERY"
+      ],
+      "subjects": [
+        "X-29"
+      ],
+      "statement": "The enabled grammar parser scored 83/84 versus 58/84 on COGS and fell below its disabled control on both visual tasks. The causal executor solved 270/270 generated full-table queries but scored 15/33 on native counterfactual prose against 20/33 for always No. Five memory policies took identical actions in 60 ScienceWorld episodes and earned 1/60 each on 60 LongMemEval histories under the calibrated alternate judge.",
+      "limitation": "These are descriptive task-specific results. Source groups recur, required comparators and matched input budgets were incomplete, and the LongMemEval query interface omitted the separate source date."
     }
   ],
   "pinned_receipts": {
@@ -2265,7 +2291,8 @@
         "V-X29-SCIENCEWORLD-NATIVE",
         "V-X29-CAUSAL-FINITE",
         "V-X29-RULE-NATIVE",
-        "V-X29-MEMORY-GRADED"
+        "V-X29-MEMORY-GRADED",
+        "V-X29-MEMORY-QUERY"
       ]
     }
   ]

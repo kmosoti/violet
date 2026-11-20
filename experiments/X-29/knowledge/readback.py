@@ -70,10 +70,20 @@ def main():
         check(entry["id"] in visible, f"claim absent from normal context: {entry['id']}")
         receipt.append({"claim": entry["id"], "evidence": checked_sources,
                         "snapshot_id": result["snapshot_id"], "policy_id": result["policy_id"]})
-    for relation in catalog.get("supersessions", []):
+    relations = catalog.get("supersessions", [])
+    successors = {edge["to"]: edge["from"] for edge in relations}
+    check(len(successors) == len(relations), "multiple successors for a superseded claim")
+    check(set(claim_ids).isdisjoint(successors), "a superseded claim is marked current")
+    for relation in relations:
         current = relation["from"]
         previous = relation["to"]
-        check(current in claim_ids and previous not in claim_ids, "ambiguous current claim set")
+        latest = current
+        historical = {previous}
+        while latest not in claim_ids:
+            check(latest not in historical and latest in successors,
+                  "supersession has a cycle or no current endpoint")
+            historical.add(latest)
+            latest = successors[latest]
         archived = fetch(previous)
         check(archived["claim"]["disposition"] == "superseded"
               and archived["claim"]["text"] == relation["previous_text"]
@@ -83,7 +93,7 @@ def main():
             check(any(all(edge[key] == relation[key] for key in ("id", "from", "to", "kind"))
                       for edge in endpoint["relationships"]), "supersession link missing at endpoint")
         visible = {item["id"] for item in read("context", relation["query"], "--limit", "20")["items"]}
-        check(current in visible and previous not in visible, "supersession is absent from normal retrieval")
+        check(latest in visible and historical.isdisjoint(visible), "supersession is absent from normal retrieval")
         receipt.append({"relation": relation["id"], "from": current, "to": previous,
                         "previous_revision": archived["claim"]["revision"]})
     print(json.dumps(receipt, indent=2))
