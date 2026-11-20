@@ -61,6 +61,18 @@
       }
     },
     {
+      "id": "clm_ca80ed7935f845869dfe2ffa9a956f76",
+      "text": "Given full probability tables in a restricted finite causal language, the Rust causal operator answered 270/270 utterances correctly and association-only answered 252/270 across 20 generated parent models. Both members were correct on 30/30 feasible opposite-answer pairs for causal, 22/30 for association and 0/30 for always-No. Fifty of 80 intended reversals were unavailable. This measures explicit causal calculation on those models.",
+      "reviewer": "x29-terra",
+      "query": "\"causal\" AND \"270\" AND \"252\"",
+      "evidence": {
+        "evd_c9aca0cc740141168b79e99c002b16a7": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-finite.md",
+          "sha256": "301185e2bd0614064721f71385e54cdc6619d196c2f845fb69eb126472e05fe9"
+        }
+      }
+    },
+    {
       "id": "clm_7ce6f07470ab404ab537e2f7143f3d0f",
       "text": "On 24 logged PushT training-corpus clips, LeWM lowered step-40 mean embedding error from 0.04068244 for persistence to 0.00444610, with lower error on every clip. The recorded action sequence ranked first, counting tied first ranks, on 2 of 24.",
       "reviewer": "x29-terra",
@@ -129,6 +141,18 @@
         "evd_3e9f971beb334eff9e9e998477fa6c97": {
           "path": "Sources/Labs/violet/experiments/X-29/knowledge/rule-development.md",
           "sha256": "da2658276ebc40643e3334ec8460941796dd717fa6a306be9aeee7c9ad8a82b3"
+        }
+      }
+    },
+    {
+      "id": "clm_6a5a8c90bc304944963380152968fc1d",
+      "text": "On 60 ScienceWorld variations from 30 public task templates, all five local policies issued the same action sequence on each variation and earned identical native scores. Each policy averaged 11.15/100 progress and completed 0/60 goals. Per policy 54 stopped at the action cap and six returned the simulator failure sentinel, scored zero.",
+      "reviewer": "x29-terra",
+      "query": "\"ScienceWorld\" AND \"11.15\" AND \"60\"",
+      "evidence": {
+        "evd_bdb6925d662c4fdea4b51305bb281fa7": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/scienceworld-native.md",
+          "sha256": "8971fdbbae4b78e12ad6e014f08d4ac0aedf1200ee5e571feab31eeb3026f9ec"
         }
       }
     },

@@ -954,6 +954,24 @@
       "year": 2026,
       "scope": "Five policies read the same complete public histories.",
       "caveat": "Answers and selected evidence match within every history. Absolute semantic accuracy needs an independent judge."
+    },
+    {
+      "id": "V-X29-SCIENCEWORLD-NATIVE",
+      "title": "Native ScienceWorld actions across five policies",
+      "url": "experiments/X-29/knowledge/scienceworld-native.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "60 variations across 30 task templates with five matched policies.",
+      "caveat": "Exact action parity on these 60 variations; every policy reached zero completed goals."
+    },
+    {
+      "id": "V-X29-CAUSAL-FINITE",
+      "title": "Causal calculation with full conditional tables",
+      "url": "experiments/X-29/knowledge/causal-finite.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "270 restricted-language utterances from 20 independently generated finite causal parent models.",
+      "caveat": "30 of 80 prospective reversals existed. Natural-language identification requires its own evidence."
     }
   ],
   "findings": [
@@ -2225,7 +2243,9 @@
         "V-X29-VIDEO",
         "V-X29-CAUSAL-NATIVE",
         "V-X29-CAUSAL-CONSTANT",
-        "V-X29-MEMORY-NATIVE"
+        "V-X29-MEMORY-NATIVE",
+        "V-X29-SCIENCEWORLD-NATIVE",
+        "V-X29-CAUSAL-FINITE"
       ]
     }
   ]
