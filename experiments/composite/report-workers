@@ -12,7 +12,8 @@ from coordinator import HERE
 LOCATIONS = (".", "proposals", "proposals/data-pivot", "proposals/loss-mechanism", "providers", "transfer/receipts", "custody", "custody/data-pivot", "custody/attribution", "replay")
 SURVEY_LOCATIONS = (
     "core", "checks", "ncm", "other", "provider", "puzzles", "latents", "latents/runs",
-    "verification", "observations/weights", "observations/runtime", "observations/coding",
+    "verification", "evaluation", "observations", "observations/weights", "observations/runtime",
+    "observations/runtime/ncm-01", "observations/runtime/puzzles-01", "observations/coding",
     "observations/fabric",
 )
 TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
@@ -34,6 +35,14 @@ def main():
         label = "X-23 composite research"
         candidates = {p for folder in LOCATIONS for p in (archive / folder).glob("*worker*.json")}
         candidates.update((archive/"scoring").glob("*/attempt-*/worker.json"))
+    # A family may report a terminal attempt directly with scientific result hashes.
+    # Reuse its immutable record and verify readback under the original run ID.
+    exports = {}
+    if a.study == "x26":
+        for previous_file in (archive / "worker-records").glob("*.json"):
+            previous = read(previous_file)
+            if previous.get("kind") == "worker":
+                exports[previous["receipt_sha256"]] = previous_file
     tally = {"visible": 0, "pending": 0}
     for receipt in sorted(candidates):
         data = read(receipt)
@@ -54,6 +63,8 @@ def main():
                 continue
         cmd = [HERE.parents[1]/"workflow/report-run", receipt, "--study", label,
                "--run-id", slug, "--campaign-dir", archive]
+        if identity["receipt_sha256"] in exports:
+            cmd = [HERE/"fabric/report", archive, exports[identity["receipt_sha256"]]]
         run = subprocess.run(cmd, stdout=subprocess.PIPE, text=True)
         if run.returncode == 2:
             tally["pending"] += 1
