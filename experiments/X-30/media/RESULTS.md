@@ -18,3 +18,17 @@ Zero of the three requested public episodes were enrolled. The source check foun
 The final color revision was recovered by a bounded pixel algorithm and independently admitted to the typed state. The general-purpose learned adapters missed it. The distinction isolates a perception and translation bottleneck on this simple fixture. The native reversal metric has no semantic interpretation and the audio-shift control has only one eligible pair.
 
 Run receipts are named `media-native-qualification-02`, `media-extraction-qualification-03`, `media-pixel-control-01`, `media-audio-shift-01`, and `media-state-qualification-03`. No full episode or held answer text is included in the versioned evidence.
+
+## Matched answer arms
+
+| Arm | Structured outputs | Correct answers | Correct with matching timestamp |
+| --- | ---: | ---: | ---: |
+| Prior | 3/3 | 1/3 | 0/3 |
+| Timecoded transcript | 3/3 | 2/3 | 0/3 |
+| Flat speech and vision | 3/3 | 2/3 | 0/3 |
+| Typed provisional state | 3/3 | 2/3 | 0/3 |
+| Typed state and SVG readback | 3/3 | 2/3 | 0/3 |
+
+All 15 structured answers omitted citations. The four source-bearing arms recovered the same two initial colors. Every arm missed the final green revision. No transfer items were enrolled for this calibration. The three color questions and their deterministic answer aliases measure fixture behavior and provide no estimate of public-video comprehension.
+
+The candidate batch in `media-state-qualification-03` completed inference, sealed the candidate outputs and generated a timeline. Its enclosing command exited with an error because the subsequent grade step referenced an unavailable key file. The separate `media-timeline-score-02` attempt passed using the sealed candidates and fixture key. The final `score-03.json` SHA-256 is `f41c032a44ab3743e90da865cc49dc98d523874f6f5c848a17fb231b19dbc88e`.
