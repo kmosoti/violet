@@ -16,10 +16,11 @@ for block in range(6):
   rows[rid,arm]=value;s=stats[arm];s['n']+=1;s['sum_raw_progress']+=score;s['native_failures']+=raw==-100;s['completed']+=x['completed'];s['harness_restore_flags']+=x['restored_after_first_action']
 assert len(rows)==300 and all(s['n']==60 for s in stats.values())
 key=os.urandom(32);cohorts={'h3.scienceworld':[{'id':r['id'],'cluster':hmac.new(key,r['task'].encode(),hashlib.sha256).hexdigest()[:24],'max':100} for r in roster]}
-comparisons={}
-for name,cand,control in [('operator_off','structured-on','structured-off'),('guarded_timestamp','structured-on','guarded-timestamp'),('flat_on','structured-on','flat-on')]:
- comparisons['h3.scienceworld.'+name]={'admitted':False,'evidence':'native source descriptive; correction and matched competent control gates unqualified','rows':[{'id':r['id'],'candidate':rows[r['id'],cand],'control':rows[r['id'],control]} for r in roster]}
+comparisons={};descriptive={}
+for name,cand,control in [('flat_off','structured-on','flat-off'),('operator_off','structured-on','structured-off'),('guarded_timestamp','structured-on','guarded-timestamp'),('flat_on','structured-on','flat-on')]:
+ item={'admitted':False,'evidence':'native source descriptive; correction and matched competent control gates unqualified','rows':[{'id':r['id'],'candidate':rows[r['id'],cand],'control':rows[r['id'],control]} for r in roster]}
+ (comparisons if name=='flat_off' else descriptive)['h3.scienceworld.'+name]=item
 def put(p,v):
  fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
  with os.fdopen(fd,'wb') as f:f.write(json.dumps(v,sort_keys=True,separators=(',',':')).encode()+b'\n');f.flush();os.fsync(f.fileno())
-out=B/'h3/scienceworld-independent-v1';os.umask(0o077);out.mkdir(mode=0o700);put(out/'cohorts.json',{'cohorts':cohorts});put(out/'evidence.json',{'comparisons':comparisons,'gates':{}});put(out/'aggregate.json',{'arms':stats,'source_block_hashes':expected,'scope':'descriptive native; task clusters recur; restoration flags are harness reported'});print(json.dumps({p.name:sha(p.read_bytes()) for p in sorted(out.iterdir())},sort_keys=True))
+out=B/'h3/scienceworld-independent-v1';os.umask(0o077);out.mkdir(mode=0o700);put(out/'cohorts.json',{'cohorts':cohorts});put(out/'evidence.json',{'comparisons':comparisons,'gates':{}});put(out/'descriptive.json',{'comparisons':descriptive});put(out/'aggregate.json',{'arms':stats,'source_block_hashes':expected,'scope':'descriptive native; task clusters recur; restoration flags are harness reported'});print(json.dumps({p.name:sha(p.read_bytes()) for p in sorted(out.iterdir())},sort_keys=True))
