@@ -333,6 +333,13 @@
       "dynamics_adapter_revision": "07806a4b1aeabe9fbfd530e2a0597bc9562992b0",
       "weights_revision": "baf4769de31464d3d400abaf81222ea32b3db935",
       "tokenizer_revision": "c292233c833e336628618a88a648727eb3dff0a7"
+    },
+    "trm-arc1-release-era-equivalence": {
+      "artifact_path": "trm-arc1-release-era.json",
+      "sha256": "fa7da92501bdf3283113aa1d05f20c4ea7c1ea6edfe60067ad2dd61243f1c159",
+      "release_era_revision": "8120f2bdf7163b61e4361b5f3e27901bf06b6193",
+      "staged_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "byte_identical_files": 8
     }
   }
 }
