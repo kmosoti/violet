@@ -1,6 +1,18 @@
 {
   "claims": [
     {
+      "id": "clm_f7352f04be5649e096085bda83737692",
+      "text": "On 14 public CLadder development questions, independent grading gave the prose-to-causal-model operator 13 correct and its association-only control 10 correct on the same evidence, counting invalid answers in both denominators.",
+      "reviewer": "x29-terra",
+      "query": "\"CLadder\" AND \"13\" AND \"14\"",
+      "evidence": {
+        "evd_d6199e3112a34b699df41c96f7fe0eb3": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-development.md",
+          "sha256": "4a4546f3680d25cbfd8373b257d35e9f25acd7ff0a3b15e5711a12e2e849b9b2"
+        }
+      }
+    },
+    {
       "id": "clm_372087e8cc5143bb89d8a4c0a4b47f58",
       "text": "On 32 supplied graph-coloring choice pairs, the native CRAM energy ranked the valid coloring ahead of its corruption on 32 of 32 pairs. Zeroing the tested component gave 23 of 32.",
       "reviewer": "x29-terra",

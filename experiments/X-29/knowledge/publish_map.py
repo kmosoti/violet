@@ -22,7 +22,10 @@ def rows(revision):
                     and path.endswith(".md"))
     if len(tables) != 7:
         raise ValueError("expected seven layer tables")
-    for path in tables:
+    local = COVERAGE + "local-variants.md"
+    if local not in files:
+        raise ValueError("missing local checkpoint register")
+    for path in [*tables, local]:
         content = git("show", revision + ":" + path)
         digest = hashlib.sha256(content).hexdigest()
         names = set()
@@ -33,7 +36,7 @@ def rows(revision):
             if len(cols) != 3:
                 raise ValueError(f"expected three cells in {path}: {line}")
             name, release, outcome = cols
-            if name.startswith("Architecture") or set(name) <= set(" -:"):
+            if name in {"Architecture or variant", "Artifact or variant"} or set(name) <= set(" -:"):
                 continue
             if not all(cols) or name in names:
                 raise ValueError(f"empty or repeated entry in {path}: {name}")
