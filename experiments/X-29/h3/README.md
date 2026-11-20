@@ -55,6 +55,42 @@ The LongMemEval memory cells share a single text projector and a fallback excerp
 
 The question-only view also omits the separate query date used by the upstream reader. Consider a history with visits to Tokyo on April 9 and Oslo on April 10. The identical question “Where did I go yesterday?” requires different answers on April 10 and April 11. Preserving the visible history and question bytes leaves the intended date ambiguous in that example. The frozen development denominator retains all selected roots. A candidate-blind review can flag relative-date items whose required anchor is absent. [Upstream reader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/generation/run_generation.py#L71)
 
+### ScienceWorld development results
+
+Official public development variations boil 14 and find-plant 150 were each run under the four memory cells and the guarded timestamp journal. Every one of the 20 trajectories restored the byte-identical snapshot in a fresh candidate process according to the harness. All ten door-diagnostic trajectories opened and then closed the same door, and the native room observation confirmed the door was closed. In the separate 50-action goal episodes, all five arms scored 0 on boil and 25 on find-plant. None completed its assigned goal. The controller missed a successful movement acknowledgment and repeated an ambiguous move 48 times in every goal episode. The results show that the projected door correction survives restart. None of these cases separated the representations or operation arms.
+
+The initial trajectory SHA-256 is `7e1c2bdf7bc12fe0b4adc68da6d4d4c38307b6a7ae9404ce857df6b9f7807a7c`. The task inventory SHA-256 is `97bc1c1a590189c6101395cfe86773cdf4a5064fcf11e704b91a21a794257f33` and the simulator JAR SHA-256 is `e77b0fee7d68abe3ca5b12e57d86e2bfe7603f20c5200da0b0f085939faeb465`. The terminal worker used 19.53 seconds and peaked at 465,608,704 bytes. FabricO11y canonical row 1239 is report `e3b78ea9-6877-575c-b357-5f8aeb07c272`. The replay driver checks the candidate source and public-inventory membership before launching the native simulator.
+
+The public movement-feedback repair is pinned at `bc597efb6cbfd65f90e284379dcc85c2cda760bf`. Its development panel uses the next disjoint official development variations, boil 15 and find-plant 151. Use `--fresh-development` with this revision to select those variations. Results on the two panels use different simulator variations.
+
+### LongMemEval utterance diagnostic
+
+Two invented natural-text histories exercise correction and retraction before restart. All five arms answered “Accra” after a valid residence correction and “I do not know.” after an explicit retraction. Each arm restored the same serialized bytes it had emitted. Since the projector generated an accepted predecessor link on every correction in both histories, these runs did not distinguish correction-admission behavior. The diagnostic output SHA-256 is `32c566fbedaf11dde070ecc0398c775041c16d6abe936ac210b1d878b2f2d94a`. FabricO11y canonical row 1240 is report `1aed0aa7-9ee4-5253-b04e-22094bf69822`.
+
+The official cleaned S development release is separate. Six admitted histories contain 2,942 chronological turns in 133 pages per arm, followed by six final questions. The same ordered content was admitted in both wire representations. The source file SHA-256 is `d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442` and the admitted page manifest SHA-256 is `a11c7a92c4c9f33234d5388c9aa96db9d5a28beeefe96dc59178a40a342b89bc`.
+
+### Native replay
+
+Use the frozen candidate revision, inventory, JVM Python environment, and official simulator JAR identifiers above. Keep the native source page tree and the candidate outputs in separate directories. The task scripts launch each candidate in a fresh offline sandbox.
+
+```bash
+flock "$queue_lock" workflow/run-cpu --receipt "$archive/native-build.worker.json" -- \
+  env CARGO_TARGET_DIR="$archive/target" cargo +1.100.0 build --locked --offline \
+  --release --manifest-path experiments/X-29/h3/Cargo.toml \
+  --bin science-grounded --bin longmem-policy
+
+flock "$queue_lock" workflow/run-cpu --receipt "$archive/scienceworld.worker.json" -- \
+  env PYTHONPATH="$scienceworld_python_path" "$scienceworld_python" -B \
+  experiments/X-29/h3/science_grounded.py "$candidate_revision" \
+  "$archive/target/release/science-grounded" "$simulator_jar" "$task_inventory" \
+  "$archive/scienceworld"
+
+flock "$queue_lock" workflow/run-cpu --receipt "$archive/longmem.worker.json" -- \
+  python3 -B experiments/X-29/h3/longmem_run.py "$candidate_revision" \
+  "$archive/target/release/longmem-policy" "$admitted_pages" "$archive/longmem" \
+  --grounded
+```
+
 ### Developer smoke receipt
 
 The candidate binary SHA-256 is `823af0b508b57fb63e732a10d0fc3535577c6b51217523c625c35b0d8d568b1c`. The public input and output SHA-256 digests are `b407c7c1f47de55d43b366ad492b3031bf799c3129ac7fa064765462a4524333` and `bc5979f94521e29d8f3decbaed9a2a6c0cc2001a62dee05a4a61428b3fb16216`. The terminal worker processed ten trajectories in 0.264 seconds with a 23,609,344-byte peak. The FabricO11y readback is canonical row 1048, report `4232205c-4f64-50d2-b28a-e96e262908eb`, run label `x29-h3-developer-smoke`.
