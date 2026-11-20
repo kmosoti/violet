@@ -32,7 +32,7 @@ def load(path):
 def binding(path):
     if path is None or not path.is_file():
         return None
-    for directory, name in ((ARCHIVE, "x29-local"), (REGISTRY, "local-registry"), (ROOT, "source")):
+    for directory, name in ((ARCHIVE, "x29-local"), (ARCHIVE.parent, "x29-custody"), (REGISTRY, "local-registry"), (ROOT, "source")):
         if path.is_relative_to(directory):
             return {"scope": name, "path": path.relative_to(directory).as_posix(), "sha256": digest(path)}
     raise ValueError(f"unrecognized evidence path {path}")

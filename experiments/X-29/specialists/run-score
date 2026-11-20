@@ -55,7 +55,7 @@ case "$job" in
     latent-fresh|latent-archived)
         stage="$scores/$job-inputs"
         mkdir -m 700 -p "$stage"
-        for name in prontoqa_boolean.refs.jsonl gsm8k_numeric.refs.jsonl; do link "$atlas/latent/$name" "$stage/$name"; done
+        for name in prontoqa_boolean.refs.jsonl gsm8k_numeric.refs.jsonl pusht.cases.jsonl; do link "$atlas/latent/$name" "$stage/$name"; done
         if [[ "$job" == latent-fresh ]]; then
             for name in pusht pusht-encode prontoqa_boolean gsm8k-first; do
                 ready "$name"
