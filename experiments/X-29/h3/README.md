@@ -111,6 +111,19 @@ flock "$queue_lock" workflow/run-cpu --receipt "$archive/longmem.worker.json" --
 
 The source-bound local driver uses the custodian's original 60 ScienceWorld variation IDs and 60 LongMemEval histories, with the same committed five-arm order for each root. The ScienceWorld candidate stays at the movement-feedback repair revision and receives only public observations. Candidate policy, binary, environment, source inventory and scoring rule are checked before running. Six traversal blocks contain ten complete paired roots each, with at most 50 submitted actions per trajectory. Progress is the native score divided by 100, with corroborated terminal failure `-100` recorded raw and mapped to zero. A completion requires the simulator's underlying goal flag and a score of 100.
 
+The original ScienceWorld panel ran all 300 trajectories across 60 roots and 30 task templates. The five policies used identical action sequences and earned identical native progress and completion results on all 60 roots. Each policy averaged 11.15/100, completed zero goals, hit the 50-action budget on 54 episodes, and received the native −100 terminal failure sentinel on six. Each submitted 2,724 actions. The harness verified all 300 exact restarts. The aggregate summary SHA-256 is `1db9121f18a683fcaf88d7534cd806f98a910c935d32d4cf347a8dc3e92e8467`. The ordered raw trajectories SHA-256 is `4f5196b88bd5e36b412b0532c52509a37e718ce2134f6d72a962dde6002f9ce3`.
+
+| ScienceWorld block | FabricO11y canonical row | Query-verified report |
+| --- | ---: | --- |
+| 0 | 1535 | `81134f91-6244-57ce-b394-63d80fa6ba02` |
+| 1 | 1543 | `4d5cadb9-e7f8-56d8-900e-27a12a8d347f` |
+| 2 | 1552 | `e8276619-8d47-5a98-99ee-23cc713933d2` |
+| 3 | 1557 | `04a850bd-ef36-5d1d-bcad-7c89c2924c14` |
+| 4 | 1696 | `497e2140-1222-5279-b90b-5471c9e7e5d2` |
+| 5 | 1726 | `0e3380a8-0690-5660-bb7d-79a6a92ce8f8` |
+
+The original source frame remains descriptive. The 60 ScienceWorld test variations were run by the five local policies, while the hosted controller ran the two public development episodes. The 60 LongMemEval histories have exact source-fixture parity evidence and no independent full-frame correctness score. The question-only input view can also omit a required date anchor.
+
 The LongMemEval descriptive run reuses the original 32 KiB policy binary. Its trusted adapter binds the exact cleaned source, original answer-free roster, cross-encoding page admission, opaque root routing and per-root order. It records page request and update response sizes, persisted-state bytes, query request and answer bytes, and the retained journal size for fallback ranking. This policy can exceed the 4 KiB visible read limit because the entire recovered capsule is available to the ranker. Score any independently judged native answers within this descriptive scope. Keep source dates needed by the pager out of the final question-only view.
 
 The original LongMemEval source frame had 60 roots in eight connected source-history components. Each of the five variants read all 29,848 chronological turns in 1,332 pages, restored exact serialized state in a fresh process, and answered the 60 final questions. Each variant admitted four bindings and used none for its final queries. All five returned identical answers and evidence on all 60 roots, with one abstention per variant. The fallback ranker operated over retained journals accounting for 29,491–32,588 serialized bytes per query. All 300 complete restored capsules exceeded the 4 KiB visible-read allowance. The source frame therefore establishes exact descriptive parity and a budget violation for this ranker. Answer correctness has no independent semantic score on the full frame.
