@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::{Catalog, Outcome, Reply, Request, finish};
 
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RustOperator {
     #[serde(rename = "+")]
     Add,
@@ -19,7 +19,7 @@ pub enum RustOperator {
     NotEqual,
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Choice {
     Boolean(bool),
