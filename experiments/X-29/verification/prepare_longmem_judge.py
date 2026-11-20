@@ -16,7 +16,7 @@ src=SRC.read_bytes();assert sha(src)=='d6f21ea9d60a0d56f34a05b609c79c88a451d2ae0
 responses=[json.loads(x) for x in raw.splitlines()];arms=('flat-off','flat-on','structured-off','structured-on','guarded-timestamp','hosted-luna');seen=set();items=[]
 for x in responses:
  assert set(x)=={'root','arm','status','response'};root=x['root'];arm=x['arm'];assert root in [f'dev-{i:03}' for i in range(6)] and arm in arms and (root,arm) not in seen;seen.add((root,arm));assert arm!='hosted-luna' or root in ('dev-000','dev-001');assert x['status'] in ('ok','candidate_failure','infrastructure_failure');items.append(x)
-assert all((f'dev-{i:03}',a) in seen for i in range(6) for a in arms[:5]);assert len(items)<=32
+assert all((f'dev-{i:03}',a) in seen for i in range(6) for a in arms[:5]);assert all((f'dev-{i:03}','hosted-luna') in seen for i in range(2));assert len(items)==32
 norm=lambda s:' '.join(unicodedata.normalize('NFC',s).split());key=os.urandom(32);salts={x:os.urandom(32) for x in ('prompts','mapping','responses')}
 def rank(d,x):return hmac.new(key,d.encode()+b'\0'+c(x),hashlib.sha256).hexdigest()
 groups={};outcomes=[]
