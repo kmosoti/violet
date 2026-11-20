@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "experiments/public-models/rust-tune"))
 from model_run import SYSTEM_LIBS, encode, file_hash, run_sandbox, write_new
 from run import safe_read
+from text_bridge import BYTE_LIMITS, FORWARD_CALLS_FIELD, MAX_BATCH_SIZE, PADDED_POSITION_CAP, POSITION_CAP
 
 XSUM = "dc7f9ff80ae930ac0efb834a01683848a2ecddbbcb12376a5b4f2dd6bc3ca90a"
 CHECKPOINTS = {
@@ -55,16 +55,19 @@ def rows(data):
     return [json.loads(line) for line in data.splitlines()]
 
 
-def text_input(data):
+def text_input(data, case_limit=None):
     if sha256(data).hexdigest() != XSUM:
         raise ValueError("unexpected XSum source bytes")
-    if any(row["case"]["kind"] != "article" for row in rows(data)):
+    articles = rows(data)
+    if any(row["case"]["kind"] != "article" for row in articles):
         raise ValueError("unexpected XSum case")
-    return b"".join(encode(row) for row in rows(data)
-                    if len(row["case"]["text"].encode("utf-8")) >= 2048)
+    eligible = [row for row in articles if len(row["case"]["text"].encode("utf-8")) >= max(BYTE_LIMITS)]
+    if case_limit is not None and case_limit > len(eligible):
+        raise ValueError("requested more articles than the pinned fixture provides")
+    return b"".join(encode(row) for row in eligible[:case_limit])
 
 
-def text_command(arm, checkpoint, venv):
+def text_command(arm, checkpoint, venv, batch_size=1):
     revision, hashes, backend = CHECKPOINTS[arm]
     python = (venv / "bin/python").resolve(strict=True)
     python_home = python.parent.parent
@@ -99,16 +102,20 @@ def text_command(arm, checkpoint, venv):
         "python_package_lock_sha256": file_hash(package_record),
         "backend": backend,
         "runtime": {"precision": "FP32", "device": "CPU", "threads": 6,
-                    "inter_op_threads": 1, "batch": 1, "position_cap": 1024, "use_cache": False},
+                    "inter_op_threads": 1, "batch": batch_size,
+                    "position_cap": POSITION_CAP, "use_cache": False,
+                    "padded_position_cap": PADDED_POSITION_CAP,
+                    "max_padding_per_real_position": 0.25,
+                    "forward_ns_scope": "wall time of the containing model call"},
     }
-    return ["/runtime/python/bin/python3.12", "-s", "/candidate/text_bridge.py", arm, "/checkpoint"], (
-        mounts, path_overrides, identity
-    )
+    command = ["/runtime/python/bin/python3.12", "-s", "/candidate/text_bridge.py", arm, "/checkpoint",
+               "--batch-size", str(batch_size), "--record-forward-calls"]
+    return command, (mounts, path_overrides, identity)
 
 
 def freeze(args):
     original = safe_read(args.records, 1024 * 1024)
-    data = text_input(original) if args.arm in CHECKPOINTS else original
+    data = text_input(original, args.case_limit) if args.arm in CHECKPOINTS else original
     git_commit = subprocess.check_output(["git", "rev-parse", args.revision], cwd=ROOT, text=True).strip()
     identity = {
         "git_commit": git_commit,
@@ -119,10 +126,19 @@ def freeze(args):
         ),
     }
     if args.arm in CHECKPOINTS:
-        command, (mounts, environment, arm_identity) = text_command(args.arm, args.checkpoint, args.venv)
+        command, (mounts, environment, arm_identity) = text_command(
+            args.arm, args.checkpoint, args.venv, args.batch_size,
+        )
         identity.update(arm_identity)
         identity["entrypoint_sha256"] = checked_source(git_commit, HERE / "text_bridge.py")
         output, elapsed = run_sandbox(command, mounts, data, environment)
+        *prediction_lines, timing_line = output.splitlines(keepends=True)
+        timings = json.loads(timing_line)
+        if (set(timings) != {FORWARD_CALLS_FIELD, "runtime_readback"}
+                or not isinstance(timings[FORWARD_CALLS_FIELD], list)):
+            raise ValueError("candidate did not report model-call timing")
+        identity.update(timings)
+        output = b"".join(prediction_lines)
     else:
         build = json.loads((args.binary.parent / "identity.json").read_text())
         digest = file_hash(args.binary)
@@ -161,11 +177,18 @@ def main():
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--venv", type=Path)
     parser.add_argument("--binary", type=Path)
+    parser.add_argument("--batch-size", type=int, choices=range(1, MAX_BATCH_SIZE + 1), default=1)
+    parser.add_argument("--case-limit", type=int, help="take the first N eligible public articles")
     args = parser.parse_args()
     if args.arm in CHECKPOINTS and (not args.checkpoint or not args.venv):
         parser.error("text arms require the pinned checkpoint and Python environment")
-    if args.arm not in CHECKPOINTS and not args.binary:
-        parser.error("analytic arms require the offline-built binary")
+    if args.arm not in CHECKPOINTS:
+        if not args.binary:
+            parser.error("analytic arms require the offline-built binary")
+        if args.batch_size != 1 or args.case_limit is not None:
+            parser.error("batch size and case limit apply to text arms")
+    if args.case_limit is not None and args.case_limit < 1:
+        parser.error("case limit must be positive")
     freeze(args)
 
 
