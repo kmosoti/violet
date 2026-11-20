@@ -1,4 +1,5 @@
 //! File/process shell for the Sans-I/O module boundary.
+mod coordinate_cli;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 use std::{
@@ -119,6 +120,9 @@ fn run(args: &[String]) -> Outcome<()> {
     let catalog = Catalog::from_json(CONTRACTS)?;
     let mut stdout = io::stdout().lock();
     let out = match args {
+        [op, plan, input, attempt] if op == "coordinate" => {
+            coordinate_cli::execute(&catalog, plan, input, attempt)?
+        }
         [op, module, cases, predictions] if op=="replay" => {
             let calls=catalog.batch(module,file_rows(cases)?)?;
             let replies=finish(calls,file_rows(predictions)?)?;
@@ -160,7 +164,7 @@ fn run(args: &[String]) -> Outcome<()> {
             let shards = tail[..separator].iter().collect::<Vec<_>>();
             invoke(&catalog, module, &shards, directory, launcher, args, true)?
         }
-        _=>return Err("expected replay MODULE CASES PREDICTIONS | review PROPOSER REVIEWER CASES LEFT_REPLIES RIGHT_REPLIES | route PRODUCER CONSUMER CASES PREDICTIONS | invoke MODULE CASES NEW_DIR -- TRUSTED_LAUNCHER [ARGS] | invoke-many MODULE NEW_DIR CASES... -- TRUSTED_LAUNCHER [ARGS] | check-sudoku-grids".into())
+        _=>return Err("expected coordinate PLAN CASES NEW_DIR | replay MODULE CASES PREDICTIONS | review PROPOSER REVIEWER CASES LEFT_REPLIES RIGHT_REPLIES | route PRODUCER CONSUMER CASES PREDICTIONS | invoke MODULE CASES NEW_DIR -- TRUSTED_LAUNCHER [ARGS] | invoke-many MODULE NEW_DIR CASES... -- TRUSTED_LAUNCHER [ARGS] | check-sudoku-grids".into())
     };
     writeln!(stdout, "{out}").map_err(|e| e.to_string())
 }
