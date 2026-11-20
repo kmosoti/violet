@@ -11,7 +11,7 @@ from run_offline import CODI, COCONUT, LEWM, REGISTRY, mount_extra, sandbox, wei
 
 
 def dispatch(task):
-    if task in {"pusht", "pusht-encode"}:
+    if task.startswith("pusht"):
         model = weights("lewm-pusht")
         upstream = REGISTRY / "implementations" / LEWM
         mounts = [(HERE / "world.py", "/adapter/world.py"),
@@ -21,7 +21,11 @@ def dispatch(task):
                   (upstream / "jepa.py", "/adapter/lewm_jepa.py"),
                   (REGISTRY / "runtime/cram-extras/einops", "/extra/einops")]
         mounts += mount_extra("PIL") + mount_extra("pillow")
-        return sandbox(["/adapter/world.py", "predict" if task == "pusht" else "encode"], mounts)
+        mode = "encode" if task.endswith("encode") else "predict"
+        if task.startswith("pusht-sim"):
+            mounts += [(HERE / "world_simulator.py", "/adapter/world_simulator.py")]
+            return sandbox(["/adapter/world_simulator.py", mode], mounts)
+        return sandbox(["/adapter/world.py", mode], mounts)
     mounts = [(HERE / "text.py", "/adapter/text.py"), (SURVEY / "infer_text.py", "/adapter/infer_text.py"),
               (weights("gpt2"), "/gpt2")]
     if task == "prontoqa_boolean":
@@ -32,12 +36,15 @@ def dispatch(task):
                    (REGISTRY / "implementations" / CODI, "/adapter/model.py")]
         for package in ("accelerate", "peft", "psutil"):
             mounts += mount_extra(package)
+    if task == "gsm8k-batch":
+        mounts += [(HERE / "codi_batch.py", "/adapter/codi_batch.py")]
+        return sandbox(["/adapter/codi_batch.py"], mounts)
     return sandbox(["/adapter/text.py", task], mounts)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("prontoqa_boolean", "gsm8k_numeric", "pusht", "pusht-encode"))
+    parser.add_argument("task", choices=("prontoqa_boolean", "gsm8k_numeric", "gsm8k-batch", "pusht", "pusht-encode", "pusht-sim", "pusht-sim-encode"))
     parser.add_argument("--stream", nargs=3, type=Path, metavar=("INPUT", "OUTPUT", "DIAGNOSTICS"))
     args = parser.parse_args()
     if args.stream is None:
