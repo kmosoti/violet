@@ -4,6 +4,8 @@ X-30 measures three separate outcomes. The episode lane follows how observations
 
 The Rust module coordinator owns the meaning of observations, proposals, checks, and corrections. Each model adapter exports its own view of the relevant state. The host carries out media decoding, inference, journaling and reporting. A picture or predicted future retains its source and hypothesis identity. An independent result can verify an action or a claim after the candidate output is frozen. [Composite interface](../intelligence-modules/composite-architecture.md) · [X-29 design evidence](../X-29/research-pivots.md)
 
+The `violet-project` JSONL entry point rebuilds the evidence prefix at `as_known_ms`. A query's `at_ms` selects the effective time within that prefix. The two times let a caller reconstruct a belief about an earlier event without making a later review available to an earlier decision. The input task selects visual geometry, graph ranking, causal mechanisms, text, or code. A ready reply includes the query binding, accepted proposal, review, and source spans. Incomplete and over-budget replies are explicit. The visual projection renders bounded checked geometry to SVG. The inference host handles raster, frame, and checkpoint-specific preprocessing. [Projection entry point](../intelligence-modules/core/src/bin/violet-project.rs)
+
 ## Episode sources
 
 | Source | Evidence to trace |
