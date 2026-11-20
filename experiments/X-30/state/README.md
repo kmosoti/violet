@@ -6,7 +6,7 @@ Rust owns the reducer and the bounded, typed read interface. It has no filesyste
 
 ## Media adapter interface
 
-Each database represents a single chronological episode or arm. Ingest UTF-8 JSON Lines with `source`, `start_ms`, `end_ms`, `observations` and `proposals`. Begin at zero; each subsequent start equals the preceding end. Use the source identifier in the independently pinned media manifest. Each observation has `modality` and `text` (string or null). Each proposal has `entity`, `predicate`, `value`, `scope`, and optional `evidence` (zero-based indices into the same window). A proposal can be `observed`, `explanation`, `assumption`, or `hypothesis`. An omitted evidence list cites all window observations.
+Each database represents a single chronological episode or arm. Ingest UTF-8 JSON Lines with `source`, `start_ms`, `end_ms`, `observations` and `proposals`. Begin at zero. Each subsequent start equals the preceding end. Use the source identifier in the independently pinned media manifest. Each observation has `modality` and `text` (string or null). Each proposal has `entity`, `predicate`, `value`, `scope`, and optional `evidence` (zero-based indices into the same window). A proposal can be `observed`, `explanation`, `assumption`, or `hypothesis`. An omitted evidence list cites all window observations.
 
 ```sh
 python3 -B experiments/X-30/state/journal.py ingest DB VIOLET_WORLD < windows.jsonl

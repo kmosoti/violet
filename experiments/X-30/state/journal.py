@@ -87,6 +87,8 @@ def sync_dir(path):
 def store_blob(root, body):
     sha = digest(body)
     path = root / sha
+    if path.is_symlink():
+        raise ValueError('content-addressed object must not be a symlink')
     if path.is_file():
         if path.read_bytes() != body:
             raise ValueError('content-addressed object disagrees with supplied bytes')
@@ -127,15 +129,27 @@ def open_journal(path, writable):
         return
     connection = sqlite3.connect(path, timeout=5)
     try:
-        connection.execute('PRAGMA journal_mode=WAL')
-        connection.execute('PRAGMA synchronous=FULL')
-        connection.execute('BEGIN IMMEDIATE')
-        version = connection.execute('PRAGMA user_version').fetchone()[0]
-        if version == 0:
-            if connection.execute(
+        def admitted_version():
+            version = connection.execute('PRAGMA user_version').fetchone()[0]
+            if version == SCHEMA:
+                if connection.execute(
+                    "SELECT count(*) FROM sqlite_master WHERE type='table' AND "
+                    "name IN ('events','windows','journal_head')"
+                ).fetchone()[0] != 3:
+                    raise ValueError('database is not a Violet world journal')
+            elif version != 0:
+                raise ValueError('unsupported journal version')
+            elif connection.execute(
                 "SELECT 1 FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"
             ).fetchone():
                 raise ValueError('refuse to initialize an unrelated database')
+            return version
+
+        admitted_version()
+        connection.execute('PRAGMA journal_mode=WAL')
+        connection.execute('PRAGMA synchronous=FULL')
+        connection.execute('BEGIN IMMEDIATE')
+        if admitted_version() == 0:
             connection.execute('''CREATE TABLE events(
                 seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE,
                 payload BLOB NOT NULL, chain TEXT NOT NULL)''')
@@ -148,8 +162,6 @@ def open_journal(path, writable):
                 events INTEGER NOT NULL, digest TEXT NOT NULL)''')
             connection.execute('INSERT INTO journal_head VALUES (1,0,?)', (ZERO,))
             connection.execute(f'PRAGMA user_version={SCHEMA}')
-        elif version != SCHEMA:
-            raise ValueError('unsupported journal version')
         yield connection
         connection.commit()
     finally:
@@ -171,7 +183,7 @@ def replay(connection, core, objects):
             sha = event['data']['span']['object_sha256']
             if sha not in checked_objects:
                 obj = ref_path(objects, sha)
-                if not obj.is_file() or digest(obj.read_bytes()) != sha:
+                if obj.is_symlink() or not obj.is_file() or digest(obj.read_bytes()) != sha:
                     raise ValueError(f'missing or corrupt observation at event {row_seq}')
                 checked_objects.add(sha)
         if core({'command': 'event', 'event': event})['admission'] != 'appended':
@@ -189,7 +201,10 @@ def replay(connection, core, objects):
         if (wseq != current or not 1 <= event_end <= seq or start != previous_end
                 or not 0 <= start < end or window_source not in (None, source)):
             raise ValueError('invalid window index')
-        body = ref_path(objects, sha).read_bytes()
+        window_path = ref_path(objects, sha)
+        if window_path.is_symlink():
+            raise ValueError('source window must not be a symlink')
+        body = window_path.read_bytes()
         if digest(body) != sha:
             raise ValueError('missing or corrupt source window')
         window = strict_json(body)
@@ -278,8 +293,8 @@ def main(argv=None):
     with open_core(args.binary) as core, open_journal(args.database, writable) as connection:
         if writable:
             objects.mkdir(exist_ok=True, mode=0o700)
-            if objects.is_symlink() or not objects.is_dir():
-                raise ValueError('observation object directory must be a real directory')
+        if objects.is_symlink() or not objects.is_dir():
+            raise ValueError('observation object directory must be a real directory')
         seq, head = replay(connection, core, objects)
         if args.command == 'query':
             for query in rows(sys.stdin.buffer):
