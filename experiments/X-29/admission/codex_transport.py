@@ -24,6 +24,11 @@ DISABLED_FEATURES = (
     "apps", "browser_use", "browser_use_external", "browser_use_full_cdp_access",
     "computer_use", "shell_tool", "view_image", "image_generation", "skill_search",
     "enable_mcp_apps", "mcp_2026_07_28", "standalone_web_search",
+    "search_tool", "tool_search", "tool_search_always_defer_mcp_tools", "tool_suggest",
+    "code_mode",
+    "code_mode_only", "code_mode_tool_search", "multi_agent", "multi_agent_v2",
+    "multi_agent_v2_dynamic_tools", "apps_early_resource_discovery", "plugins",
+    "remote_plugin", "plugin_discovery_prefetch", "skill_mcp_dependency_install",
 )
 
 
@@ -74,7 +79,9 @@ def source_revision() -> str:
     return value
 
 
-def preflight() -> dict:
+def preflight(model: str = MODEL, effort: str = EFFORT) -> dict:
+    if (model, effort) not in {(MODEL, EFFORT), ("gpt-6.2-astra", "high")}:
+        raise RuntimeError(f"model/effort is not authorized by the active X-29 subscription plans: {model}/{effort}")
     for key in os.environ:
         if re.search(r"(OPENAI.*KEY|API.?KEY)", key, re.IGNORECASE):
             raise RuntimeError(f"API-key environment variable is present: {key}")
@@ -87,12 +94,30 @@ def preflight() -> dict:
     auth_text = (auth.stdout + auth.stderr).strip()
     if auth.returncode != 0 or "Logged in using ChatGPT" not in auth_text:
         raise RuntimeError("ChatGPT sign-in was not verified by codex login status")
+    feature_cmd = [str(CODEX), "features", "list", "-c", 'web_search="disabled"']
+    for feature in DISABLED_FEATURES:
+        feature_cmd.extend(["--disable", feature])
+    feature_run = subprocess.run(feature_cmd, env=clean_env(), text=True,
+                                 capture_output=True, check=True, timeout=10)
+    states = {}
+    for line in feature_run.stdout.splitlines():
+        columns = line.split()
+        if len(columns) >= 2 and columns[0] not in {"Feature", "FEATURE"} and columns[-1] in {"true", "false"}:
+            states[columns[0]] = columns[-1] == "true"
+    required_disabled = {"apps", "browser_use", "browser_use_external", "browser_use_full_cdp_access",
+                         "computer_use", "shell_tool", "web_search_request", "web_search_cached",
+                         "standalone_web_search", "search_tool", "tool_search", "code_mode"}
+    if any(states.get(name) is not False for name in required_disabled):
+        raise RuntimeError("Codex CLI effective feature state did not disable all required tools")
     return {"cli_version": version, "auth_route": "ChatGPT sign-in",
             "auth_status": "Logged in using ChatGPT", "api_key_environment": "absent",
-            "model_selector": MODEL, "reasoning_effort": EFFORT,
+            "model_selector": model, "reasoning_effort": effort,
             "model_effort_source": "explicit Codex CLI model flag and model_reasoning_effort request configuration",
             "sandbox": "read-only", "ephemeral": True,
-            "disabled_features": list(DISABLED_FEATURES)}
+            "web_search_mode": "disabled (explicit top-level Codex config override)",
+            "disabled_features": list(DISABLED_FEATURES),
+            "effective_feature_states": {name: states.get(name) for name in sorted(required_disabled)},
+            "effective_features_sha256": digest(feature_run.stdout.encode("utf-8"))}
 
 
 def events_report(path: Path) -> dict:
@@ -108,6 +133,9 @@ def events_report(path: Path) -> dict:
     sessions = []
     completed = 0
     event_types = []
+    web_search_started = 0
+    web_search_completed = 0
+    web_search_results = 0
     recognized = {"thread.started", "turn.started", "turn.completed", "item.started",
                   "item.completed", "turn.failed", "error"}
     for event in parsed:
@@ -125,6 +153,14 @@ def events_report(path: Path) -> dict:
             kind = item.get("type") if isinstance(item, dict) else None
             if kind and kind not in ("agent_message", "reasoning"):
                 non_answer.add(str(kind))
+            if kind == "web_search":
+                if event_type == "item.started":
+                    web_search_started += 1
+                else:
+                    web_search_completed += 1
+                    results = item.get("results", []) if isinstance(item, dict) else []
+                    if isinstance(results, list):
+                        web_search_results += len(results)
     quota = any("quota" in json.dumps(event).lower() or "usage limit" in json.dumps(event).lower()
                 for event in parsed)
     return {"event_count": len(parsed), "malformed_event_lines": malformed,
@@ -132,7 +168,10 @@ def events_report(path: Path) -> dict:
             "usage": usages[0] if len(usages) == 1 else None,
             "session_ids": sessions, "event_types": event_types,
             "unexpected_event_types": sorted(set(event_types) - recognized),
-            "quota_response_detected": quota}
+            "quota_response_detected": quota,
+            "web_search_started_count": web_search_started,
+            "web_search_completed_count": web_search_completed,
+            "web_search_result_count": web_search_results}
 
 
 def acquire_dispatch_lock() -> int:

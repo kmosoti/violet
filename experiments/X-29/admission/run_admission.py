@@ -44,6 +44,21 @@ DISABLED_FEATURES = (
     "enable_mcp_apps",
     "mcp_2026_07_28",
     "standalone_web_search",
+    "search_tool",
+    "tool_search",
+    "tool_search_always_defer_mcp_tools",
+    "tool_suggest",
+    "code_mode",
+    "code_mode_only",
+    "code_mode_tool_search",
+    "multi_agent",
+    "multi_agent_v2",
+    "multi_agent_v2_dynamic_tools",
+    "apps_early_resource_discovery",
+    "plugins",
+    "remote_plugin",
+    "plugin_discovery_prefetch",
+    "skill_mcp_dependency_install",
 )
 
 
@@ -276,6 +291,8 @@ def run_call(item: dict, spec: dict, archive: Path, journal: Path,
     write_private(attempt_dir / "prompt.txt", prompt_bytes)
     command = [str(CODEX), "exec", "--model", MODEL, "--sandbox", "read-only", "--ephemeral",
                "--ignore-user-config", "--skip-git-repo-check", "-c", f'model_reasoning_effort="{EFFORT}"',
+               "-c", 'web_search="disabled"',
+               "--strict-config",
                "--color", "never", "--json", "--output-schema", str(schema_path),
                "--output-last-message", str(attempt_dir / "response.txt")]
     for feature in DISABLED_FEATURES:

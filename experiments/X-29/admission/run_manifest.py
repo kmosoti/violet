@@ -46,8 +46,8 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
     manifest = json.loads(manifest_bytes, object_pairs_hook=unique_pairs)
     if not isinstance(manifest, dict) or manifest.get("revision") != 1:
         raise RuntimeError("unsupported manifest structure")
-    if (manifest.get("model") != common.MODEL
-            or manifest.get("reasoning_effort") != common.EFFORT
+    if ((manifest.get("model"), manifest.get("reasoning_effort")) not in {
+            (common.MODEL, common.EFFORT), ("gpt-6.2-astra", "high")}
             or manifest.get("cli_version") != common.EXPECTED_VERSION):
         raise RuntimeError("manifest model, effort or CLI pin differs from authorization")
     projection_path = Path(manifest["projection_path"]).resolve(strict=True)
@@ -225,16 +225,19 @@ def run_one(manifest: dict, call: dict, archive: Path, journal: Path,
     prompt_bytes = call["prompt"].encode("utf-8")
     common.write_private(call_dir / "prompt.txt", prompt_bytes)
     response_path = call_dir / "response.txt"
-    command = [str(common.CODEX), "exec", "--model", common.MODEL,
+    command = [str(common.CODEX), "exec", "--model", manifest["model"],
                "--sandbox", "read-only", "--ephemeral", "--ignore-user-config",
-               "--skip-git-repo-check", "-c", f'model_reasoning_effort="{common.EFFORT}"',
-               "--color", "never", "--json", "--output-last-message", str(response_path)]
+               "--skip-git-repo-check", "-c", f'model_reasoning_effort="{manifest["reasoning_effort"]}"',
+               "-c", 'web_search="disabled"',
+               "--strict-config", "--color", "never", "--json",
+               "--output-last-message", str(response_path)]
     for feature in common.DISABLED_FEATURES:
         command.extend(["--disable", feature])
     if call["image_path"] is not None:
         command.extend(["--image", str(call["image_path"])])
     command.append("-")
-    config = {"model_selector": common.MODEL, "reasoning_effort": common.EFFORT,
+    config = {"model_selector": manifest["model"], "reasoning_effort": manifest["reasoning_effort"],
+              "web_search_mode": "disabled (explicit top-level CLI config override)",
               "input_id_host_only": True, "read_only": True, "ephemeral": True,
               "image_attached": call["image_path"] is not None,
               "disabled_features": list(common.DISABLED_FEATURES),
@@ -300,7 +303,7 @@ def run_one(manifest: dict, call: dict, archive: Path, journal: Path,
                "parsed_answer": parsed_answer if answer_valid else None,
                "answer_format_valid": answer_valid,
                "cli_version": provider_report["cli_version"], "auth_route": provider_report["auth_route"],
-               "model_selector": common.MODEL, "reasoning_effort": common.EFFORT,
+               "model_selector": manifest["model"], "reasoning_effort": manifest["reasoning_effort"],
                "source_revision": manifest["source_revision"], "runner_revision": runner_revision,
                "manifest_sha256": common.digest((archive / "manifest-copy.json").read_bytes()),
                "protocol_addendum_sha256": addendum_hash,
@@ -323,7 +326,7 @@ def run_one(manifest: dict, call: dict, archive: Path, journal: Path,
 def run(args: argparse.Namespace) -> None:
     manifest_path = args.manifest.resolve(strict=True)
     manifest, calls = load_material(manifest_path)
-    provider_report = common.preflight()
+    provider_report = common.preflight(manifest["model"], manifest["reasoning_effort"])
     archive = args.archive.resolve()
     journal = archive / "reservations.jsonl"
     rows = journal_rows(journal)
