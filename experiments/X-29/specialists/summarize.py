@@ -202,6 +202,17 @@ def output_evidence(modules):
             modules[model]["behavior"] = sequence(model, historical)
     if (NATIVE / "w25-baseline/receipt.json").is_file():
         modules["qwen-coder-instruct"]["behavior"] = w25()
+    independent = ARCHIVE.parent / "custody/native-independent.json"
+    worker = ARCHIVE.parent / "native-independent-score.worker.json"
+    if independent.is_file() and load(worker)["status"] == "passed":
+        verification = load(independent)
+        coverage = {"lewm-pusht": "forecast", "cram/graph-coloring": "cram", "ebr/graph-coloring": "ebr"}
+        for module, endpoint in coverage.items():
+            details = verification[endpoint]
+            modules[module]["independent_score"] = {
+                "artifact": binding(independent), "worker": binding(worker),
+                "results": {key: value for key, value in details.items() if key != "rows"},
+            }
     path = SCORES / "score-structured/result.json"
     if path.is_file():
         for record in load(path)["checkpoints"].values():

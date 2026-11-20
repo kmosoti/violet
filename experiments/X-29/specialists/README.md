@@ -1,0 +1,51 @@
+# Native specialist replay
+
+X-29 replayed task-specific local weights with the frozen X-25 and X-27
+interfaces. The model workers ran inside offline namespaces from separate
+candidate and grader projections. A shared queue serialized the CPU workers.
+The cohorts are public and reused, with unknown training exposure. Measurements
+apply to these releases, tasks and settings.
+
+| Specialist | Task and result | Interpretation |
+| --- | --- | --- |
+| NCM XSum | The released generator and tokenizer scored 38.44 ROUGE-L F1 over eight articles, compared with 13.69 for the visible lead. Restoring the edited decoder recovered all original output. | The archived source audit found unsupported detail in each of the eight model summaries. Reference overlap and factual support remain separate checks. |
+| NCM TinyStories | On eight unconditional seeds, the first learned-head edit changed 615/1,024 raw decoder IDs and the last-head edit changed 11/1,024. Restoration reproduced the original code and text output. | Early code edits propagated through later scales on these seeds. The experiment measured output sensitivity. |
+| LeWM PushT | The independent reader scored 24/24 lower horizon-two errors than persistence, with mean squared errors 0.004446 and 0.040682. Its closest predicted alternative selected the logged plan on 2/24 queries. | Predicting the factual future in encoder space and choosing actions are separate capabilities. The clips come from the released training corpus. |
+| CRAM graph coloring | The independent reader found that the released coupling ranked 32/32 valid supplied colorings ahead of the matched foil. Zeroing retained 23/32, including 10/16 on the second public block. Restoration recovered all 32. | The model ranks supplied alternatives. |
+| EBR graph coloring | The independent reader found valid colorings on 4/4 boards at each measured descent depth and 0/4 after zeroing the energy projection. | The four-board structural check permits any color permutation. Exact reference replay asks for the published assignment. |
+| GPT-2 and Mamba | Fresh shard-one outputs matched all frozen token and projection digests. Prefix and intact/rotated suffix likelihoods matched exactly at recorded precision. Both gave the intact context higher suffix likelihood on all four cases. | The eight-case archive also retains both directions of the same-norm intervention comparison. The fresh run covers four shared byte strings. |
+| Text8 Edit Flow | Exact top-one recovery was 11/18 for the released EMA, 4/18 for the training bigram, and 5/18 after swapping insertion and deletion rate rows. Restored parameters reproduced the original outputs bit for bit. | Length-changing recovery fell after the swap, while substitution recovery stayed at 5/6. The panel contains one synthetic corruption per case. |
+| Rust function generation | Fresh native tests of archived outputs passed 0/8 for both Qwen and Open-dCoder under the frozen body interface. Qwen passed 2/8 when its same emitted text was compiled as a full function. | The follow-up shows sensitivity to the response interface and retains its post hoc scope. |
+
+The [module evidence](model-evidence.json) lists release files, stored tensor
+counts, named matrix digests, fresh outputs and score artifacts. The
+[attempt receipts](attempts.json) give the immutable worker source revisions,
+dataset and grader bindings, wall times, cgroup peaks and Fabric readback.
+Stored entries can include buffers or tied storage. Worker peaks include model
+loading, inference, subprocesses and file cache within the worker cgroup.
+The numerical score artifacts retain the denominator and replay scope.
+
+## Reproduction
+
+Use the [frozen protocol](protocol.md), [native launcher](run-native) and
+[score launcher](run-score) from this source tree. Rust uses the pinned 1.100.0
+compiler. The host stages public releases in `/data/violet/public-models`.
+The job commands in terminal receipts identify the exact projections and
+checkpoints. Raw weights, candidate outputs and reference data are kept in the
+local archive. The source-level worker lock serializes with other X-29 lanes.
+
+```sh
+experiments/X-29/specialists/run-native pusht
+experiments/X-29/specialists/run-native pusht-encode
+experiments/X-29/specialists/run-native xsum
+experiments/X-29/specialists/run-score xsum
+```
+
+Use fresh attempt identifiers for new workers. The archived replay root above
+holds the current run and can be copied under a separate private namespace
+for a full repeated campaign. The sequence scorer's first staging attempt
+omitted the published corpus asset and its retry used the original verified
+archive. The latent scorer's first attempt omitted the PushT case projection
+from its grading stage. The eight-case fresh CODI timeout setup was stopped
+after discovery of the original 317-second wall time. Those terminal
+attempts are retained with their resource costs and Fabric readback.
