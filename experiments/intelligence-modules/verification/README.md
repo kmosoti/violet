@@ -1,0 +1,25 @@
+# Independent secondary-track replay
+
+This verifier uses Rust 1.100.0 and edition 2024. The immutable base revision is `30674cb2613a4c6bbc97fb72c5ab048973a59177`. Raw input, output, worker receipts, and unsuccessful attempts are retained under `/data/violet/public-models/module-survey-01/verification`. The reference data and candidate outputs are read-only inputs to these checks. Commands use the shared CPU lock and `workflow/run-cpu`.
+
+The checker validates matching unique case, pair and key IDs, option-to-key correspondence, and independent solution constraints. All four puzzle tracks have 16 cases with valid good options and invalid broken options. Controls cover malformed solutions, invalid colors and edges, cross-task types, maze row wrap and out-of-range positions. These are supplied reference-derived solution/corruption pairs: discrimination between the two is not evidence of blind puzzle solving. Source files' SHA-256 hashes match `puzzles/selection.json`. This establishes staged option validity, not independent validation of all source-row transformations.
+
+The saved likelihood profiles have the same nine unique IDs and article texts as the selected public input. UTF-8 prefix boundaries and measurement fields match. Independent aggregate bits per byte and median forward latency replay matches the reported results for both models at 128, 512 and 2048 bytes. This checks arithmetic and data alignment, not independent model inference or comparability beyond the recorded runtime configuration.
+
+For the 15 masked diffusion examples, the independent two-variable endpoint oracle is `(1 - 1/N) * target + (1/N) * product_of_marginals`. Saved endpoints differ by at most `3.34e-16` absolute; target total variation is `0.35/N`, `0.413/N`, and zero for the three specified target families. Maximum observed sample-frequency cell deviation from this endpoint is `0.006172`; no confidence claim is implied by that descriptive maximum.
+
+The first 16 PrOntoQA questions and boolean keys match the source JSON. Frozen GPT-2 predictions reproduce 10/16 correct and zero invalid. The check does not establish generalization outside these 16 rows or training-data separation.
+
+The XSum quantifier diagnostic's six texts were independently classified before the permutation key was revealed. Every output was unclear: none expressed an intelligible admission or acceptance condition. Blinded input SHA-256 `efa7f1d29d21da9854386918b6ef0319edfc5959b9db767ceba2bc31e60b8885`; frozen classification SHA-256 `5b807d1b89b859717cdf6830013809b109fa9454cca8a0cb257aa8e818d61293`; separately held key SHA-256 `f685adbe0ab99a7d4e1508ae6cd94e1eadcb7dfda59ba078087bc253291138cd`. The primary factuality evaluation was unblinded.
+
+Frozen prediction SHA-256: GPT-2 likelihood `85f9d6e6b106f4fbba9baec0fd2898033f22fb09193a6ecd8164e798f1d5fa64`, Mamba likelihood `e42f67d860580fa291f2ca997011878fd100a9262432e51113e4ea4de7df4778`, DFM `26ca679509bf019a624df1c80cb3f762e0ca5d4e736ec17fc44d4878df6c205f`, GPT-2 PrOntoQA `f21bb15f65d4f2c6a851d12d24416a0fe24194c0f36e61dc5cc87f7596431e6a`.
+
+A separate frozen CRAM Sudoku pair-output replay scored 16/16 with no abstentions after checking both supplied candidates against Sudoku rules and clues. Prediction SHA-256 `a608292b72a2530c15ddeaad43241491476a3b1031ef485aae0e990dfab60e74`. Independently replaying the 16 frozen CODI native GSM8K outputs against saved numeric keys yields 7/16, zero invalid; prediction SHA-256 `3704ff9f8c72f81494bf55149db879ed6fff9455b70aed7871d0f64e24e5232a`, keys SHA-256 `eab91b814bd51ebc6a692b9402deb592df61a8beec4c9aac25b16a4c02764d69`. This numeric check did not independently re-extract keys from the source parquet.
+
+PrOntoQA source JSON SHA-256 `9ad2006edf9af085cb5451243b4987007e72b205063ee10b416e9698cf69c49b`. Inspection of the inference entrypoint showed a strict input containing only ID, case kind and question; it did not read the scoring key. This observation does not establish that the model's training data excluded the test questions.
+
+Frozen Coconut PrOntoQA predictions independently reproduce 16/16, zero invalid, against the same source-matched 16 questions and boolean keys. Prediction SHA-256 `5c361ce48467c8e4c756001863bd9c07d5722e6a5ba38b1745825f990204c2ef`.
+
+Frozen CRAM graph pair predictions independently reproduce 16/16, zero abstentions, after checking both supplied options. Prediction SHA-256 `b52e31d3f7c453d6ed04ba20d7beebb5297db9ac58f3082376352d9d4cce68d1`. CODI zero-control GSM8K outputs independently reproduce 3/16, zero invalid, against the staged numeric keys; prediction SHA-256 `ddc33606ef922a58a2960d1758f633e57d41bb288b1e7e4923c1abff4e86059f`.
+
+Independent semantic replay of the Sudoku, hard-maze and unique-maze exact controls found 16/16 valid, zero abstentions for each. The PushT replay program was compiled and sanity-checked on saved native vectors: identity comparison produced zero and a rotation of distinct vectors produced positive error. That sanity check is not a score against held-out targets.

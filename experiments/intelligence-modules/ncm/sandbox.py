@@ -20,7 +20,7 @@ WEIGHTS = {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("adapter", "direct"))
+    parser.add_argument("mode", choices=("adapter", "direct", "observe"))
     parser.add_argument("model", choices=WEIGHTS)
     parser.add_argument("cases", type=Path)
     parser.add_argument("output_directory", type=Path, help="Fresh directory for predictions and trace")
@@ -74,6 +74,8 @@ def main():
                 "/runtime/python/bin/python3.12", "-B", "-s"]
     if args.mode == "direct":
         command += ["/app/upstream.py", "--output", "/outputs/native.jsonl"]
+    elif args.mode == "observe":
+        command += ["/app/observe.py", "--output", "/outputs/observations.json"]
     else:
         command += ["/app/predict.py", "--output", "/outputs/predictions.jsonl", "--trace", "/outputs/trace.jsonl"]
     command += ["--model", args.model, "--implementation", "/inputs/ncm-source",
