@@ -2,6 +2,42 @@
   "schema": 1,
   "bundles": [
     {
+      "id": "ncm-xsum",
+      "track": "next-concept",
+      "source": "hf",
+      "repository": "hazyresearch/ncm-checkpoints",
+      "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+      "license": "MIT",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 1235,
+          "git_blob": "49e9759f0e958edad744c6e88601ecbb96cf1852"
+        },
+        {
+          "path": "xsum/README.md",
+          "bytes": 201,
+          "git_blob": "29b138492ddb9f75c54e5cbc04d62e5a2c23a5b8"
+        },
+        {
+          "path": "xsum/config.yaml",
+          "bytes": 2345,
+          "git_blob": "0394a34c0dee9e36e60318d61f7de1bd9c7fa489"
+        },
+        {
+          "path": "xsum/generator.pt",
+          "bytes": 354355211,
+          "sha256": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4"
+        },
+        {
+          "path": "xsum/tokenizer.pt",
+          "bytes": 299626079,
+          "sha256": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7"
+        }
+      ]
+    },
+    {
       "id": "ncm-tinystories",
       "track": "next-concept",
       "source": "hf",
