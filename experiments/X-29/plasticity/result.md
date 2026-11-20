@@ -14,6 +14,12 @@ The author BDH-GPU architecture reduced held-out Tiny Shakespeare loss from 8.00
 
 On a two-physical-core allocation, one Violet worker ran both toy families and the independent readout checker in 8.370917 command seconds, with 292,491,264 bytes peak cgroup memory. Candidate and scorer files in the worker source revision were byte-equal to their separately frozen versions.
 
+## Retained attempts
+
+The first TTT-MLP worker stopped before producing predictions because the bridge expected TTT-Linear's 1.0 rate. The separately released MLP config specifies 0.1. The retry compares that configured MLP rate with zero. [Sibling protocol](mlp-protocol.md)
+
+The first e-prop worker reached the legacy TensorFlow graph and stopped at an undefined output reference in the pinned symmetric example. The corrected bridge maps the output label to the automatic gradient tensor the author computes in that same example. [Numerical-check protocol and prior failure](eprop/protocol.md)
+
 ## Archived evidence
 
 Archive root is `/data/violet/x29-runs/plasticity`.
@@ -33,3 +39,6 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | Toy `toy-fit.worker.json` | `f36393a89e651e8770f3b64f76f403a976a40f7baa01c22602828fb1cdd458e2` |
 | EqProp `toy-eqprop/predictions.json` | `1077ca11cd379bb6aa0105e91db54044b96ae50d2ff3804ca7d68e737fff1ecf` |
 | BDH `toy-bdh/predictions.json` | `1490d100218cd99c42f61ce2272f199b0636154088d41a23cb235099769ef54e` |
+| MLP attempt 1 `ttt-mlp/worker.json` | `1180ff260a76d723bdc7f73124ba02f4fd3e516ce20276230428ac532e1aa066` |
+| E-prop attempt 1 `eprop-native.worker.json` | `be37789861a99762c651c3d28bcf01bc7816231db9803dd0226a2470860abaa5` |
+| E-prop attempt 1 `eprop.stderr` | `4a9dbcb928f542c23c4332038fe16275d2ce39b295a7851867152b4187321b1d` |
