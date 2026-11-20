@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Join tested capabilities to the checkpoint records and native tensors they exercised."""
+import argparse
+from collections import Counter
+from functools import lru_cache
+from hashlib import sha256
+import json
+from pathlib import Path
+from runpy import run_path
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+FABRIC_MAP = ROOT / 'experiments/intelligence-modules/observations/fabric-map'
+REPORTER = ROOT / 'experiments/composite/fabric/report'
+PARENT = Path('/data/violet/public-models/module-survey-01/observations/fabric/snapshots/a42e2d8a-2a67-563f-ad67-9bce7fab40b5/records')
+OVERVIEW = {'record_id': 'violet.x26.map.302c458926dc.index.overview.94cb0e8d876de41a',
+            'report_id': 'a42e2d8a-2a67-563f-ad67-9bce7fab40b5',
+            'record_sha256': '6e34bbefd0aac9acd1dbce3e0056bdab45efa5824fbfc941c6630848d22db36d'}
+ARCHIVE = Path('/data/violet/public-models/capability-atlas-01')
+LANES = ('ncm', 'structured', 'latent', 'sequence', 'coding', 'composition', 'concepts', 'provider')
+KINDS = {'weight_intervention', 'activation_intervention', 'architecture_control', 'task_performance'}
+fabric = run_path(str(FABRIC_MAP))
+read, reference, canonical = (fabric[k] for k in ('read', 'reference', 'canonical'))
+
+
+def file_ref(path):
+    return {'path': str(path.relative_to(ROOT)), 'sha256': sha256(path.read_bytes()).hexdigest()}
+
+
+class Inventory:
+    def __init__(self, directory):
+        self.directory = directory
+
+    @lru_cache(maxsize=None)
+    def record(self, report_id, record_id, digest):
+        value = read(self.directory / (report_id + '.json'))
+        if reference(value) != dict(report_id=report_id, record_id=record_id, record_sha256=digest):
+            raise ValueError(f'identity mismatch for {record_id}')
+        return value
+
+    def get(self, ref):
+        return self.record(ref['report_id'], ref['record_id'], ref['record_sha256'])
+
+    def tensors(self, weights):
+        index = {}
+        pages = {}
+        for ref in weights['group_pages']:
+            for group in self.get(ref)['groups']:
+                for tensor_page in group['tensors']:
+                    pages[tensor_page['report_id']] = tensor_page
+        for ref in pages.values():
+            page = self.get(ref)
+            if page['checkpoint_id'] != weights['id']:
+                raise ValueError(f'foreign tensor page {page["record_id"]}')
+            for tensor in page['tensors']:
+                name = tensor['native_path']
+                if name in index:
+                    raise ValueError(f'duplicate {weights["id"]} tensor {name}')
+                index[name] = {k: tensor[k] for k in ('native_path', 'shape', 'dtype', 'sha256')}
+                index[name].update(checkpoint_id=weights['id'], tensor_page=ref)
+        if len(index) != weights['summary']['tensor_count']:
+            raise ValueError(f'incomplete tensor inventory for {weights["id"]}')
+        return index
+
+
+def observations():
+    rows = {}
+    for lane in LANES:
+        path = HERE / lane / 'claims.json'
+        claims = read(path)
+        if not isinstance(claims, list):
+            raise ValueError(f'{path} must list observations')
+        for item in claims:
+            for key in ('module', 'capability', 'site', 'observation', 'limitation', 'result'):
+                if not isinstance(item.get(key), str) or not item[key].strip():
+                    raise ValueError(f'missing {key} in {path}')
+            if item['evidence_kind'] not in KINDS or not isinstance(item['tensors'], list):
+                raise ValueError(f'unknown intervention or malformed tensor list in {path}')
+            result = (ROOT / item['result']).resolve()
+            if not result.is_relative_to(path.parent):
+                raise ValueError(f'expected a result inside {path.parent}: {result}')
+            row = dict(item, source=file_ref(result), lane=lane)
+            rows.setdefault(item['module'], []).append(row)
+    return rows
+
+
+def compile_map(directory):
+    prior = Inventory(directory)
+    overview = prior.get(OVERVIEW)
+    claims = observations()
+    modules = []
+    for link in overview['modules']:
+        module = prior.get(link)
+        name = module['module_id']
+        files = []
+        indices = {}
+        for ref in module['weights'].get('inventories', []):
+            weight = prior.get(ref)
+            if module['module_kind'] == 'learned-checkpoint':
+                indices[weight['id']] = prior.tensors(weight)
+            files.append({'checkpoint_id': weight['id'], 'files': weight['native_files'],
+                          'tensor_count': weight['summary']['tensor_count'], 'fabric': ref})
+        rows = claims.pop(name, [])
+        if module['module_kind'] == 'learned-checkpoint' and not rows:
+            raise ValueError(f'no new lane evidence for released module {name}')
+        for row in rows:
+            bindings = []
+            for field in ('tensors', 'runtime_parameters'):
+                for tensor in row.get(field, []):
+                    eligible = [d[tensor] for checkpoint, d in indices.items()
+                                if tensor in d and row.get('checkpoint_id', checkpoint) == checkpoint]
+                    if len(eligible) != 1:
+                        raise ValueError(f'{name}: {tensor!r} resolves to {len(eligible)} stored tensors')
+                    bindings.append(dict(eligible[0], claim_field=field))
+            row['bindings'] = bindings
+        modules.append({'module': name, 'kind': module['module_kind'], 'bundle': module['bundle_id'],
+                        'implementation': module.get('identity', {}).get('implementation'),
+                        'design': module['calculation']['description'], 'native_question': module['task'],
+                        'input': module['input'], 'output': module['output'],
+                        'original_module': {k: link[k] for k in OVERVIEW},
+                        'checkpoints': files, 'observations': rows})
+    if claims:
+        raise ValueError(f'unmapped modules: {sorted(claims)}')
+    return dict(schema='violet.capability-atlas/v1', parent=OVERVIEW, modules=modules)
+
+
+def save(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + '\n')
+
+
+def publish(atlas, campaign, supporting):
+    out = campaign / 'map-records'
+    out.mkdir(mode=0o700, exist_ok=True)
+    def submit(category, body):
+        ident = sha256(canonical(body)).hexdigest()[:20]
+        record = dict(body, record_id=f'violet.capability-atlas.{category}.{ident}')
+        path = out / (ident + '.json')
+        save(path, record)
+        response = json.loads(subprocess.check_output([REPORTER, campaign, path]))
+        expected = reference(record)
+        if not response['query_visible'] or any(response[k] != v for k,v in expected.items()):
+            raise ValueError(f'canonical readback failed for {record["record_id"]}')
+        return dict(expected, canonical_id=response['canonical_id'])
+
+    links = []
+    for module in atlas['modules']:
+        if module['observations']:
+            ref = submit('module', dict(schema=atlas['schema'], **module))
+            links.append(dict(module=module['module'], new_observations=len(module['observations']), **ref))
+        else:
+            links.append(dict(module=module['module'], new_observations=0, **module['original_module']))
+    digest = sha256(canonical(atlas)).hexdigest()
+    body = dict(schema=atlas['schema'], parent=atlas['parent'], atlas_sha256=digest,
+                supporting=[file_ref(p.resolve()) for p in supporting], modules=links)
+    return dict(overview=submit('overview', body), modules=links, atlas_sha256=digest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--prior-records', type=Path, default=PARENT)
+    parser.add_argument('--atlas', type=Path, default=HERE / 'map.json')
+    action = parser.add_subparsers(dest='action', required=True)
+    action.add_parser('build')
+    action.add_parser('check')
+    show = action.add_parser('find')
+    show.add_argument('text')
+    send = action.add_parser('publish')
+    send.add_argument('--campaign', default=ARCHIVE, type=Path)
+    send.add_argument('--receipt', required=True, type=Path)
+    send.add_argument('supporting', nargs='+', type=Path)
+    args = parser.parse_args()
+    if args.action == 'find':
+        atlas = read(args.atlas)
+        matches = []
+        for module in atlas['modules']:
+            include_all = args.text.casefold() in module['module'].casefold()
+            for row in module['observations']:
+                if include_all or args.text.casefold() in canonical(row).decode().casefold():
+                    matches.append({'module': module['module'], **row})
+        print(json.dumps(matches, ensure_ascii=False, indent=2))
+        return
+    atlas = compile_map(args.prior_records)
+    if args.action == 'build':
+        save(args.atlas, atlas)
+    elif read(args.atlas) != atlas:
+        raise ValueError('tracked atlas differs from its sources')
+    if args.action == 'publish':
+        save(args.receipt, publish(atlas, args.campaign, args.supporting))
+    print(dict(Counter(m['kind'] for m in atlas['modules'])))
+
+
+if __name__ == '__main__':
+    main()
