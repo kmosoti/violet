@@ -1,0 +1,3 @@
+# Adjudicator qualification
+
+Rust 1.100.0 source revision `8abb05d8c467d9510308471e0c4e48e2fc524d8d` produced release binary SHA-256 `48f57ddcc48bb1584528682dfbb9c5ae47fed1c924b9190866f316373db335b9`. The bounded worker compiled from the checked-in offline lockfile, passed eight known-answer integration tests and emitted the [frozen comparison catalog](catalog.json). It used 1,068,748,800 peak bytes over 10.87 seconds of wall time. The known answers cover cluster weighting, exact ties, the five-point boundary, sign intervals, bootstrap, family multiplicity with missing lanes, the native failure sentinel, malformed inputs and infrastructure versus candidate failures. [Test log](test-and-build.log) · [Worker](worker.json)
