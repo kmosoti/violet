@@ -20,3 +20,23 @@ Hard case `sudoku-hard-0019` preserved every clue while violating at least one S
 All five original Ising tests passed under the bounded two-core CPU worker. The clamped five-spin chain's sampled distribution met the authored accuracy threshold against enumeration. Both streaming-moment checks and both gradient checks passed. Total worker time was 35.34 seconds and peak RAM was 704 MB. JAX 0.12.1 warned that one small bit-index enumeration used 32-bit integers in place of the requested 64-bit type. Physical device energy, throughput and full-task image quality require device or generation evidence.
 
 [Official test source](https://github.com/extropic-ai/thrml/blob/429577c7da92d2c9f6482aca17becde735759a6d/tests/test_ising.py) · [Runner](thrml_ising.py)
+
+## Plate holographic recall
+
+On the first eight queries from Plate's Table VIII, direct convolution and cleanup recovered 6/7 present fillers. Cleaning the intermediate frame before the second unbinding recovered 7/7. The direct route incorrectly selected the whole nested cause frame on table row 7. Looking up the intermediate frame restored the fish filler, which then led the next item by 0.2713 dot-product units. Both vector procedures emitted a candidate for the one absent role, with a margin of 0.0332. The exact role record returned all seven present fillers and represented the absent role as missing. These observations describe a new deterministic 512-dimensional draw that followed the original construction. The published random vectors were unavailable.
+
+[Plate, §X and Table VIII](https://redwood.berkeley.edu/wp-content/uploads/2020/08/Plate-HRR-IEEE-TransNN.pdf) · [Rust reference](plate_hrr.rs)
+
+## Additive and delta fast weights
+
+Both DPFP-1 arms received 512 matched optimizer steps on the authors' generated 40-token replacement task. Each of the eight fresh native evaluation streams used 20 tokens and queried every present distinct key. The upstream evaluation method derives the shorter stream length from the key vocabulary size. It yielded 106 queried keys, including 40 whose associated value changed during the stream.
+
+| Arm | All exact | Exact after a value change | Single or unchanged value | Mean half squared error | Fit time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Additive | 83/106 | 17/40 | 66/66 | 0.099852 | 2.72 s |
+| Delta | 106/106 | 40/40 | 66/66 | 0.001566 | 25.42 s |
+| Exact latest-write map | 106/106 | 40/40 | 66/66 | — | — |
+
+The delta arm corrected 23 additive misses, all on rewritten keys. Its short-budget CPU fit used 9.36 times the additive arm's wall time. This result concerns replacement in the authored synthetic task at this width and fit allowance. It leaves language transfer and accelerated kernel cost open.
+
+[Official code and task generator](https://github.com/ischlag/fast-weight-transformers/tree/ebe13ea2e6409da91d12d22175f4f6efe8bf2f0a) · [Runner](fast_weight.py)
