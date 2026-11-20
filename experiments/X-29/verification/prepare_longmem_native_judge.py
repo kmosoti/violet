@@ -35,7 +35,8 @@ for x in json.loads(cal):add('calibration',x['id'],prompt(x['type'],x['question'
 for name in ('common-positive','abstention-negative'):
  x=next(v for v in json.loads(cal) if v['id']==name);add('calibration-duplicate',name,prompt(x['type'],x['question'],x['reference'],x['response'],abstention=x['abs']),x['grade'])
 for g in sorted(groups.values(),key=lambda x:rank('study-duplicate',x['group_id']))[:math.ceil(U/4)]:add('study-duplicate',g['group_id'],prompt(g['type'],g['question'],g['reference'],g['response'],abstention=g['abs']),duplicate_of=g['group_id'])
-packets.sort(key=lambda x:rank('dispatch-order',x['id']));assert len(packets)==12+U+math.ceil(U/4)<=387
+if U==0:packets=[];mapping={}
+packets.sort(key=lambda x:rank('dispatch-order',x['id']));assert len(packets)==(0 if U==0 else 12+U+math.ceil(U/4)) and len(packets)<=387
 for g in groups.values():
  for o in g['outcomes']:o['determination']='semantic';o['group_id']=g['group_id'];outcomes.append(o)
 packetbytes=b'\n'.join(c(x) for x in packets)+b'\n';private=c({'key':key.hex(),'salts':{k:v.hex() for k,v in salts.items()},'mapping':mapping,'outcomes':outcomes,'source_response_sha256':sha(raw)})+b'\n';commit={'U':U,'calls':len(packets),'source_responses_sha256':sha(raw),'rubric_source_sha256':sha(qabytes),'calibration_source_sha256':sha(cal),'prompts_commitment':sha(b'prompts\0'+salts['prompts']+packetbytes),'mapping_commitment':sha(b'mapping\0'+salts['mapping']+private),'response_commitment':sha(b'responses\0'+salts['responses']+raw),'salt_hashes':{k:sha(v) for k,v in salts.items()},'scope':'60 native source roots; shared-session dependence; semantic panel requires every calibration and duplicate to pass; no primary confirmation inference'}
