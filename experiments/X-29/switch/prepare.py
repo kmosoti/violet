@@ -23,7 +23,7 @@ def segment_lengths(length, count, rng):
 
 
 requests, answers = [], []
-with gzip.open(root / "source/c4-validation.00000-of-00008.json.gz", "rt") as data:
+with gzip.open(root / "source/prefix.gz", "rt") as data:
     for row, line in enumerate(data):
         text = json.loads(line)["text"]
         tokens = tokenizer.encode(text, add_special_tokens=False).ids[:128]
