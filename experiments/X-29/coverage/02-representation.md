@@ -1,6 +1,6 @@
 # 2. Input granularity and detail preservation
 
-[Layer source](../../reasoning-expedition/layers/02-representation.md)
+[Layer source](../../reasoning-expedition/layers/02-representation.md) · [NCM checkpoint evidence](../specialists/model-evidence.json) · [NCM signed readbacks](../specialists/fabric-publication.json)
 
 | Architecture or variant | Release and native evaluation | X-29 disposition and reopening condition |
 | --- | --- | --- |
