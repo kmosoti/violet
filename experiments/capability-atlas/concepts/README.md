@@ -3,7 +3,10 @@
 This index separates proposal families in the post-autoregressive roadmap from
 X-26's 14 imported bundles. A paper or runnable control does not imply an
 available trained checkpoint. Each row records current evidence, provenance,
-and the next measurement that could change priority.
+and the next measurement that could change priority. The table uses the frozen
+inventory at Violet base `07d5a41a`. The [trained Text8 Edit Flow study](../editflow/README.md)
+and the [matched Luna Low XSum run](../provider/result.md) extend that inventory
+in separate experiments.
 
 | Concept | Current status and evidence | Weights / provenance | Decision-changing next measurement |
 |---|---|---|---|
@@ -27,7 +30,7 @@ development panel it scored 5/32 first fixes; grammar with learned ranking
 scored 28/32. On 16 public XSum articles, ROUGE-L F1×100 was 27.01 and strict
 support for the visible prefix was 10/16; the lead sentence was supported on
 16/16 and NCM on 1/16. These task-specific outcomes do not support a general
-provider ranking. No new provider calls were made. [X-23 provider evidence](../../composite/runs/development-20261119/README.md) · [XSum audit](../../intelligence-modules/evaluation/README.md)
+provider ranking. The concept audit reused these historical records. [X-23 provider evidence](../../composite/runs/development-20261119/README.md) · [XSum audit](../../intelligence-modules/evaluation/README.md)
 
 ## Interpretation boundaries
 
