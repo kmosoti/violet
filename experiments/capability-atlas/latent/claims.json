@@ -15,7 +15,7 @@
     "site": "Three encoder/projector CLS states plus 10-D action blocks consumed by JEPA.predict and reduced by pred_proj; persistence uses the newest observed state",
     "tensors": [],
     "evidence_kind": "architecture_control",
-    "observation": "Native step-40 prediction beat persistence in all 24 fresh offline episodes, with mean MSE 0.00442 versus 0.04066 in the encoder space.",
+    "observation": "Native step-40 prediction beat persistence in all 24 fresh offline episodes, with mean MSE 0.00445 versus 0.04068 in the encoder space.",
     "limitation": "One clip per episode in the published expert training corpus tests within-corpus offline forecasting.",
     "result": "experiments/capability-atlas/latent/results.json"
   }
