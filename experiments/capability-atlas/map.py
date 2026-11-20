@@ -145,7 +145,7 @@ def save(path, value):
             pending.unlink(missing_ok=True)
 
 
-def publish(atlas, campaign, supporting):
+def publish(atlas, campaign, supporting, embedded):
     out = campaign / 'map-records'
     out.mkdir(mode=0o700, exist_ok=True)
     def submit(category, body):
@@ -159,6 +159,33 @@ def publish(atlas, campaign, supporting):
             raise ValueError(f'canonical readback failed for {record["record_id"]}')
         return dict(expected, canonical_id=response['canonical_id'])
 
+    # Preserve the exact UTF-8 bytes for independent reassembly of signed local evidence.
+    # The conservative page budget includes JSON escaping and the Fabric envelope.
+    evidence = []
+    for source in embedded:
+        source = source.resolve()
+        ref = file_ref(source)
+        document = source.read_bytes().decode('utf-8')
+        pages = []
+        start = 0
+        while start < len(document):
+            end = min(start + 16000, len(document))
+            while len(canonical(document[start:end])) > 20000:
+                end = start + (end - start) // 2
+            if end < len(document):
+                newline = document.rfind('\n', start, end)
+                if newline >= start:
+                    end = newline + 1
+            body = dict(schema='violet.capability-atlas.evidence/v1', source=ref,
+                        page=len(pages), start_character=start, text=document[start:end])
+            pages.append(submit('evidence', body))
+            start = end
+        groups = []
+        for offset in range(0, len(pages), 40):
+            groups.append(submit('pages', dict(source=ref, first_page=offset, pages=pages[offset:offset+40])))
+        document_index = submit('document', dict(source=ref, page_count=len(pages), groups=groups))
+        evidence.append(dict(source=ref, page_count=len(pages), **document_index))
+
     links = []
     for module in atlas['modules']:
         if module['observations']:
@@ -168,8 +195,8 @@ def publish(atlas, campaign, supporting):
             links.append(dict(module=module['module'], new_observations=0, **module['original_module']))
     digest = sha256(canonical(atlas)).hexdigest()
     body = dict(schema=atlas['schema'], parent=atlas['parent'], atlas_sha256=digest,
-                supporting=[file_ref(p.resolve()) for p in supporting], modules=links)
-    return dict(overview=submit('overview', body), modules=links, atlas_sha256=digest)
+                supporting=[file_ref(p.resolve()) for p in supporting], evidence=evidence, modules=links)
+    return dict(overview=submit('overview', body), modules=links, evidence=evidence, atlas_sha256=digest)
 
 
 def main():
@@ -184,6 +211,8 @@ def main():
     send = action.add_parser('publish')
     send.add_argument('--campaign', default=ARCHIVE, type=Path)
     send.add_argument('--receipt', required=True, type=Path)
+    send.add_argument('--embed', action='append', default=[], type=Path,
+                      help='publish an exact copy of reviewed evidence with canonical page references')
     send.add_argument('supporting', nargs='+', type=Path)
     args = parser.parse_args()
     if args.action == 'find':
@@ -202,7 +231,7 @@ def main():
     elif read(args.atlas) != atlas:
         raise ValueError('tracked atlas differs from its sources')
     if args.action == 'publish':
-        save(args.receipt, publish(atlas, args.campaign, args.supporting))
+        save(args.receipt, publish(atlas, args.campaign, args.supporting, args.embed))
     print(dict(Counter(m['kind'] for m in atlas['modules'])))
 
 
