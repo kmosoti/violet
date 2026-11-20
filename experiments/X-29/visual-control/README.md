@@ -31,3 +31,14 @@ includes public valB exposure and remains scoped to the stated panel. Any later
 confirmation request belongs to the independent custodian, with source roots
 and shared templates from development excluded as required by the frozen
 protocol.
+
+For the second gate, the public valA image range reserved by the independent
+custodian is supplied to `stage_pairs.py`. The sealed selection sorts exact
+question strings by functional program signature and then text, choosing the
+lexically earliest available pair of image indices with different answers.
+The second pair uses a distinct signature and different image indices. Each
+candidate input keeps the exact source question in both members of the pair.
+Case IDs, image digests and question files remain separate from key files.
+Admission requires four exact predictions, two within each pair, and distinct
+preprocessed pixel-tensor digests per pair. The four decisions form a separate
+intervention result.
