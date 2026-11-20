@@ -192,14 +192,16 @@ def storage_metadata(bundle_id, fmt, config, tensors):
                "configured_torch_dtype": config.get("torch_dtype"),
                "word_embedding_head": None}
     embedding = {"gpt2": "wte.weight", "qwen-coder-instruct": "model.embed_tokens.weight",
-                 "opendcoder": "model.embed_tokens.weight"}.get(bundle_id)
+                 "opendcoder": "model.embed_tokens.weight",
+                 "mamba-130m": "backbone.embeddings.weight"}.get(bundle_id)
     if embedding in named:
         head = named.get("lm_head.weight")
         records["word_embedding_head"] = {
             "embedding": embedding, "head": "lm_head.weight", "head_separately_stored": head is not None,
             "identical_contents": named[embedding]["sha256"] == head["sha256"] if head else None,
             "tie_basis": "config" if config.get("tie_word_embeddings") else (
-                "GPT2LMHeadModel architecture" if bundle_id == "gpt2" else None),
+                {"gpt2": "GPT2LMHeadModel architecture",
+                 "mamba-130m": "MambaForCausalLM architecture"}.get(bundle_id)),
         }
     if fmt == "pytorch":
         views = defaultdict(list)
