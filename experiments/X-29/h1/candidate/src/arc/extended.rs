@@ -257,7 +257,7 @@ impl Extended {
                     return None;
                 }
                 Some(if vertical {
-                    input.repeat(times)
+                    (0..times).flat_map(|_| input.iter().cloned()).collect()
                 } else {
                     input.iter().map(|row| row.repeat(times)).collect()
                 })
