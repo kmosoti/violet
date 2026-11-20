@@ -85,6 +85,9 @@ fn structural_missing_and_candidate_failure_are_distinct() {
     assert_eq!(c["candidate_counts"]["candidate_failures"], 1);
     assert_eq!(c["control_counts"]["infrastructure_failures"], 1);
     assert_eq!(c["paired_descriptives"]["mean_difference"], -1.0);
+    assert!(c["paired_descriptives"]["descriptive_sign_p"].is_null());
+    assert!(c["paired_descriptives"]["conditional_win_interval_95"].is_null());
+    assert!(c["paired_descriptives"]["mean_difference_bootstrap_95"].is_null());
     assert_eq!(report["decisions"]["h2"]["verdict"], "unavailable");
 }
 #[test]

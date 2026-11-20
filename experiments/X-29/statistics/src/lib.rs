@@ -179,12 +179,11 @@ fn compare(
     }
     let admitted = submission.is_some_and(|s| s.admitted);
     let available = !roots.is_empty() && admitted && roots.len() == paired;
-    let stats = summarize(groups);
-    let p = if available {
-        stats.as_ref().unwrap().descriptive_sign_p
-    } else {
-        1.0
-    };
+    let stats = summarize(groups, available);
+    let p = stats
+        .as_ref()
+        .and_then(|s| s.descriptive_sign_p)
+        .unwrap_or(1.0);
     Ok(Comparison {
         available,
         evidence: submission.map(|s| s.evidence.clone()),
