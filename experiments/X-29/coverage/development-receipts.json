@@ -91,6 +91,20 @@
         "arc-vsa-r2/result.json": "e235fa634c4866562a465bf947577aba059d52913d7320a43b13d1fdccfde039"
       },
       "candidate_outcome": "Eight initialization failures after upstream sampler returned 4095 of its requested 4096 dimensions."
+    },
+    "thrml-ising": {
+      "source_revision": "d3fa632068708568c65a237af44cf076a6eb29fd",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 35.344273,
+      "memory_peak_bytes": 704159744,
+      "worker_receipt_sha256": "2eb8c67c4f87ebef25b6e31a6224bbbef87adf4382853711394d5cb435155279",
+      "artifact_sha256": {
+        "thrml-ising/inputs.json": "795340ef4d5bfbdfc16bafdb07d5c677a7c781f6cf8f2a6132bcc200cea247ff",
+        "thrml-ising/result.json": "d051500df9cecf9186ec83615e02632169424295052ef63f2cb7de1e500c55d2",
+        "thrml-ising/pytest.log": "646a9c4dc4892b1ec06466daae03563175c59853e9c7c30627f302df4459493e"
+      },
+      "candidate_outcome": "5 of 5 authored Ising CPU checks passed."
     }
   }
 }
