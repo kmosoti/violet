@@ -11,8 +11,9 @@ The control computes the prefix, discards its state, and starts the same suffix 
 | [RWKV-4 Pile 169M](https://huggingface.co/RWKV/rwkv-4-169m-pile/tree/46bdc280eb97b6141d5d51a935e0c4870ecaefcc) | 8 | 5, 3, 5 | 1.955853, 2.744342, 1.955853 | 6/8 | 8/8, 1.1444e-5 | 6.970 s |
 | [RWKV-7 Goose World 0.1B v2.8](https://huggingface.co/RWKV/RWKV7-Goose-World-PTH/tree/e91868890ca0e97ffdda999e8a2e4fa8f0cfed30) | 8 | 3, 3, 3 | 3.119663, 3.463767, 3.119662 | 6/8 | 8/8, 3.8147e-5 | 7.806 s |
 | [RWKV-7 G1l 1.5B](https://huggingface.co/RWKV/RWKV7-G1l-1.5B-20261031/tree/5a3308bf1f3523b669c2f6121925019150ea5651) | 4 | 2, 1, 2 | 0.796170, 4.414596, 0.796171 | 4/4 | 4/4, 5.3406e-5 | 12.878 s |
+| [xLSTM mLSTM 164.11M](https://huggingface.co/NX-AI/xlstm_scaling_laws/tree/2ce74c14add515517ae6a32d3ae80cc766f62c03/mlstm_v1--tokenparam--ctx-8192--params-164.11M--tokens-3.67B--id-i5dhe6am) | 8 | 2, 1, 2 | 3.740291, 3.992336, 3.740291 | 5/8 | 8/8, 6.6757e-6 | 17.003 s |
 
-The three RWKV checkpoints pass the registered CPU parity bound. Each retains useful prefix information by the target NLL rule on its public WikiText-2 raw test articles. The Goose 0.1B case has equal top-1 accuracy after reset. The cohorts depend on their tokenizers, and G1 uses a shorter context. Each number describes its own cohort.
+All four checkpoints pass the registered CPU parity bound. Each retains useful prefix information by the target NLL rule on its public WikiText-2 raw test articles. The Goose 0.1B case has equal top-1 accuracy after reset. The cohorts depend on their tokenizers, and G1 uses a shorter context. Each number describes its own cohort.
 
 ## Scalar recurrence and irregular time
 
