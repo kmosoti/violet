@@ -33,4 +33,4 @@ Reported file sizes for public Hugging Face releases describe the referenced rev
 
 ## Open CPU evaluation queue
 
-The individual rows record the remaining gates. The runnable queue includes original V-JEPA ViT-L/16 with its release-matched 224-pixel attentive probe and the 64-frame V-JEPA 2 backbone with an appropriate released probe. The original ViT-L/16 endpoint can use the identified SSv2 clips after native input and runtime qualification. The 64-frame route requires its own probe-compatible fixtures. Diffusion-LM's guided condition requires the matching classifier. ReProver proof evaluation requires the release-specific traced mathlib and premise index.
+The individual rows record the remaining gates. The runnable original V-JEPA ViT-L/16 endpoint pairs its release-matched 224-pixel attentive probe with the identified SSv2 validation clips. The V-JEPA 2 ViT-L 64-frame backbone needs a matching released head and probe-compatible fixtures for scored classification. Diffusion-LM's guided condition requires the matching classifier. ReProver proof evaluation requires the release-specific traced mathlib and premise index.
