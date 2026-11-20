@@ -107,6 +107,14 @@ flock "$queue_lock" workflow/run-cpu --receipt "$archive/longmem.worker.json" --
   --grounded
 ```
 
+### Original source frames
+
+The source-bound local driver uses the custodian's original 60 ScienceWorld variation IDs and 60 LongMemEval histories, with the same committed five-arm order for each root. The ScienceWorld candidate stays at the movement-feedback repair revision and receives only public observations. Candidate policy, binary, environment, source inventory and scoring rule are checked before running. Six traversal blocks contain ten complete paired roots each, with at most 50 submitted actions per trajectory. Progress is the native score divided by 100, with corroborated terminal failure `-100` recorded raw and mapped to zero. A completion requires the simulator's underlying goal flag and a score of 100.
+
+The LongMemEval descriptive run reuses the original 32 KiB policy binary. Its trusted adapter binds the exact cleaned source, original answer-free roster, cross-encoding page admission, opaque root routing and per-root order. It records page request and update response sizes, persisted-state bytes, query request and answer bytes, and the retained journal size for fallback ranking. This policy can exceed the 4 KiB visible read limit because the entire recovered capsule is available to the ranker. Score any independently judged native answers within this descriptive scope. Keep source dates needed by the pager out of the final question-only view.
+
+The hosted development adapter is a separately frozen subscription-only block. It reserves 44 public LongMemEval page calls and two post-reset queries, followed by at most 100 real simulator actions across two public ScienceWorld development episodes. Every call starts a fresh ephemeral session and reads at most 4 KiB of explicitly carried JSON state. Only completed and exact model-route receipts establish delivery. [Hosted launcher](hosted_native.py)
+
 ### Developer smoke receipt
 
 The candidate binary SHA-256 is `823af0b508b57fb63e732a10d0fc3535577c6b51217523c625c35b0d8d568b1c`. The public input and output SHA-256 digests are `b407c7c1f47de55d43b366ad492b3031bf799c3129ac7fa064765462a4524333` and `bc5979f94521e29d8f3decbaed9a2a6c0cc2001a62dee05a4a61428b3fb16216`. The terminal worker processed ten trajectories in 0.264 seconds with a 23,609,344-byte peak. The FabricO11y readback is canonical row 1048, report `4232205c-4f64-50d2-b28a-e96e262908eb`, run label `x29-h3-developer-smoke`.
