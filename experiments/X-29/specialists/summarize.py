@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from math import log
 from pathlib import Path
+import re
 
 from evidence import ARCHIVE, ATLAS, CAP, NATIVE, REGISTRY, SCORES, WSP, binding, digest, load
 
@@ -348,6 +349,36 @@ def official_models():
                 output[module]["arm_difference"] = {"compared_to_release": control, "rows": rows}
     return output
 
+def lm1b_display_check(modules):
+    root = ARCHIVE / "official"
+    vocabulary = root / "input/bert-tokenizer/vocab.txt"
+    panels = {}
+    for size in ("small", "medium", "large"):
+        model = modules.get(f"ncm-lm1b-{size}")
+        if model is None or len(model["arms"]) != 2:
+            continue
+        task = "lm1b" if size == "small" else f"lm1b-{size}"
+        config = root / f"input/{task}-config.yaml"
+        eos_token, = re.findall(r"^\s*eos_token: '([^']+)'\s*$", config.read_text(), re.MULTILINE)
+        eos_id = vocabulary.read_text().splitlines().index(eos_token)
+        release, control = (load(ARCHIVE / model["arms"][arm]["frozen_predictions"]["path"])
+                            for arm in ("release", "no-penalties"))
+        cases = []
+        for left, right in zip(release, control, strict=True):
+            a, b = left["raw_ids"], right["raw_ids"]
+            ends = [ids.index(eos_id) if eos_id in ids else None for ids in (a, b)]
+            changed = [i for i, pair in enumerate(zip(a, b, strict=True)) if pair[0] != pair[1]]
+            after = sum(all(end is not None and i > end for end in ends) for i in changed)
+            cases.append({"seed": left["seed"], "first_eos_index": ends,
+                          "empty_display": [not left["text"], not right["text"]],
+                          "same_display": left["text"] == right["text"],
+                          "changed_raw_positions": len(changed), "changes_after_both_eos": after})
+        panels[size] = {"configuration": binding(config), "vocabulary": binding(vocabulary),
+                        "eos_token": eos_token, "eos_id": eos_id,
+                        "arm_order": ["release", "no-penalties"], "cases": cases}
+    return panels
+
+
 def latent_archive_check():
     worker = ARCHIVE / "workers/gsm8k-first.json"
     if not worker.is_file() or load(worker)["status"] != "passed":
@@ -390,7 +421,8 @@ def main():
     modules.update(official_models())
     with args.output.open("x") as target:
         json.dump({"schema": "violet-x29-specialist-modules-v1", "atlas_map": binding(ATLAS_MAP),
-                   "modules": modules, "codi_archive_check": latent_archive_check()},
+                   "modules": modules, "codi_archive_check": latent_archive_check(),
+                   "lm1b_native_display_check": lm1b_display_check(modules)},
                   target, indent=2, allow_nan=False)
         target.write("\n")
 
