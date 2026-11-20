@@ -16,6 +16,8 @@ On 60 original ScienceWorld variations, the five policies took the same actions 
 
 On the original COGS generalization split, enabling Violet’s rule module raised exact logical forms from 58/84 to 83/84. It fell from 1/32 to 0/32 on ConceptARC and from 36/96 to 31/96 on original CoGenT images. A typed grammar executor has a measured use; a single rule interface did not transfer that gain. [Native rule results and denominators](knowledge/rule-native.md)
 
+The separate compact visual model answered 53 of the 96 original CoGenT cases correctly under the full-batch rule, with 80 valid answers delivered. Independently validating complete responses in two interrupted batches raised coverage to 93 and the exact count to 61. Its earlier crossed-image qualification scored 0/2 complete pairs. [Frozen and supplementary visual results](knowledge/visual-native.md)
+
 ## What changed when the mechanism changed
 
 | Question | Observed on public development data | Interpretation for Violet |
@@ -33,7 +35,7 @@ On four public Something-Something V2 clips, the V-JEPA 2 classifier put the cor
 
 ## Evidence register
 
-The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `08ba9e41` have exact FabricO11y query receipts. That cutoff includes 45 measured entries and 30 entries with prior Violet evidence. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
+The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `82c67674` have exact FabricO11y query receipts. At that cutoff X-29 measured 52 entries and attempted one additional endpoint. Thirty entries carry earlier Violet evidence. Ninety have a documented blocker and nine are research proposals. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
 
 ## Source audit
 

@@ -174,7 +174,7 @@
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
-    "state": "in_progress",
+    "state": "not_promoted",
     "work_window": "One bounded local worker and included Luna quota",
     "acceptance": "Test native mechanisms and all three registered adoption decisions with independent grading and knowledge-store readback.",
     "evidence": [
@@ -195,10 +195,13 @@
       "experiments/X-29/knowledge/rule-native.md",
       "experiments/X-29/knowledge/causal-finite.md",
       "experiments/X-29/knowledge/memory-native-graded.md",
-      "experiments/X-29/knowledge/scienceworld-native.md"
+      "experiments/X-29/knowledge/scienceworld-native.md",
+      "experiments/X-29/knowledge/memory-query-projection.md",
+      "experiments/X-29/knowledge/visual-native.md",
+      "experiments/X-29/runs/final-native/README.md"
     ],
-    "next_action": "Finish the frozen machine decision, outstanding native visual diagnostic and signed register readback. Sol applies the registered criteria.",
-    "outcome": "All three source comparisons were independently graded. The enabled grammar parser gained 25 exact COGS answers, the causal operator solved fully specified generated cases, and the five memory policies tied on both native tasks. Confirmatory independence and comparator requirements were not met."
+    "next_action": "Retain the incumbent. Any new adoption claim needs a separately registered, independently supported comparison.",
+    "outcome": "The frozen Rust decision returned failed_control on H1, H2 and H3. The native grammar gain, full-table causal calculation, video controls, and equal native memory/action outcomes support task-specific module roles. The separate 96-image visual diagnostic preserved its missing cases and failed competence gate."
   },
   {
     "study": "X-15",

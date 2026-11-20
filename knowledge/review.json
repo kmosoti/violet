@@ -999,6 +999,15 @@
       "year": 2026,
       "scope": "All sixty candidate questions lacked the separate source query date.",
       "caveat": "Contribution of missing dates to individual misses is unknown."
+    },
+    {
+      "id": "V-X29-RAW-VISION",
+      "title": "Compact vision-language model on 96 original images",
+      "url": "experiments/X-29/knowledge/visual-native.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Primary and supplementary readback keep all 96 original enrolled cases.",
+      "caveat": "Raw images exceeded 32 KiB, parent independence unavailable, crossed-image gate failed."
     }
   ],
   "findings": [
@@ -2261,8 +2270,8 @@
         "device": "Bounded local CPU or qualified GPU. Separate subscription-backed Luna Low.",
         "dependencies": "X-28",
         "priority": "Local research program",
-        "phase": "execution and independent validation",
-        "status": "in progress"
+        "phase": "native evaluation and independent adjudication complete",
+        "status": "incumbent retained; required controls failed"
       },
       "origin": "experiments/X-29/README.md",
       "sources": [
@@ -2292,7 +2301,8 @@
         "V-X29-CAUSAL-FINITE",
         "V-X29-RULE-NATIVE",
         "V-X29-MEMORY-GRADED",
-        "V-X29-MEMORY-QUERY"
+        "V-X29-MEMORY-QUERY",
+        "V-X29-RAW-VISION"
       ]
     }
   ]

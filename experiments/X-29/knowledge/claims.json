@@ -193,6 +193,18 @@
       }
     },
     {
+      "id": "clm_105a069739514f30802f83b027227834",
+      "text": "For 96 original CoGenT image/question cases, the SmolVLM-256M primary rule yielded 80 valid delivered answers, 53 exact, and 16 unavailable. A separately verified readback including 13 complete rows from timed-out batches yielded 93 delivered, 61 exact, and three unavailable. All PNGs exceeded 32 KiB, the upstream generating parents were unavailable, and the separate crossed-image qualification passed 0/2 complete pairs. Both comparisons are descriptive.",
+      "reviewer": "x29-terra",
+      "query": "\"CoGenT\" AND \"53\" AND \"61\"",
+      "evidence": {
+        "evd_4c6315919c434779847d9d0c39249b76": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/visual-native.md",
+          "sha256": "c909f94090d5ad6ed10076f4d794ab9731e6f01a58bf9fc7549b8e5643417470"
+        }
+      }
+    },
+    {
       "id": "clm_d39708dcdd5349fa96502f7a69f39331",
       "text": "In V-JEPA Table 2 the authors held batch size at 3,072 and training at 90,000 updates while comparing pretraining corpora. For ViT-L/16, K710 alone and the three-source mixture scored 75.8% versus 73.7% on Kinetics-400 and 63.2% versus 66.2% on Something-Something v2.",
       "reviewer": "x29-terra",

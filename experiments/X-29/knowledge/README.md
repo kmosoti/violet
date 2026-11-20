@@ -11,3 +11,5 @@ At a review checkpoint, pass the latest released statistical decision and verifi
 The public and enrolled CLadder panels each have a separately preserved supersession. The public comparison adds direct Qwen and Luna controls. The enrolled comparison adds both constant labels and shows why the counterfactual result differs from the intervention result. [Public controls](causal-comparison.md) · [Native controls](causal-native-controls.md)
 
 The 60-history memory record preserves both the initial output-equality result and the subsequent blind semantic grade. The current record specifies that the question-only interface omitted the separate query date. The five policies each scored 1/60 under the calibrated alternative judge on that interface. [Graded memory finding and query projection](memory-query-projection.md) · [Three-task rule test](rule-native.md)
+
+The final study catalog contains 18 current independently reviewed findings and four supersession links. The visual diagnostic preserves both the original full-batch count and the separate recovery of complete responses from interrupted batches. [Visual result](visual-native.md)
