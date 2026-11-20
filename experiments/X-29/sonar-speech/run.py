@@ -11,7 +11,6 @@ import subprocess
 import tarfile
 from time import monotonic
 import unicodedata
-import wave
 
 HERE = Path(__file__).resolve().parent
 SPEC = spec_from_file_location("violet_offline", HERE.parents[1] / "local-benchmarks/run.py")
@@ -59,6 +58,9 @@ def select(source):
 
 
 def prepare(source, product):
+    import numpy as np
+    import soundfile
+
     archive = source / "fleurs-test.tar.gz"
     check(archive, FLEURS_AUDIO)
     selected = select(source)
@@ -77,39 +79,39 @@ def prepare(source, product):
             if not member.isfile() or not 0 < member.size <= 2_000_000:
                 raise ValueError("unexpected original WAV member")
             raw = stream.extractfile(member).read()
-            with wave.open(BytesIO(raw)) as original:
-                shape = original.getparams()
-                if (shape.nchannels != 1 or shape.framerate != 16_000
-                        or shape.nframes != int(metadata[5]) or shape.comptype != "NONE"):
-                    raise ValueError("FLEURS waveform differs from declared rate, channel, or frame count")
-                pcm = original.readframes(shape.nframes)
-            width = shape.sampwidth
-            if len(pcm) != shape.nframes * width:
+            with soundfile.SoundFile(BytesIO(raw)) as original:
+                rate, count = original.samplerate, original.frames
+                if (original.channels != 1 or rate != 16_000 or count != int(metadata[5])
+                        or original.subtype != "FLOAT" or original.format not in {"WAV", "WAVEX"}):
+                    raise ValueError("FLEURS waveform differs from the released float WAV contract")
+                samples = original.read(dtype="float32")
+            if samples.shape != (count,) or not np.isfinite(samples).all():
                 raise ValueError("invalid waveform duration")
-            frames = [pcm[offset:offset + width] for offset in range(0, len(pcm), width)]
-            reversed_pcm = b"".join(reversed(frames))
-            if reversed_pcm == pcm or b"".join(reversed([
-                reversed_pcm[offset:offset + width] for offset in range(0, len(reversed_pcm), width)
-            ])) != pcm:
+            original_samples = samples.astype("<f4", copy=False).tobytes()
+            reversed_samples = samples[::-1].astype("<f4", copy=True)
+            control_samples = reversed_samples.tobytes()
+            if control_samples == original_samples or reversed_samples[::-1].tobytes() != original_samples:
                 raise ValueError("degenerate or inexact waveform reversal")
             original_path = audio / "original" / f"{index:03}.wav"
             reversed_path = audio / "reversed" / f"{index:03}.wav"
             OFFLINE.write_new(original_path, raw)
-            with reversed_path.open("xb") as target, wave.open(target, "wb") as output:
-                output.setparams(shape)
-                output.writeframes(reversed_pcm)
+            with reversed_path.open("xb") as target:
+                soundfile.write(target, reversed_samples, rate, format="WAV", subtype="FLOAT")
+            readback, readback_rate = soundfile.read(reversed_path, dtype="float32")
+            if readback_rate != rate or readback.astype("<f4", copy=False).tobytes() != control_samples:
+                raise ValueError("the written reversal did not round-trip exact sample bytes")
             reversed_path.chmod(0o400)
             rows[index] = {
                 "ordinal": ordinal, "source_sentence_id": metadata[0], "member": member.name,
-                "speaker_gender_field": metadata[6], "sample_rate": shape.framerate,
-                "sample_width": width, "frames": shape.nframes, "seconds": shape.nframes / shape.framerate,
+                "speaker_gender_field": metadata[6], "sample_rate": rate,
+                "sample_dtype": "<f4", "frames": count, "seconds": count / rate,
                 "original_sha256": digest(original_path), "reversed_sha256": digest(reversed_path),
-                "original_pcm_sha256": sha256(pcm).hexdigest(),
-                "reversed_pcm_sha256": sha256(reversed_pcm).hexdigest(),
+                "original_sample_sha256": sha256(original_samples).hexdigest(),
+                "reversed_sample_sha256": sha256(control_samples).hexdigest(),
             }
             if not wanted:
                 break
-    if wanted or len({row["original_pcm_sha256"] for row in rows.values()}) != 8:
+    if wanted or len({row["original_sample_sha256"] for row in rows.values()}) != 8:
         raise ValueError("missing or duplicate source waveform")
     write_json(product / "panel.json", {"rows": [rows[index] for index in range(8)]})
 
