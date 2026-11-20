@@ -327,6 +327,28 @@
         "query_visible": true
       },
       "fabric_receipt_sha256": "73aa58305160682a03de8bedbcc6fa5bba516ed243b68144db424b1f9377fbbc"
+    },
+    "trm-arc1-probe": {
+      "source_revision": "3e574c85c91bbc0f0bc7347c525ea07a521b150c",
+      "status": "failed",
+      "worker_exit": 124,
+      "elapsed_seconds": 240.103644,
+      "memory_peak_bytes": 4135841792,
+      "worker_receipt_sha256": "6ce6276a36d71dfcff5bbe045c17f9e2328c53bbf37f5f28b0799696d33e5c62",
+      "artifact_sha256": {
+        "trm-arc1-probe/fixtures.json": "9ac7a427de69308e45a9c6aa986bdff286a51b68e7f492bb3ee54808deca2461",
+        "trm-arc1-probe/predictions.jsonl": "d7037957c481485c1534634a087ed70ba31cb24fdc6d06a60bd53f89c85ad567",
+        "trm-arc1-probe/result.json": "6b7b49590fa2b7bb9b254d6ae3811a6e219e10afec479cb2075093def22c81f5",
+        "trm-arc1-probe/independent-readback.json": "d964256a1b7fbd4b203532016f22b75eee10f90847cec392f4f7931367c73b52"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-trm-arc1-probe",
+        "report_id": "9544f63b-f8ef-587f-be0e-4f19161199d5",
+        "canonical_id": "1548",
+        "record_sha256": "9645e296fd03217b36cc2e1adb58cd4dff6352cc5620e5001fa7e199b4ab8cde",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "20ba6a744bc4dd81e0ec66c796e1f73a880d5f694ab6b57dea243c8c4317e3f0"
     }
   },
   "public_input_verification": {
