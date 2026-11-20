@@ -1,4 +1,6 @@
 //! The interchange boundary reads no files, starts no jobs and owns no model weights.
+pub mod review;
+
 use std::collections::{BTreeMap, HashSet};
 
 use jsonschema::Validator;
@@ -7,7 +9,7 @@ use serde_json::{Value, json};
 
 pub type Outcome<T> = Result<T, String>;
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
     pub id: String,

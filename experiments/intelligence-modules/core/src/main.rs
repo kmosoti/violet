@@ -124,6 +124,13 @@ fn run(args: &[String]) -> Outcome<()> {
             let replies=finish(calls,file_rows(predictions)?)?;
             json!({"module":module,"validated":replies.len()})
         }
+        [op, proposer, reviewer, cases, left, right] if op == "review" => {
+            catalog.check_review_pair(proposer, reviewer)?;
+            let reviews = catalog.review(
+                proposer, reviewer, file_rows(cases)?, file_rows(left)?, file_rows(right)?,
+            )?;
+            return write_rows(&mut stdout, &reviews);
+        }
         [op, producer, consumer, cases, predictions] if op=="route" => {
             catalog.connect(producer,consumer)?;
             let calls=catalog.batch(producer,file_rows(cases)?)?;
@@ -153,7 +160,7 @@ fn run(args: &[String]) -> Outcome<()> {
             let shards = tail[..separator].iter().collect::<Vec<_>>();
             invoke(&catalog, module, &shards, directory, launcher, args, true)?
         }
-        _=>return Err("expected replay MODULE CASES PREDICTIONS | route PRODUCER CONSUMER CASES PREDICTIONS | invoke MODULE CASES NEW_DIR -- TRUSTED_LAUNCHER [ARGS] | invoke-many MODULE NEW_DIR CASES... -- TRUSTED_LAUNCHER [ARGS] | check-sudoku-grids".into())
+        _=>return Err("expected replay MODULE CASES PREDICTIONS | review PROPOSER REVIEWER CASES LEFT_REPLIES RIGHT_REPLIES | route PRODUCER CONSUMER CASES PREDICTIONS | invoke MODULE CASES NEW_DIR -- TRUSTED_LAUNCHER [ARGS] | invoke-many MODULE NEW_DIR CASES... -- TRUSTED_LAUNCHER [ARGS] | check-sudoku-grids".into())
     };
     writeln!(stdout, "{out}").map_err(|e| e.to_string())
 }
