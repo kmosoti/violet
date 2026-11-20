@@ -936,6 +936,24 @@
       "year": 2026,
       "scope": "Native intervention and counterfactual outcomes across four arms.",
       "caveat": "87 descriptive source rows. Nine of ten groups supplied both higher rungs."
+    },
+    {
+      "id": "V-X29-CAUSAL-CONSTANT",
+      "title": "Causal operators against both constant answers",
+      "url": "experiments/X-29/knowledge/causal-native-controls.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Native CLadder comparison across 87 source questions.",
+      "caveat": "The best simple answer depends on the rung and only nine groups cover both higher rungs."
+    },
+    {
+      "id": "V-X29-MEMORY-NATIVE",
+      "title": "Structured read budget across 60 full histories",
+      "url": "experiments/X-29/knowledge/memory-native.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Five policies read the same complete public histories.",
+      "caveat": "Answers and selected evidence match within every history. Absolute semantic accuracy needs an independent judge."
     }
   ],
   "findings": [
@@ -2205,7 +2223,9 @@
         "V-X29-DECISION",
         "V-X29-CAPACITY",
         "V-X29-VIDEO",
-        "V-X29-CAUSAL-NATIVE"
+        "V-X29-CAUSAL-NATIVE",
+        "V-X29-CAUSAL-CONSTANT",
+        "V-X29-MEMORY-NATIVE"
       ]
     }
   ]

@@ -34,4 +34,3 @@ The architecture register covers all seven layers and local checkpoint variants.
 ## Source audit
 
 The audit reads primary evidence and states what the reported metric, system boundary or intervention supports. [Compute, representations and inference](audit/compute-representation.md) · [Objectives and memory](audit/objectives-memory.md) · [Agency and physical computing](audit/agency-substrates.md)
-

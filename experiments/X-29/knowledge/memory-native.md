@@ -1,6 +1,6 @@
 # When sixty native memory questions produce a five-way tie
 
-Violet admitted all 60 source histories in its LongMemEval S roster. Five local policies read the same 29,848 turns in 1,332 pages per policy. All 300 state capsules were restored byte-for-byte in a fresh process. On every one of the 60 questions the five variants produced the same answer and the same evidence IDs. One question elicited an abstention from all five.
+Violet admitted all 60 source histories in its LongMemEval S roster. Five local policies read the same 29,848 turns in 1,332 pages per policy. The execution harness reported byte-for-byte restoration in a fresh process on all 300 trajectories. The independent reader verified the answer and evidence comparisons from frozen outputs. Its readback did not independently observe process identifiers. On every one of the 60 questions the five variants produced the same answer and the same evidence IDs. One question elicited an abstention from all five.
 
 Each policy admitted four structured bindings across the complete panel. None of the final queries used a binding. The common excerpt reader scanned 29,491 to 32,588 serialized bytes. This exceeded the registered 4,096-byte visible-read allowance on all 300 trajectories. The 60 histories also share sessions and form eight connected components.
 
