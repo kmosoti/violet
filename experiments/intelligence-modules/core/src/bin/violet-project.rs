@@ -218,6 +218,7 @@ fn project(request: Request) -> Outcome<Value> {
     let result = json!({
         "version":PROJECTION_VERSION, "kind":kind,
         "as_known_ms":as_known_ms, "timebase":"milliseconds",
+        "status":if unavailable.is_empty() { "ready" } else { "incomplete" },
         "payload":payload, "unavailable":unavailable,
     });
     if serde_json::to_vec(&result)
@@ -278,11 +279,13 @@ mod tests {
                 "entity":"scene","predicate":"geometry","scope":"observed","at_ms":10,"max_bytes":1024}}
         });
         let early = project(serde_json::from_value(request.clone()).unwrap()).unwrap();
+        assert_eq!(early["status"], "incomplete");
         assert_eq!(early["unavailable"]["scene"], "unknown");
         assert!(early["payload"].as_object().unwrap().is_empty());
         let mut later = request;
         later["as_known_ms"] = json!(20);
         let visible = project(serde_json::from_value(later).unwrap()).unwrap();
+        assert_eq!(visible["status"], "ready");
         assert_eq!(visible["payload"]["scene"]["spans"]["o"]["source"], "scene");
         assert!(
             visible["payload"]["scene"]["value"]["svg"]
@@ -304,5 +307,23 @@ mod tests {
             }],
         };
         assert!(render(scene).is_err());
+    }
+
+    #[test]
+    fn causal_projection_calls_out_missing_inputs_and_checks_total_budget() {
+        let key = |predicate| json!({"entity":"cause","predicate":predicate,"scope":"observed","at_ms":1,"max_bytes":1024});
+        let base = json!({
+            "events":[], "as_known_ms":1, "max_bytes":4096,
+            "task":{"kind":"causal","variables":key("vars"),
+                    "mechanisms":key("equations"),"observations":key("readings")}
+        });
+        let snapshot = project(serde_json::from_value(base.clone()).unwrap()).unwrap();
+        assert_eq!(snapshot["unavailable"]["mechanisms"], "unknown");
+        assert_eq!(snapshot["unavailable"].as_object().unwrap().len(), 3);
+        let mut constrained = base;
+        constrained["max_bytes"] = json!(128);
+        let response = project(serde_json::from_value(constrained).unwrap()).unwrap();
+        assert_eq!(response["status"], "out_of_budget");
+        assert!(serde_json::to_vec(&response).unwrap().len() <= 128);
     }
 }
