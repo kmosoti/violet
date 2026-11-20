@@ -20,6 +20,19 @@ def child_seconds():
     return used.ru_utime + used.ru_stime
 
 
+def cpu_usage_counter():
+    group = next(row[3:] for row in Path("/proc/self/cgroup").read_text().splitlines()
+                 if row.startswith("0::/"))
+    path = Path("/sys/fs/cgroup") / group.lstrip("/")
+    if path.name != "violet-research.service":
+        raise RuntimeError("pool trial requires the bounded Violet worker")
+    return path / "cpu.stat"
+
+
+def cpu_usec(counter):
+    return int(dict(line.split() for line in counter.read_text().splitlines())["usage_usec"])
+
+
 def trial(binary, group, shards, attempt, model, width):
     path = attempt / group
     path.mkdir()
@@ -37,12 +50,15 @@ def trial(binary, group, shards, attempt, model, width):
             outputs.append(path / str(i))
             commands.append([binary, "invoke", module, shard, outputs[-1], *launcher])
 
+    counter = cpu_usage_counter()
+    service_start = cpu_usec(counter)
     cpu_start = child_seconds()
     start = time.monotonic_ns()
     for command in commands:
         subprocess.run(command, check=True, stdout=subprocess.PIPE, timeout=180)
     elapsed = time.monotonic_ns() - start
     cpu = child_seconds() - cpu_start
+    service_end = cpu_usec(counter)
     artifacts = []
     for out in outputs:
         lines = (out / "launcher.stdout").read_text().splitlines()
@@ -55,6 +71,8 @@ def trial(binary, group, shards, attempt, model, width):
                           "native_predictions_sha256": digest(out / "native/predictions.jsonl"),
                           "trace_sha256": digest(out / "native/trace.jsonl")})
     return {"arm": group, "wall_ns": elapsed, "child_cpu_seconds": cpu,
+            "worker_cgroup_cpu": {"usage_start_usec": service_start, "usage_end_usec": service_end,
+                                  "usage_usec": service_end - service_start},
             "commands": [list(map(str, cmd)) for cmd in commands], "artifacts": artifacts}
 
 
