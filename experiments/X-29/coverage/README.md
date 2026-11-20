@@ -27,4 +27,4 @@ Reported file sizes for public Hugging Face releases describe the referenced rev
 
 ## Open CPU evaluation queue
 
-The individual rows record the remaining gates. The lowest-cost open full-model paths are SONAR text round trips with a matching fairseq2 CPU wheel, the earlier V-JEPA ViT-L/16 checkpoint with release-matched attentive probe, and the separately staged NCM LM1B Medium/Large releases after the Small path establishes sampler/scorer parity. Diffusion-LM's author-linked E2E generator needs its matching conditioning classifier and legacy package set. A public ReProver Lean 3 goal panel also needs matching mathlib and retrieval index before the kernel-checked run.
+The individual rows record the remaining gates. Open full-model paths include the earlier V-JEPA ViT-L/16 checkpoint with its release-matched attentive probe, the NCM LM1B Medium and Large releases after Small establishes sampler/scorer parity, and a SONAR speech asset with a public aligned audio test. Diffusion-LM's guided condition needs the paper's matching classifier. A public ReProver goal panel requires the exact legacy Lean toolchain, traced mathlib and retrieval index.
