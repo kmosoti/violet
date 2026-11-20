@@ -47,6 +47,25 @@ class EventAdmissionTests(unittest.TestCase):
                     and row.get("call_id") == "x29-web-search-canary-01"]
         self.assertEqual(len(attempts), 1)
 
+    def test_clean_second_canary_is_immutable_and_tool_free(self) -> None:
+        archive = Path("/data/violet/x29-runs/admission/web-search-canary-v1")
+        call_dir = archive / "calls" / "x29-web-search-canary-02"
+        result_path = call_dir / "result.json"
+        self.assertEqual(
+            codex_transport.digest(result_path.read_bytes()),
+            "681311f9c039f6288a21e7646c36f10e41c85be15374556a271f17da28f68b19",
+        )
+        receipt = json.loads(result_path.read_text())
+        self.assertEqual(receipt["status"], "accepted")
+        self.assertEqual(receipt["response"], {"answer": "violet", "abstain": False})
+        self.assertEqual(receipt["events"]["non_answer_item_types"], [])
+        self.assertEqual(receipt["events"]["web_search_started_count"], 0)
+        self.assertEqual(receipt["events"]["web_search_completed_count"], 0)
+        journal = [json.loads(line) for line in (archive / "reservations.jsonl").read_text().splitlines()]
+        attempts = [row for row in journal if row.get("event") == "attempt_started"
+                    and row.get("call_id") == "x29-web-search-canary-02"]
+        self.assertEqual(len(attempts), 1)
+
     def test_new_canary_spec_is_frozen_and_disjoint(self) -> None:
         self.assertEqual(run_web_search_canary.IDENT, "x29-web-search-canary-02")
         self.assertEqual(run_web_search_canary.EXPECTED, {"answer": "violet", "abstain": False})
