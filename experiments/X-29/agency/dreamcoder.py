@@ -24,7 +24,11 @@ def invoke(path, request):
 
 
 def exact(program, examples):
-    return all(Program.parse(program).evaluate([])(example["i"]) == example["o"] for example in examples)
+    candidate = Program.parse(program).evaluate([])
+    try:
+        return all(candidate(example["i"]) == example["o"] for example in examples)
+    except (IndexError, TypeError, ValueError, ArithmeticError):
+        return False
 
 
 def main(source):
