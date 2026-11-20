@@ -88,7 +88,7 @@ esac
 
 (
     set -o noclobber
-    flock -w 600 "$runs/../queue.lock" "$root/workflow/run-cpu" --physical-cores 4 \
+    flock "$runs/../queue.lock" "$root/workflow/run-cpu" --physical-cores 4 \
         --receipt "$runs/workers/$attempt.json" -- timeout --kill-after=5s "${limit}s" \
         "${command[@]}" > "$result" 2> "$runs/logs/$attempt.log"
 )
