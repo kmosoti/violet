@@ -1,14 +1,31 @@
 """Replay released DreamCoder solver and compressor on eight public list tasks."""
 
+import importlib.machinery
+import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-from dreamcoder.domains.list.listPrimitives import bootstrapTarget_extra
-from dreamcoder.grammar import Grammar
-from dreamcoder.program import Program
-from dreamcoder.type import arrow, tint, tlist
+
+def load_reference(source):
+    # The release initializer registers legacy pickle aliases and eagerly imports
+    # unrelated neural training modules. JSON solver requests need neither.
+    spec = importlib.machinery.ModuleSpec("dreamcoder", loader=None, is_package=True)
+    spec.submodule_search_locations = [str(source / "dreamcoder")]
+    sys.modules["dreamcoder"] = importlib.util.module_from_spec(spec)
+
+    from dreamcoder.domains.list.listPrimitives import bootstrapTarget_extra
+    from dreamcoder.grammar import Grammar
+    from dreamcoder.program import Program
+    from dreamcoder.type import arrow, tint, tlist
+
+    integer_list = tlist(tint)
+    return (
+        Grammar.uniform(bootstrapTarget_extra()).json(),
+        arrow(integer_list, integer_list).json(),
+        Program.parse,
+    )
 
 
 def invoke(path, request):
@@ -23,8 +40,8 @@ def invoke(path, request):
     return json.loads(result.stdout)
 
 
-def exact(program, examples):
-    candidate = Program.parse(program).evaluate([])
+def exact(parse, program, examples):
+    candidate = parse(program).evaluate([])
     try:
         return all(candidate(example["i"]) == example["o"] for example in examples)
     except (IndexError, TypeError, ValueError, ArithmeticError):
@@ -35,9 +52,7 @@ def main(source):
     tasks = json.loads((source / "data/list_tasks.json").read_text())[:8]
     assert len(tasks) == 8
     assert all(len(task["examples"]) == 15 for task in tasks)
-    integer_list = tlist(tint)
-    request_type = arrow(integer_list, integer_list).json()
-    grammar = Grammar.uniform(bootstrapTarget_extra()).json()
+    grammar, request_type, parse = load_reference(source)
     request = {
         "DSL": grammar,
         "tasks": [
@@ -78,8 +93,8 @@ def main(source):
                     "task": name,
                     "frontier_size": len(solutions),
                     "program": winner,
-                    "training_exact": exact(winner, examples[:10]),
-                    "suffix_exact": exact(winner, examples[10:]),
+                    "training_exact": exact(parse, winner, examples[:10]),
+                    "suffix_exact": exact(parse, winner, examples[10:]),
                 }
             ),
             flush=True,
@@ -121,7 +136,7 @@ def main(source):
                 {
                     "rewritten_task": task["name"],
                     "program": program,
-                    "suffix_exact": exact(program, task["examples"][10:]),
+                    "suffix_exact": exact(parse, program, task["examples"][10:]),
                 }
             ),
             flush=True,
