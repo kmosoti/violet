@@ -96,3 +96,9 @@ The development frame accepts `--cogs-count 3000` for the full development
 split. Keep replay runs on the same frozen input hashes when comparing
 prediction digests. Scope result records and retain terminal worker receipts
 with their exact source revisions.
+
+## Recorded results
+
+- [Initial development and matched hosted probe](runs/r1/README.md)
+- [Development repair, independent comparison and selection](runs/r2/README.md)
+- [Native source diagnostics and complete denominators](runs/native-source/README.md)
