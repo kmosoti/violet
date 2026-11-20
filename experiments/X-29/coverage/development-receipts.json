@@ -259,6 +259,27 @@
         "query_visible": true
       },
       "fabric_receipt_sha256": "a103455ae15aea3fb4366eaf11226953efb3499fe74f917e8717c9b081bd273e"
+    },
+    "arc-vsa-r3": {
+      "source_revision": "c145bebabae00c95ced85f8dbe4dec7cbf0475de",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 720.210645,
+      "memory_peak_bytes": 2284421120,
+      "worker_receipt_sha256": "d1a4bfcee30462102f84cd6ca1c54e400bf21459eff0dc3b907a49a2b697914a",
+      "artifact_sha256": {
+        "arc-vsa-r3/inputs.json": "a3511bcf8daf6ba234bc330a6b08af3aaff89aa6c38d8a7ac7eab756c411e838",
+        "arc-vsa-r3/result.json": "d1f10afab6fbed51ed2cef584230a18b6d876e5d6c3b8bc2db815e9870e5003c",
+        "arc-vsa-r3/independent-readback.json": "4f7e962bcf30f7497a5d671abdc2b6ded264a9fcf3339ff616d1277d173368b5"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-arc-vsa-r3",
+        "report_id": "6d48b424-b338-5ad8-b7da-6b7bf3101a6b",
+        "canonical_id": "1432",
+        "record_sha256": "626e66597c4acae213446eaddc4ccc03b02baccdf7d9bc30119dc9b4bd2e011b",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "f100cf2dfeb0246dcc1485444cce7016fd52ec2cdaec63663ef61677fd01f79a"
     }
   },
   "public_input_verification": {

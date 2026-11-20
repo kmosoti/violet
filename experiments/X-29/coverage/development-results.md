@@ -58,3 +58,28 @@ Eight original held-out bags comprised four positives and four negatives. Six re
 An independent calculation from the frozen logits recovered the same per-arm exact counts and losses. The worker took 13.93 seconds and peaked at 232 MB. The results cover this eight-epoch fit and balanced public panel. They leave the original 250-epoch comparison open.
 
 [Official notebook](https://github.com/ml-jku/hopfield-layers/blob/f56f929c95b77a070ae675ea4f56b6d54d36e730/examples/bit_pattern/bit_pattern_demo.ipynb) · [Runner](hopfield_pattern.py)
+
+## ARC-VSA search
+
+All four ARC-AGI-1 and four ARC-AGI-2 cases reached the authored
+object and operation search after passing the 4,096-dimensional
+representation checks. Each reached its 90-second limit before returning
+a prediction. The identity control scored 0/4 tasks and 0/5 queries per
+split. The independent readback checked the unchanged demonstrations and
+query inputs against the original ARC files, recomputed the identity
+score and recorded all eight timeout exits and absent prediction files.
+The completed harness took 720.21 seconds and peaked at 2.284 GB. Its
+zero completed predictions establish a runtime limit for this
+configuration. Accuracy among completed predictions is undefined.
+
+Earlier attempts used the same eight cases. The standalone `sspspace`
+package first rejected the author's `domain_bounds` argument. The pinned
+VSA Gym implementation supplied the right interface but produced 4,095
+coordinates. The third attempt retained its paired phases and inserted the
+zero-phase Nyquist bin required for the released 4,096-coordinate solver.
+Each candidate process checked convolution composition and inverse
+round-trip before native search. Those checks qualify the mathematical
+representation under the staged dependency. Exact historical dependency
+identity remains unresolved.
+
+[Released solver](https://github.com/ijoffe/ARC-VSA-2025/tree/c031a9c6b4885ab03b28fbfdcd97b6b3693df564) · [Protocol and dependency compatibility](protocol.md#arc-vsa) · [Query-visible receipts](development-receipts.json)
