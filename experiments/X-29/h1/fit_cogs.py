@@ -1,6 +1,7 @@
 """Fit a lexical and position-template artifact on the official COGS training split."""
 import argparse
 from collections import Counter, defaultdict
+import json
 from pathlib import Path
 import re
 import sys
@@ -51,6 +52,25 @@ def fit(source):
     nouns, names = set(), set()
     templates = defaultdict(Counter)
     for line in source.read_text().splitlines():
+        word, logical, category = line.split("\t")
+        if category == "primitive":
+            if logical == word and word.istitle():
+                names.add(word)
+            elif logical == f"LAMBDA a . {word} ( a )":
+                nouns.add(word)
+            elif logical.startswith("LAMBDA ") and f"{word} . " in logical:
+                role = "theme" if f"{word} . theme ( e , a )" in logical and "AND" not in logical else "agent"
+                forms = [word, word + "ed"] if not word.endswith("e") else [word, word + "d"]
+                if word.endswith("y") and len(word) > 1 and word[-2] not in "aeiou":
+                    forms.append(word[:-1] + "ied")
+                if len(word) >= 3 and word[-2] in "aeiou" and word[-3] not in "aeiou" and word[-1] in "bdgmnprt":
+                    forms.append(word + word[-1] + "ed")
+                for form in forms:
+                    if not stems[form]:
+                        stems[form][word] += 1
+                    if not intransitive[(form, word)]:
+                        intransitive[(form, word)][role] += 1
+            continue
         signature, terms, verbs, ns, ps, roles = parse(line)
         nouns.update(ns)
         names.update(ps)
@@ -59,7 +79,6 @@ def fit(source):
             if len(roles[index]) == 1:
                 intransitive[(word, lemma)][roles[index][0]] += 1
         templates[signature][encode(terms)] += 1
-    import json
     verbs = {}
     for word, options in sorted(stems.items()):
         lemma = options.most_common(1)[0][0]
