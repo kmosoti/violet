@@ -180,6 +180,32 @@
         }
       ]
     },
+    "RWKV/RWKV7-G1l-1.5B-20261031": {
+      "revision": "5a3308bf1f3523b669c2f6121925019150ea5651",
+      "source": "https://huggingface.co/RWKV/RWKV7-G1l-1.5B-20261031/tree/5a3308bf1f3523b669c2f6121925019150ea5651",
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 969460240,
+          "sha256_lfs": "236c03eb2ea11fd53c6d010dba5239fbe134875beebae482bb2aed987eedfa19"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 999042600,
+          "sha256_lfs": "4ccbeb2cfa5d605b0d6232bd68588d356cf8ce1362ede9c183c4839f3e9a7889"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 818478576,
+          "sha256_lfs": "c99ae80acd971d52aa47e2de84ac53a81297b6de8c990f967729ee33a0aa3512"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 268435584,
+          "sha256_lfs": "d437ccb25915965e97d6fb9546acb77cc992c75ce6b3d46b87f681babdee2221"
+        }
+      ]
+    },
     "RWKV/rwkv-4-169m-pile": {
       "revision": "46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
       "source": "https://huggingface.co/RWKV/rwkv-4-169m-pile/tree/46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
@@ -1155,6 +1181,39 @@
           "path": "model-00007-of-00008.safetensors",
           "bytes": 3825431976,
           "sha256_lfs": "61f8f4a0c54780d41250b9265075169971f2e4fe6b52f4ccd766ddd2305bc764"
+        }
+      ]
+    },
+    "kaiyuy/leandojo-lean4-retriever-byt5-small": {
+      "revision": "ebccee9d0fb1b043db797a7493c30dfde6aa8ce2",
+      "source": "https://huggingface.co/kaiyuy/leandojo-lean4-retriever-byt5-small/tree/ebccee9d0fb1b043db797a7493c30dfde6aa8ce2",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 870643240,
+          "sha256_lfs": "0ce9e98141afa1d0f4e9f57c716c70798e3dd23efec570275182ff105e08ee9e"
+        }
+      ]
+    },
+    "kaiyuy/leandojo-lean4-retriever-tacgen-byt5-small": {
+      "revision": "ecace32f4ff71b460a04888b9e9ab81a3e6db5e4",
+      "source": "https://huggingface.co/kaiyuy/leandojo-lean4-retriever-tacgen-byt5-small/tree/ecace32f4ff71b460a04888b9e9ab81a3e6db5e4",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1198571496,
+          "sha256_lfs": "e7c471f38a37b27730fb665cdb1ebbf83a37572913e4186d02a85bf1924db944"
+        }
+      ]
+    },
+    "kaiyuy/leandojo-lean4-tacgen-byt5-small": {
+      "revision": "67a2c53cc36186fe8539d0a342fc42c50edc68fd",
+      "source": "https://huggingface.co/kaiyuy/leandojo-lean4-tacgen-byt5-small/tree/67a2c53cc36186fe8539d0a342fc42c50edc68fd",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1198571496,
+          "sha256_lfs": "769fc3b498785e2492b35da4ee3e92a9a48a386807f2885258d6a4340aa2473c"
         }
       ]
     },
