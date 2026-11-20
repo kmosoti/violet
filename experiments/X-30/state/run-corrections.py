@@ -122,9 +122,9 @@ def guarded_query(call, query, event_by_id):
     }
 
 
-def run_typed(bin_path, before, delta, before_query, after_query):
+def run_world(bin_path, before, delta, before_query, after_query, *options):
     complete = before + delta
-    with candidate(bin_path) as call:
+    with candidate(bin_path, *options) as call:
         if typed_apply(call, before):
             raise ValueError('initial typed evidence failed admission')
         pre = typed_query(call, before_query)
@@ -132,7 +132,7 @@ def run_typed(bin_path, before, delta, before_query, after_query):
         rejected = typed_apply(call, delta)
         after = typed_query(call, after_query)
         state = encode(call({'command': 'snapshot'})['snapshot'])
-    with candidate(bin_path) as fresh:
+    with candidate(bin_path, *options) as fresh:
         replay_rejected = typed_apply(fresh, complete)
         restored = (encode(fresh({'command': 'snapshot'})['snapshot']) == state
                     and typed_query(fresh, after_query) == after
@@ -173,8 +173,9 @@ def run_case(row, world_bin, h3_bin):
     ):
         raise ValueError('case violates the fixed 4 KiB read and response budget')
     return {'id': row['id'], 'read_bytes': pair, 'arms': {
-        'typed': run_typed(world_bin, base, delta, before_query, after_query),
-        'guarded_timestamp': run_guarded(h3_bin, base, delta, before_query, after_query),
+        'typed': run_world(world_bin, base, delta, before_query, after_query),
+        'guarded_timestamp': run_world(world_bin, base, delta, before_query, after_query, '--scan-journal'),
+        'legacy_x29_timestamp': run_guarded(h3_bin, base, delta, before_query, after_query),
     }}
 
 

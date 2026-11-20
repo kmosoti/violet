@@ -132,6 +132,7 @@ pub struct World {
     by_binding: BTreeMap<Binding, Vec<String>>,
     review_by_proposal: BTreeMap<String, String>,
     successor: BTreeMap<String, String>,
+    scan_journal: bool,
 }
 
 fn valid_name(value: &str) -> bool {
@@ -149,6 +150,14 @@ impl Claim {
 }
 
 impl World {
+    /// Keep admission and provenance rules fixed. Recover facts by scanning history.
+    pub fn guarded_timestamp_scan() -> Self {
+        Self {
+            scan_journal: true,
+            ..Self::default()
+        }
+    }
+
     pub fn apply(&mut self, event: Event) -> Outcome<Admission> {
         if let Some(prior) = self.events.get(&event.id) {
             return if prior == &event {
@@ -239,11 +248,13 @@ impl World {
                     }
                 }
                 if *accepted {
-                    let binding = claim.binding();
-                    self.by_binding
-                        .entry(binding)
-                        .or_default()
-                        .push(event.id.clone());
+                    if !self.scan_journal {
+                        let binding = claim.binding();
+                        self.by_binding
+                            .entry(binding)
+                            .or_default()
+                            .push(event.id.clone());
+                    }
                     if let Some(prior) = supersedes {
                         self.successor.insert(prior.clone(), event.id.clone());
                     }
@@ -328,8 +339,28 @@ impl World {
         );
         let mut values = BTreeSet::new();
         let mut support = Vec::new();
-        for id in self.by_binding.get(&binding).into_iter().flatten() {
+        let checked: Vec<&String> = if self.scan_journal {
+            self.events
+                .iter()
+                .filter_map(|(id, event)| {
+                    matches!(event.data, EventData::Review { accepted: true, .. }).then_some(id)
+                })
+                .collect()
+        } else {
+            self.by_binding
+                .get(&binding)
+                .into_iter()
+                .flatten()
+                .collect()
+        };
+        for id in checked {
             let (claim, evidence, _) = self.accepted(id)?;
+            if claim.entity != request.entity
+                || claim.predicate != request.predicate
+                || claim.scope != request.scope
+            {
+                continue;
+            }
             if claim.effective_ms > request.at_ms
                 || self.successor.get(id).is_some_and(|next| {
                     self.accepted(next)
@@ -356,6 +387,7 @@ impl World {
             },
             _ => (Decision::Conflict, None),
         };
+        support.sort_unstable_by(|left, right| left.review.cmp(&right.review));
         let result = View {
             status,
             value,

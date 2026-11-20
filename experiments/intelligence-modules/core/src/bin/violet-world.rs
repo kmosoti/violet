@@ -23,7 +23,16 @@ fn handle(world: &mut World, line: &str) -> Result<Value, String> {
 }
 
 fn main() -> io::Result<()> {
-    let mut world = World::default();
+    let mut world = match std::env::args().nth(1).as_deref() {
+        None => World::default(),
+        Some("--scan-journal") => World::guarded_timestamp_scan(),
+        Some(_) => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "unknown read policy",
+            ));
+        }
+    };
     let mut stdout = io::BufWriter::new(io::stdout().lock());
     for line in io::stdin().lock().lines() {
         let reply = handle(&mut world, &line?).unwrap_or_else(|error| json!({ "error": error }));
