@@ -127,8 +127,8 @@ def svg_view(scene, mode):
     block, agent = scene
     # OpenCV contours describe pixel centers. Restore the half-pixel edge
     # before vector rasterization so the views do not erode both bodies.
-    block = block.buffer(0.5)
-    agent = agent.buffer(0.5) if agent is not None else None
+    block = affinity.translate(block.buffer(0.5), xoff=0.5, yoff=0.5)
+    agent = affinity.translate(agent.buffer(0.5), xoff=0.5, yoff=0.5) if agent is not None else None
     if mode == "style":
         shapes = [shape(block.exterior.coords, "#c9603b")]
         if agent is not None:
@@ -209,15 +209,27 @@ def goal_image(factory, seed, goal):
         env.close()
 
 
-def contact_heuristic(block, agent, radius, actions, goal):
+def contact_heuristic(block, agent, radius, past, actions, goal):
     """Compare predicted silhouettes after approximate rigid contact."""
-    # Previous atlas measured the free-motion coefficient for one normalized
-    # control step. This heuristic uses no collision-engine oracle.
-    gain = 100 * (1 - 0.99 ** 10) * SIZE / EXTENT
+    # Integrate the published free-space PD controller but approximate contact
+    # using visible silhouette normals. No physics solver is queried here.
+    velocity = np.zeros(2)
+    position = np.zeros(2)
+
+    def move(action, position, velocity):
+        target = position + action * (100 * SIZE / EXTENT)
+        for _ in range(10):
+            velocity = velocity + ((target - position) * 100 - 20 * velocity) * 0.01
+            position = position + velocity * 0.01
+        return position, velocity
+
+    for action in past:
+        position, velocity = move(action, position, velocity)
     position = np.array(agent, dtype=float)
     for action in actions:
-        movement = np.array(action) * gain
-        position = np.clip(position + movement, radius + 2, SIZE - radius - 3)
+        following, velocity = move(action, position, velocity)
+        position, previous = np.clip(following, radius + 2, SIZE - radius - 3), position
+        movement = position - previous
         neighbor = Point(position)
         gap = block.exterior.distance(neighbor)
         if gap >= radius and not block.covers(neighbor):
@@ -284,7 +296,7 @@ def row_set(factory, seed, settings, modes, center, std):
                             "iou": iou(trace["final"], goal_shape), "seconds": trace["seconds"],
                             "terminal_block_wkb": trace["final"].wkb_hex}
                            for trace in traces],
-              "geometry_scores": [contact_heuristic(*true_input, actions, goal_polygon) for actions in plans]}
+              "geometry_scores": [contact_heuristic(*true_input, past, actions, goal_polygon) for actions in plans]}
     labels["exact_search_seconds"] = sum(trace["seconds"] for trace in traces)
     rows, visual_rows = [], []
     labels["pixel_scores"] = {}
@@ -296,15 +308,24 @@ def row_set(factory, seed, settings, modes, center, std):
         encoded = [rasterize(value) for value in svg] if svg else [image(frame) for frame in native]
         render_seconds = time.perf_counter() - before
         palette = STYLE_COLORS if mode == "svg-style" else COLORS
+        scorer_started = time.perf_counter()
         input_scene = measured_scene(decoded_image(encoded[2]), palette=palette)
         input_goal = measured_scene(decoded_image(encoded[3]), goal=True, palette=palette)
-        labels["pixel_scores"][mode] = [contact_heuristic(*heuristic_inputs(input_scene), actions,
-                                                          input_goal[0]) for actions in plans]
+        labels["pixel_scores"][mode] = [contact_heuristic(*heuristic_inputs(input_scene), past,
+                                                          actions, input_goal[0]) for actions in plans]
+        heuristic_seconds = time.perf_counter() - scorer_started
+        measured = [measured_scene(decoded_image(payload), goal=index == 3, palette=palette)
+                    for index, payload in enumerate(encoded)]
+        overlap = min(iou(a, b) for native_parts, test_parts in zip(visible, measured, strict=True)
+                      for a, b in zip(native_parts, test_parts, strict=True) if a is not None)
+        if overlap < 0.9:
+            raise ValueError(f"raster geometry continuity failed for case {seed}:{mode}: {overlap}")
         identifier = f"{seed}:{mode}"
         rows.append({"id": identifier, "history": encoded[:3], "goal": encoded[3],
                      "past_actions": ((past - center) / std).reshape(2, 10).tolist(),
                      "plans": ((plans - center) / std).reshape(4, 8, 10).tolist()})
-        visual_rows.append({"id": identifier, "renderer_seconds": render_seconds, "svg": svg})
+        visual_rows.append({"id": identifier, "renderer_seconds": render_seconds, "heuristic_seconds": heuristic_seconds,
+                            "raster_iou_min": overlap, "svg": svg})
     labels["total_preparation_seconds"] = time.perf_counter() - started
     return rows, visual_rows, labels
 
