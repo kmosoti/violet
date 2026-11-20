@@ -2,7 +2,7 @@
 """Join tested capabilities to the checkpoint records and native tensors they exercised."""
 import argparse
 from collections import Counter
-from functools import lru_cache
+from functools import lru_cache, partial
 from hashlib import sha256
 import json
 from math import prod
@@ -180,20 +180,21 @@ def save(path, value):
             pending.unlink(missing_ok=True)
 
 
-def publish(atlas, campaign, supporting, embedded):
+def send_record(campaign, category, body):
     out = campaign / 'map-records'
     out.mkdir(mode=0o700, exist_ok=True)
-    def submit(category, body):
-        ident = sha256(canonical(body)).hexdigest()[:20]
-        record = dict(body, record_id=f'violet.capability-atlas.{category}.{ident}')
-        path = out / (ident + '.json')
-        save(path, record)
-        response = json.loads(subprocess.check_output([REPORTER, campaign, path]))
-        expected = reference(record)
-        if not response['query_visible'] or any(response[k] != v for k,v in expected.items()):
-            raise ValueError(f'canonical readback failed for {record["record_id"]}')
-        return dict(expected, canonical_id=response['canonical_id'])
+    ident = sha256(canonical(body)).hexdigest()[:20]
+    record = dict(body, record_id=f'violet.capability-atlas.{category}.{ident}')
+    path = out / (ident + '.json')
+    save(path, record)
+    response = json.loads(subprocess.check_output([REPORTER, campaign, path]))
+    expected = reference(record)
+    if not response['query_visible'] or any(response[k] != v for k, v in expected.items()):
+        raise ValueError(f'canonical readback failed for {record["record_id"]}')
+    return dict(expected, canonical_id=response['canonical_id'])
 
+
+def publish_documents(submit, embedded):
     # Preserve the exact UTF-8 bytes for independent reassembly of signed local evidence.
     # The conservative page budget includes JSON escaping and the Fabric envelope.
     evidence = []
@@ -221,15 +222,22 @@ def publish(atlas, campaign, supporting, embedded):
         document_index = submit('document', dict(source=ref, page_count=len(pages), groups=groups))
         evidence.append(dict(source=ref, page_count=len(pages), **document_index))
 
+    return evidence
+
+
+def publish(atlas, campaign, supporting, embedded):
+    submit = partial(send_record, campaign)
+    evidence = publish_documents(submit, embedded)
     links = []
     for module in atlas['modules']:
         if module['observations']:
-            ref = submit('module', dict(schema=atlas['schema'], **module))
+            ref = submit('module', {'schema': atlas['schema'], **module})
             links.append(dict(module=module['module'], new_observations=len(module['observations']), **ref))
         else:
             links.append(dict(module=module['module'], new_observations=0, **module['original_module']))
     digest = sha256(canonical(atlas)).hexdigest()
     body = dict(schema=atlas['schema'], parent=atlas['parent'], atlas_sha256=digest,
+                interim_pivots=read(HERE / 'pivots.json'),
                 supporting=[file_ref(p.resolve()) for p in supporting], evidence=evidence, modules=links)
     return dict(overview=submit('overview', body), modules=links, evidence=evidence, atlas_sha256=digest)
 
@@ -243,6 +251,10 @@ def main():
     action.add_parser('check')
     show = action.add_parser('find')
     show.add_argument('text')
+    stage = action.add_parser('stage-evidence', help='record completed evidence before the full campaign closes')
+    stage.add_argument('--campaign', default=ARCHIVE, type=Path)
+    stage.add_argument('--receipt', required=True, type=Path)
+    stage.add_argument('evidence', nargs='+', type=Path)
     send = action.add_parser('publish')
     send.add_argument('--campaign', default=ARCHIVE, type=Path)
     send.add_argument('--receipt', required=True, type=Path)
@@ -250,6 +262,9 @@ def main():
                       help='publish an exact copy of reviewed evidence with canonical page references')
     send.add_argument('supporting', nargs='+', type=Path)
     args = parser.parse_args()
+    if args.action == 'stage-evidence':
+        save(args.receipt, publish_documents(partial(send_record, args.campaign), args.evidence))
+        return
     if args.action == 'find':
         atlas = read(args.atlas)
         matches = []
