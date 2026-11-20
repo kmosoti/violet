@@ -35,7 +35,7 @@ The initial candidate source is `8c8e7f1e71a0e40bbc144accb75876f5cf848bff`. A tw
 
 ## Native development interfaces
 
-The ScienceWorld policy receives the published goal plus its latest observation and previous action. It chooses a small set of text-grounded commands and retains a short list of attempted actions. The direct control requests a fresh observation. Neither reads internal simulator state or gold actions. These are development controls for connecting a controller to a native environment. They do not qualify the published H3 comparison.
+The ScienceWorld policy receives the published goal plus its latest observation and previous action. It chooses a small set of text-grounded commands and retains a short list of attempted actions. The direct control uses the same parser and action ranking without the attempted-action list. The initial look-only floor requests a fresh observation. Each policy uses the same allowed observation interface. These are development controls for connecting a controller to a native environment. They do not qualify the published H3 comparison.
 
 The LongMemEval references consume the selected histories through all chronological pages, keeping the newest complete records within 32 KiB. After the last page they serialize state, exit, restart from those bytes, then receive the question. The recent and lexical policies return a short literal excerpt or express uncertainty. Both formats unpack into the same journal. Flat and structured wire comparisons therefore check ingestion equivalence. LongMemEval correctness requires an independently blinded rubric assessment. [Native H3 design](../../reasoning-expedition/planning-and-memory.md)
 

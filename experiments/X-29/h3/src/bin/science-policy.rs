@@ -111,17 +111,21 @@ fn visible_action(description: &str, task: &str) -> Vec<String> {
     proposals
 }
 
+fn next_actions(observation: &Observation) -> Vec<String> {
+    let mut proposals = visible_action(&observation.observation, &observation.task);
+    if observation.previous_action.as_deref() != Some("look around") {
+        proposals.push("look around".to_owned());
+    }
+    if observation.step % 2 == 0 || observation.reward > 0.0 {
+        proposals.push("inventory".to_owned());
+    }
+    proposals
+}
+
 impl Policy {
-    fn choose(&mut self, observation: Observation) -> String {
+    fn choose(&mut self, observation: &Observation) -> String {
         let scene = room(&observation.observation).unwrap_or_default();
-        let mut proposals = visible_action(&observation.observation, &observation.task);
-        if observation.previous_action.as_deref() != Some("look around") {
-            proposals.push("look around".to_owned());
-        }
-        if observation.step % 2 == 0 || observation.reward > 0.0 {
-            proposals.push("inventory".to_owned());
-        }
-        for action in proposals {
+        for action in next_actions(observation) {
             if self.tried.insert((scene.clone(), action.clone())) {
                 return action;
             }
@@ -131,26 +135,26 @@ impl Policy {
 }
 
 fn main() -> io::Result<()> {
-    let direct = match std::env::args().nth(1).as_deref() {
-        Some("direct") => true,
-        Some("observation-policy") => false,
-        _ => {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "unknown policy",
-            ));
-        }
-    };
+    let mode = std::env::args().nth(1).unwrap_or_default();
+    if !matches!(mode.as_str(), "direct" | "observation-policy" | "look-only") {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "unknown policy",
+        ));
+    }
     let mut policy = Policy::default();
     let mut stdout = io::BufWriter::new(io::stdout().lock());
     for line in io::stdin().lock().lines() {
         let line = line?;
         let input: Input = serde_json::from_str(&line)?;
         let observation = input.unpack();
-        let action = if direct {
-            "look around".to_owned()
-        } else {
-            policy.choose(observation)
+        let action = match mode.as_str() {
+            "observation-policy" => policy.choose(&observation),
+            "direct" => next_actions(&observation)
+                .into_iter()
+                .next()
+                .unwrap_or_else(|| "look around".to_owned()),
+            _ => "look around".to_owned(),
         };
         writeln!(stdout, "{}", json!({"action":action}))?;
         stdout.flush()?;
