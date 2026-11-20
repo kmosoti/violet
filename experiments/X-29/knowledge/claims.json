@@ -25,14 +25,14 @@
       }
     },
     {
-      "id": "clm_f41a87237f664a2b936edf6d5a6a4ff3",
-      "text": "On the enrolled 87-row CLadder panel, causal and association-only operators scored 30/39 versus 19/39 on interventions and 15/33 versus 7/33 on counterfactuals. Direct Qwen 1.5B scored 15/39 and 16/33 respectively. Luna scored 0/39 and 1/33 under its strict parser, with 86/87 responses format-invalid. Only nine groups had both higher rungs; these scores are descriptive.",
+      "id": "clm_2f7c28a724de4929bc2d503e6ff38cfa",
+      "text": "On 87 enrolled CLadder questions, the causal operator scored 30/39 on interventions versus 19 for association-only, 15 for direct Qwen 1.5B and 21 for always No. On counterfactuals it scored 15/33 versus 7, 16 and 20 respectively. Always Yes scored 18/39 and 13/33 on those rungs. Luna scored 0/39 and 1/33 with 86/87 format-invalid. Only nine groups covered both higher rungs; conclusions are descriptive.",
       "reviewer": "x29-terra",
-      "query": "\"CLadder\" AND \"87\" AND \"Luna\"",
+      "query": "\"CLadder\" AND \"87\" AND \"16\"",
       "evidence": {
-        "evd_92f0fe5be4114f53a7f8fd9b6627c2a4": {
-          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-native.md",
-          "sha256": "051fe97bf4af7691397068a197fd309ca0237ee8b5d26295d25c7e787c39aaea"
+        "evd_689771430f8d4d129cff0061457aeab9": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-native-controls.md",
+          "sha256": "0475df9b62205bb18c6ed1f0033be248ab7379ab0155ad182ebe407a4e02cdb1"
         }
       }
     },
@@ -166,6 +166,15 @@
       "previous_text": "On 14 public CLadder development questions, independent grading gave the prose-to-causal-model operator 13 correct and its association-only control 10 correct on the same evidence, counting invalid answers in both denominators.",
       "previous_revision": 3,
       "query": "\"CLadder\" AND \"13\""
+    },
+    {
+      "id": "rel_fa19beefd0684f218c75423b0d62d7a8",
+      "from": "clm_2f7c28a724de4929bc2d503e6ff38cfa",
+      "to": "clm_f41a87237f664a2b936edf6d5a6a4ff3",
+      "kind": "supersedes",
+      "previous_text": "On the enrolled 87-row CLadder panel, causal and association-only operators scored 30/39 versus 19/39 on interventions and 15/33 versus 7/33 on counterfactuals. Direct Qwen 1.5B scored 15/39 and 16/33 respectively. Luna scored 0/39 and 1/33 under its strict parser, with 86/87 responses format-invalid. Only nine groups had both higher rungs; these scores are descriptive.",
+      "previous_revision": 3,
+      "query": "\"CLadder\" AND \"87\" AND \"16\""
     }
   ]
 }

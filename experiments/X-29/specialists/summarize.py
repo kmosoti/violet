@@ -287,7 +287,13 @@ def official_models():
         results = {}
         files = {}
         predictions = {}
+        attempts = []
         for arm in ("release", control):
+            for operation in ("infer", "score"):
+                stem = f"official-{operation}-{task}-{arm}"
+                for path in sorted((ARCHIVE / "workers").glob(f"{stem}*.json")):
+                    if isinstance(load(path).get("service_exit"), int):
+                        attempts.append(path.stem)
             candidate, worker = official_result(root, f"official-infer-{task}-{arm}")
             if candidate is None:
                 continue
@@ -327,7 +333,7 @@ def official_models():
         if results:
             scope = ("new eight-item official public WMT14 test slice" if task == "wmt14"
                      else "new generation using one draw per official LM1B seed")
-            output[module] = {"scope": scope, "files": files, "arms": results}
+            output[module] = {"scope": scope, "files": files, "arms": results, "x29_attempts": attempts}
             if len(predictions) == 2:
                 key = "id" if task == "wmt14" else "seed"
                 pairs = list(zip(predictions["release"], predictions[control], strict=True))

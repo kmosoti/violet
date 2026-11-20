@@ -23,7 +23,7 @@ The [scientific decision](scientific-decision.md) gives the adoption status of e
 
 The first formal family decision used the independent evidence released by 07:21 UTC on 20 November. Under the charter a missing required comparison receives a probability value of 1. That value records unavailable evidence and carries no estimate of a model's accuracy. Later local and hosted development measurements retain their own outcome and cutoff. [First formal decision](runs/initial-family-status/README.md)
 
-On the 87 enrolled CLadder questions, switching on causal operations raised the intervention score from 19/39 to 30/39 and the counterfactual score from 7/33 to 15/33. The direct Qwen baseline answered 16/33 counterfactual questions correctly. Only nine of ten required groups contributed both kinds of question. [Independent native scores](knowledge/causal-native.md)
+On the 87 enrolled CLadder questions, switching on causal operations raised the intervention score from 19/39 to 30/39 and the counterfactual score from 7/33 to 15/33. Direct Qwen scored 16/33 on counterfactuals. Always answering No scored 20/33. Only nine of ten required groups contributed both kinds of question. [Independent native scores and both constant controls](knowledge/causal-native-controls.md)
 
 On four public Something-Something V2 clips, the V-JEPA 2 classifier put the correct action in its top five on all four with ordered video and on none with a single frame repeated. The control changed both motion and how much of the scene was visible across frames. [Verified video finding](knowledge/video-motion.md)
 

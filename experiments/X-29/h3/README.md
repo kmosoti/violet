@@ -61,7 +61,7 @@ Official public development variations boil 14 and find-plant 150 were each run 
 
 The separate shared-parser latest-observation and history reference returned 0 on boil 14 and 8 on find-plant 150 in both evidence encodings. All eight episodes used the 50-action limit and none completed. The comparison SHA-256 is `69a63871014e513d093611c28cc8c68883266c31f380fa4dc3acb2ff357c1a16`.
 
-The initial trajectory SHA-256 is `7e1c2bdf7bc12fe0b4adc68da6d4d4c38307b6a7ae9404ce857df6b9f7807a7c`. The task inventory SHA-256 is `97bc1c1a590189c6101395cfe86773cdf4a5064fcf11e704b91a21a794257f33` and the simulator JAR SHA-256 is `e77b0fee7d68abe3ca5b12e57d86e2bfe7603f20c5200da0b0f085939faeb465`. The terminal worker used 19.53 seconds and peaked at 465,608,704 bytes. FabricO11y canonical row 1239 is report `e3b78ea9-6877-575c-b357-5f8aeb07c272`. The replay driver checks the candidate source and public-inventory membership before launching the native simulator.
+The initial trajectory SHA-256 is `7e1c2bdf7bc12fe0b4adc68da6d4d4c38307b6a7ae9404ce857df6b9f7807a7c`. The independent trace checker verified all ten same-target open/close observations with the final native door marked closed and read the final goal scores from the action traces. Fresh-process identity was asserted by the candidate harness. Independent trace result SHA-256 is `7c79fc2c4ab700785cbac6cc02d3fc520180e247f62b4511b463b1312827fbe0`. The task inventory SHA-256 is `97bc1c1a590189c6101395cfe86773cdf4a5064fcf11e704b91a21a794257f33` and the simulator JAR SHA-256 is `e77b0fee7d68abe3ca5b12e57d86e2bfe7603f20c5200da0b0f085939faeb465`. The terminal worker used 19.53 seconds and peaked at 465,608,704 bytes. FabricO11y canonical row 1239 is report `e3b78ea9-6877-575c-b357-5f8aeb07c272`. The replay driver checks the candidate source and public-inventory membership before launching the native simulator.
 
 The public movement-feedback repair is pinned at `bc597efb6cbfd65f90e284379dcc85c2cda760bf`. Its development panel uses the next disjoint official development variations, boil 15 and find-plant 151. Use `--fresh-development` with this revision to select those variations. Results on the two panels use different simulator variations.
 
@@ -106,6 +106,18 @@ flock "$queue_lock" workflow/run-cpu --receipt "$archive/longmem.worker.json" --
   "$archive/target/release/longmem-policy" "$admitted_pages" "$archive/longmem" \
   --grounded
 ```
+
+### Original source frames
+
+The source-bound local driver uses the custodian's original 60 ScienceWorld variation IDs and 60 LongMemEval histories, with the same committed five-arm order for each root. The ScienceWorld candidate stays at the movement-feedback repair revision and receives only public observations. Candidate policy, binary, environment, source inventory and scoring rule are checked before running. Six traversal blocks contain ten complete paired roots each, with at most 50 submitted actions per trajectory. Progress is the native score divided by 100, with corroborated terminal failure `-100` recorded raw and mapped to zero. A completion requires the simulator's underlying goal flag and a score of 100.
+
+The LongMemEval descriptive run reuses the original 32 KiB policy binary. Its trusted adapter binds the exact cleaned source, original answer-free roster, cross-encoding page admission, opaque root routing and per-root order. It records page request and update response sizes, persisted-state bytes, query request and answer bytes, and the retained journal size for fallback ranking. This policy can exceed the 4 KiB visible read limit because the entire recovered capsule is available to the ranker. Score any independently judged native answers within this descriptive scope. Keep source dates needed by the pager out of the final question-only view.
+
+The hosted development adapter is a separately frozen subscription-only block. It reserves 44 public LongMemEval page calls and two post-reset queries, followed by at most 100 real simulator actions across two public ScienceWorld development episodes. Every call starts a fresh ephemeral session and reads at most 4 KiB of explicitly carried JSON state. Only completed and exact model-route receipts establish delivery. [Hosted launcher](hosted_native.py)
+
+The subscription-only development block delivered 37 distinct ephemeral calls under the pinned Luna Low route and left 109 reservations unused. None of the 37 calls invoked tools. The largest request occupied 28,723 bytes. ScienceWorld boil 14 earned 73 points in 33 submitted actions and ended with no goal completion. A native `wait` advanced 10 internal iterations. Find-plant 150 ended after one action with raw score −100 and normalized progress zero. The largest serialized ScienceWorld carry was 429 bytes. The raw trajectory SHA-256 digests are `a441e3486a0d54b6e272b007c6faa8c17ec03b28abab1d56891439438e9aab2f` and `bf38a180dfe5a5f708a3610b84eede052b8077bf27ba7a31bc8e82af35db4fcf`.
+
+Neither hosted LongMemEval chain reached its final question. One accepted its first page state at 2,324 bytes and then emitted an over-cap state of 5,412 bytes. The other emitted invalid JSON on its first page. Three page replies arrived and one satisfied the state protocol. The unused dependent pages and both final queries remained reserved. The completed hosted journal SHA-256 is `b830e875e069a12b74739ccfe28254a5cd5568c437f81412dec7158f32bb2940`.
 
 ### Developer smoke receipt
 

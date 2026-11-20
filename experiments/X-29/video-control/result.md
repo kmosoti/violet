@@ -89,3 +89,11 @@ readback bind the native execution to the verified fixture.
 The first score-only queue reservation expired before startup. Its retry read
 the same frozen predictions and keys and scored them in 0.064 seconds. The
 grade report `9f70d22c-8480-5bad-83f3-0b4b1900fdf2` is pending Fabric custody.
+
+The released isolated Fabric service accepted the same bounded grade and
+scientific evidence as `composite-v1.worker.x29-vjepa2-grade-01`. It returned
+canonical ID `1501` with complete query coverage. The canonical record SHA-256
+is `1fccfcc3f0cf27ba6b6a20493719cff8e346558a00c33bc73577a1bbbec6e551`.
+The query receipt SHA-256 is
+`f58f7b4336c326e42f160d711176661af8d88bebb975d4f8f1790e70b60a9f89`.
+The original inference receipt remains available with its missing outer field.

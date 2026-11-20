@@ -4,12 +4,13 @@ import ast
 import json
 from pathlib import Path
 import platform
+import sys
 
 import numpy as np
 import tensorflow as tf
 
 
-def gradients(task, reference):
+def gradients(task, reference, seed=1337):
     path = Path(task + ".py")
     source = path.read_text()
     if task == "hardcoded":
@@ -30,9 +31,9 @@ def gradients(task, reference):
         ):
             break
     program.body = filtered
-    np.random.seed(1337)
+    np.random.seed(seed)
     tf.reset_default_graph()
-    tf.set_random_seed(1337)
+    tf.set_random_seed(seed)
     state = {"__name__": "__main__", "__file__": str(path)}
     exec(compile(program, str(path), "exec"), state)
     result = state["np_tensors"]
@@ -41,12 +42,15 @@ def gradients(task, reference):
 
 
 def main():
-    run = {
-        "python": platform.python_version(),
-        "tensorflow": tf.__version__,
-        "factorization": gradients("factorization", "gradients_BPTT"),
-        "symmetric": gradients("hardcoded", "gradients_autodiff"),
-    }
+    run = {"python": platform.python_version(), "tensorflow": tf.__version__}
+    if sys.argv[1:] == ["fallback"]:
+        run["symmetric_by_seed"] = {
+            str(seed): gradients("hardcoded", "gradients_autodiff", seed)
+            for seed in range(1338, 1344)
+        }
+    else:
+        run["factorization"] = gradients("factorization", "gradients_BPTT")
+        run["symmetric"] = gradients("hardcoded", "gradients_autodiff")
     print(json.dumps(run, allow_nan=False))
 
 

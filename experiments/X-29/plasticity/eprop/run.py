@@ -15,13 +15,16 @@ def hash_file(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def compare(pair):
+def compare(pair, *, record_zero=False):
     proposed = pair["proposed"]
     reference = pair["reference"]
     for matrix in (proposed, reference):
         assert len(matrix) == 8 and all(len(row) == 8 for row in matrix)
         assert all(math.isfinite(x) for row in matrix for x in row)
     scale = max(abs(x) for row in reference for x in row)
+    if record_zero and scale == 0.0:
+        assert all(value == 0.0 for row in proposed for value in row)
+        return {"reference_max_abs": scale, "status": "uninformative_zero_gradient"}
     assert scale > 0.0
 
     def error(matrix):
@@ -39,6 +42,7 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("revision")
     parser.add_argument("--label", default="eprop")
+    parser.add_argument("--fallback", action="store_true")
     args = parser.parse_args()
     stage = args.archive / "stage/eprop"
     pin = json.loads((HERE / "inputs.json").read_text())
@@ -68,6 +72,8 @@ def main():
     for source, name in assets:
         argv.extend(("--ro-bind", str(source), "/tmp/case/" + name))
     argv.extend(("--", "/usr/bin/python3", "-B", "author_checks.py"))
+    if args.fallback:
+        argv.append("fallback")
     result = subprocess.run(argv, capture_output=True, timeout=36, check=False)
     (args.archive / f"{args.label}.stderr").open("xb").write(result.stderr)
     result.check_returncode()
@@ -76,9 +82,27 @@ def main():
     assert raw["tensorflow"] == "1.15.5"
     summary = {"candidate_revision": args.revision, "protocol_sha256": hash_file(HERE / "protocol.md"),
                "runner_sha256": hash_file(Path(__file__)), "raw_sha256": sha256(result.stdout).hexdigest(),
-               "source": pin, "python": raw["python"], "tensorflow": raw["tensorflow"],
-               "factorization": compare(raw["factorization"]), "symmetric": compare(raw["symmetric"])}
+               "source": pin, "python": raw["python"], "tensorflow": raw["tensorflow"]}
+    if args.fallback:
+        prior_path = args.archive / "eprop-corrected-raw.json"
+        prior_sha = "aa37f3c447b9a7484d7f6c8a24ddb89588b1837e71fd5512ea84aaa3fbe86939"
+        assert hash_file(prior_path) == prior_sha
+        prior = json.loads(prior_path.read_text())
+        summary["prior_raw_sha256"] = prior_sha
+        summary["factorization"] = compare(prior["factorization"])
+        by_seed = raw["symmetric_by_seed"]
+        assert set(by_seed) == {str(seed) for seed in range(1338, 1344)}
+        by_seed = {"1337": prior["symmetric"], **by_seed}
+        scores = {seed: compare(pair, record_zero=True) for seed, pair in by_seed.items()}
+        summary["symmetric_by_seed"] = scores
+        verdict = any(score.get("passed") for score in scores.values())
+        summary["symmetric_informative_comparison"] = verdict
+    else:
+        summary["factorization"] = compare(raw["factorization"])
+        summary["symmetric"] = compare(raw["symmetric"])
+        verdict = True
     (args.archive / f"{args.label}-summary.json").open("x").write(json.dumps(summary, indent=2) + "\n")
+    assert verdict, "symmetric confirmation requires a nonzero reference gradient"
 
 
 if __name__ == "__main__":

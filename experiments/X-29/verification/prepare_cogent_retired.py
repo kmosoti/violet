@@ -17,4 +17,10 @@ for split in ('A','B'):
  assert len(chosen)==8
  for x in chosen.values():
   families.add(x['question_family_index']);_,dag,_=mod.plan(x['program'],engine);skeletons.add(mod.sha(mod.canon(dag)))
-retired={'images':{'A':list(range(32)),'B':list(range(8))},'question_families':sorted(families),'skeleton_sha256':sorted(skeletons),'parent_by_image':{},'retired_parents':[]};key=os.urandom(32);encoded=json.dumps(retired,sort_keys=True,separators=(',',':')).encode()+b'\n';os.umask(0o077);D.mkdir(mode=0o700);put(D/'retired.json',encoded);put(D/'key',key);print(json.dumps({'retired_sha256':sha(encoded),'key_commitment':sha(key),'retired_images':40,'exposed_families':len(families),'exposed_skeletons':len(skeletons),'scope':'native minimum-question dev templates and fixed A bank retired; untracked synthetic template and upstream generation lineage remain unqualified'},sort_keys=True))
+# Candidate-blind fixed preview; actual bounded stage must match before pair calls.
+preview=Path('/data/violet/x29-runs/visual-control/crossed-retirement-preview.json').read_bytes();assert sha(preview)=='54daa8fe4e6cc494292d487e53b7e234a9f15ca9194047a61b76643262d704a5'
+for pair in json.loads(preview)['pairs']:
+ families.add(pair['source_family']);skeletons.add(pair['skeleton_sha256'])
+# Synthetic count-present/count-absent dev variants expose this native operation skeleton.
+skeletons.add(mod.sha(mod.canon([['scene',[]],['filter_color',[0]],['count',[1]]])))
+retired={'images':{'A':list(range(32)),'B':list(range(8))},'question_families':sorted(families),'skeleton_sha256':sorted(skeletons),'parent_by_image':{},'retired_parents':[]};key=os.urandom(32);encoded=json.dumps(retired,sort_keys=True,separators=(',',':')).encode()+b'\n';os.umask(0o077);D.mkdir(mode=0o700);put(D/'retired.json',encoded);put(D/'key',key);print(json.dumps({'retired_sha256':sha(encoded),'key_commitment':sha(key),'preview_sha256':sha(preview),'retired_images':40,'exposed_families':len(families),'exposed_skeletons':len(skeletons),'scope':'native minimum-question dev templates and fixed A bank retired; synthetic count skeleton retired; upstream generation lineage remains unqualified'},sort_keys=True))

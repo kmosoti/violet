@@ -9,6 +9,7 @@ stage=experiments/X-29/specialists/official/drive.py
 mode=${1:?expected stage, infer or score}
 shift
 worker_limit=230
+queue_wait=${VIOLET_X29_SPECIALISTS_QUEUE_WAIT:-2700}
 if [[ "$mode" == stage ]]; then
     attempt=${1:-official-stage}
     command=(python3 -B "$stage" stage "$assets" "$fixtures")
@@ -35,7 +36,7 @@ mkdir -p "$archive/workers" "$archive/logs"
 [[ "$attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
 (
     set -o noclobber
-    flock -w 1200 /data/violet/x29-runs/queue.lock workflow/run-cpu --physical-cores 4 \
+    flock -w "$queue_wait" /data/violet/x29-runs/queue.lock workflow/run-cpu --physical-cores 4 \
         --receipt "$archive/workers/$attempt.json" -- timeout --kill-after=5s "${worker_limit}s" "${command[@]}" \
         >"$archive/logs/$attempt.log" 2>&1
 )

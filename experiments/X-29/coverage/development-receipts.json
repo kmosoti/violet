@@ -259,6 +259,74 @@
         "query_visible": true
       },
       "fabric_receipt_sha256": "a103455ae15aea3fb4366eaf11226953efb3499fe74f917e8717c9b081bd273e"
+    },
+    "arc-vsa-r3": {
+      "source_revision": "c145bebabae00c95ced85f8dbe4dec7cbf0475de",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 720.210645,
+      "memory_peak_bytes": 2284421120,
+      "worker_receipt_sha256": "d1a4bfcee30462102f84cd6ca1c54e400bf21459eff0dc3b907a49a2b697914a",
+      "artifact_sha256": {
+        "arc-vsa-r3/inputs.json": "a3511bcf8daf6ba234bc330a6b08af3aaff89aa6c38d8a7ac7eab756c411e838",
+        "arc-vsa-r3/result.json": "d1f10afab6fbed51ed2cef584230a18b6d876e5d6c3b8bc2db815e9870e5003c",
+        "arc-vsa-r3/independent-readback.json": "4f7e962bcf30f7497a5d671abdc2b6ded264a9fcf3339ff616d1277d173368b5"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-arc-vsa-r3",
+        "report_id": "6d48b424-b338-5ad8-b7da-6b7bf3101a6b",
+        "canonical_id": "1432",
+        "record_sha256": "626e66597c4acae213446eaddc4ccc03b02baccdf7d9bc30119dc9b4bd2e011b",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "f100cf2dfeb0246dcc1485444cce7016fd52ec2cdaec63663ef61677fd01f79a"
+    },
+    "rwkv7-pile": {
+      "source_revision": "826b0b0fc9d90c216f440f13d246321059b2d7fd",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 16.213811,
+      "memory_peak_bytes": 1397518336,
+      "worker_receipt_sha256": "9f6a92a6945dedd7befe808c2e54925246a98a6a0c9c4501415eca5306ba22c4",
+      "artifact_sha256": {
+        "input/rwkv7-pile/inputs.sha256": "fd194fcf000a101f14dece7f6de25c1baa8c1e9c8c52d579dc9e76277ab2cab4",
+        "rwkv7-pile/pile-input.json": "310e7fb5e26d80391e4f62631622832d0f7ec8eb0e2717dff1816c4840880270",
+        "rwkv7-pile/pile-key.json": "c12ee6c986a664834e48bf6dc96ffd5c1fb475cee76649c10296cd4e95b6310d",
+        "rwkv7-pile/predictions.json": "ac723adcedcb74e34e6c3a9dff0dad6eb76630dae41be0b000274401dea18910",
+        "rwkv7-pile/result.json": "c59781f920fc1158746162e60941f10feefdead407382720dfb6a46dc48d7250",
+        "rwkv7-pile/independent-readback.json": "f3a96a3f1648032f8a11bec7ea0e989bea82c5f9452a1a605d02c6e6642aca33"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-rwkv7-pile",
+        "report_id": "f7e153b2-4af6-5fcf-8d04-07cc8b7ede78",
+        "canonical_id": "1471",
+        "record_sha256": "d2c22745c490df78f4d93ba3eba85dd7157bf35a6bb4ddd061403a49700b4522",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "8c2f2cd653c43e875f75497b499d5ece9c6a4417d4cc4adf0595e3af442aaa7b"
+    },
+    "trm-arc1-map": {
+      "source_revision": "17327ca41c645cd0ecc3ab50abe9d978c684adf1",
+      "status": "passed",
+      "worker_exit": 0,
+      "elapsed_seconds": 171.250277,
+      "memory_peak_bytes": 335056896,
+      "worker_receipt_sha256": "8ee522f174de13e339b43008542a258393773fefdc93072a455e597005e0f030",
+      "artifact_sha256": {
+        "trm-arc1-manifest.json": "fb082d49df97183ebfb64ea6cb27a6a23c875438471bdd90e28d96ebed236839",
+        "trm-arc1-release-era.json": "fa7da92501bdf3283113aa1d05f20c4ea7c1ea6edfe60067ad2dd61243f1c159",
+        "trm-arc1-map/identifiers.json": "d520203c18dfff43e4b45243928e4804bde75a884def4ee99a79b51180c71487",
+        "trm-arc1-map/result.json": "169f1d3a1cf1e662e6d766c84799c182c41808fbbe785aa5658c95beb3b53811",
+        "trm-arc1-map/independent-readback.json": "ee67aecc9f9496dfbf0dc43d6449f3cca1354e0901dd8acff31c68b54f3918e9"
+      },
+      "fabric": {
+        "record_id": "composite-v1.worker.x29-coverage-trm-arc1-map",
+        "report_id": "8785e3e0-dcf0-55b9-b6a5-c4f570ef7cb9",
+        "canonical_id": "1526",
+        "record_sha256": "b18708bc68c152c067c3304b8cfcb0b0e95b24aec410b8e56bf2ebf961031e19",
+        "query_visible": true
+      },
+      "fabric_receipt_sha256": "73aa58305160682a03de8bedbcc6fa5bba516ed243b68144db424b1f9377fbbc"
     }
   },
   "public_input_verification": {
@@ -288,6 +356,13 @@
       "dynamics_adapter_revision": "07806a4b1aeabe9fbfd530e2a0597bc9562992b0",
       "weights_revision": "baf4769de31464d3d400abaf81222ea32b3db935",
       "tokenizer_revision": "c292233c833e336628618a88a648727eb3dff0a7"
+    },
+    "trm-arc1-release-era-equivalence": {
+      "artifact_path": "trm-arc1-release-era.json",
+      "sha256": "fa7da92501bdf3283113aa1d05f20c4ea7c1ea6edfe60067ad2dd61243f1c159",
+      "release_era_revision": "8120f2bdf7163b61e4361b5f3e27901bf06b6193",
+      "staged_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "byte_identical_files": 8
     }
   }
 }

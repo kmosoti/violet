@@ -137,27 +137,49 @@ def queue_history():
     return {"pre_admission": windows, "resumption_plan": binding(directory / "resume-plan.txt")}
 
 
-def fabric(name, worker, values, wait):
-    archive = ARCHIVE / "fabric"
+def fabric(name, worker, values, wait, signed):
+    archive = ARCHIVE / ("fabric-signed" if signed else "fabric")
     state = archive / "state"
     archive.mkdir(mode=0o700, exist_ok=True)
+    log = archive / f"{name}.log"
+    label = f"x29-specialists-{name}"
+    campaign = ARCHIVE.parent / "telemetry"
+    if signed and log.is_file():
+        try:
+            previous = json.loads(log.read_text().splitlines()[0])
+        except (IndexError, ValueError):
+            previous = {}
+        if previous.get("query_visible"):
+            receipt = Path(previous["receipt_path"])
+            record = load(campaign / "worker-records" / f"{label}.json")
+            for current, stored in (("worker", "receipt"), ("dataset", "dataset"),
+                                    ("evaluator", "evaluator"), ("result", "result")):
+                wanted = values[current]["sha256"] if values[current] else None
+                if record.get(f"{stored}_sha256") != wanted:
+                    raise ValueError(f"signed worker evidence conflicts with current input: {name}")
+            if load(receipt) != previous:
+                raise ValueError(f"signed local receipt changed after canonical readback: {name}")
+            return "reported"
     command = [str(ROOT / "workflow/report-run"), str(worker), "--study", "X-29 native specialists",
-               "--run-id", f"x29-specialists-{name}", "--arm", name,
+               "--run-id", label, "--arm", name,
                "--state-dir", str(state), "--query-timeout", str(wait)]
+    if signed:
+        command.extend(("--campaign-dir", str(campaign)))
     for kind in ("dataset", "evaluator", "result"):
         if values[kind] is not None:
             command.extend((f"--{kind}-sha256", values[kind]["sha256"]))
     result = run(command, text=True, capture_output=True, check=False)
-    (archive / f"{name}.log").write_text(result.stdout + result.stderr)
+    log.write_text(result.stdout + result.stderr)
     if result.returncode not in (0, 2):
         raise ValueError(f"Fabric reporter rejected {name}: {result.stderr.strip()}")
     observation = json.loads(result.stdout)
-    return observation
+    return "reported" if observation["query_visible"] else "pending_query"
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--signed", action="store_true", help="send worker events to the isolated signed deployment")
     parser.add_argument("--wait", default=2, type=int)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -166,16 +188,21 @@ def main():
     for name, worker, record in records():
         if args.report:
             try:
-                observation = fabric(name, worker, record, args.wait)
-                print(name, observation.get("status"), flush=True)
+                status = fabric(name, worker, record, args.wait, args.signed)
+                print(name, status, flush=True)
             except (ValueError, OSError) as error:
                 failures.append(str(error))
-        log = ARCHIVE / "fabric" / f"{name}.log"
-        if log.is_file():
-            try:
-                record["fabric"] = json.loads(log.read_text().splitlines()[0])
-            except (IndexError, ValueError):
-                record["fabric"] = {"status": "reporter_failed"}
+        for field, directory in (("fabric", "fabric"), ("fabric_signed", "fabric-signed")):
+            log = ARCHIVE / directory / f"{name}.log"
+            if log.is_file():
+                try:
+                    receipt = json.loads(log.read_text().splitlines()[0])
+                    if field == "fabric_signed":
+                        receipt["receipt"] = binding(Path(receipt.pop("receipt_path")))
+                        receipt["status"] = "reported" if receipt["query_visible"] else "pending_query"
+                    record[field] = receipt
+                except (IndexError, KeyError, ValueError):
+                    record[field] = {"status": "reporter_failed", "log": binding(log)}
         values[name] = record
     if args.output:
         with args.output.open("x") as output:

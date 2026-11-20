@@ -11,7 +11,7 @@ The Medium and Hard generator/tokenizer pairs each contain 162,376,412 weight by
 | Medium | 8/8 | 8/8 | 8/8 | 6.52 s | 479 MB |
 | Hard | 8/8 | 7/8 | 8/8 | 6.77 s | 830 MB |
 
-Hard case `sudoku-hard-0019` preserved every clue while violating at least one Sudoku constraint. It matched 77 of 81 published cells. The Hard replay reproduced the native prediction file byte for byte. The first Medium attempt stopped at the X-27 adapter's Easy-only guard. The retry explicitly selected the official Medium task identity; model weights, sampling and scorer followed the frozen protocol. These 16 rows measure native behavior on the named development fixtures. The difference between Medium and Hard combines model and input difficulty.
+Hard case `sudoku-hard-0019` preserved every clue while violating at least one Sudoku constraint. It matched 77 of 81 published cells. The Hard replay reproduced the native prediction file byte for byte. The first Medium attempt stopped at the X-27 adapter's Easy-only guard. The retry explicitly selected the official Medium task identity. Model weights, sampling and scoring followed the frozen protocol. These 16 rows measure native behavior on the named development fixtures. The difference between Medium and Hard combines model and input difficulty.
 
 [Official weights](https://huggingface.co/hazyresearch/ncm-checkpoints/tree/d342ce8aaea58830eef3b8ad473664673e41f692/sudoku) · [Official data](https://huggingface.co/datasets/hazyresearch/ncm-datasets/tree/6580ba41a4b0a976dde876fbe84d25327617b0e6) · [Runner](ncm_sudoku.py)
 
@@ -58,3 +58,66 @@ Eight original held-out bags comprised four positives and four negatives. Six re
 An independent calculation from the frozen logits recovered the same per-arm exact counts and losses. The worker took 13.93 seconds and peaked at 232 MB. The results cover this eight-epoch fit and balanced public panel. They leave the original 250-epoch comparison open.
 
 [Official notebook](https://github.com/ml-jku/hopfield-layers/blob/f56f929c95b77a070ae675ea4f56b6d54d36e730/examples/bit_pattern/bit_pattern_demo.ipynb) · [Runner](hopfield_pattern.py)
+
+## ARC-VSA search
+
+All four ARC-AGI-1 and four ARC-AGI-2 cases reached the authored
+object and operation search after passing the 4,096-dimensional
+representation checks. Each reached its 90-second limit before returning
+a prediction. The identity control scored 0/4 tasks and 0/5 queries per
+split. The independent readback checked the unchanged demonstrations and
+query inputs against the original ARC files, recomputed the identity
+score and recorded all eight timeout exits and absent prediction files.
+The completed harness took 720.21 seconds and peaked at 2.284 GB. Its
+zero completed predictions establish a runtime limit for this
+configuration. Accuracy among completed predictions is undefined.
+
+Earlier attempts used the same eight cases. The standalone `sspspace`
+package first rejected the author's `domain_bounds` argument. The pinned
+VSA Gym implementation supplied the right interface but produced 4,095
+coordinates. The third attempt retained its paired phases and inserted the
+zero-phase Nyquist bin required for the released 4,096-coordinate solver.
+Each candidate process checked convolution composition and inverse
+round-trip before native search. Those checks qualify the mathematical
+representation under the staged dependency. Exact historical dependency
+identity remains unresolved.
+
+[Released solver](https://github.com/ijoffe/ARC-VSA-2025/tree/c031a9c6b4885ab03b28fbfdcd97b6b3693df564) · [Protocol and dependency compatibility](protocol.md#arc-vsa) · [Query-visible receipts](development-receipts.json)
+
+## RWKV-7 Pile state carry
+
+The original 164M checkpoint's 50,304-logit output was measured after
+64 prefix tokens and 32 fixed suffix tokens on each of eight WikiText-2
+test articles. The native tokenizer is the released GPT-NeoX-20B tokenizer.
+
+| Arm | Exact next token | Mean target NLL |
+| --- | ---: | ---: |
+| Carried prefix state | 5/8 | 1.575608 |
+| Reset before the suffix | 4/8 | 3.429088 |
+| Uninterrupted 96-token pass | 5/8 | 1.575611 |
+
+Carry reduced target NLL on six of eight articles. Carried and
+uninterrupted runs had the same top token on all eight, with maximum
+absolute logit variation of 0.00006104. Independent recomputation directly
+from the frozen logits recovered each exact match and likelihood. The
+single-worker CPU run took 16.21 seconds and peaked at 1.398 GB. These are
+within-checkpoint results on native tokenizations of eight public texts.
+
+[Checkpoint](https://huggingface.co/RWKV/RWKV7-Goose-Pile-PTH/tree/baf4769de31464d3d400abaf81222ea32b3db935) · [Protocol](protocol.md#rwkv-7-pile-state-carry) · [Query-visible receipts](development-receipts.json)
+
+## ARC Prize TRM ARC-AGI-1 task index
+
+The native converter reconstructed 876,406 unique puzzle and augmentation
+identifiers, matching the learned table's 876,406 rows. The checked result
+contains the blank row at index 0 and canonical rows for all 381
+single-output public evaluation tasks. The SHA-256 of the complete
+reconstructed mapping is
+`d520203c18dfff43e4b45243928e4804bde75a884def4ee99a79b51180c71487`.
+The converter, grid helpers and ordered input/label files match the
+October 2025 source, with the published seed and augmentation allowance.
+This qualifies the reconstructed IDs for the registered CPU probe.
+Exact original row identity remains unverified without the
+checkpoint-producing run's mapping artifact. Reconstruction used 171.25
+seconds and 335 MB peak worker memory.
+
+[Publisher checkpoint](https://huggingface.co/arcprize/trm_arc_prize_verification/tree/55ced5dd59de74c52f53d47aa2898232b5a15b7a/arc_v1_public) · [Protocol](protocol.md#arc-prize-trm-arc-agi-1-task-identity-and-recursion) · [Query-visible receipt](development-receipts.json)

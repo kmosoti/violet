@@ -50,7 +50,17 @@
           "path": "i2s-grade.worker.json",
           "sha256": "a5b867884e0d8baf19deda5281fb6b4279343b870fb96e63b88e165d9f7bf988"
         }
-      ]
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-i2s-20261120",
+        "canonical_id": "1482",
+        "source_id": "1482",
+        "query_visible": true,
+        "receipt": {
+          "path": "i2s.fabric.signed.json",
+          "sha256": "dccae8f0d2e641ced0f8308544b8ecb6b593d26d1ab77a49ba03e9bc3462cc8e"
+        }
+      }
     },
     "packed": {
       "model_revision": "04c3b9ad9361b824064a1f25ea60a8be9599b127",
@@ -93,7 +103,17 @@
           "path": "packed-grade.worker.json",
           "sha256": "184816000c257b9cb565c1941807be070c29b95e3cdc43f34da58371c9d6b247"
         }
-      ]
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-packed-20261120",
+        "canonical_id": "1483",
+        "source_id": "1483",
+        "query_visible": true,
+        "receipt": {
+          "path": "packed.fabric.signed.json",
+          "sha256": "20dd06b04632b0595f182bbfca9ac4d63c9a1d3d473f960c337a5e3adafe3aaf"
+        }
+      }
     },
     "bf16-master": {
       "model_revision": "276681394656abdadb8e80e5b2c3db5e5d7fcaff",
@@ -128,7 +148,17 @@
           "path": "bf16-master/runtime.json",
           "sha256": "0c9e37c60a52d2c0e27e4984981772a7e03675f87b6b602f3bf21f38654ec182"
         }
-      ]
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bf16-master-20261120",
+        "canonical_id": "1484",
+        "source_id": "1484",
+        "query_visible": true,
+        "receipt": {
+          "path": "bf16-master.fabric.signed.json",
+          "sha256": "089769bd8b841104f361de0a894f34d2b884d74e81404493d0e4f3566fc846b6"
+        }
+      }
     },
     "littlebit2-r2": {
       "model_revision": "6b2c47aa9707e624e2e737d16d64a66be8090ae9",
@@ -171,7 +201,17 @@
           "path": "littlebit2-r2-grade.worker.json",
           "sha256": "477663fa5c8275a4769869e05c847e425611f5d8422b03f0e1836710d490d909"
         }
-      ]
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-littlebit2-r2-20261120",
+        "canonical_id": "1485",
+        "source_id": "1485",
+        "query_visible": true,
+        "receipt": {
+          "path": "littlebit2-r2.fabric.signed.json",
+          "sha256": "4b30c897f8c6b4c2ee5cbfc49a037031841a5c79a6ef0738bbd22657b9f5b8a2"
+        }
+      }
     }
   },
   "build_and_setup_attempts": [
@@ -185,6 +225,16 @@
       "receipt": {
         "path": "bitnet-build.worker.json",
         "sha256": "a58627c261a73ec59f915ac5824376f415753dfe9b1e5e2cb5196b8f46d5b403"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bitnet-build-20261120",
+        "canonical_id": "1500",
+        "source_id": "1500",
+        "query_visible": true,
+        "receipt": {
+          "path": "bitnet-build.fabric.signed.json",
+          "sha256": "f2d366f94f140aaeaf09ea1f926c9014d5898bef5b3e84feac887ff5590aac94"
+        }
       }
     },
     {
@@ -197,6 +247,16 @@
       "receipt": {
         "path": "bitnet-build-no-ui.worker.json",
         "sha256": "c9e35b79ef9c9c635483650637b00d6d9d368582602e5001883d6b45d127082b"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bitnet-build-v2-20261120",
+        "canonical_id": "1503",
+        "source_id": "1503",
+        "query_visible": true,
+        "receipt": {
+          "path": "bitnet-build-no-ui.fabric.signed.json",
+          "sha256": "ecc8855a5976ca35198f20d9080d50b1b1f4b37fdd5c6d031f2e6d451b6fcea4"
+        }
       }
     },
     {
@@ -209,6 +269,16 @@
       "receipt": {
         "path": "bitnet-build-headless.worker.json",
         "sha256": "fb6f447ad6c4a39f9842d132097d36928f62424c288db984586e7222a2b080af"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bitnet-headless-build-20261120",
+        "canonical_id": "1505",
+        "source_id": "1505",
+        "query_visible": true,
+        "receipt": {
+          "path": "bitnet-build-headless.fabric.signed.json",
+          "sha256": "87173b4021c42f6481ea161fd4a92965f882bfeaa68534f067c8064bf401c302"
+        }
       }
     },
     {
@@ -221,6 +291,16 @@
       "receipt": {
         "path": "littlebit2.worker.json",
         "sha256": "2ef9bd0dd5b0666bdcdc3d39a247eefcf03f77bc39cb39b2c9e6a09f03313148"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-littlebit2-v1-20261120",
+        "canonical_id": "1507",
+        "source_id": "1507",
+        "query_visible": true,
+        "receipt": {
+          "path": "littlebit2.fabric.signed.json",
+          "sha256": "a6d491752ab4302063fdcc6e2170112fd24e28c24f47aee2697dba6218ed08b1"
+        }
       }
     }
   ]
