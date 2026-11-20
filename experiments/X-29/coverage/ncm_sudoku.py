@@ -101,6 +101,7 @@ def main():
     config = SimpleNamespace(registry=registry, runtime=DEFAULT_RUNTIME, model="sudoku", mode="adapter",
                              cases=cases, output_directory=native, timeout=90, threads=4, batch_size=8)
     command = isolated_command(config)
+    command += ["--sudoku-difficulty", args.difficulty]
     write_json(args.output / "inputs.json", {
         "source_revision": NCM_REVISION, "weights_revision": PUBLIC_REVISION,
         "data_revision": DATA_REVISION, "difficulty": args.difficulty, "files": verified,

@@ -81,15 +81,19 @@ def load_model(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_model_arguments(parser)
+    parser.add_argument("--sudoku-difficulty", choices=("easy", "medium", "hard"), default="easy")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--trace", type=Path, help="Write the exact model prefixes and original token counts")
     parser.add_argument("--batch-size", type=positive_int, default=16)
     args = parser.parse_args()
     validate_model_arguments(parser, args)
+    if args.model != "sudoku" and args.sudoku_difficulty != "easy":
+        parser.error("--sudoku-difficulty requires the Sudoku model")
 
     cases = read_cases(args.cases, args.model)
     ncm = load_model(args)
-    predictions, trace = ncm.predict(args.model, cases, args.batch_size)
+    predictions, trace = ncm.predict(args.model, cases, args.batch_size,
+                                     sudoku_difficulty=args.sudoku_difficulty)
     write_jsonl(args.output, predictions)
     if args.trace:
         write_jsonl(args.trace, trace)

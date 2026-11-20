@@ -87,8 +87,8 @@ class Ncm:
         return self.codec.pre_tokenizer.decode([t for t in tokens if t not in (self.eos, self.pad)],
                                                skip_special_tokens=True)
 
-    def predict(self, model, cases, batch_size):
-        expected_task = {"xsum": "xsum", "tinystories": "tinystories", "sudoku": "sudoku-easy"}[model]
+    def predict(self, model, cases, batch_size, *, sudoku_difficulty="easy"):
+        expected_task = {"xsum": "xsum", "tinystories": "tinystories", "sudoku": f"sudoku-{sudoku_difficulty}"}[model]
         if self.conf.task != expected_task:
             raise ValueError(f"Expected {expected_task} checkpoint, weight config declares {self.conf.task}")
         keys, values = zip(*cases)
