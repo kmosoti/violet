@@ -39,6 +39,16 @@ case "$job" in
         command=(python3 -B "$study/sequence/run.py" --archive "$native/sequence" score "$candidate" "$job" 1 "$attempt" --checkpoint "$checkpoint" --venv "$venv")
         limit=70
         ;;
+    w25-restore-build)
+        command=(rustc +1.100.0 --edition 2024 -O experiments/X-29/specialists/restore-wsp.rs -o "$native/restore-wsp")
+        cores=1
+        limit=30
+        ;;
+    w25-restore)
+        command=("$native/restore-wsp" "$registry/variants/qwen-coder-instruct/wsp-rust-target-01" "$wsp/fit/target.bin" "$native/w25-restored-checkpoint")
+        cores=1
+        limit=45
+        ;;
     w25-baseline|w25-target|w25-sham|w25-restored)
         arm=${job#w25-}
         case "$arm" in
