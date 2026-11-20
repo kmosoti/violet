@@ -8,8 +8,9 @@ The 14-question development sample spans ten graph topologies. One story supplie
 | Association | 10/14 | 4/4 | 4/7 | 2/3 | 3 |
 | Fixed `no` | 2/14 | | | | 0 |
 | Qwen2.5-Coder-0.5B-Instruct | 2/14 | | | | 0 |
+| Qwen2.5-1.5B-Instruct | 9/14 | | | | 0 |
 
-The sample contains 12 `yes` and two `no` labels. The independently graded causal, association and prior table has SHA-256 `a38f291abf73617a3b22032155ef25e3ce0789b2b2c92a3fd3c87585ddf08bc2`. The coder comparator made 14 `no` decisions and thus reproduced the predictions of the fixed prior. It qualified transport. Development provided no evidence of answer discrimination by that checkpoint. The additional 1.5B Instruct comparator ran the same question projection and choice operation, used byte-identical tokenizer data and the same chat template, and emitted 11 `yes` and three `no` predictions. Median per-case time was 1.83 seconds and peak worker memory was 9.27 GB. The checkpoint and its five runtime files are frozen in [the model pins](qwen-instruct-pins.json). [Official Qwen release](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306)
+The sample contains 12 `yes` and two `no` labels. The independently graded causal, association and prior table has SHA-256 `a38f291abf73617a3b22032155ef25e3ce0789b2b2c92a3fd3c87585ddf08bc2`. The coder comparator made 14 `no` decisions and thus reproduced the predictions of the fixed prior. It qualified transport. Development provided no evidence of answer discrimination by that checkpoint. The additional 1.5B Instruct comparator ran the same question projection and choice operation, used byte-identical tokenizer data and the same chat template, and emitted 11 `yes` and three `no` predictions. Median per-case time was 1.83 seconds and peak worker memory was 9.27 GB. Independent grading confirmed 9/12 correct `yes` decisions and 0/2 correct `no` decisions, for 37.5% balanced accuracy. Correctly submitting the development majority answer on every case would give 12/14. These controls establish transport and give no qualifying evidence of general causal discrimination. The checkpoint and its five runtime files are frozen in [the model pins](qwen-instruct-pins.json). [Official Qwen release](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306)
 
 The alternated execution order replay was byte-identical to the first frozen result. Six hand-derived semantic checks passed in both bounded runs. The development score qualifies the local candidate for prospective evaluation under the declared scope. The small, label-imbalanced development set cannot establish performance on untouched stories.
 
@@ -21,6 +22,8 @@ The alternated execution order replay was byte-identical to the first frozen res
 | Initial and replay predictions | `ef08f6e127d0e69f2c1821d941295f190871b5d34861e5387d0fa823b412a6de` |
 | Qwen coder predictions | `69c3470984a693a3ad1f6b187ef039679cca23dc7b35ce34735b5d7d095832f3` |
 | Qwen Instruct predictions | `2aec570b4658310006c8b036f30763cad7e897b883602da4a7ecc6bf4606aa11` |
+| Independent Qwen Coder grade | `2d62753c4695ef55a16f92e45214525a8f05895d4edc09b7d9fa44c0477334e4` |
+| Independent Qwen Instruct grade | `b36146f3df9b17849c066847fada9ddca911263fb7201783ad333167b5525203` |
 | Fabric development run | `a163c161-e6cd-573a-9715-11ae9203b47d` |
 | Fabric counterbalanced replay | `103e1fea-7e97-50a5-bbf7-45887000bb11` |
 | Fabric Qwen coder run | `e4eedf0a-7120-5393-8b95-1b5118dfc6d1` |
