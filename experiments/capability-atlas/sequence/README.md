@@ -73,3 +73,6 @@ backend differences remain confounded with architecture.
 Raw source-only inputs, predictions, identities and worker receipts are
 under `/data/violet/public-models/capability-atlas-01/sequence`.
 [Replay procedure](replay.md)
+
+The [separate WikiText-2 transfer](transfer/README.md) retested the native
+projection-versus-sham contrasts on 16 Wikipedia articles.
