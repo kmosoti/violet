@@ -1,14 +1,14 @@
 {
   "claims": [
     {
-      "id": "clm_f7352f04be5649e096085bda83737692",
-      "text": "On 14 public CLadder development questions, independent grading gave the prose-to-causal-model operator 13 correct and its association-only control 10 correct on the same evidence, counting invalid answers in both denominators.",
+      "id": "clm_031d674578fa4383ae465452bed9e22b",
+      "text": "On the same 14 public CLadder development questions the finite causal operator scored 13/14, association-only 10/14, always Yes 12/14, Qwen 0.5B direct 2/14, Qwen 1.5B direct 9/14 and Luna Low 0/14 under the frozen parser. Thirteen Luna responses were format-invalid and its single valid No was wrong. This is development evidence.",
       "reviewer": "x29-terra",
-      "query": "\"CLadder\" AND \"13\" AND \"14\"",
+      "query": "\"CLadder\" AND \"Qwen\" AND \"Luna\"",
       "evidence": {
-        "evd_d6199e3112a34b699df41c96f7fe0eb3": {
-          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-development.md",
-          "sha256": "4a4546f3680d25cbfd8373b257d35e9f25acd7ff0a3b15e5711a12e2e849b9b2"
+        "evd_062d0f4816964f2d8c69843af664328d": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-comparison.md",
+          "sha256": "971ee763afa0fa59fe90515cb6f2b7c1ebc5fed021ea05dd255cb73aebcba39c"
         }
       }
     },
@@ -49,6 +49,18 @@
       }
     },
     {
+      "id": "clm_da7e71e8a73040b8b0a3ac6675948a0e",
+      "text": "On 30 frozen Rust operator-choice items, Qwen baseline, targeted weight-space program, matched sham and restored arms each scored 22/30. Baseline and restored prediction files were byte-identical. The endpoint was operator-label selection.",
+      "reviewer": "x29-terra",
+      "query": "\"operator\" AND \"22\" AND \"30\"",
+      "evidence": {
+        "evd_7e02576d906044eb9c979f245f5434b8": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/weight-operator.md",
+          "sha256": "6dea094da28ac6c35a7a196400aa9885f6ebb2b32ff5f4e4098cc4646db2755d"
+        }
+      }
+    },
+    {
       "id": "clm_610a501440fc4280ac72cfd9aa457a95",
       "text": "Under the X-29 design assumptions of 25% ties and 70% wins among non-tied independent clusters, a single sign comparison clears the first Holm cutoff with probability 7.0% at ten clusters and 13.3% at sixteen. These are design calculations about sensitivity.",
       "reviewer": "x29-terra",
@@ -57,6 +69,30 @@
         "evd_a80a95ad82d7424aa45bc20739ec5147": {
           "path": "Sources/Labs/violet/experiments/X-29/runs/design-power/README.md",
           "sha256": "3ec8964356f92776c5973fb953c510f34b04a7cc2e75ac8a66766b1a549c1386"
+        }
+      }
+    },
+    {
+      "id": "clm_3862b5dc2ee341e7b7eebe00387e5e0b",
+      "text": "In a 12-case, single-template pilot, both symbol-enabled arms and the guarded timestamped journal rejected the wrong-source update and selected the correct toy delivery before restart on 12/12 cases. They recovered the selected current value after restart. The plain timestamp control failed 12/12 current deliveries.",
+      "reviewer": "x29-terra",
+      "query": "\"restart\" AND \"guarded\"",
+      "evidence": {
+        "evd_a9ad39efd50e49999f167322faf85af7": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/symbol-restart.md",
+          "sha256": "f26bfe3317f71678a02dee4a9343cb443c8821699600c7a056b0cc05d0397eeb"
+        }
+      }
+    },
+    {
+      "id": "clm_bdd37f41c71c46b5934cdae22cc3a851",
+      "text": "On 16 public CoGenT questions, the fixed r1 rule executor scored 4/16 from original images and 16/16 from privileged benchmark object descriptions. On separate native panels it scored 0/16 ConceptARC tasks and 72/84 COGS sentences. These are development results.",
+      "reviewer": "x29-terra",
+      "query": "\"CoGenT\" AND \"16\" AND \"privileged\"",
+      "evidence": {
+        "evd_3e9f971beb334eff9e9e998477fa6c97": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/rule-development.md",
+          "sha256": "da2658276ebc40643e3334ec8460941796dd717fa6a306be9aeee7c9ad8a82b3"
         }
       }
     },
@@ -71,6 +107,17 @@
           "sha256": "c8169137f275ef7742e0f87a94832ec7301bc96d77614c3c6bd65ec1ebddc74d"
         }
       }
+    }
+  ],
+  "supersessions": [
+    {
+      "id": "rel_15842cc055034f21a2caddb0c836bf21",
+      "from": "clm_031d674578fa4383ae465452bed9e22b",
+      "to": "clm_f7352f04be5649e096085bda83737692",
+      "kind": "supersedes",
+      "previous_text": "On 14 public CLadder development questions, independent grading gave the prose-to-causal-model operator 13 correct and its association-only control 10 correct on the same evidence, counting invalid answers in both denominators.",
+      "previous_revision": 3,
+      "query": "\"CLadder\" AND \"13\""
     }
   ]
 }

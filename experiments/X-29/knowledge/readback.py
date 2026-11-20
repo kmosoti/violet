@@ -70,6 +70,22 @@ def main():
         check(entry["id"] in visible, f"claim absent from normal context: {entry['id']}")
         receipt.append({"claim": entry["id"], "evidence": checked_sources,
                         "snapshot_id": result["snapshot_id"], "policy_id": result["policy_id"]})
+    for relation in catalog.get("supersessions", []):
+        current = relation["from"]
+        previous = relation["to"]
+        check(current in claim_ids and previous not in claim_ids, "ambiguous current claim set")
+        archived = fetch(previous)
+        check(archived["claim"]["disposition"] == "superseded"
+              and archived["claim"]["text"] == relation["previous_text"]
+              and archived["claim"]["revision"] == relation["previous_revision"],
+              "superseded finding cannot be recovered with the expected wording and revision")
+        for endpoint in (archived, fetch(current)):
+            check(any(all(edge[key] == relation[key] for key in ("id", "from", "to", "kind"))
+                      for edge in endpoint["relationships"]), "supersession link missing at endpoint")
+        visible = {item["id"] for item in read("context", relation["query"], "--limit", "20")["items"]}
+        check(current in visible and previous not in visible, "supersession is absent from normal retrieval")
+        receipt.append({"relation": relation["id"], "from": current, "to": previous,
+                        "previous_revision": archived["claim"]["revision"]})
     print(json.dumps(receipt, indent=2))
 
 
