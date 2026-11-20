@@ -74,3 +74,13 @@ flock "$archive/cpu.lock" workflow/run-cpu -- "$archive/core/target/debug/violet
   invoke ncm-tinystories "$archive/public/tinystories-42.jsonl" "$archive/core/story-attempt-new" \
   -- python3 -B "$module/ncm/sandbox.py" adapter tinystories
 ```
+
+When two Sudoku submissions are ready together, Violet can load the checkpoint once for both. Use the same adapter, checkpoint and arguments for every shard. Pass files in the order you want the results and give each request a unique ID across the group.
+
+```sh
+flock "$archive/cpu.lock" workflow/run-cpu -- "$archive/core/target/debug/violet-modules" \
+  invoke-many ncm-sudoku-easy "$attempt" "$first_shard" "$second_shard" \
+  -- python3 -B "$module/ncm/sandbox.py" adapter sudoku --batch-size 8 --threads 4
+```
+
+The attempt directory contains the combined validated predictions and a `shards.json` with the zero-based starting row and count for each submission. The runner checks the entire group before launching and publishes `predictions.jsonl` after every reply has passed validation. TinyStories supports the same operation with `ncm-tinystories` and `adapter tinystories`. Each story keeps its own random seed and generates individually with the shared checkpoint. GPT-2 and Mamba use the native text runner’s `--batch-size` on their public likelihood task. [CPU batching protocol](../inference-cpu/protocol.md) · [Text runner](other/README.md)
