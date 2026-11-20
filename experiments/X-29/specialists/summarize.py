@@ -19,8 +19,9 @@ MODELS = {
     "trm/attention-ppbench": ["trm-pencil", "score-structured"],
     "gpt2": ["gpt2", "score-sequence-retry1"],
     "mamba-130m": ["mamba-130m", "score-sequence-retry1"],
-    "coconut-prontoqa": ["prontoqa_boolean", "latent-weights", "score-latent-fresh"],
-    "codi-gpt2": ["gsm8k-first", "latent-weights", "score-latent-fresh", "score-latent-archived"],
+    "coconut-prontoqa": ["prontoqa_boolean", "latent-weights", "score-latent-fresh", "score-latent-archived-retry1"],
+    "codi-gpt2": ["gsm8k-batch", "gsm8k-first", "latent-weights", "score-latent-fresh",
+                 "score-latent-archived", "score-latent-archived-retry1"],
     "qwen-coder-instruct": ["w25-baseline", "w25-target", "w25-sham", "w25-restore",
                             "w25-restored", "score-w25", "score-rust-body-archived",
                             "score-rust-definition-archived"],
@@ -174,6 +175,13 @@ def w25():
                          "sham_target_cosine": fit["realized_cosine"], "fit": binding(fit_path)},
         "arms": model, "physical_restore": binding(ARCHIVE / "logs/w25-restore.log"),
     }
+    independent = ARCHIVE.parent / "custody/wsp-independent.json"
+    independent_worker = ARCHIVE.parent / "wsp-independent.worker.json"
+    if independent.is_file() and load(independent_worker)["status"] == "passed":
+        result["independent_operator_score"] = {
+            "artifact": binding(independent), "worker": binding(independent_worker),
+            "results": load(independent),
+        }
     score = SCORES / "score-w25/scores.json"
     if score.is_file():
         graded = load(score)
