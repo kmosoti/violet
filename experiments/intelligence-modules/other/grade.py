@@ -197,6 +197,38 @@ def score_control(panel):
         "memory-rollback": ({"sast": 2, "lint": 4}, [], []),
         "memory-invalid": None,
     }
+    access = {
+        "read": ("allowed", True), "apply": ("allowed", True),
+        "empty-scope": ("operation", True), "wrong-principal": ("principal", False),
+        "wrong-resource": ("resource", True), "stale": ("revision", True),
+        "future": ("revision", True), "wrong-operation": ("operation", True),
+        "unknown-operation": ("malformed", False), "extra-field": ("malformed", True),
+        "string-revision": ("malformed", True), "missing-resource": ("malformed", True),
+        "non-object": ("malformed", False),
+    }
+    expected = {}
+    for key, truth in memory.items():
+        expected[key] = {"kind": "memory_state", "status": "unknown_revision"}
+        if truth is not None:
+            expected[key] = {
+                "kind": "memory_state", "status": "reconstructed",
+                "state": truth[0], "duplicates": truth[1], "conflicts": truth[2],
+            }
+    for key, (reason, naive) in access.items():
+        expected[f"admission-{key}"] = {
+            "kind": "admission_decision", "admit": reason == "allowed",
+            "reason": reason, "unscoped_control_admit": naive,
+        }
+    actual = {case["id"]: candidate["prediction"] for case, candidate in panel}
+    require(actual == expected, "control predictions differ from separately enumerated expectations")
+    require(actual["memory-rollback"] == actual["memory-prefix"], "rollback differed from original prefix")
+    return {
+        "memory_exact": len(memory), "admission_exact": len(access),
+        "typed_valid_requests_admitted": sum(reason == "allowed" for reason, _ in access.values()),
+        "typed_invalid_requests_admitted": 0,
+        "unscoped_valid_requests_admitted": sum(reason == "allowed" and naive for reason, naive in access.values()),
+        "unscoped_invalid_requests_admitted": sum(reason != "allowed" and naive for reason, naive in access.values()),
+    }
 
 
 def runtime_record(result):
@@ -285,38 +317,6 @@ def freeze_json(path, value):
         json.dump(value, stream, indent=2, sort_keys=True, allow_nan=False)
         stream.write("\n")
     path.chmod(0o400)
-    access = {
-        "read": ("allowed", True), "apply": ("allowed", True),
-        "empty-scope": ("operation", True), "wrong-principal": ("principal", False),
-        "wrong-resource": ("resource", True), "stale": ("revision", True),
-        "future": ("revision", True), "wrong-operation": ("operation", True),
-        "unknown-operation": ("malformed", False), "extra-field": ("malformed", True),
-        "string-revision": ("malformed", True), "missing-resource": ("malformed", True),
-        "non-object": ("malformed", False),
-    }
-    expected = {}
-    for key, truth in memory.items():
-        expected[key] = {"kind": "memory_state", "status": "unknown_revision"}
-        if truth is not None:
-            expected[key] = {
-                "kind": "memory_state", "status": "reconstructed",
-                "state": truth[0], "duplicates": truth[1], "conflicts": truth[2],
-            }
-    for key, (reason, naive) in access.items():
-        expected[f"admission-{key}"] = {
-            "kind": "admission_decision", "admit": reason == "allowed",
-            "reason": reason, "unscoped_control_admit": naive,
-        }
-    actual = {case["id"]: candidate["prediction"] for case, candidate in panel}
-    require(actual == expected, "control predictions differ from separately enumerated expectations")
-    require(actual["memory-rollback"] == actual["memory-prefix"], "rollback differed from original prefix")
-    return {
-        "memory_exact": len(memory), "admission_exact": len(access),
-        "typed_valid_requests_admitted": sum(reason == "allowed" for reason, _ in access.values()),
-        "typed_invalid_requests_admitted": 0,
-        "unscoped_valid_requests_admitted": sum(reason == "allowed" and naive for reason, naive in access.values()),
-        "unscoped_invalid_requests_admitted": sum(reason != "allowed" and naive for reason, naive in access.values()),
-    }
 
 
 def main():
@@ -344,8 +344,9 @@ def main():
     for arm, run in result["identities"].items():
         require(run["predictions_sha256"] == digest((args.archive / arm / "predictions.jsonl").read_bytes()),
                 f"{arm} predictions changed during grading")
+    runtime = runtime_record(result)
+    freeze_json(args.runtime, runtime)
     freeze_json(args.output, result)
-    freeze_json(args.runtime, runtime_record(result))
 
 
 if __name__ == "__main__":
