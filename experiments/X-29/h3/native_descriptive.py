@@ -37,16 +37,16 @@ def verify_driver(revision):
 
 
 def load_science_roster(path, inventory):
-    roots = json.loads(path.read_bytes())["roots"]
+    roots = [json.loads(line) for line in path.read_bytes().splitlines()]
     if not roots or len(roots) > 60:
         raise ValueError("native ScienceWorld roster must contain one to sixty roots")
     selected_ids = set()
     selected_variations = set()
     family_counts = Counter()
     for item in roots:
-        if set(item) != {"root", "task", "variation"}:
+        if set(item) != {"id", "task", "variation"}:
             raise ValueError("ScienceWorld roster does not match the answer-free schema")
-        root, task, variation = item["root"], item["task"], item["variation"]
+        root, task, variation = item["id"], item["task"], item["variation"]
         trial = (task, variation)
         if (not ROOT_ID.fullmatch(root) or root in selected_ids or trial in selected_variations
                 or task not in inventory or variation not in inventory[task]["test"]
@@ -59,6 +59,17 @@ def load_science_roster(path, inventory):
     if dict(family_counts) != {task: count for task, count in expected.items() if count}:
         raise ValueError("ScienceWorld roster does not retain the full declared test frame")
     return roots
+
+
+def load_arm_orders(path, digest, roots):
+    verify_file(path, digest)
+    orders = json.loads(path.read_bytes())
+    if len(orders) != 120 or not set(roots).issubset(orders) or any(
+            not ROOT_ID.fullmatch(root) or not isinstance(order, list)
+            or len(order) != len(ARMS) or set(order) != set(ARMS)
+            for root, order in orders.items()):
+        raise ValueError("custody arm order does not contain one complete permutation per root")
+    return orders
 
 
 def native_outcome(score, stop, goal_flag, failure):
@@ -85,6 +96,7 @@ def run_science(args):
     verify_file(args.proof, args.proof_sha256)
     inventory = {row["task"]: row for row in json.loads(args.inventory.read_bytes())["tasks"]}
     roots = load_science_roster(args.roster, inventory)
+    order = load_arm_orders(args.arm_order, args.arm_order_sha256, [item["id"] for item in roots])
     start = args.block * SCIENCE_BLOCK_ROOTS
     if not 0 <= start < len(roots):
         raise ValueError("ScienceWorld block index is outside the original roster")
@@ -94,9 +106,9 @@ def run_science(args):
     world = ScienceWorldEnv(serverPath=str(args.jar), envStepLimit=51)
     try:
         with output.open("xb") as stream:
-            for index, case in enumerate(cases, start):
+            for case in cases:
                 initial = None
-                for arm in reversed(ARMS) if index % 2 else ARMS:
+                for arm in order[case["id"]]:
                     row = play(world, args, case["task"], case["variation"], arm, "native-goal")
                     if initial is None:
                         initial = row["initial_observation"]
@@ -106,7 +118,7 @@ def run_science(args):
                         row["native_final_score"], row["native_stop"],
                         row["native_goal_flag"], row["candidate_stop"]
                     )
-                    row.update(root=case["root"], normalized_progress=progress,
+                    row.update(root=case["id"], normalized_progress=progress,
                                completed=completed, terminal_reason=reason)
                     stream.write(packed(row) + b"\n")
                     stream.flush()
@@ -118,7 +130,7 @@ def run_science(args):
         "inventory_sha256": SCIENCE_INVENTORY, "jar_sha256": SCIENCE_JAR,
         "block": args.block, "block_size": SCIENCE_BLOCK_ROOTS, "roots_in_roster": len(roots),
         "backend": "ScienceWorld 1.3.0",
-        "roots": [case["root"] for case in cases], "trajectories": len(cases) * len(ARMS),
+        "roots": [case["id"] for case in cases], "trajectories": len(cases) * len(ARMS),
     })
 
 
@@ -143,11 +155,12 @@ def run_longmem(args):
     verify_file(args.binary, LONGMEM_BINARY)
     verify_file(args.proof, args.proof_sha256)
     roots = load_page_roster(args.projection, args.admission_sha256)
+    order = load_arm_orders(args.arm_order, args.arm_order_sha256, [item["root"] for item in roots])
     args.output.mkdir(mode=0o700)
     output = args.output / "predictions.jsonl"
     with output.open("xb") as stream:
-        for index, item in enumerate(roots):
-            for arm in reversed(ARMS) if index % 2 else ARMS:
+        for item in roots:
+            for arm in order[item["root"]]:
                 representation = "structured" if arm.startswith("structured") else "flat"
                 row = execute(args.binary, arm, args.projection / item["root"],
                               representation, STATE_LIMIT,
@@ -169,7 +182,7 @@ def write_receipt(args, output, revision, executable, additional):
     offline.write_new(args.output / "receipt.json", packed({
         "driver_revision": args.driver_revision, "candidate_revision": revision,
         "binary_sha256": executable, "result_sha256": disk_hash(output),
-        "arms": ARMS, **additional,
+        "arms": ARMS, "arm_order_sha256": args.arm_order_sha256, **additional,
     }) + b"\n")
 
 
@@ -179,6 +192,8 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("proof", type=Path)
     parser.add_argument("proof_sha256")
+    parser.add_argument("arm_order", type=Path)
+    parser.add_argument("arm_order_sha256")
     parser.add_argument("output", type=Path)
     lanes = parser.add_subparsers(dest="lane", required=True)
     science = lanes.add_parser("scienceworld")
