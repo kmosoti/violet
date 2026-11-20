@@ -35,4 +35,4 @@ python3 -B experiments/X-29/admission/run_manifest.py run \
   --archive /data/violet/x29-runs/admission/h2-native-dev-v1
 ```
 
-The H2 manifest contains only the frozen public development projection and prompt contract; it keeps labels out of the request and preserves raw delivered text for independent grading. The H1 manifest binds the frozen public flat development prompts and original image bytes. Receipts never count as scores; custody grades them separately. A call ID that reaches `attempt_started` is never repeated, even if no result file survived.
+The H2 manifest contains only the frozen public development projection and prompt contract; it keeps labels out of the request and preserves raw delivered text for independent grading. The H1 manifest binds the frozen public flat development prompts and original image bytes. H1 also requires its pre-output scorer addendum, which binds Terra's exact grid/logical-form/CoGenT parsing contract without altering the reserved call IDs or prompts. Receipts never count as scores; custody grades them separately. A call ID that reaches `attempt_started` is never repeated, even if no result file survived.

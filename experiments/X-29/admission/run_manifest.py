@@ -147,6 +147,24 @@ def journal_rows(path: Path) -> list[dict]:
     return rows
 
 
+def load_addendum(path: Path, manifest: dict, manifest_hash: str) -> tuple[dict, str]:
+    raw = path.resolve(strict=True).read_bytes()
+    addendum = json.loads(raw, object_pairs_hook=unique_pairs)
+    if (not isinstance(addendum, dict)
+            or addendum.get("base_manifest_sha256") != manifest_hash
+            or addendum.get("study") != manifest.get("study")):
+        raise RuntimeError("protocol addendum does not bind this call manifest")
+    scorer_path = Path(addendum["scorer_path"]).resolve(strict=True)
+    if common.digest(scorer_path.read_bytes()) != addendum.get("scorer_sha256"):
+        raise RuntimeError("scorer protocol differs from its frozen digest")
+    spec = addendum.get("scoring_specification", {})
+    if (manifest.get("lane") == "H1"
+            and (spec.get("input_sha256") != manifest.get("projection_sha256")
+                 or spec.get("scope") != "16 public development rows; not confirmation")):
+        raise RuntimeError("H1 score contract does not bind the frozen 16-row public panel")
+    return addendum, common.digest(raw)
+
+
 def private_dir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(path, 0o700)
@@ -194,7 +212,8 @@ def reserve(args: argparse.Namespace) -> None:
 
 
 def run_one(manifest: dict, call: dict, archive: Path, journal: Path,
-            provider_report: dict, runner_revision: str) -> dict:
+            provider_report: dict, runner_revision: str,
+            protocol_addendum: dict | None, addendum_hash: str | None) -> dict:
     ident = call["call_id"]
     call_dir = archive / "calls" / ident
     call_dir.mkdir(mode=0o700, exist_ok=False)
@@ -221,6 +240,8 @@ def run_one(manifest: dict, call: dict, archive: Path, journal: Path,
               "disabled_features": list(common.DISABLED_FEATURES),
               "request_byte_limit": manifest["request_byte_limit"],
               "response_byte_limit": manifest["response_byte_limit"]}
+    if addendum_hash:
+        config["protocol_addendum_sha256"] = addendum_hash
     common.append_jsonl(journal, {"event": "attempt_started", "call_id": ident,
                                   "input_id": call["input_id"],
                                   "at_utc": datetime.now(timezone.utc).isoformat(),
@@ -282,6 +303,8 @@ def run_one(manifest: dict, call: dict, archive: Path, journal: Path,
                "model_selector": common.MODEL, "reasoning_effort": common.EFFORT,
                "source_revision": manifest["source_revision"], "runner_revision": runner_revision,
                "manifest_sha256": common.digest((archive / "manifest-copy.json").read_bytes()),
+               "protocol_addendum_sha256": addendum_hash,
+               "scorer_sha256": protocol_addendum.get("scorer_sha256") if protocol_addendum else None,
                "projection_sha256": manifest["projection_sha256"],
                "input_sha256": call["projection_row_sha256"],
                "prompt_sha256": call["prompt_sha256"], "image_sha256": call["image_sha256"],
@@ -311,6 +334,12 @@ def run(args: argparse.Namespace) -> None:
     if reserved != expected or any(row.get("manifest_sha256") != manifest_hash
                                    for row in rows if row.get("event") == "reserved"):
         raise RuntimeError("exact manifest call list must be reserved before any model request")
+    addendum = None
+    addendum_hash = None
+    if args.protocol_addendum:
+        addendum, addendum_hash = load_addendum(args.protocol_addendum, manifest, manifest_hash)
+    if manifest.get("lane") == "H1" and addendum is None:
+        raise RuntimeError("H1 hosted calls require the separately frozen scorer addendum")
     lock_fd = common.acquire_dispatch_lock()
     runner_revision = common.source_revision()
     if subprocess.run(["jj", "diff", "--summary"], cwd=common.REPO,
@@ -325,6 +354,24 @@ def run(args: argparse.Namespace) -> None:
     if prior_quota and not args.subscription_window_available:
         os.close(lock_fd)
         raise RuntimeError("quota response found; wait for the same subscription window and pass --subscription-window-available")
+    if addendum is not None:
+        prior_bindings = [row for row in rows if row.get("event") == "protocol_addendum"]
+        if any(row.get("addendum_sha256") != addendum_hash for row in prior_bindings):
+            os.close(lock_fd)
+            raise RuntimeError("archive already has a different pre-output protocol addendum")
+        if not prior_bindings:
+            if started_ids:
+                os.close(lock_fd)
+                raise RuntimeError("cannot bind scoring after a call has started")
+            common.write_private(archive / "protocol-addendum.json", args.protocol_addendum.resolve().read_bytes())
+            common.append_jsonl(journal, {"event": "protocol_addendum", "study": manifest["study"],
+                                          "manifest_sha256": manifest_hash,
+                                          "addendum_sha256": addendum_hash,
+                                          "scorer_sha256": addendum["scorer_sha256"],
+                                          "source_revision": manifest["source_revision"],
+                                          "call_ids": [call["call_id"] for call in calls],
+                                          "at_utc": datetime.now(timezone.utc).isoformat(),
+                                          "attempts_started_before_binding": 0})
     common.write_private(archive / "provider-model-report.json", common.canonical(provider_report))
     receipts = {}
     for call in calls:
@@ -335,12 +382,15 @@ def run(args: argparse.Namespace) -> None:
     for call in calls:
         if call["call_id"] in started_ids:
             continue
-        receipt = run_one(manifest, call, archive, journal, provider_report, runner_revision)
+        receipt = run_one(manifest, call, archive, journal, provider_report,
+                          runner_revision, addendum, addendum_hash)
         receipts[call["call_id"]] = receipt
         attempted.append(call["call_id"])
         if receipt["events"].get("quota_response_detected"):
             break
     summary = {"study": manifest["study"], "manifest_sha256": manifest_hash,
+               "protocol_addendum_sha256": addendum_hash,
+               "scorer_sha256": addendum.get("scorer_sha256") if addendum else None,
                "source_revision": manifest["source_revision"], "runner_revision": runner_revision,
                "provider_model_report": provider_report, "attempted_this_run": attempted,
                "delivered_count": sum(r["status"] == "delivered" for r in receipts.values()),
@@ -360,6 +410,8 @@ def main() -> None:
         child.add_argument("manifest", type=Path)
         child.add_argument("--archive", type=Path, required=True)
         if name == "run":
+            child.add_argument("--protocol-addendum", type=Path,
+                               help="pre-frozen scoring or evaluator identity bound to this manifest")
             child.add_argument("--subscription-window-available", action="store_true",
                                help="confirm same included subscription window after a quota response")
         child.set_defaults(function=function)
