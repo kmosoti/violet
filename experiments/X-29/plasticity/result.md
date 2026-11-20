@@ -1,0 +1,28 @@
+# Native plasticity checks
+
+## Released TTT-Linear
+
+The same released 125M-class TTT-Linear checkpoint scored 4.395232 bits per token with the configured inner update and 5.945090 with its base rate set to zero in all 12 layers. The paired difference was 1.549858 bits per token and every one of eight article continuations favored the native rate. Each continuation supplied 16 targets. The independently graded readouts established exact native-restored tensor identity on all eight cases and exact prefix-logit identity after the suffix change in both arms. The [prospective protocol](protocol.md) defines the comparison and [input manifest](inputs.json) records the projection and checkpoint hashes.
+
+This result measures the contribution of the trained model's configured updates on short continuations. The eight articles were selected by a fixed development projection and their exclusion from checkpoint training is unverified. Dynamic memory capacity, retention across episodes, and adaptation to corrections remain open. The release revision is `8925d60c24c836b38952e9ef5ecdc445156a7884` and native execution used CPU PyTorch 2.8.0 with a 2-physical-core allocation. Inference took 8.437722 seconds at the command boundary, with 1,068,261,376 bytes peak cgroup memory. Independent Rust scoring took 3.033950 seconds including build.
+
+## From-scratch local-learning probes
+
+The eight untouched MNIST images gave 2/8 correct for centered equilibrium propagation and backpropagation through the same 20-step native free-forward model. The initial model gave 1/8. Mean half-squared error was 0.432937 for centered equilibrium propagation, 0.431517 for backpropagation, and 0.481806 before fitting. Both fits used the same 1,024 exposures over four passes and initialization, with the prospectively chosen rule-specific rates. This yields a small loss reduction under each learning rule. Accuracy on eight images leaves relative generalization unresolved.
+
+The author BDH-GPU architecture reduced held-out Tiny Shakespeare loss from 8.007046 to 5.054637 bits per byte after its 15,360 training targets. Its same-exposure smoothed bigram comparator scored 3.874984 bits per byte on the identical 512 test targets. Independent grading re-counted the training bigram transitions and checked the suffix projection. This comparison uses the native author model with a 40,960-parameter CPU downsizing. The comparator win limits evidence for this fit and budget. [Prospective protocols and source revisions](local-learning/protocol.md)
+
+One two-physical-core Violet worker ran both toy families and the independent readout checker in 8.370917 command seconds, with 292,491,264 bytes peak cgroup memory. Candidate and scorer files in the worker source revision were byte-equal to their separately frozen versions.
+
+## Archived evidence
+
+Archive root is `/data/violet/x29-runs/plasticity`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| TTT `predictions.jsonl` | `568c85197e22e4ffb25515cbcac974070840ed22637b76213620b0f9230a619c` |
+| TTT `ttt-summary.json` | `5f5389e73403b90937c43be65727909a7014f81b7b7fbb55f0472ab19ff2339f` |
+| TTT `ttt-native.worker.json` | `099d3f76c342f07cbf0b08b4a4d7ba8efd91a3d4ee0d680ccdddc5b5b48e7165` |
+| TTT `ttt-score.worker.json` | `ec1736fa17c83bd4920ecd0ba7e8bc1fa4e78c5548ef9914f160a6b4e926c02b` |
+| Toy `toy-summary.json` | `9eb5353f156889d5e43b385bbd1b562be32e0fe3405018f26b3bf3ea6cc5b523` |
+| Toy `toy-fit.worker.json` | `f36393a89e651e8770f3b64f76f403a976a40f7baa01c22602828fb1cdd458e2` |
