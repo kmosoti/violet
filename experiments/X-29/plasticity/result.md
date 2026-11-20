@@ -8,7 +8,7 @@ This result measures the contribution of the trained model's configured updates 
 
 ## Released TTT-MLP
 
-The sibling scored 4.536818 bits per token at its configured inner rate of 0.1 and 6.152238 at zero. The 1.615420-bit difference favored the configured rate on all eight article continuations. Restored full predictive tensors matched exactly on all eight, and the first article's suffix check preserved prefix logits exactly in both arms. Native inference and separate Rust readout scoring took 10.006177 seconds at the command boundary, peaking at 978,038,784 cgroup bytes on two physical cores. The public checkpoint revision is `41ae5c79b155272d054b8b28ed3a558ebc25797d`. Its corpus inclusion and inter-episode persistence are open. These checkpoint-specific ablations do not isolate gaps between independently trained architectures. [MLP protocol](mlp-protocol.md) · [MLP input and weight manifest](mlp-inputs.json)
+The sibling scored 4.536818 bits per token at its configured inner rate of 0.1 and 6.152238 at zero. The 1.615420-bit difference favored the configured rate on all eight article continuations. Restored full predictive tensors matched exactly on all eight, and the first article's suffix check preserved prefix logits exactly in both arms. Native inference and separate Rust readout scoring took 10.006177 seconds at the command boundary, peaking at 978,038,784 cgroup bytes on two physical cores. The public checkpoint revision is `41ae5c79b155272d054b8b28ed3a558ebc25797d`. Its corpus inclusion and inter-episode persistence are open. Architecture gaps between independently trained checkpoints remain open. [MLP protocol](mlp-protocol.md) · [MLP input and weight manifest](mlp-inputs.json)
 
 ## From-scratch local-learning probes
 
@@ -21,6 +21,12 @@ On a two-physical-core allocation, one Violet worker ran both toy families and t
 ## Released e-prop numerical examples
 
 The alias-corrected author factorization graph had a maximum squared error of 1.168251e-14 relative to the reference maximum absolute value, with rotated rows yielding 1.0. The comparator is BPTT and the factorization uses its exact learning signal. The separate symmetric graph produced all-zero gradients on both sides at seed 1337, leaving that run's symmetric comparison uninformative. All six fixed follow-up seeds had a nonzero symmetric reference. Their explicit eligibility-trace gradients matched stop-gradient autodiff with normalized maximum squared error at most 1.431037e-14, while the rotated-row errors were at least 1.0. The two-core TensorFlow 1.15.5 worker took 13.413578 seconds and peaked at 631,726,080 cgroup bytes. Training-task performance remains open. [Frozen numerical protocol and follow-up seeds](eprop/protocol.md)
+
+## Graphiti with embedded FalkorDBLite
+
+All eight cases passed with zero skips, errors or failures. Four author cases covered temporal resolution with deterministic model substitutions. Three unchanged author cases exercised real embedded writes, reads, merges and handling of deleted edges. One local check used the same embedded fixture to record a known conflict and verified both edge timestamps through database reads. The same public BM25 query returned both facts unfiltered, the old fact at its historical start, and the current fact at its inclusive start. The change-set repair reported zero model calls. This supports deterministic temporal handling of supplied conflicts within the embedded backend. Automatic extraction and contradiction recognition, reconnect durability, generated answer quality and real workload costs remain open. [Prospective protocol and case list](graphiti/protocol.md)
+
+The 0.31.2 source used pinned CPython 3.12 dependencies, including FalkorDBLite 0.10.0. The 39-package overlay occupied 185 MiB. The two-core process took 64.217439 command seconds with 281,862,144 bytes peak cgroup memory. The worker logged Pydantic deprecation and an unawaited Redis shutdown coroutine, and the isolated worker exited successfully. The warnings limit conclusions about clean embedded shutdown.
 
 ## Retained attempts
 
@@ -36,6 +42,7 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | --- | --- | --- | --- |
 | TTT-Linear | `fcfa7940986e7e94303d2a51e190151af8ae4e11` | `913e8e44ae2fc5037079f585353511051d4b417d` | `87019e13d20a6f961d4fcdb278e25d759a02504b` |
 | TTT-MLP | `2d5cc16127e0bb372bd8c104450349d71854d695` | `86a1462573101f1ca88e4b57c26ad5455652162d` | `86a1462573101f1ca88e4b57c26ad5455652162d` |
+| Graphiti temporal checks | `3ac37362c2f033a8c6d59d46d3ac6a2cbf4a00c4` | `15312ecd3641c3a7436902546905d1146dbd9431` | `8abbfca805a15f486a6d30675a727721aa31dfc8` |
 | E-prop follow-up | `2568eaef99b0d51d583378615e764dce7f9a268a` | `77d7aa9439a9e2f0f2b7b2cecd13cc1a124c2879` | `77d7aa9439a9e2f0f2b7b2cecd13cc1a124c2879` |
 | Centered equilibrium propagation and BDH-GPU | `f376c5007746f6378240c087205c9f0177b1d42f` | `e245635c4c463a42f5bc834e64a780a859669fd1` | `7306647cb21e236cfefa9c132414efb905310241` |
 
@@ -61,3 +68,8 @@ Archive root is `/data/violet/x29-runs/plasticity`.
 | E-prop follow-up `eprop-followup.worker.json` | `df9035e05a0874986fc1cfe7fc57fa8a5519d90bc9934a28d5824c51144ef445` |
 | E-prop follow-up `eprop-followup-raw.json` | `ad4afe1cc9310761b5abf62aeba7dba1fa0014ca482a90828a2c0ff37551bbfe` |
 | E-prop follow-up `eprop-followup-summary.json` | `1464616c32f1fbfe8a66833735ada2393fa1dd3b93ebc521fadf3b5427f24f02` |
+| Graphiti `graphiti/native.worker.json` | `076aecea9af4b49be64980df78e9c8117a4df60b2d2011eddc3ebffa940e18cf` |
+| Graphiti `graphiti/test-output/summary.json` | `44aa540557027710bd69e7cb57333fa148d44ce7e4747c96f6e38c428a627708` |
+| Graphiti `graphiti/test-output/junit.xml` | `8baa7f687f0ac808fa9b95a556af9a7adc8eab96fe27764647b5f347908c8a67` |
+| Graphiti `graphiti/test-output/stdout.log` | `3ef5bdd0ac854eb9898deb7cfe6a553e64cd57243e3f82e29d246e132afee965` |
+| Graphiti `graphiti/test-output/stderr.log` | `5c03a8ac567263b40d12d87bbbfd0ef1513af7604a1bb07af94d7a4cb4113e35` |
