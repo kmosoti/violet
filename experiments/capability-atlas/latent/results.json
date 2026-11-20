@@ -139,7 +139,7 @@
       ],
       "status": "running",
       "expected_cases": 48,
-      "completed_case_count": 8,
+      "completed_case_count": 32,
       "first_block_serial_parity": {
         "cases": 1,
         "arms": [
@@ -447,6 +447,30 @@
           "worker_wall_seconds": 15.323907,
           "worker_cpu_seconds": 36.65586,
           "peak_bytes": 413704192
+        },
+        "separate_scalar_grade": {
+          "result": {
+            "exact_native_top1": 121,
+            "goal_queries": 128,
+            "true_pusher_mean_error_px": 2.755728857750666,
+            "block_moved_min_1px": 29,
+            "block_max_move_px": 80.79440680266676,
+            "inputs_sha256": {
+              "simulator-predict-01.predictions.jsonl": "929a5bb711f95d5fd3c4d737b84144b6340d9d7b3b5452fa2bb50f43093d391d",
+              "simulator-encode-01.predictions.jsonl": "50a6261425bcf41b632f262bd1f2547f834236e52248f48140541d4791c0dd14",
+              "simulator.states.jsonl": "a64615a567498524eccea79f3504119b5f1fd31865f7324a87311ba0e51630ef"
+            }
+          },
+          "artifact_sha256": "b5bf20f472cd63b04fdba92d73dd420dbc1a20b4a8c8bb8a6ad29f9cf7ce66f1",
+          "worker": {
+            "receipt": "simulator/comparison-readback-01.worker.json",
+            "sha256": "71bceafe68db8f2ce35b669045adf74e5be70b3e16054697dcc63698e59f7d11",
+            "source_revision": "888ccaa945830c6fc19d580f68a1f05cbef95369",
+            "status": "passed",
+            "worker_wall_seconds": 0.113945,
+            "worker_cpu_seconds": 0.087237,
+            "peak_bytes": 23171072
+          }
         }
       }
     }
@@ -476,5 +500,24 @@
     "worker_cpu_seconds": 0.974679,
     "peak_bytes": 145895424
   },
-  "primary_partial_score_sha256": "c839048c15e239d8784ef677ae43ad10664a1af77fd93e31aedd9e0795fb2155"
+  "primary_partial_score_sha256": "c839048c15e239d8784ef677ae43ad10664a1af77fd93e31aedd9e0795fb2155",
+  "native_runtime": {
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "transformers": "4.51.3",
+    "tokenizers": "0.21.4",
+    "torch_intraop_threads_requested": 4
+  },
+  "model_input_verification": {
+    "inputs_sha256_manifest_digest": "dbd13376a9a7da7596acbd046886126efe12feae446878c77e4dda9c9a6beabe",
+    "worker": {
+      "receipt": "model-inputs-01.worker.json",
+      "sha256": "1e8b14fc03a8f706acf671932c2b9f4df87cc0bb00a675138e4b17de49f7d846",
+      "source_revision": "888ccaa945830c6fc19d580f68a1f05cbef95369",
+      "status": "passed",
+      "worker_wall_seconds": 3.665845,
+      "worker_cpu_seconds": 3.612694,
+      "peak_bytes": 26808320
+    }
+  }
 }
