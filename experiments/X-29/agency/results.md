@@ -21,3 +21,10 @@ The published abstraction produced the spurious path from red into the combined 
 ## T-maze attempt history
 
 Queue attempt `tmaze-01` reached its wait limit before the worker started. Attempt `tmaze-02` exercised the native JAX rollout and reached result serialization on the first case; it failed on the adapter's indexing of discrete observations represented as floating-point values. The partial output contains environment metadata only. The bounded error receipt SHA-256 is `5154f7e997274ad12b6fbfd263b6d6aaec50b3c1d2863f772f13d8811974b328`, with Fabric custody and query visibility observed. Revision `a3d4a90d2d8893164fd6f880e8e030605e4ecb66` checks exact integrality before converting the observation indices.
+
+## CausalWorld and DreamCoder attempt history
+
+- `causalworld-01` loaded native CausalWorld and PyBullet in the sandbox and stopped while constructing TriFinger observations. The source references `np.bool`, which NumPy 1.26.4 removed. No probe ran. The retry uses NumPy 1.23.5 in a separate locked environment, retaining Python 3.9.25, Gym 0.17.2, PyBullet 3.2.5 and the original simulator source. Receipt SHA-256 `ed55e8c7e520afcffb8ed6452e8c0d8c54953102030909b62fc277874521d4db` is Fabric query-visible.
+- `dreamcoder-01` stopped on the package initializer's eager import of `dill` through the wider training frontend before running the solver. The release initializer uses those imports for legacy pickle compatibility. The JSON replay retry imports the required upstream source modules through a namespace, which leaves the released DSL, Python evaluator and both native executables unchanged. Receipt SHA-256 `d545451eef7f43ecf20527c1dc1b6f423db1970f89a9bf24f46040ef2fa7ccc2` is Fabric query-visible.
+
+[ReProver source and trace feasibility](reprover-feasibility.md).
