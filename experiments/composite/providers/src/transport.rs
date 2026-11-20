@@ -98,6 +98,12 @@ pub struct Response {
     pub usage: Value,
 }
 
+#[derive(Default)]
+pub struct Observation {
+    pub id: Option<String>,
+    pub usage: Option<Value>,
+}
+
 pub struct Prepared {
     _directory: tempfile::TempDir,
     command: Command,
@@ -154,7 +160,15 @@ impl Prepared {
         })
     }
 
-    pub fn call(mut self, prompt: &str) -> ProviderResult<Response> {
+    pub fn call(self, prompt: &str) -> ProviderResult<Response> {
+        self.call_observed(prompt, &mut Observation::default())
+    }
+
+    pub fn call_observed(
+        mut self,
+        prompt: &str,
+        observed: &mut Observation,
+    ) -> ProviderResult<Response> {
         let mut child = self
             .command
             .spawn()
@@ -171,7 +185,10 @@ impl Prepared {
             return Err(Error("codex_input_failed"));
         }
         let stdout = child.stdout.take().ok_or(Error("codex_trace_missing"))?;
-        let response = parse_trace(&mut BufReader::new(stdout.take(MAX_TRACE as u64 + 1)));
+        let response = parse_trace(
+            &mut BufReader::new(stdout.take(MAX_TRACE as u64 + 1)),
+            observed,
+        );
         if response.is_err() {
             stop(&child);
         }
@@ -196,10 +213,8 @@ fn stop(child: &std::process::Child) {
         .status();
 }
 
-fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
-    let mut thread = None;
+fn parse_trace(stream: &mut impl BufRead, observed: &mut Observation) -> ProviderResult<Response> {
     let mut result = None;
-    let mut usage = None;
     let mut turns = 0;
     let mut line = String::new();
     let mut bytes = 0;
@@ -217,17 +232,17 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
         }
         let event: Value = serde_json::from_str(&line).map_err(|_| Error("codex_trace_invalid"))?;
         match event["type"].as_str() {
-            Some("thread.started") if thread.is_none() && turns == 0 => {
-                thread = Some(
+            Some("thread.started") if observed.id.is_none() && turns == 0 => {
+                observed.id = Some(
                     event["thread_id"]
                         .as_str()
                         .ok_or(Error("codex_thread_id_missing"))?
                         .to_string(),
                 );
             }
-            Some("turn.started") if thread.is_some() && turns == 0 => turns += 1,
+            Some("turn.started") if observed.id.is_some() && turns == 0 => turns += 1,
             Some("item.started" | "item.updated" | "item.completed")
-                if turns == 1 && usage.is_none() =>
+                if turns == 1 && observed.usage.is_none() =>
             {
                 let item = &event["item"];
                 match item["type"].as_str() {
@@ -244,15 +259,17 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
                     _ => return Err(Error("codex_tool_or_extra_trace_item")),
                 }
             }
-            Some("turn.completed") if turns == 1 && result.is_some() && usage.is_none() => {
-                let observed = &event["usage"];
-                let count = |key: &str| observed[key].as_u64().ok_or(Error("codex_usage_missing"));
+            Some("turn.completed")
+                if turns == 1 && result.is_some() && observed.usage.is_none() =>
+            {
+                let usage = &event["usage"];
+                let count = |key: &str| usage[key].as_u64().ok_or(Error("codex_usage_missing"));
                 let input = count("input_tokens")?;
                 let output = count("output_tokens")?;
-                usage = Some(json!({"input_tokens": input, "output_tokens": output,
+                observed.usage = Some(json!({"input_tokens": input, "output_tokens": output,
                     "total_tokens": input.checked_add(output).ok_or(Error("codex_usage_invalid"))?,
                     "cached_tokens": count("cached_input_tokens")?,
-                    "reasoning_tokens": observed["reasoning_output_tokens"].as_u64()}));
+                    "reasoning_tokens": usage["reasoning_output_tokens"].as_u64()}));
             }
             Some("error" | "turn.failed") => return Err(Error("codex_failed_or_retried")),
             _ => return Err(Error("codex_unexpected_trace_event")),
@@ -263,8 +280,11 @@ fn parse_trace(stream: &mut impl BufRead) -> ProviderResult<Response> {
     }
     Ok(Response {
         result: result.ok_or(Error("codex_trace_incomplete"))?,
-        id: thread.ok_or(Error("codex_trace_incomplete"))?,
-        usage: usage.ok_or(Error("codex_trace_incomplete"))?,
+        id: observed.id.clone().ok_or(Error("codex_trace_incomplete"))?,
+        usage: observed
+            .usage
+            .clone()
+            .ok_or(Error("codex_trace_incomplete"))?,
     })
 }
 
@@ -290,7 +310,7 @@ mod tests {
     #[test]
     fn accepts_only_a_complete_tool_free_turn() {
         let trace = [START, MESSAGE, END].concat();
-        let result = parse_trace(&mut trace.as_bytes()).unwrap();
+        let result = parse_trace(&mut trace.as_bytes(), &mut Observation::default()).unwrap();
         assert_eq!(result.id, "synthetic");
         assert_eq!(result.usage["total_tokens"], 15);
         assert_eq!(result.result["mask"], "101");
@@ -315,7 +335,13 @@ mod tests {
         ];
         for (event, code) in invalid {
             let trace = [START, event, "\n", MESSAGE, END].concat();
-            assert_eq!(parse_trace(&mut trace.as_bytes()).err(), Some(Error(code)));
+            let mut observed = Observation::default();
+            assert_eq!(
+                parse_trace(&mut trace.as_bytes(), &mut observed).err(),
+                Some(Error(code))
+            );
+            assert_eq!(observed.id.as_deref(), Some("synthetic"));
+            assert!(observed.usage.is_none());
         }
     }
 }

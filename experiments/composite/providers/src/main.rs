@@ -5,6 +5,7 @@ mod evidence;
 mod ledger;
 mod packet;
 mod transport;
+mod xsum;
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -291,6 +292,12 @@ fn run() -> ProviderResult<()> {
             println!("{}", evidence::behavior());
             Ok(())
         }
+        Some("luna-xsum-behavior") if args.len() == 1 => {
+            println!("{}", xsum::behavior());
+            Ok(())
+        }
+        Some("luna-xsum-validate") if args.len() == 2 => xsum::validate(&path(1)),
+        Some("luna-xsum") if args.len() == 2 => xsum::run(&path(1)),
         Some("luna-manifest") if matches!(args.len(), 8 | 9) => {
             let attempts = args
                 .get(8)
@@ -313,7 +320,7 @@ fn run() -> ProviderResult<()> {
             })
         }
         _ => Err(Error(
-            "usage: runner luna STAGE INPUT OUTPUT | review INPUT OUTPUT | luna-{development,bounded}-block INPUT OUTPUT | luna-transfer-manifest STAGE INPUT OUTPUT | luna-validate-transfer-manifest STAGE INPUT | luna-behavior | luna-manifest {create,verify} {development,bounded} BLOCK PUBLIC PREDICTIONS PROVENANCE MANIFEST [ATTEMPTS_DIR]",
+            "usage: runner luna STAGE INPUT OUTPUT | review INPUT OUTPUT | luna-{development,bounded}-block INPUT OUTPUT | luna-transfer-manifest STAGE INPUT OUTPUT | luna-validate-transfer-manifest STAGE INPUT | luna-behavior | luna-manifest {create,verify} {development,bounded} BLOCK PUBLIC PREDICTIONS PROVENANCE MANIFEST [ATTEMPTS_DIR] | luna-xsum-behavior | luna-xsum-validate INPUT | luna-xsum INPUT",
         )),
     }
 }
