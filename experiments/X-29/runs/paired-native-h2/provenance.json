@@ -16,5 +16,5 @@
     "always_no": {"associational":7, "interventional":21, "counterfactual":20}
   },
   "hosted_transport": {"delivered":87,"strict_yes_no":1,"invalid":86},
-  "admitted_to_registered_transform":false
+  "admitted_for_registered_inference":false
 }
