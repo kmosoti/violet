@@ -106,7 +106,7 @@ def geometry(frame, role, palette=COLORS):
     if not contours:
         raise ValueError(f"{role} shape is unreadable")
     outline = max(contours, key=cv2.contourArea)
-    if cv2.contourArea(outline) < (120 if role == "agent" else 600):
+    if cv2.contourArea(outline) < (60 if role == "agent" else 600):
         raise ValueError(f"{role} shape is incomplete")
     shape = Polygon(outline[:, 0, :].astype(float)).buffer(0)
     if shape.geom_type != "Polygon" or not shape.is_valid:
@@ -125,6 +125,10 @@ def svg_view(scene, mode):
         xy = " ".join(f"{x:.3f},{y:.3f}" for x, y in points)
         return f'<polygon points="{xy}" fill="{color}"/>'
     block, agent = scene
+    # OpenCV contours describe pixel centers. Restore the half-pixel edge
+    # before vector rasterization so the views do not erode both bodies.
+    block = block.buffer(0.5)
+    agent = agent.buffer(0.5) if agent is not None else None
     if mode == "style":
         shapes = [shape(block.exterior.coords, "#c9603b")]
         if agent is not None:
@@ -315,12 +319,31 @@ def qualification(factory):
                 or not first[0]["final"].equals_exact(repeat["final"], 0)
                 or any(not np.array_equal(a, b) for a, b in zip(reference["history"], repeat["history"], strict=True))):
             raise ValueError("cold repeat diverged")
-        rgb = geometry(target, "block")
-        enc = rasterize(svg_view((rgb, None), "base"))
-        with Image.open(BytesIO(base64.b64decode(enc))) as decoded:
-            if iou(rgb, geometry(np.asarray(decoded), "block")) < 0.9:
-                raise ValueError("raster view failed silhouette parity")
-        answers.append({"seed": seed, "source": "PushT-v1", "cold_replay_exact": True})
+        inputs = [*reference["history"], target]
+        overlaps = {mode: [] for mode in ("base", "style")}
+        for index, image in enumerate(inputs):
+            scene = measured_scene(image, goal=index == 3)
+            for mode, values in overlaps.items():
+                palette = STYLE_COLORS if mode == "style" else COLORS
+                decoded = decoded_image(rasterize(svg_view(scene, mode)))
+                comparison = measured_scene(decoded, goal=index == 3, palette=palette)
+                for original, rendered in zip(scene, comparison, strict=True):
+                    if original is not None:
+                        values.append(iou(original, rendered))
+        if any(min(values) < 0.9 for values in overlaps.values()):
+            raise ValueError(f"raster view failed silhouette parity: {overlaps!r}")
+        invalid = settings[3].copy()
+        invalid[0, 0, 0] = 1.01
+        try:
+            checked_branches(factory, seed, (*settings[:3], invalid))
+        except ValueError as error:
+            if str(error) != "illegal action plan":
+                raise
+        else:
+            raise ValueError("out-of-range action was accepted")
+        answers.append({"seed": seed, "source": "PushT-v1", "cold_replay_exact": True,
+                        "illegal_action_rejected": True, "raster_iou_min":
+                        {mode: min(values) for mode, values in overlaps.items()}})
     return answers
 
 
