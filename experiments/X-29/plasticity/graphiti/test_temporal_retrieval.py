@@ -36,10 +36,12 @@ async def test_dates_filter_known_conflicting_facts(graphiti):
         second,
         create_nodes=[node("bolt", "Bolt Systems")],
         create_edges=[current],
+        seen_invalidation_candidates={"current": ["old"]},
         operations=[EndEdge(edge_uuid="old", invalid_at=T1, expired_at=T1, only_if_open=False)],
     )
     await commit(graphiti, first, initial)
-    await commit(graphiti, second, replacement)
+    second_result = await commit(graphiti, second, replacement)
+    assert second_result.report["repair.llm_calls"] == 0
 
     stored = {
         item.uuid: (item.valid_at, item.invalid_at)
