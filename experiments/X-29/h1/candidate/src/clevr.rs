@@ -271,7 +271,11 @@ fn compile(tokens: &[&str]) -> Option<Program> {
     if tokens.starts_with(&["what"]) {
         let attribute = dimension(tokens)?;
         let parts = &tokens[1..];
-        let end = position(parts, &["made", "of"]).unwrap_or(parts.len());
+        let end = if attribute == 2 && !parts.starts_with(&["material"]) {
+            position(parts, &["made", "of"]).unwrap_or(parts.len())
+        } else {
+            parts.len()
+        };
         return Some(Program::Attribute {
             attribute,
             objects: phrase(&parts[..end], 0)?,
