@@ -122,7 +122,7 @@ def worker(path, cancel):
                 or limits["cuda_visible"] != ""):
             raise ValueError("worker resource readback does not match the shared policy")
         cpu_mode = record.get("mode", "cpu") == "cpu"
-        if cpu_mode and "physical_cores" in record:
+        if "physical_cores" in record:
             placement = record["cpu_placement"] = dict(allowed_cpus=sorted(allowed_cpus))
             placement["selected"] = physical_core_cpus(allowed_cpus, record["physical_cores"])
             selected = {entry["cpu"] for entry in placement["selected"]}
@@ -190,7 +190,7 @@ def launch(path, command, cancel, gpu_args=None, *, physical_cores=None):
                       match_bytes=gpu_args.match_bytes, runner_sha256=gpu.runner_digest(),
                       boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
                       toolkit=str(gpu_args.toolkit.resolve()))
-    elif physical_cores is not None:
+    if physical_cores is not None:
         record["physical_cores"] = physical_cores
     limit = (ram // page) * page
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -273,6 +273,8 @@ def main():
     try:
         if gpu_mode:
             args.toolkit = gpu.toolkit_path(args.toolkit)
+            if args.build_receipt and args.build_receipt.resolve() == gpu.vision_pilot_manifest():
+                args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():
                     raise FileExistsError(args.receipt)

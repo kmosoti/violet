@@ -198,8 +198,30 @@ def reviewed_bytes(path):
     return tracked
 
 
+def vision_pilot_manifest():
+    return ROOT / "experiments/X-31/gpu/pilot.json"
+
+
+def admit_vision_pilot(record, manifest):
+    directory = manifest.parent
+    launcher = directory / "pilot.py"
+    python = Path(sys.executable).resolve(strict=True)
+    if (record["command"] != [str(python), "-I", "-B", str(launcher), "cuda"]
+            or record.get("physical_cores") != 4):
+        raise ValueError("X-31 vision pilot requires its exact reviewed invocation on four physical CPU cores")
+    sources = [launcher, directory / "vision.py", manifest,
+               ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
+               ROOT / "experiments/local-benchmarks/run.py"]
+    fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
+    record["gpu"].update(profile="x31-smolvlm-development", source_sha256=fingerprints,
+                         pilot_host_python_sha256=digest(python))
+
+
 def admit_candidate(record):
     manifest = Path(record["build_receipt"]).resolve(strict=True)
+    if manifest == vision_pilot_manifest():
+        admit_vision_pilot(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"

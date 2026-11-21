@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -96,6 +97,23 @@ class AdmissionTest(unittest.TestCase):
                 config.write_text('{"seed":2}\n')
                 with self.assertRaisesRegex(ValueError, "differs from the committed version"):
                     gpu.admit_candidate(record)
+
+    def test_vision_pilot_only_accepts_the_committed_fixed_operation(self):
+        with TemporaryDirectory() as directory, patch.object(gpu, "ROOT", Path(directory)):
+            manifest = gpu.vision_pilot_manifest()
+            script = manifest.with_name("pilot.py")
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+            command = [str(Path(sys.executable).resolve()), "-I", "-B", str(script), "cuda"]
+            record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+            with patch.object(gpu, "reviewed_bytes", return_value=b"committed") as reviewed:
+                gpu.admit_candidate(record)
+                self.assertEqual(record["gpu"]["profile"], "x31-smolvlm-development")
+                self.assertIn("experiments/X-31/gpu/vision.py", record["gpu"]["source_sha256"])
+                self.assertIn(manifest, [call.args[0] for call in reviewed.call_args_list])
+                for change in (dict(command=[*command, "--extra"]), dict(physical_cores=3)):
+                    with self.subTest(change=change), self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                        gpu.admit_candidate(record | change)
 
 
 if __name__ == "__main__":
