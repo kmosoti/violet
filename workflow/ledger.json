@@ -6,16 +6,17 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
+    "state": "complete",
     "work_window": "One four-core worker with 16 GB and 12 cumulative worker-hours. Qualified CUDA vision uses a 3,584 MiB device limit.",
     "acceptance": "Independently score all six full films and the 64 held native cases with replay and evidence-withdrawal controls.",
     "evidence": [
       "experiments/X-31/README.md",
       "experiments/X-31/sources.json",
-      "experiments/X-31/qualification.md"
+      "experiments/X-31/qualification.md",
+      "experiments/X-31/result.json"
     ],
-    "next_action": "Finish and independently grade Veritasium and the hosted creator panel, then finalize the six-film decision.",
-    "outcome": "The publisher panel scored 0/24 grounded transfers for local flat and journal and 2/24 for hosted Codex Luna low on the journal inputs. Native held journal scored 25/64 and flat 23/64, meeting the registered tolerance. Kurzgesagt scored 1/8 grounded transfers for flat and 0/8 for journal. 3Blue1Brown scored 0/8 in both arms. CUDA vision delivered all 115 scheduled reports across four full films within the device cap."
+    "next_action": "Use a fresh prospective comparison to test whether structured claims preserve units and applicability conditions from their cited reports.",
+    "outcome": "All six films and 64 held native cases independently scored. Local flat and journal grounded 0/24 and 0/24 publisher transfers, then 1/24 and 0/24 creator transfers. Hosted Codex Luna low grounded 2/24 publisher and 1/24 creator transfers on exact matched prompts. Native held journal scored 25/64 and flat 23/64. Zero withdrawals were eligible. The registered decision closed without advancement. CUDA delivered all 115 scheduled vision reports across four films within the device cap. Signed FabricO11y final record 2006 was read back."
   },
   {
     "study": "X-21",

@@ -2,7 +2,7 @@
 
 Test whether Violet can use evidence from a complete video to answer questions, track a revision, and apply an observed rule to a different example. The earlier eclipse and color-change fixtures are development inputs. This study uses pinned inference without weight updates.
 
-The [qualification record](qualification.md) describes source admission, the browser fallback and replay checks.
+The [qualification record](qualification.md) describes source admission, replay checks and the final decision. The [machine-readable result](result.json) binds the independent grades, matched hosted comparisons and CUDA measurements.
 
 ## Source admission
 
