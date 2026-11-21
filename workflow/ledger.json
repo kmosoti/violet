@@ -7,15 +7,15 @@
     "owner": "Sol",
     "model": "gpt-6.2-sol",
     "state": "in_progress",
-    "work_window": "One four-core CPU worker with 16 GB and 12 cumulative worker-hours",
+    "work_window": "One four-core worker with 16 GB and 12 cumulative worker-hours. Qualified CUDA vision uses a 3,584 MiB device limit.",
     "acceptance": "Independently score all six full films and the 64 held native cases with replay and evidence-withdrawal controls.",
     "evidence": [
       "experiments/X-31/README.md",
       "experiments/X-31/sources.json",
       "experiments/X-31/qualification.md"
     ],
-    "next_action": "Finish MIT and the three creator films, then independently grade both hosted transfer panels and finalize the six-film decision.",
-    "outcome": "Staged all six editions and sealed independent NOAA and NASA grades. Both films tied at zero grounded transfers, which puts the two-film publisher advancement condition out of reach. Native held journal scored 25/64 versus flat 23/64 and met the registered tolerance. The qualified CUDA vision stage delivered all 22 MIT reports."
+    "next_action": "Finish and independently grade the three creator films and their hosted comparison, then finalize the six-film decision.",
+    "outcome": "The complete publisher panel scored 0/24 grounded transfers for local flat and journal, with zero eligible withdrawal controls. Hosted Codex Luna low scored 2/24 with all 24 prompts verified against local journal inputs. Native held journal scored 25/64 and flat 23/64, meeting the registered tolerance. Full-film CUDA vision delivered 22/22 MIT and 16/16 Kurzgesagt reports under the device cap."
   },
   {
     "study": "X-21",
