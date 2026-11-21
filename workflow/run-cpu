@@ -248,7 +248,7 @@ def main():
         mode.add_argument("--qualify", type=int, choices=(512, 768, 3584), metavar="MiB")
         mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
         parser.add_argument("--allocator", choices=("sync", "pool"))
-        parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate binary.sha256")
+        parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate or vision profile")
         parser.add_argument("--match-bytes", type=int)
         parser.add_argument("--toolkit", type=Path, help="CUDA SDK; defaults to the configured workstation SDK")
     else:
@@ -273,7 +273,8 @@ def main():
     try:
         if gpu_mode:
             args.toolkit = gpu.toolkit_path(args.toolkit)
-            if args.build_receipt and args.build_receipt.resolve() == gpu.vision_pilot_manifest():
+            if (args.build_receipt and args.build_receipt.resolve()
+                    in (gpu.vision_manifest("pilot"), gpu.vision_manifest("film"))):
                 args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():

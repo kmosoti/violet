@@ -100,7 +100,7 @@ class AdmissionTest(unittest.TestCase):
 
     def test_vision_pilot_only_accepts_the_committed_fixed_operation(self):
         with TemporaryDirectory() as directory, patch.object(gpu, "ROOT", Path(directory)):
-            manifest = gpu.vision_pilot_manifest()
+            manifest = gpu.vision_manifest("pilot")
             script = manifest.with_name("pilot.py")
             manifest.parent.mkdir(parents=True)
             manifest.touch()
@@ -114,6 +114,17 @@ class AdmissionTest(unittest.TestCase):
                 for change in (dict(command=[*command, "--extra"]), dict(physical_cores=3)):
                     with self.subTest(change=change), self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
                         gpu.admit_candidate(record | change)
+
+            film_manifest = gpu.vision_manifest("film")
+            film_manifest.touch()
+            film_command = [*command[:3], str(film_manifest.with_name("film.py")), "mit"]
+            film = record | dict(build_receipt=film_manifest, command=film_command, gpu={})
+            with patch.object(gpu, "reviewed_bytes", return_value=b"committed"):
+                gpu.admit_candidate(film)
+                self.assertEqual(film["gpu"]["profile"], "x31-smolvlm-film")
+                self.assertEqual(film["gpu"]["film_slot"], "mit")
+                with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                    gpu.admit_candidate(film | dict(command=[*film_command[:-1], "held"]))
 
 
 if __name__ == "__main__":

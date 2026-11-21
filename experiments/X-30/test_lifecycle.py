@@ -74,6 +74,26 @@ class ScratchRetirementTests(unittest.TestCase):
         self.assertFalse((self.root / "scratch/stale-revision").exists())
         self.assertEqual(reconcile(self.root), 0)
 
+    def test_gpu_film_slot_binds_the_canonical_attempt_and_worker(self):
+        checkout = self.root / "checkout"
+        worker = checkout / "workflow/run-gpu"
+        profile = checkout / "experiments/X-31/gpu/film.json"
+        for path in (worker, profile):
+            path.parent.mkdir(parents=True)
+            path.touch()
+        root = directory(self.root / "x31-runs")
+        for name in ("attempts", "scratch", "trash"):
+            directory(root / name)
+        with patch("lifecycle.Path.cwd", return_value=checkout), patch(
+            "lifecycle.subprocess.check_output", return_value="a" * 40,
+        ), patch("lifecycle.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as launch:
+            with self.assertRaisesRegex(ValueError, "reviewed X-31 film profile"):
+                run(root, "x31-creator-kurzgesagt-vision-01", 10, ["runner", "mit"], gpu_build_receipt=profile)
+            self.assertEqual(list((root / "attempts").iterdir()), [])
+            run(root, "x31-publisher-mit-vision-01", 10, ["runner", "mit"], gpu_build_receipt=profile)
+            self.assertIn(str(worker), launch.call_args.args[0])
+            self.assertIn(str(profile), launch.call_args.args[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -159,11 +159,11 @@ def reconcile(root):
     return spent
 
 
-def run(root, attempt_id, requested_seconds, command):
+def run(root, attempt_id, requested_seconds, command, *, gpu_build_receipt=None):
     if not IDENTIFIER.fullmatch(attempt_id) or not command or requested_seconds < 1:
         raise ValueError("valid attempt ID, positive time limit and command required")
     repo = Path.cwd()
-    worker = repo / "workflow" / "run-cpu"
+    worker = repo / "workflow" / ("run-gpu" if gpu_build_receipt else "run-cpu")
     if not worker.is_file():
         raise ValueError("run the launcher from a Violet checkout")
     spent = reconcile(root)
@@ -175,6 +175,15 @@ def run(root, attempt_id, requested_seconds, command):
     launch = {"revision": revision, "command": command, "scratch": f"scratch/{attempt_id}",
               "launcher": digest_file(Path(__file__).resolve())["sha256"],
               "worker": digest_file(worker)["sha256"], "reserved_seconds": seconds + 5}
+    if gpu_build_receipt:
+        profile = repo / "experiments/X-31/gpu/film.json"
+        slot = command[-1]
+        panel = "publisher" if slot == "mit" else "creator"
+        if (root.name != "x31-runs" or gpu_build_receipt.resolve(strict=True) != profile
+                or slot not in {"mit", "kurzgesagt", "3blue1brown", "veritasium"}
+                or attempt_id != f"x31-{panel}-{slot}-vision-01"):
+            raise ValueError("bounded GPU phases require the reviewed X-31 film profile")
+        launch["gpu_profile_sha256"] = digest_file(profile)["sha256"]
     attempt = root / "attempts" / attempt_id
     if attempt.exists() or attempt.is_symlink():
         raise FileExistsError(f"attempt already exists: {attempt_id}")
@@ -186,10 +195,15 @@ def run(root, attempt_id, requested_seconds, command):
         sync_directory(attempt.parent)
     scratch = directory(root / "scratch" / attempt_id)
     evidence = attempt / "evidence"
-    argv = [str(worker), "--physical-cores", "4", "--receipt", str(attempt / "worker.json"),
-            "--", "/usr/bin/env", f"VIOLET_X30_ARTIFACTS={evidence}",
-            f"VIOLET_X30_SCRATCH={scratch}", f"TMPDIR={scratch}",
-            "/usr/bin/timeout", "--kill-after=5", str(seconds), *command]
+    receipt_path = str(attempt / "worker.json")
+    if gpu_build_receipt:
+        argv = ["/usr/bin/timeout", "--signal=INT", "--kill-after=20", str(seconds), str(worker),
+                "--receipt", receipt_path, "--build-receipt", str(profile), "--", *command]
+    else:
+        argv = [str(worker), "--physical-cores", "4", "--receipt", receipt_path,
+                "--", "/usr/bin/env", f"VIOLET_X30_ARTIFACTS={evidence}",
+                f"VIOLET_X30_SCRATCH={scratch}", f"TMPDIR={scratch}",
+                "/usr/bin/timeout", "--kill-after=5", str(seconds), *command]
     with (attempt / "stdout.log").open("xb") as stdout, (attempt / "stderr.log").open("xb") as stderr:
         code = subprocess.run(argv, stdout=stdout, stderr=stderr, check=False).returncode
     receipt = attempt / "worker.json"
@@ -203,6 +217,7 @@ def run(root, attempt_id, requested_seconds, command):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gpu-build-receipt", type=Path, help="reviewed X-31 CUDA film profile")
     parser.add_argument("root", type=Path)
     parser.add_argument("attempt")
     parser.add_argument("seconds", type=int)
@@ -220,7 +235,7 @@ def main():
     with os.fdopen(descriptor, "r+b") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         command = args.command[1:] if args.command[:1] == ["--"] else args.command
-        return run(root, args.attempt, args.seconds, command)
+        return run(root, args.attempt, args.seconds, command, gpu_build_receipt=args.gpu_build_receipt)
 
 
 if __name__ == "__main__":

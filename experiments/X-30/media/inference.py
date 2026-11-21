@@ -235,7 +235,7 @@ def order_similarity(records):
     return result
 
 
-def observations(directory, output, anchors=None):
+def observations(directory, output, anchors=None, *, vision_provider=None):
     projection = read_projection(directory)
     output.mkdir(mode=0o700)
     speech_input, vision_input, movie_input = [], [], []
@@ -260,7 +260,10 @@ def observations(directory, output, anchors=None):
     embeddings = inference("speech_encoder", speech_input, output / "speech-encode")
     text_rows = inference("speech_decoder", [row for row in embeddings if "vector" in row],
                           output / "speech-decode")
-    vision_rows = inference("vision", vision_input, output / "vision")
+    if vision_provider is None:
+        vision_rows = inference("vision", vision_input, output / "vision")
+    else:
+        vision_rows = vision_provider(vision_input, output / "vision")
     video_rows = inference("movie", movie_input, output / "movie")
     language = {row["id"]: row["text"] for row in text_rows}
     visual = {row["id"]: row["text"] for row in vision_rows}

@@ -198,29 +198,38 @@ def reviewed_bytes(path):
     return tracked
 
 
-def vision_pilot_manifest():
-    return ROOT / "experiments/X-31/gpu/pilot.json"
+def vision_manifest(profile):
+    return ROOT / "experiments/X-31/gpu" / f"{profile}.json"
 
 
-def admit_vision_pilot(record, manifest):
+def admit_vision(record, manifest):
     directory = manifest.parent
-    launcher = directory / "pilot.py"
+    pilot = manifest == vision_manifest("pilot")
+    launcher = directory / ("pilot.py" if pilot else "film.py")
     python = Path(sys.executable).resolve(strict=True)
-    if (record["command"] != [str(python), "-I", "-B", str(launcher), "cuda"]
+    args = record["command"]
+    accepted = {"cuda"} if pilot else {"mit", "kurzgesagt", "3blue1brown", "veritasium"}
+    if (args[:-1] != [str(python), "-I", "-B", str(launcher)] or args[-1] not in accepted
             or record.get("physical_cores") != 4):
-        raise ValueError("X-31 vision pilot requires its exact reviewed invocation on four physical CPU cores")
+        raise ValueError("X-31 vision requires its exact reviewed invocation on four physical CPU cores")
     sources = [launcher, directory / "vision.py", manifest,
                ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
                ROOT / "experiments/local-benchmarks/run.py"]
+    if not pilot:
+        sources.extend([directory / "pilot.py", directory / "pilot.json", directory / "film-policy.json",
+                        ROOT / "experiments/X-31/publisher/sources.json",
+                        ROOT / "experiments/X-31/publisher/vision-handoff.py"])
     fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
-    record["gpu"].update(profile="x31-smolvlm-development", source_sha256=fingerprints,
-                         pilot_host_python_sha256=digest(python))
+    record["gpu"].update(profile="x31-smolvlm-development" if pilot else "x31-smolvlm-film",
+                         source_sha256=fingerprints, vision_host_python_sha256=digest(python))
+    if not pilot:
+        record["gpu"]["film_slot"] = args[-1]
 
 
 def admit_candidate(record):
     manifest = Path(record["build_receipt"]).resolve(strict=True)
-    if manifest == vision_pilot_manifest():
-        admit_vision_pilot(record, manifest)
+    if manifest in (vision_manifest("pilot"), vision_manifest("film")):
+        admit_vision(record, manifest)
         return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
