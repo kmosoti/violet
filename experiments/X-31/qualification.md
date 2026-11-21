@@ -34,6 +34,8 @@ Hosted Codex Luna low delivered all 24 publisher responses. All 24 prompts and r
 
 Kurzgesagt returned all 92 requested responses. Strict matches were 4/20 question only, 5/20 timecoded speech, 8/20 flat, and 7/20 journal. The corresponding grounded counts were 0, 1, 2, and 0. The flat arm grounded 1/8 transfers and the journal grounded 0/8. The withdrawal control had no eligible full-evidence journal answer. Source review used the creator's timed captions and the evidence retained in the candidate prompts. The independent score SHA-256 was `908c2d621dd584d884ef9dc448356003604a3ba027264940a5e88d75f2ac91c2` and the signed FabricO11y row was `1994`.
 
+3Blue1Brown returned all 92 requested responses. Strict matches were 2/20 question only, 5/20 timecoded speech, 5/20 flat, and 5/20 journal. The corresponding grounded counts were 0, 0, 1, and 0. Both flat and journal grounded 0/8 transfers. The withdrawal control had no eligible full-evidence journal answer. Source review used timed creator captions and conservative end-of-citation checks. The independent score SHA-256 was `d381746e0166ec88fe37bf23f5df03e38d2f2eecb8ccd8f817a093900e671eed` and the signed FabricO11y row was `1999`.
+
 ## CUDA vision development check
 
 The paired trial replayed eight already-scored NOAA contact sheets using SmolVLM in FP32 with the same image preprocessing, prompt and 40-token greedy budget. Each side ran two four-sheet process groups with cold and warm passes. The CPU replay matched all eight archived descriptions and recorded their generated token sequences. The RTX 3060 Laptop GPU reproduced every token and decoded string with single-image inference and with the split vision and language-decoding path at batch sizes two and four. Full image batches at sizes two and four encountered CUDA out-of-memory errors.
@@ -44,11 +46,15 @@ MIT was the first full-film use of split vision with decoder batch two. It deliv
 
 Kurzgesagt delivered all 16 visual reports in 76.59 seconds of model subprocess time and 98 charged worker seconds. 3Blue1Brown delivered all 22 visual reports in 109.43 seconds of model subprocess time and 132 charged worker seconds. Both used the qualified split path, sampled peaks of 3,468,602,848 bytes and clean device release. The signed FabricO11y vision rows were `1988` and `1995` respectively.
 
+Veritasium delivered all 55 visual reports in 282.11 seconds of model subprocess time and 305 charged worker seconds. Its sampled peak was 3,533,614,560 bytes. Its vision receipt SHA-256 was `18c3664a3ef4e470fa49720b369510084288b0c70ae894d38c4346c1f2981fe4` and the signed FabricO11y row was `2000`. Across the four films, the qualified path completed 115/115 vision reports in 590.685 seconds of model subprocess time and 681 charged worker seconds. All four stayed under the hard 3,584 MiB device limit and reached zero attributable GPU bytes on exit.
+
 The independent MIT assembly check matched the sealed CUDA report bytes to the retained visual contacts and timestamps. All 65 speech reports, 22 vision reports and two V-JEPA anchor checks completed. Replaying the assembled evidence in a fresh process reproduced 87 observation events and 11 provisional claims. The verification receipt SHA-256 was `78365114d78af68f414109632c700cd62180400bbfb430ca276edf1ae145723b`. The three observation phases charged 27 seconds for CPU projection, 146 seconds for guarded CUDA vision and 824 seconds for CPU assembly. Within that assembly, the measured speech subprocesses took 462.10 seconds and journal extraction took 292.41 seconds. The paired vision trial measures vision alone.
 
 ## Trace inspection
 
 The Kurzgesagt contact sheet for `[360000, 390000)` milliseconds shows a graphic labeled “60 doubling times”. The visual report captured that label, and the speech reports describe repeated doubling. A provisional journal claim citing the visual report alone stored the value “60 minutes”. The proposal converted a count of doublings into a duration without support. The journal preserved the claim's provenance, making the unit error traceable. The contact sheet SHA-256 is `389c4b817698f52375fc392789b86e539101d501a61addad8f6b40c2ea37ce78` and the assembled timeline JSON SHA-256 is `5378e5187690fdbb9f22bc4aae76a59b82986695a3e5837c11c1af25419653ed`. This is a qualitative trace inspection outside the frozen score.
+
+One 3Blue1Brown speech report in `[240000, 270000)` milliseconds preserved the statement about grid lines remaining parallel and evenly spaced. The journal emitted a source-linked provisional claim containing that property. The corresponding visual caption repeated the word “Transformer”. The fresh replay contained 88 observation events and 26 provisional claims from 19 extraction responses that supplied proposals. An extraction response can emit several claims. The independent assembly verification SHA-256 was `853ec4254abac7e36bac921ace7a22b537c28b2ff0de50c070862c1ece23d62c`.
 
 ## Native held results
 
