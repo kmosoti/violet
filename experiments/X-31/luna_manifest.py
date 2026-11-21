@@ -33,15 +33,24 @@ def main():
     if not re.fullmatch("[0-9a-f]{40}", args.revision):
         raise ValueError("expected the Git revision of the projection")
     roster = json.loads(Path(__file__).with_name("sources.json").read_bytes())
-    expected = {row["video_id"]: 8 for row in roster[args.panel]}
-    rows = [json.loads(line) for packet in args.packets for line in packet.read_bytes().splitlines()]
+    sources = {row["slot"]: row["video_id"] for row in roster[args.panel]}
+    expected = dict.fromkeys(sources.values(), 8)
+    accepted = sources.keys() | expected.keys()
+    rows = []
     ids = set()
-    for row in rows:
-        if (set(row) != {"id", "source_id", "prompt"}
-                or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", row["id"])
-                or row["id"] in ids or not 1 <= len(row["prompt"].encode()) <= 8192):
-            raise ValueError("invalid transfer packet")
-        ids.add(row["id"])
+    for packet in args.packets:
+        film = [json.loads(line) for line in packet.read_bytes().splitlines()]
+        for row in film:
+            if (set(row) != {"id", "source_id", "prompt"}
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", row["id"])
+                    or row["id"] in ids or not 1 <= len(row["prompt"].encode()) <= 8192
+                    or row["source_id"] not in accepted):
+                raise ValueError("invalid transfer packet")
+            ids.add(row["id"])
+            row["source_id"] = sources.get(row["source_id"], row["source_id"])
+        if len(film) != 8 or len({row["source_id"] for row in film}) != 1:
+            raise ValueError("expected one film per eight-item packet")
+        rows.extend(film)
     if Counter(row["source_id"] for row in rows) != expected:
         raise ValueError("expected eight distinct transfer questions per frozen source")
     args.output.mkdir(mode=0o700)
