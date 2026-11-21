@@ -78,11 +78,11 @@ def qualify(directory, commit):
     source = json.loads((directory / "browser-source.json").read_bytes())
     episode = source["episode"]
     terminal = source["terminal_player"]
+    route = source["sink_inputs_at_end"]
     if (source["status"] != "awaiting_qualification_checks" or source["requested_end_ms"] != 12000
             or not audible_playback(terminal, episode) or terminal["media_ms"] < 12000
-            or source["episode_duration_ms"] <= 12000
-            or source["sink_inputs_at_end"] != [{
-                "application.name": "Google Chrome", "application.process.binary": "chrome"}]):
+            or source["episode_duration_ms"] <= 12000 or not route
+            or not all(row["owned_chrome_process_group"] and row["binary"] == "chrome" for row in route)):
         raise ValueError("did not observe the intended short interval through the isolated Chrome sink")
     rows = [json.loads(line) for line in (directory / "timeline.jsonl").read_text().splitlines()]
     browser_audio_anchors = [a for row in rows for a in [row["sample"], *row["anchors"]]

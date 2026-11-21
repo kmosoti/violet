@@ -154,6 +154,28 @@ def stop_audio(process):
             process.wait(timeout=5)
 
 
+def audio_route(sink, chrome_pid):
+    inputs = json.loads(subprocess.check_output(
+        ["pactl", "-f", "json", "list", "sink-inputs"], timeout=10, text=True))
+    sinks = json.loads(subprocess.check_output(
+        ["pactl", "-f", "json", "list", "sinks"], timeout=10, text=True))
+    sink_index = next(item["index"] for item in sinks if item["name"] == sink)
+    route = []
+    for stream in inputs:
+        if stream["sink"] != sink_index:
+            continue
+        props = stream["properties"]
+        pid = props.get("application.process.id")
+        try:
+            owned = bool(pid) and os.getpgid(int(pid)) == chrome_pid
+        except (ProcessLookupError, ValueError):
+            owned = False
+        route.append({"application": props.get("application.name"),
+                      "binary": props.get("application.process.binary"),
+                      "pid": pid, "owned_chrome_process_group": owned})
+    return route
+
+
 def capture(chrome, episode, destination, limit, browser, source):
     episode_title, author = EPISODES[episode]
     deadline = time.monotonic() + 95
@@ -255,14 +277,7 @@ def main():
                 version = chrome.command("Browser.getVersion")["product"]
                 source["navigation"] = chrome.page(source["source_url"])
                 capture(chrome, args.episode, args.destination, args.seconds*1000, version, source)
-                inputs = json.loads(subprocess.check_output(["pactl", "-f", "json", "list", "sink-inputs"],
-                                                            timeout=10, text=True))
-                sinks = json.loads(subprocess.check_output(["pactl", "-f", "json", "list", "sinks"],
-                                                           timeout=10, text=True))
-                sink_index = next(item["index"] for item in sinks if item["name"] == sink)
-                source["sink_inputs_at_end"] = [
-                    {key: item["properties"].get(key) for key in ("application.name", "application.process.binary")}
-                    for item in inputs if item["sink"] == sink_index]
+                source["sink_inputs_at_end"] = audio_route(sink, chrome.process.pid)
                 source["status"] = "awaiting_qualification_checks"
             finally:
                 chrome.close()
