@@ -1,5 +1,22 @@
 [
   {
+    "study": "X-31",
+    "prerequisites": [
+      "X-30"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "One four-core CPU worker with 16 GB and 12 cumulative worker-hours",
+    "acceptance": "Independently score all six full films and the 64 held native cases with replay and evidence-withdrawal controls.",
+    "evidence": [
+      "experiments/X-31/README.md",
+      "experiments/X-31/sources.json"
+    ],
+    "next_action": "Generate matched answer packets from frozen rosters and independently grade the sealed outputs.",
+    "outcome": "All six intended editions staged and hash-bound. Native challenge roster and independent film rosters frozen."
+  },
+  {
     "study": "X-21",
     "prerequisites": [],
     "owner": "Sol",

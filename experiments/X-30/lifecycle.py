@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one bounded X-30 attempt and retire only scratch owned by that attempt."""
+"""Run one bounded study attempt and retire only scratch owned by that attempt."""
 
 import argparse
 import fcntl
@@ -205,8 +205,9 @@ def main():
     os.umask(0o077)
     root = args.root.absolute()
     private_directory(root)
-    if root.parent != Path("/data/violet") or root.name != "x30-runs" or not os.path.ismount("/data"):
-        raise ValueError("expected the X-30 archive on the mounted /data volume")
+    if (root.parent != Path("/data/violet") or root.name not in {"x30-runs", "x31-runs"}
+            or not os.path.ismount("/data")):
+        raise ValueError("expected an X-30 or X-31 archive on the mounted /data volume")
     for name in ("attempts", "scratch", "trash"):
         directory(root / name)
     descriptor = os.open(root / "worker.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
@@ -220,4 +221,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-        sys.exit(f"X-30 lifecycle: {error}")
+        sys.exit(f"Violet study lifecycle: {error}")

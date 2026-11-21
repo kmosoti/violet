@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report a closed X-30 attempt and check exact signed FabricO11y visibility."""
+"""Report a closed study attempt and check exact signed FabricO11y visibility."""
 
 import argparse
 from hashlib import sha256
@@ -13,7 +13,6 @@ from lifecycle import (IDENTIFIER, digest_file, directory, private_directory, re
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = Path("/data/violet/x30-runs")
 REPORT = ROOT / "experiments/composite/fabric/report"
 
 
@@ -22,7 +21,7 @@ def canonical(value):
                       allow_nan=False).encode()
 
 
-def publication(attempt, campaign, lane, summary):
+def publication(attempt, campaign, lane, summary, study="X-30"):
     private_directory(attempt)
     terminal_path = attempt / "terminal.json"
     terminal = read_record(terminal_path)
@@ -31,8 +30,8 @@ def publication(attempt, campaign, lane, summary):
     verify_files(attempt, terminal["files"])
     launch = read_record(attempt / "launch.json")
     record = {
-        "record_id": f"violet.x30.{lane}.{attempt.name}",
-        "study": "X-30",
+        "record_id": f"violet.{study.lower().replace('-', '')}.{lane}.{attempt.name}",
+        "study": study,
         "kind": "bounded_attempt",
         "status": terminal["status"],
         "worker_seconds_charged": terminal["charged_seconds"],
@@ -62,8 +61,9 @@ def publication(attempt, campaign, lane, summary):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("attempt", help="closed attempt ID")
-    parser.add_argument("lane", choices=("lifecycle", "media", "pusht", "state", "verification"))
+    parser.add_argument("lane", choices=("lifecycle", "media", "pusht", "state", "verification", "native", "publisher"))
     parser.add_argument("summary", type=Path, help="sanitized aggregate JSON")
+    parser.add_argument("--study", choices=("X-30", "X-31"), default="X-30")
     args = parser.parse_args()
     if not IDENTIFIER.fullmatch(args.attempt) or len(args.attempt) > 90:
         raise ValueError("invalid attempt ID")
@@ -72,8 +72,10 @@ def main():
     summary = json.loads(args.summary.read_bytes())
     if not isinstance(summary, dict):
         raise ValueError("summary must be a sanitized JSON object")
-    campaign = directory(ARCHIVE / "telemetry")
-    receipt = publication(ARCHIVE / "attempts" / args.attempt, campaign, args.lane, summary)
+    archive = Path("/data/violet") / f"{args.study.lower().replace('-', '')}-runs"
+    private_directory(archive)
+    campaign = directory(archive / "telemetry")
+    receipt = publication(archive / "attempts" / args.attempt, campaign, args.lane, summary, args.study)
     print(json.dumps(receipt, indent=2))
 
 
@@ -81,4 +83,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, KeyError, ValueError) as error:
-        sys.exit(f"X-30 reporting: {error}")
+        sys.exit(f"Violet study reporting: {error}")

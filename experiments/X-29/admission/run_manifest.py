@@ -9,6 +9,7 @@ are written only to the private run archive.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 import json
 import os
@@ -94,6 +95,14 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                 raise RuntimeError("CLadder visible fields must be strings")
             prompt = manifest["instruction"] + "\n\n" + "\n\n".join(fields)
             image_path = None
+        elif kind == "x31_transfer":
+            if (set(row) != {"id", "source_id", "prompt"}
+                    or not isinstance(row.get("source_id"), str)
+                    or not isinstance(row.get("prompt"), str)
+                    or not call_id.isascii() or not call_id.replace("-", "").isalnum()):
+                raise RuntimeError("X-31 transfer projection contains an invalid identity or unexpected fields")
+            prompt = row["prompt"]
+            image_path = None
         elif kind == "verbatim_prompt":
             expected_keys = {"id", "dataset", "prompt"}
             if "image_path" in row:
@@ -124,6 +133,10 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                              "projection_row_sha256": common.digest(common.canonical(row))})
     if input_ids != set(rows_by_id):
         raise RuntimeError("manifest omits projection rows")
+    if manifest.get("input_kind") == "x31_transfer":
+        counts = Counter(row["source_id"] for row in rows)
+        if manifest.get("study") != "X-31" or sorted(counts.values()) != [8, 8, 8]:
+            raise RuntimeError("X-31 requires eight transfer calls per source in a three-film panel")
     if manifest.get("input_kind") == "verbatim_prompt":
         counts = {dataset: sum(row.get("dataset") == dataset for row in rows)
                   for dataset in ("conceptarc", "cogs", "cogent_raw_image")}
