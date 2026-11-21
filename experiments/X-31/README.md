@@ -2,6 +2,8 @@
 
 Test whether Violet can use evidence from a complete video to answer questions, track a revision, and apply an observed rule to a different example. The earlier eclipse and color-change fixtures are development inputs. This study uses pinned inference without weight updates.
 
+The [qualification record](qualification.md) describes source admission, the browser fallback and replay checks.
+
 ## Source admission
 
 The [source roster](sources.json) pins three publisher editions and the three original public YouTube releases from Veritasium, Kurzgesagt, and 3Blue1Brown. The user selected public YouTube acquisition or live viewing for the creator panel. The direct, signed-out route returned full audiovisual files from all three original watch URLs. Freeze the publisher and creator panels separately and retain local registered files with their media hashes.

@@ -1071,6 +1071,15 @@
       "scope": "Matched transfer, evidence withdrawal, full-video coverage, and native benchmark.",
       "caveat": "Scored outputs remain separate from acquisition qualifications.",
       "year": 2026
+    },
+    {
+      "id": "V-X31-QUALIFICATION",
+      "title": "X-31 source and replay qualification",
+      "url": "experiments/X-31/qualification.md",
+      "kind": "study record",
+      "scope": "Full source admission, browser fallback, native roster custody, and initial journal proof.",
+      "caveat": "The qualification distinguishes successful input handling from scored understanding.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2448,12 +2457,13 @@
         "device": "One bounded four-core CPU worker with 16 GB.",
         "dependencies": "X-30",
         "priority": "Local research program",
-        "phase": "source admission and frozen evaluation",
+        "phase": "source admission verified and candidate inference running",
         "status": "in progress"
       },
       "origin": "experiments/X-31/README.md",
       "sources": [
-        "V-X31-PROTOCOL"
+        "V-X31-PROTOCOL",
+        "V-X31-QUALIFICATION"
       ]
     }
   ]

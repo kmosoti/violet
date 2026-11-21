@@ -11,10 +11,11 @@
     "acceptance": "Independently score all six full films and the 64 held native cases with replay and evidence-withdrawal controls.",
     "evidence": [
       "experiments/X-31/README.md",
-      "experiments/X-31/sources.json"
+      "experiments/X-31/sources.json",
+      "experiments/X-31/qualification.md"
     ],
     "next_action": "Generate matched answer packets from frozen rosters and independently grade the sealed outputs.",
-    "outcome": "All six intended editions staged and hash-bound. Native challenge roster and independent film rosters frozen."
+    "outcome": "All six intended editions staged and hash-bound. Native challenge roster and independent film rosters frozen. The first publisher film passed complete waveform and picture coverage and exact journal replay."
   },
   {
     "study": "X-21",
