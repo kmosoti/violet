@@ -12,4 +12,8 @@ The initial Perception Test development split returned all 64 requested response
 
 The held queue was stopped before any held inference. The prospective correction removes the empty field from the journal prompt and reruns only the developmental answer stage on the sealed reports and journal replay. The selected clips, options, model, and token bounds stay fixed. The initial development grade records the original prompt sensitivity. The 64 held clips under the corrected protocol supply the native decision grade.
 
-Compare film answer accuracy and evidence entailment using the independently sealed film grades.
+## First independently graded film
+
+NOAA returned all 80 primary and 12 control responses. Under the frozen exact-answer rules, question only matched 2 of 20, timecoded speech matched 4, flat speech and vision matched 4, and the journal matched 1. Both flat and journal earned 0 of 8 grounded transfer cases. The withdrawal control had no eligible comparison because its full-evidence journal answer lacked grounded support. The independent score SHA-256 was `1b05bec7e13ef4a1e504adbfa3b7819316ad0ea550fe7a159e237d048de3294f`.
+
+A separate supplementary review used the aligned publisher-channel automatic captions and the reports retained in each answer prompt to assess all five citation instances that passed mechanical validation. One instance supported a flat answer whose wording was absent from the frozen aliases. Four instances offered partial support for broader claims. The retained audit SHA-256 was `d8f3fe3ed91a1d8eb1a0739d5066e8daa7ba27389becbb6f813227465723eb58`. This caption-backed diagnostic preserves the frozen gate and motivates evaluating alias coverage in a later study.
