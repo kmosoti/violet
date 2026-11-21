@@ -1062,6 +1062,15 @@
       "scope": "Source-bound audiovisual intake, timeline and fresh-process journal replay.",
       "caveat": "NASA publisher edition used to validate intake. The three preregistered sources remain unenrolled.",
       "year": 2026
+    },
+    {
+      "id": "V-X31-PROTOCOL",
+      "title": "Violet X-31 grounded video learning protocol",
+      "url": "experiments/X-31/README.md",
+      "kind": "study record",
+      "scope": "Matched transfer, evidence withdrawal, full-video coverage, and native benchmark.",
+      "caveat": "Scored outputs remain separate from acquisition qualifications.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2423,6 +2432,28 @@
         "V-X30-PUSHT",
         "V-X30-DISPOSITION",
         "V-X30-PUBLISHER-INTAKE"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-31",
+        "family": "Grounded learning from full audiovisual sources",
+        "question": "Does a typed source journal improve independently scored evidence-grounded transfer?",
+        "baseline": "Same answer checkpoint with question only, speech, or flat speech and vision.",
+        "treatment": "Timestamped Rust journal with source-bound proposals and bounded context.",
+        "controls": "Held questions, identical underlying reports, later-reveal and evidence-withdrawal controls, native Perception Test.",
+        "metrics": "Correct and grounded transfer, per-title scores, abstention under withdrawal, native accuracy and coverage.",
+        "decision_gate": "Three additional publisher transfer answers across at least two films, at most three native losses, and 75% appropriate withdrawal abstention.",
+        "falsifier": "The matched flat route equals or beats journal grounding or the answer does not depend on available evidence.",
+        "device": "One bounded four-core CPU worker with 16 GB.",
+        "dependencies": "X-30",
+        "priority": "Local research program",
+        "phase": "source admission and frozen evaluation",
+        "status": "in progress"
+      },
+      "origin": "experiments/X-31/README.md",
+      "sources": [
+        "V-X31-PROTOCOL"
       ]
     }
   ]
