@@ -179,7 +179,7 @@ def journals(sources, world, directory):
     return states
 
 
-def evaluate(roster, projection, observations, states, directory):
+def answer_requests(roster, projection, observations, states):
     queries, contexts, outcomes = [], {}, {}
     for frozen, projected in zip(roster, projection, strict=True):
         source_id = frozen["source_id"]
@@ -215,7 +215,9 @@ def evaluate(roster, projection, observations, states, directory):
                     result["status"] = "journal_unavailable"
                     continue
                 state = Context(stage["reports"], stage["proposals"])
-                data["provisional_proposals"] = bounded(state.claims({r[0] for r in flat}), CLAIM_BYTES)
+                proposals = bounded(state.claims({r[0] for r in flat}), CLAIM_BYTES)
+                if proposals:
+                    data["provisional_proposals"] = proposals
             if len(wire(data)) > MAX_CONTEXT_BYTES:
                 result["status"] = "context_budget"
                 continue
@@ -223,6 +225,13 @@ def evaluate(roster, projection, observations, states, directory):
             contexts[key] = data
             result["prompt_sha256"] = sha256(prompt.encode()).hexdigest()
             queries.append({"id": key, "prompt": prompt, "max_new_tokens": 4})
+    return queries, contexts, outcomes
+
+
+def evaluate(roster, projection, observations, states, directory, previous=None):
+    queries, contexts, outcomes = answer_requests(roster, projection, observations, states)
+    if previous is not None:
+        seal(directory / "prompt_amendment.json", wire(amendment_changes(previous, queries)))
     seal(directory / "contexts.json", wire(contexts))
     seal(directory / "answer_requests.json", wire(queries))
     for row in inference("text", queries, directory / "answer"):
@@ -238,11 +247,65 @@ def evaluate(roster, projection, observations, states, directory):
     return list(outcomes.values())
 
 
+def amendment_changes(previous, current):
+    changes = []
+    for old, new in zip(previous, current, strict=True):
+        if (old["id"], old["max_new_tokens"]) != (new["id"], new["max_new_tokens"]):
+            raise ValueError("development replay changed request identity or budget")
+        before, after = old["prompt"], new["prompt"]
+        expected = before
+        if old["id"].endswith(".journal") and before.startswith(ANSWER):
+            payload = json.loads(before.removeprefix(ANSWER))
+            if payload.get("provisional_proposals") == []:
+                del payload["provisional_proposals"]
+                expected = ANSWER + wire(payload).decode()
+        if after != expected:
+            raise ValueError("development replay changed prompt bytes beyond the empty proposal field")
+        changes.append({"id": new["id"], "old_sha256": sha256(before.encode()).hexdigest(),
+                        "new_sha256": sha256(after.encode()).hexdigest(), "changed": before != after})
+    return changes
+
+
+def load_development(terminal_path, roster_sha, projection_sha, source_ids):
+    terminal = json.loads(terminal_path.read_bytes())
+    root = terminal_path.parent
+    if (terminal_path.name != "terminal.json" or terminal["attempt"] != root.name or terminal["status"] != "passed"
+            or terminal["command_exit"] != 0):
+        raise ValueError("development reuse requires a sealed successful original attempt")
+    files = {}
+
+    def load(name):
+        relative = f"evidence/{name}"
+        path = root / relative
+        expected = terminal["files"][relative]["sha256"]
+        verify(path, expected)
+        if path.stat().st_mode & 0o222:
+            raise ValueError("development reuse requires read-only stage artifacts")
+        files[relative] = expected
+        return json.loads(path.read_bytes())
+
+    prior = load("candidates.json")
+    expected = ("development", roster_sha, projection_sha, list(ARMS), WORLD_SHA256, digest(JOURNAL))
+    fields = ("split", "roster_sha256", "projection_sha256", "arms", "world_sha256", "journal_sha256")
+    if tuple(prior[key] for key in fields) != expected:
+        raise ValueError("previous development run adopted different input or journal pins")
+    observations, states = load("observations.json"), load("journal.json")
+    if set(observations) != source_ids or set(states) - source_ids:
+        raise ValueError("previous observations or journal refer to a different batch")
+    previous = load("answer_requests.json")
+    model = load("answer/receipt.json")
+    record = {"original_attempt": root.name, "original_terminal_sha256": digest(terminal_path), "files": files,
+              "original_adapter_sha256": prior["adapter_sha256"], "answer_model_pins": model["artifacts"],
+              "answer_candidate_sha256": model["candidate_sha256"]}
+    return observations, states, previous, record
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roster", type=Path)
     parser.add_argument("projection", type=Path)
     parser.add_argument("world", type=Path)
+    parser.add_argument("--reuse-development", type=Path, metavar="TERMINAL")
     args = parser.parse_args()
     directory = Path(os.environ["VIOLET_X30_ARTIFACTS"])
     roster_sha = digest(args.roster)
@@ -256,9 +319,21 @@ def main():
     if [row["source_id"] for row in roster] != [row["source_id"] for row in projected["rows"]]:
         raise ValueError("projection changed the frozen roster order")
     inputs = scoped_inputs(projected["rows"], roster, args.projection.parent)
-    observations = reports(projected["rows"], inputs, directory)
-    states = journals(observations, args.world, directory)
-    outcomes = evaluate(roster, projected["rows"], observations, states, directory)
+    previous, replay = None, None
+    if args.reuse_development is not None:
+        if split != "development":
+            raise ValueError("only the development answer stage may reuse an earlier run")
+        observations, states, previous, replay = load_development(args.reuse_development, roster_sha,
+                                                                digest(args.projection), wanted)
+    else:
+        observations = reports(projected["rows"], inputs, directory)
+        states = journals(observations, args.world, directory)
+    outcomes = evaluate(roster, projected["rows"], observations, states, directory, previous)
+    if replay is not None:
+        model = json.loads((directory / "answer" / "receipt.json").read_bytes())
+        if (model["artifacts"], model["candidate_sha256"]) != (replay["answer_model_pins"], replay["answer_candidate_sha256"]):
+            raise ValueError("development replay changed the answer model or candidate")
+        seal(directory / "replay.json", wire(replay))
     seal(directory / "candidates.json", wire({"roster_sha256": roster_sha, "split": split, "rows": outcomes,
                                               "projection_sha256": digest(args.projection), "arms": list(ARMS),
                                               "adapter_sha256": digest(Path(__file__)), "world_sha256": WORLD_SHA256,

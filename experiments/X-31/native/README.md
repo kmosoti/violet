@@ -17,7 +17,7 @@ This lane evaluates four evidence contexts on the official multiple-choice video
 | `question_only` | The official question and ordered options |
 | `transcript` | The same question and options, with timecoded SONAR speech reports |
 | `flat` | The same question and options, with timecoded SONAR speech reports and SmolVLM visual reports |
-| `journal` | The flat context plus bounded provisional claims whose referenced reports are already in the flat context |
+| `journal` | The flat context plus bounded provisional claims whose referenced reports are already in the flat context. With no admitted claims, the full prompt bytes match the flat case. |
 
 The X-30 offline runner uses the same pinned Qwen2.5-1.5B-Instruct checkpoint for all four answers. A deterministic generation yields one of `A`, `B`, or `C` mapped to zero-based original option indices. The parser admits an optional period after the letter. The journal applies the X-30 proposal extractor to retained reports, writes the proposals into the Rust-backed event journal, and checks replay before the arm uses them. The model sees the journal claims as provisional. Text and image inference use local Bubblewrap sandboxes with minimal mounts and no networking. The official annotations and answer key stay outside those sandboxes.
 
@@ -40,3 +40,5 @@ python3 -B experiments/X-30/lifecycle.py /data/violet/x31-runs x31-native-dev-in
 The reused `violet-world` debug executable was retained under the X-30 archive at `trash/derived-core-target/debug/violet-world`. Its pinned SHA-256 is `8c4e66d01f1257f1ecee783bc727dd5715dec25942ecb4af83ec03f8af008c4f`.
 
 `run_batch.sh` combines the projection and evaluation commands in one worker attempt. Use held ranges `[0,16)`, `[16,32)`, `[32,48)`, and `[48,64)` with distinct attempt IDs.
+
+The original development run rendered an empty proposal field for some journal prompts. The amended prompt omits that field when no claims are admitted. `evaluate.py --reuse-development TERMINAL` verifies and reads the original sealed observations and journal state, then replays only the development answer stage. The replay proves the model pins, request budget and all prompt bytes other than that empty field agree with the original. The output includes per-request old and new hashes. Held runs recompute all their evidence with the amended renderer.
