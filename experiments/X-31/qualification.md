@@ -30,6 +30,10 @@ The complete publisher panel scored 0/24 grounded transfers for both local flat 
 
 Hosted Codex Luna low delivered all 24 publisher responses. All 24 prompts and retained evidence matched the sealed local journal inputs byte for byte. It earned 5 exact answer matches and 2 grounded transfers, with zero fully grounded transfer pairs out of 12. It returned 17 answers, six abstentions and one invalid response. The source review used official transcripts or captions. One more NOAA answer had suitable retained report text and a source caption that crossed the citation endpoint. Conservative timing withheld credit. This comparison is separate from the registered local decision. The independent score SHA-256 was `9f836bbae00c7fd55e52274476d0f71913541f513a7ec16d0ae64a9cdc3ce7cf` and the signed FabricO11y row was `1990`.
 
+## Independently graded creator films
+
+Kurzgesagt returned all 92 requested responses. Strict matches were 4/20 question only, 5/20 timecoded speech, 8/20 flat, and 7/20 journal. The corresponding grounded counts were 0, 1, 2, and 0. The flat arm grounded 1/8 transfers and the journal grounded 0/8. The withdrawal control had no eligible full-evidence journal answer. Source review used the creator's timed captions and the evidence retained in the candidate prompts. The independent score SHA-256 was `908c2d621dd584d884ef9dc448356003604a3ba027264940a5e88d75f2ac91c2` and the signed FabricO11y row was `1994`.
+
 ## CUDA vision development check
 
 The paired trial replayed eight already-scored NOAA contact sheets using SmolVLM in FP32 with the same image preprocessing, prompt and 40-token greedy budget. Each side ran two four-sheet process groups with cold and warm passes. The CPU replay matched all eight archived descriptions and recorded their generated token sequences. The RTX 3060 Laptop GPU reproduced every token and decoded string with single-image inference and with the split vision and language-decoding path at batch sizes two and four. Full image batches at sizes two and four encountered CUDA out-of-memory errors.
@@ -38,7 +42,13 @@ Across both processes, the CPU took 413.87 seconds. CUDA single-image inference 
 
 MIT was the first full-film use of split vision with decoder batch two. It delivered all 22 registered reports across six isolated process groups in 122.55 seconds of subprocess wall time and 146 charged worker seconds. Sampled GPU use peaked at 3,468,602,848 bytes under the operating limit and returned to zero at exit. The verified CPU assembly plan selected the complete CUDA artifact. The film vision receipt SHA-256 was `f02c044278f4ea11ad2e92504c61997cb8e801271d258421a573d90d1dc0d2a3`. The exact token comparison and speed ratio come from the eight paired development windows. MIT's GPU timing covers the full film.
 
+Kurzgesagt delivered all 16 visual reports in 76.59 seconds of model subprocess time and 98 charged worker seconds. 3Blue1Brown delivered all 22 visual reports in 109.43 seconds of model subprocess time and 132 charged worker seconds. Both used the qualified split path, sampled peaks of 3,468,602,848 bytes and clean device release. The signed FabricO11y vision rows were `1988` and `1995` respectively.
+
 The independent MIT assembly check matched the sealed CUDA report bytes to the retained visual contacts and timestamps. All 65 speech reports, 22 vision reports and two V-JEPA anchor checks completed. Replaying the assembled evidence in a fresh process reproduced 87 observation events and 11 provisional claims. The verification receipt SHA-256 was `78365114d78af68f414109632c700cd62180400bbfb430ca276edf1ae145723b`. The three observation phases charged 27 seconds for CPU projection, 146 seconds for guarded CUDA vision and 824 seconds for CPU assembly. Within that assembly, the measured speech subprocesses took 462.10 seconds and journal extraction took 292.41 seconds. The paired vision trial measures vision alone.
+
+## Trace inspection
+
+The Kurzgesagt contact sheet for `[360000, 390000)` milliseconds shows a graphic labeled “60 doubling times”. The visual report captured that label, and the speech reports describe repeated doubling. A provisional journal claim citing the visual report alone stored the value “60 minutes”. The proposal converted a count of doublings into a duration without support. The journal preserved the claim's provenance, making the unit error traceable. The contact sheet SHA-256 is `389c4b817698f52375fc392789b86e539101d501a61addad8f6b40c2ea37ce78` and the assembled timeline JSON SHA-256 is `5378e5187690fdbb9f22bc4aae76a59b82986695a3e5837c11c1af25419653ed`. This is a qualitative trace inspection outside the frozen score.
 
 ## Native held results
 

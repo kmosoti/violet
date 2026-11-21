@@ -14,8 +14,8 @@
       "experiments/X-31/sources.json",
       "experiments/X-31/qualification.md"
     ],
-    "next_action": "Finish and independently grade the three creator films and their hosted comparison, then finalize the six-film decision.",
-    "outcome": "The complete publisher panel scored 0/24 grounded transfers for local flat and journal, with zero eligible withdrawal controls. Hosted Codex Luna low scored 2/24 with all 24 prompts verified against local journal inputs. Native held journal scored 25/64 and flat 23/64, meeting the registered tolerance. Full-film CUDA vision delivered 22/22 MIT and 16/16 Kurzgesagt reports under the device cap."
+    "next_action": "Finish and independently grade 3Blue1Brown and Veritasium, grade the creator hosted panel, and finalize the six-film decision.",
+    "outcome": "The publisher panel scored 0/24 grounded transfers for local flat and journal and 2/24 for hosted Codex Luna low on the journal inputs. Native held journal scored 25/64 and flat 23/64, meeting the registered tolerance. Kurzgesagt scored 1/8 grounded transfers for flat and 0/8 for journal. CUDA vision delivered all 60 scheduled reports across MIT, Kurzgesagt and 3Blue1Brown within the device cap."
   },
   {
     "study": "X-21",
