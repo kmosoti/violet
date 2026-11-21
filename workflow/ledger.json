@@ -1,5 +1,17 @@
 [
   {
+    "study": "X-32",
+    "prerequisites": ["X-31"],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "One four-core worker, 16 GB RAM, and 12 cumulative worker-hours",
+    "acceptance": "Replay both workflow lifecycles under interruption. Score eight held transfers per film on three fresh sources and independently verify eight small Rust functions and four small programs.",
+    "evidence": ["experiments/X-32/README.md", "experiments/X-32/verification/README.md", "experiments/X-32/result.md"],
+    "next_action": "Close the bounded comparisons, check hosted prompt parity and independently grade both workflows.",
+    "outcome": "The core passed 18 Rust and eight cross-process checks. Both Rust selection paths accepted 3/12 with exact selection parity. The bounded video verifier distinguished an archived doubling count from an unsupported duration. Fresh video transfer remains in flight."
+  },
+  {
     "study": "X-31",
     "prerequisites": [
       "X-30"

@@ -1,5 +1,6 @@
 //! The interchange boundary reads no files, starts no jobs and owns no model weights.
 pub mod coordination;
+pub mod lifecycle;
 pub mod review;
 pub mod world;
 

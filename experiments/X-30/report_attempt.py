@@ -63,7 +63,7 @@ def main():
     parser.add_argument("attempt", help="closed attempt ID")
     parser.add_argument("lane", choices=("lifecycle", "media", "pusht", "state", "verification", "native", "publisher"))
     parser.add_argument("summary", type=Path, help="sanitized aggregate JSON")
-    parser.add_argument("--study", choices=("X-30", "X-31"), default="X-30")
+    parser.add_argument("--study", choices=("X-30", "X-31", "X-32"), default="X-30")
     args = parser.parse_args()
     if not IDENTIFIER.fullmatch(args.attempt) or len(args.attempt) > 90:
         raise ValueError("invalid attempt ID")

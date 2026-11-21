@@ -95,12 +95,12 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                 raise RuntimeError("CLadder visible fields must be strings")
             prompt = manifest["instruction"] + "\n\n" + "\n\n".join(fields)
             image_path = None
-        elif kind == "x31_transfer":
+        elif kind in {"x31_transfer", "x32_transfer"}:
             if (set(row) != {"id", "source_id", "prompt"}
                     or not isinstance(row.get("source_id"), str)
                     or not isinstance(row.get("prompt"), str)
                     or not call_id.isascii() or not call_id.replace("-", "").isalnum()):
-                raise RuntimeError("X-31 transfer projection contains an invalid identity or unexpected fields")
+                raise RuntimeError("transfer projection contains an invalid identity or unexpected fields")
             prompt = row["prompt"]
             image_path = None
         elif kind == "verbatim_prompt":
@@ -137,6 +137,12 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
         counts = Counter(row["source_id"] for row in rows)
         if manifest.get("study") != "X-31" or sorted(counts.values()) != [8, 8, 8]:
             raise RuntimeError("X-31 requires eight transfer calls per source in a three-film panel")
+    if manifest.get("input_kind") == "x32_transfer":
+        expected = dict.fromkeys(("094y1Z2wpJg", "v3y8AIEX_dU", "spUNpyF58BY"), 8)
+        if (manifest.get("study"), manifest.get("lane"), manifest.get("model"), manifest.get("reasoning_effort")) != (
+                "X-32", "video", common.MODEL, common.EFFORT
+        ) or Counter(row["source_id"] for row in rows) != expected:
+            raise RuntimeError("X-32 requires the 24 registered Luna low video transfer requests")
     if manifest.get("input_kind") == "verbatim_prompt":
         counts = {dataset: sum(row.get("dataset") == dataset for row in rows)
                   for dataset in ("conceptarc", "cogs", "cogent_raw_image")}
@@ -175,6 +181,8 @@ def load_addendum(path: Path, manifest: dict, manifest_hash: str) -> tuple[dict,
             and (spec.get("input_sha256") != manifest.get("projection_sha256")
                  or spec.get("scope") != "16 public development rows; not confirmation")):
         raise RuntimeError("H1 score contract does not bind the frozen 16-row public panel")
+    if manifest.get("input_kind") == "x32_transfer" and spec.get("input_sha256") != manifest.get("projection_sha256"):
+        raise RuntimeError("X-32 score contract does not bind the frozen transfer projection")
     return addendum, common.digest(raw)
 
 
@@ -356,6 +364,8 @@ def run(args: argparse.Namespace) -> None:
         addendum, addendum_hash = load_addendum(args.protocol_addendum, manifest, manifest_hash)
     if manifest.get("lane") == "H1" and addendum is None:
         raise RuntimeError("H1 hosted calls require the separately frozen scorer addendum")
+    if manifest.get("input_kind") == "x32_transfer" and addendum is None:
+        raise RuntimeError("X-32 hosted calls require the separately frozen scorer addendum")
     lock_fd = common.acquire_dispatch_lock()
     runner_revision = common.source_revision()
     if subprocess.run(["jj", "diff", "--summary"], cwd=common.REPO,
