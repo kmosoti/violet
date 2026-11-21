@@ -166,6 +166,9 @@ def run(root, attempt_id, requested_seconds, command, *, gpu_build_receipt=None)
     worker = repo / "workflow" / ("run-gpu" if gpu_build_receipt else "run-cpu")
     if not worker.is_file():
         raise ValueError("run the launcher from a Violet checkout")
+    worker_source = worker.resolve(strict=True) if gpu_build_receipt else worker
+    if gpu_build_receipt and worker_source != repo / "workflow/run-cpu":
+        raise ValueError("the reviewed GPU entry point must resolve to the shared Violet worker")
     spent = reconcile(root)
     seconds = min(requested_seconds, BUDGET_SECONDS - spent - 5)
     if seconds < 1 or shutil.disk_usage(root).free < MIN_FREE_BYTES:
@@ -174,7 +177,7 @@ def run(root, attempt_id, requested_seconds, command, *, gpu_build_receipt=None)
                                        cwd=repo, text=True).strip()
     launch = {"revision": revision, "command": command, "scratch": f"scratch/{attempt_id}",
               "launcher": digest_file(Path(__file__).resolve())["sha256"],
-              "worker": digest_file(worker)["sha256"], "reserved_seconds": seconds + 5}
+              "worker": digest_file(worker_source)["sha256"], "reserved_seconds": seconds + 5}
     if gpu_build_receipt:
         profile = repo / "experiments/X-31/gpu/film.json"
         slot = command[-1]

@@ -77,10 +77,12 @@ class ScratchRetirementTests(unittest.TestCase):
     def test_gpu_film_slot_binds_the_canonical_attempt_and_worker(self):
         checkout = self.root / "checkout"
         worker = checkout / "workflow/run-gpu"
+        worker_source = worker.with_name("run-cpu")
         profile = checkout / "experiments/X-31/gpu/film.json"
-        for path in (worker, profile):
+        for path in (worker_source, profile):
             path.parent.mkdir(parents=True)
             path.touch()
+        worker.symlink_to(worker_source.name)
         root = directory(self.root / "x31-runs")
         for name in ("attempts", "scratch", "trash"):
             directory(root / name)
@@ -93,6 +95,8 @@ class ScratchRetirementTests(unittest.TestCase):
             run(root, "x31-publisher-mit-vision-01", 10, ["runner", "mit"], gpu_build_receipt=profile)
             self.assertIn(str(worker), launch.call_args.args[0])
             self.assertIn(str(profile), launch.call_args.args[0])
+            manifest = root / "attempts/x31-publisher-mit-vision-01/launch.json"
+            self.assertEqual(json.loads(manifest.read_bytes())["worker"], digest_file(worker_source)["sha256"])
 
 
 if __name__ == "__main__":
