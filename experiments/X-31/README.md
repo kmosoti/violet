@@ -14,6 +14,8 @@ Each film has 12 evidence questions and four paired transfer questions with two 
 
 The [Perception Test](https://github.com/google-deepmind/perception_test) runs as a separate native multiple-choice evaluation. Use one question per validation video selected by fixed SHA-256 order, with 16 development videos before 64 held videos, and preserve the published frame cutoffs and answer options. The official labels and episode answer keys stay with the evaluator. Candidate outputs are sealed before grading. Record score and coverage separately when an official evaluator requires complete transport.
 
+When the journal has no admissible proposals, render exactly the flat answer prompt. This keeps the visual and speech reports, question, options, and output limit identical and isolates the addition of actual journal proposals. The [development record](qualification.md) documents why this check was added before held inference.
+
 ## Decision and reproduction
 
 Advance the journal to a larger trial only when the publisher panel gains at least three grounded transfer answers out of 24, improves on at least two films, loses at most three correct answers among 64 native cases, and appropriately abstains in at least 75% of its originally grounded support-withdrawal cases. Apply the three-answer and two-film requirements separately before making a claim about the creator panel. Require all six scored films to close the full video round.
