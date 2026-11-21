@@ -13,6 +13,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 
 
 BUDGET_SECONDS = 12 * 3600
@@ -169,17 +170,22 @@ def run(root, attempt_id, requested_seconds, command):
     seconds = min(requested_seconds, BUDGET_SECONDS - spent - 5)
     if seconds < 1 or shutil.disk_usage(root).free < MIN_FREE_BYTES:
         raise ValueError("worker time or disk headroom exhausted")
-    attempt = root / "attempts" / attempt_id
-    attempt.mkdir(mode=0o700)
-    scratch = directory(root / "scratch" / attempt_id)
-    evidence = directory(attempt / "evidence")
     revision = subprocess.check_output(["jj", "log", "-r", "@", "--no-graph", "-T", "commit_id"],
                                        cwd=repo, text=True).strip()
-    save_new(attempt / "launch.json", {"revision": revision, "command": command,
-                                      "scratch": f"scratch/{attempt_id}",
-                                      "launcher": digest_file(Path(__file__).resolve())["sha256"],
-                                      "worker": digest_file(worker)["sha256"],
-                                      "reserved_seconds": seconds + 5})
+    launch = {"revision": revision, "command": command, "scratch": f"scratch/{attempt_id}",
+              "launcher": digest_file(Path(__file__).resolve())["sha256"],
+              "worker": digest_file(worker)["sha256"], "reserved_seconds": seconds + 5}
+    attempt = root / "attempts" / attempt_id
+    if attempt.exists() or attempt.is_symlink():
+        raise FileExistsError(f"attempt already exists: {attempt_id}")
+    with tempfile.TemporaryDirectory(prefix=".launch-", dir=root) as staging:
+        prepared = directory(Path(staging) / "attempt")
+        directory(prepared / "evidence")
+        save_new(prepared / "launch.json", launch)
+        prepared.rename(attempt)
+        sync_directory(attempt.parent)
+    scratch = directory(root / "scratch" / attempt_id)
+    evidence = attempt / "evidence"
     argv = [str(worker), "--physical-cores", "4", "--receipt", str(attempt / "worker.json"),
             "--", "/usr/bin/env", f"VIOLET_X30_ARTIFACTS={evidence}",
             f"VIOLET_X30_SCRATCH={scratch}", f"TMPDIR={scratch}",

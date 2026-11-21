@@ -2,10 +2,12 @@
 
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from lifecycle import directory, digest_file, reconcile, retire, save_new
+from lifecycle import directory, digest_file, reconcile, retire, run, save_new
 
 
 class ScratchRetirementTests(unittest.TestCase):
@@ -59,6 +61,18 @@ class ScratchRetirementTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             retire(self.root, closed)
         self.assertEqual(b"temporary", (source / "frame").read_bytes())
+
+    def test_revision_failure_cannot_leave_an_unreconcilable_attempt(self):
+        checkout = Path(__file__).resolve().parents[2]
+        with patch("lifecycle.Path.cwd", return_value=checkout), patch(
+            "lifecycle.subprocess.check_output",
+            side_effect=subprocess.CalledProcessError(1, ["jj", "log"]),
+        ):
+            with self.assertRaises(subprocess.CalledProcessError):
+                run(self.root, "stale-revision", 10, ["/usr/bin/true"])
+        self.assertFalse((self.root / "attempts/stale-revision").exists())
+        self.assertFalse((self.root / "scratch/stale-revision").exists())
+        self.assertEqual(reconcile(self.root), 0)
 
 
 if __name__ == "__main__":
