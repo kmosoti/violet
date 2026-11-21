@@ -184,21 +184,29 @@ class Store:
                     or type(receipt["elapsed_ns"]) is not int or receipt["elapsed_ns"] < 0):
                 raise ValueError("terminal receipt differs from committed completion")
 
+    def _validate(self, core, event):
+        if len(STORAGE.encode(event)) > STORAGE.MAX_ROW_BYTES:
+            raise ValueError("event exceeds journal byte limit")
+        applied = core({"command": "apply", "event": event})["admission"]
+        if applied == "appended":
+            self._validate_references(event, set())
+        elif applied != "duplicate":
+            raise ValueError("unknown reducer admission result")
+        return applied
+
+    def _record(self, database, seq, head, event):
+        encoded = STORAGE.encode(event)
+        chain = STORAGE.digest(bytes.fromhex(head) + encoded)
+        database.execute("INSERT INTO events VALUES (?,?,?,?)", (seq+1, event["id"], encoded, chain))
+        database.execute("UPDATE journal_head SET seq=?, chain=? WHERE singleton=1", (seq+1, chain))
+
     def append(self, event):
         # Validate and record the event before publishing any reducer output.
-        encoded = STORAGE.encode(event)
-        if len(encoded) > STORAGE.MAX_ROW_BYTES:
-            raise ValueError("event exceeds journal byte limit")
         with self._connect(write=True) as database, self._reducer() as core:
             seq, head = self._replay(database, core)
-            applied = core({"command": "apply", "event": event})["admission"]
+            applied = self._validate(core, event)
             if applied == "appended":
-                self._validate_references(event, set())
-                chain = STORAGE.digest(bytes.fromhex(head) + encoded)
-                database.execute("INSERT INTO events VALUES (?,?,?,?)", (seq+1, event["id"], encoded, chain))
-                database.execute("UPDATE journal_head SET seq=?, chain=? WHERE singleton=1", (seq+1, chain))
-            elif applied != "duplicate":
-                raise ValueError("unknown reducer admission result")
+                self._record(database, seq, head, event)
         return applied
 
     def admit(self, case_id, workflow, input_sha256, proposers, verifier, *, dependencies=(), supersedes=None):
@@ -241,32 +249,44 @@ class Store:
         return self.append(unique_event("completed", effect["id"], effect=effect,
                                         completion=receipt["completion"], receipt_sha256=receipt_sha256))
 
+    def _reserve(self, effect_id):
+        with self._connect(write=True) as database, self._reducer() as core:
+            seq, head = self._replay(database, core)
+            ready = core({"command": "snapshot"})["snapshot"]["pending"]
+            effect = next((item for item in ready if item["id"] == effect_id), None)
+            if effect is None or self._receipt(effect) is not None:
+                raise ValueError("effect is not available for dispatch")
+            event = unique_event("started", effect_id, effect=effect)
+            if self._validate(core, event) != "appended":
+                raise ValueError("ready effect already has a durable start")
+            self._record(database, seq, head, event)
+        return effect
+
+    def _seal(self, effect_id, digest):
+        key = STORAGE.digest(effect_id.encode())
+        stored_marker = STORAGE.store_blob(self.receipts, digest.encode("ascii"))
+        try:
+            os.link(self.receipts / stored_marker, self.receipts / f"{key}.json")
+            STORAGE.sync_dir(self.receipts)
+        finally:
+            (self.receipts / stored_marker).unlink()
+
     def run(self, effect_id, callback):
         """Durably start an effect, invoke its trusted adapter, and seal its receipt."""
         with self._effect_lock(effect_id):
-            effect = next((item for item in self.pending() if item["id"] == effect_id), None)
-            if effect is None or self._receipt(effect) is not None:
-                raise ValueError("effect is not available for dispatch")
-            self.append(unique_event("started", effect_id, effect=effect))
+            effect = self._reserve(effect_id)
             start = monotonic_ns()
             completion = callback(dict(effect))
             receipt = {"effect": effect, "completion": completion, "elapsed_ns": monotonic_ns() - start}
             digest = self.put(STORAGE.encode(receipt))
             event = unique_event("completed", effect_id, effect=effect, completion=completion, receipt_sha256=digest)
-            with self._connect(write=False) as database, self._reducer() as core:
-                self._replay(database, core)
-                core({"command": "apply", "event": event})
-                self._validate_references(event, set())
-            # Seal the receipt pointer before committing the reply. Recovery attaches it first.
-            key = STORAGE.digest(effect_id.encode())
-            # store_blob uses exclusive linking and fsync. Expose the receipt under the effect key.
-            stored_marker = STORAGE.store_blob(self.receipts, digest.encode("ascii"))
-            try:
-                os.link(self.receipts / stored_marker, self.receipts / f"{key}.json")
-                STORAGE.sync_dir(self.receipts)
-            finally:
-                (self.receipts / stored_marker).unlink()
-            self._finish(digest, receipt)
+            with self._connect(write=True) as database, self._reducer() as core:
+                seq, head = self._replay(database, core)
+                if self._validate(core, event) != "appended":
+                    raise ValueError("running effect already has a durable completion")
+                # Recovery attaches a sealed receipt even if this transaction rolls back.
+                self._seal(effect_id, digest)
+                self._record(database, seq, head, event)
             return completion
 
     def recover(self, *, confirmed_stopped=False):

@@ -18,4 +18,4 @@ Use `python3 -B experiments/X-32/host.py ARCHIVE REDUCER snapshot` to inspect cu
 
 Lifecycle correctness is checked separately from research outcomes. Video advancement requires at least three net grounded transfer gains, improvement on two films, and zero false verification controls. The coding route needs a gain in independently passing repairs with zero new wrong acceptances against the declared matched baseline. Record terminal runs and aggregate results through signed FabricO11y readback. Keep raw prompts, held test inputs, source media, and archives under the private run root.
 
-[Bounded run evidence](result.md)
+[Bounded run evidence](result.md) · [Machine-readable result](result.json)

@@ -1080,6 +1080,24 @@
       "scope": "Full source admission, browser fallback, native roster custody, and initial journal proof.",
       "caveat": "The qualification distinguishes successful input handling from scored understanding.",
       "year": 2026
+    },
+    {
+      "id": "V-X32-METHODS",
+      "title": "X-32 shared event lifecycle and frozen comparisons",
+      "url": "experiments/X-32/README.md",
+      "kind": "study protocol",
+      "scope": "Rust reducer, durable effect host and independent checks for video and Rust workflows.",
+      "caveat": "The release qualifies the tested workflows and replay boundaries.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-RESULTS",
+      "title": "X-32 replay and independent native comparison results",
+      "url": "experiments/X-32/result.md",
+      "kind": "study result",
+      "scope": "Exact native decision parity, grounded transfer, evidence withdrawal and measured host cost.",
+      "caveat": "The hosted comparison varies the model. The host timing isolates synthetic dispatch and excludes native inference.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2464,6 +2482,29 @@
       "sources": [
         "V-X31-PROTOCOL",
         "V-X31-QUALIFICATION"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-32",
+        "family": "Stateful module coordination and verification",
+        "question": "Can one replayable event lifecycle coordinate and independently verify both grounded video transfer and native Rust repair?",
+        "baseline": "Flat audiovisual reports and stateless Rust selection from the same frozen candidate bytes.",
+        "treatment": "A typed Rust reducer and durable host dispatch separate proposal and verification effects.",
+        "controls": "Eight frozen transfer questions per title, ten claim controls, evidence withdrawal, eight held MultiPL-E functions, four standalone programs, and failure injection.",
+        "metrics": "Grounded transfer, selected Rust outcome parity, false verifications, exact historical replay, and host wall time.",
+        "decision_gate": "Verify lifecycle recovery and historical replay independently of any quality advancement on the matched comparisons.",
+        "falsifier": "Replay changes sealed decisions, a false claim passes, or the matched quality control equals the treatment.",
+        "device": "One bounded four-core CPU worker with 16 GB. Codex Luna low is a separate hosted reference.",
+        "dependencies": "X-31",
+        "priority": "Local research program",
+        "phase": "sealed native decisions, exact historical replay and independent scores",
+        "status": "experimental lifecycle verified; neither local quality comparison advanced"
+      },
+      "origin": "experiments/X-32/README.md",
+      "sources": [
+        "V-X32-METHODS",
+        "V-X32-RESULTS"
       ]
     }
   ]

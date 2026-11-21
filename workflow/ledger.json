@@ -4,12 +4,12 @@
     "prerequisites": ["X-31"],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
+    "state": "complete",
     "work_window": "One four-core worker, 16 GB RAM, and 12 cumulative worker-hours",
     "acceptance": "Replay both workflow lifecycles under interruption. Score eight held transfers per film on three fresh sources and independently verify eight small Rust functions and four small programs.",
-    "evidence": ["experiments/X-32/README.md", "experiments/X-32/verification/README.md", "experiments/X-32/result.md"],
-    "next_action": "Close the bounded comparisons, check hosted prompt parity and independently grade both workflows.",
-    "outcome": "The core passed 18 Rust and eight cross-process checks. Both Rust selection paths accepted 3/12 with exact selection parity. The bounded video verifier distinguished an archived doubling count from an unsupported duration. Fresh video transfer remains in flight."
+    "evidence": ["experiments/X-32/README.md", "experiments/X-32/verification/README.md", "experiments/X-32/result.md", "experiments/X-32/result.json"],
+    "next_action": "Test whether a better typed extraction adapter yields admissible fresh claims on a prospectively frozen cohort.",
+    "outcome": "Experimental event scaffold verified across both workflows and four sealed native snapshots. Rust accepted 3/12 with exact stateless selection parity. Local video arms both scored 2/24 and admitted no fresh claims. Hosted Codex Luna low scored 17/24 on exact matched prompts. The registered local advancement gate was false. Paired synthetic host time fell from 44.872s to 27.996s with identical history. Signed FabricO11y final row 2023 was read back."
   },
   {
     "study": "X-31",

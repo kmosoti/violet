@@ -1,5 +1,7 @@
 # Violet experiment plan
 
+[X-32 · Shared event lifecycle](X-32/README.md) coordinates independent video-claim and native Rust verification through one replayable state machine. [Measured results](X-32/result.md)
+
 [X-29 · Testing the components of composite intelligence](X-29/README.md) records native runs, control comparisons, independent grades and revisions to the knowledge store.
 
 [X-28 · General reasoning, memory and symbols](reasoning-expedition/README.md) maps seven architectural layers onto transfer evidence and preregisters three comparisons for grounded rules, causal inference, and long-horizon revision.

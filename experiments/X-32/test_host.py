@@ -101,7 +101,14 @@ class TestStore(unittest.TestCase):
         effect = self.store.pending()[0]
         pid = os.fork()
         if pid == 0:
-            self.store._finish = lambda *_: os._exit(72)
+            record = self.store._record
+
+            def interrupted(database, seq, head, event):
+                if event["data"]["kind"] == "completed":
+                    os._exit(72)
+                record(database, seq, head, event)
+
+            self.store._record = interrupted
             self.submit(effect)
             os._exit(2)
         self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), 72)
@@ -126,6 +133,24 @@ class TestStore(unittest.TestCase):
         resumed = self.store.recover(confirmed_stopped=True)["pending"]
         self.assertEqual(len(resumed), 1)
         self.assertEqual(resumed[0]["attempt"], 2)
+
+    def test_callback_does_not_hold_database_writer_and_claim_is_exclusive(self):
+        self.admit()
+        effect = self.store.pending()[0]
+
+        def callback(_):
+            observer = Store(self.path, BINARY)
+            self.assertEqual(observer.snapshot()["running"], [effect])
+            with self.assertRaises(BlockingIOError):
+                observer.run(effect["id"], lambda _: self.fail("same effect ran twice"))
+            self.assertEqual(observer.admit("second", "rust", self.observation,
+                                           ["primary"], "native-verifier"), "appended")
+            return {"status": "delivered", "output_sha256": self.store.put(b"candidate")}
+
+        self.store.run(effect["id"], callback)
+        snapshot = self.store.snapshot()
+        self.assertEqual(snapshot["seq"], 4)
+        self.assertEqual(len(snapshot["pending"]), 2)
 
     def test_missing_or_corrupt_objects_and_tampered_events_fail(self):
         self.admit()

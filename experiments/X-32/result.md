@@ -17,3 +17,36 @@ The original durable route took 48.158 seconds including 3.392 seconds of verifi
 ## Video verification controls
 
 The read-only X-31 replay rejects “60 minutes” as an unsupported interpretation and accepts the original count of doubling operations. The Collatz controls accept the arithmetic rule with its odd-input condition and reject the omitted condition, wrong multiplier, wrong input unit, and disjoint source span. Independent review confirmed all ten enrolled controls and zero false verifications. The bounded method attempt passed and was read back as signed row `2013`. The legacy, conditional-control, and independent audit SHA-256 values were `6dba750d670dd64f923109185e694180f8e73e0972a3f59327c7f821e712349e`, `1dedd1ba4be1beee8be1948020321bd1b812050b2e2cb45bdb66387f0bab1cf6`, and `e7ebd87753825efb3cf4341d59d89625a4c7b182c89ba25c7f7134eb435ce332` respectively.
+
+## Fresh video observation coverage
+
+The three source editions were pinned before inference. Projection covered all 103 windows. Semantic observation processed the 33 complete windows needed by the frozen question cutoffs and returned 99 speech segments and 33 visual reports. The CPU observation route used the existing approved worker. The X-31 CUDA gate is tied to its reviewed film roster.
+
+| Source | Last frozen cutoff | Semantically observed through | Speech and vision reports | Signed row |
+| --- | ---: | ---: | ---: | ---: |
+| Veritasium, Collatz | 43.310 s | 60 s | 6 and 2 | 2015 |
+| Kurzgesagt, Stellar Engines | 391.830 s | 420 s | 42 and 14 | 2016 |
+| 3Blue1Brown, Fourier Transform | 495.880 s | 510 s | 51 and 17 | 2018 |
+
+## Video transfer
+
+The eleven fresh proposals settled as ten rejected and one unresolved. The unresolved Fourier claim had no eligible retained native report because its speech segment crossed the frozen cutoff. Both answer arms still received the same eligible caption card. With zero admitted claims, all 24 paired answer prompts and all 24 raw output pairs matched byte for byte. Each arm returned 15 valid answers and nine invalid responses under the registered answer schema.
+
+The independent local score credited two grounded transfers out of 24 in each arm. Both were from Stellar Engines. Collatz and Fourier earned zero in each arm. The evaluator checked all six observation and comparison terminal manifests, input cutoffs, source-card bindings, eligibility and retained citations. Grounding used timed creator captions and strict numeric aliases. The run measured the rejection path and leaves the effect of successful fresh verification unmeasured. The local advancement gate returned false. The local score SHA-256 was `ff36dc3891ee303f93ee8f1130914bfe0e95501f1396b465fc88f89323551fd3`.
+
+The separate legacy lifecycle attempt used actual X-31 evidence and the frozen Rust verifier inside shared journal callbacks. It accepted the doubling count, rejected the duration, and left the absent proposal unresolved. Withdrawal invalidated exactly three dependent visual cases. An independent speech case stayed accepted and the earlier snapshot replayed byte for byte. The sealed proof SHA-256 was `95c1309f044eecb622b46ceccfd0f8b72ce2c4e955d2685795721988ba72e7d7` and the signed attempt row was `2020`.
+
+Codex Luna low delivered every reserved response on the exact local checked prompts. Its independent score was 17/24 grounded transfers. The hosted runner stopped at its clean-check preflight before making a call, then used all 24 original reservations once each from a clean checkout. The source reviewer withheld credit for one exact hosted answer because the cited reports omitted the needed number. The hosted score SHA-256 was `4ff14ec3cbc10339a45160af1645c2191a0b5528657058883a6ca9cdadd4231e`. The hosted result is a separate model comparison. The local advancement decision uses the matched local arms.
+
+| Grounded transfer | Local flat | Local checked | Codex Luna low |
+| --- | ---: | ---: | ---: |
+| Collatz | 0/8 | 0/8 | 2/8 |
+| Stellar Engines | 2/8 | 2/8 | 7/8 |
+| Fourier Transform | 0/8 | 0/8 | 8/8 |
+| All cases | 2/24 | 2/24 | 17/24 |
+
+## Host replay cost
+
+The released host replays once to reserve an effect and once to commit its result. Both transitions retain full replay validation, and the writer is free while the callback runs. Three paired 108-event synthetic trials held callbacks and receipt clocks fixed. Median host time fell from 44.872 to 27.996 seconds. Reducer launches fell from 254 to 158 in each pair. Event bytes, journal heads and all 109 historical states matched. Nine integration tests passed, including process death before and after receipt seal and a competing writer during dispatch. The timing artifact SHA-256 was `49be7116553f8a6ad35cd912d918ba3e135c34cf94aeca28e470065d69a47a10` and signed row was `2021`.
+
+The released host also recreated the four sealed native snapshots from copied archives. Signed row `2022` binds the replay check. The event scaffold is available as an experimental route. The measured Rust decisions tied the stateless control, and the local video transfer decision closed without advancement. The [machine-readable result](result.json) is bound to signed FabricO11y row `2023` with complete query readback.
