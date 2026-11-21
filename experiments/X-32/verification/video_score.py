@@ -11,7 +11,7 @@ def main():
  a=p.parse_args(); rb=data(a.roster); kb=data(a.key); ob=data(a.outputs); roster=lines(rb); outputs=lines(ob); key=json.loads(kb)['cases']; review=json.loads(data(a.review)); controls=json.loads(data(a.controls))
  expected={'roster_sha256':sha(rb),'key_sha256':sha(kb),'outputs_sha256':sha(ob),'cards_sha256':sha(data(a.cards))}
  if review.get('binding')!=expected or controls.get('binding')!=expected:raise ValueError('review binding mismatch')
- if len(roster)!=24 or len(outputs)>24 or len({r['case_id'] for r in roster})!=24 or len({r['case_id'] for r in outputs})!=24:raise ValueError('cohort coverage mismatch')
+ if len(roster)!=24 or len(outputs)>24 or len({r['case_id'] for r in roster})!=24 or len({r['case_id'] for r in outputs})!=len(outputs):raise ValueError('cohort coverage mismatch')
  rows={r['case_id']:r for r in outputs}; films={}; pending=[]
  if set(rows)-{r['case_id'] for r in roster}:raise ValueError('unknown output identity')
  for case in roster:

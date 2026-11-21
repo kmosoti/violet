@@ -17,3 +17,5 @@ Both answer arms receive the same trusted card excerpts and selected model obser
 ## Import older evidence
 
 `import_x31.py import` accepts a sealed X-31 publisher or creator observation, its terminal digest, and the matching world binary. It checks the archive inventory and uses X-31's replay on a temporary database copy. Imported X-31 proposals retain their provisional status. `import_x31.py regression` runs the checker against the original Kurzgesagt `w0012.3` vision report and the provisional minutes interpretation. The receipt binds both interpretations to the original sealed report. `test_video.py` verifies the matched prompts, mask behavior, conditional rules and all registered caption spans.
+
+`legacy_lifecycle.py` runs the archived count and minutes controls through durable proposal and verification effects. It also uses the separately sealed speech segment about the approximate number of doublings. Withdrawing the visual card invalidates its dependent cases. The speech card stays accepted, and replay at the previous sequence returns the original decisions.

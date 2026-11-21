@@ -3,10 +3,14 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 from hosted import CASE_DIR, SOURCES, digest, freeze
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "X-29/admission"))
+from run_manifest import load_addendum, load_material
 
 
 def encode_rows(rows):
@@ -50,6 +54,10 @@ class TestHosted(unittest.TestCase):
             self.assertEqual(manifest["call_count"], 24)
             self.assertEqual(manifest["reasoning_effort"], "low")
             self.assertEqual(json.loads((args.output / "binding.json").read_bytes())["exact_local_prompt_matches"], 24)
+            loaded, calls = load_material(args.output / "manifest.json")
+            self.assertEqual(len(calls), 24)
+            self.assertEqual(loaded, manifest)
+            load_addendum(args.output / "addendum.json", loaded, digest((args.output / "manifest.json").read_bytes()))
 
     def test_a_sealed_but_different_prompt_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

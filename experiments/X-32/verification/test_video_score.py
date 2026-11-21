@@ -18,4 +18,5 @@ with tempfile.TemporaryDirectory() as d:
  assert run()['promotion'] is True
  review['decisions'].pop('0.checked');save('v',review);assert run()['promotion'] is None
  review['decisions']['0.checked']={'source_entails':True,'retained_entails':True,'reason':'synthetic'};save('v',review);save('t',{'binding':binding,'complete':True,'false_verified':1});assert run()['promotion'] is False
- print('synthetic aggregate, pending-review and false-promotion gates passed')
+ ob=b''.join((json.dumps(x)+'\n').encode() for x in rows[:-1]);(p/'o').write_bytes(ob);binding['outputs_sha256']=sha(ob);review['binding']=binding;save('v',review);save('t',{'binding':binding,'complete':True,'false_verified':0});assert run()['films']['2']['n']==8
+ print('synthetic aggregate, missing-case, pending-review and false-promotion gates passed')

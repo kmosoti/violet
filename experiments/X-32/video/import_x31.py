@@ -39,7 +39,7 @@ def archives(attempt, terminal_sha256, film, world, world_sha256):
     return {"schema": 1, "binding": bound, "tape": tape}
 
 
-def regression(attempt, world, verifier):
+def regression_sources(attempt, world):
     imported = archives(attempt, LEGACY_TERMINAL, "kurzgesagt", world, LEGACY_WORLD)
     tape = imported["tape"]
     report, = [r for r in tape["reports"] if r["alias"] == "w0012.3"]
@@ -55,6 +55,11 @@ def regression(attempt, world, verifier):
         "unknown_subject": ({**count, "subject": "episode length"}, "unknown"),
         "no_proposal": (None, "unknown"),
     }
+    return imported, report, incorrect, card, candidates
+
+
+def regression(attempt, world, verifier):
+    imported, report, incorrect, card, candidates = regression_sources(attempt, world)
     outcomes = {}
     for name, (proposal, expected) in candidates.items():
         verified = check_claim(verifier, card, [span(report)], proposal)
