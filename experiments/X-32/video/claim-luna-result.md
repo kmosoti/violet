@@ -51,3 +51,7 @@ checkpoint reported 20,082 input tokens and 1,727 generated tokens
 under its own tokenizer and inference boundary. Fabric011y rows
 2382 and 2383 bind the hosted responses and independent grade.
 [Aggregate and artifact pins](claim-luna-result.json)
+
+The follow-up selected report passages separately from the
+typed claim and measured support as the context budget changed.
+[Evidence selection study](evidence-selection-result.md)

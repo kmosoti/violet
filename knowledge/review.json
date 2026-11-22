@@ -1827,6 +1827,33 @@
       "scope": "Response seals, exact prompt digests, independent grade and provider usage.",
       "caveat": "The evaluator inputs and raw model outputs remain under private custody.",
       "year": 2026
+    },
+    {
+      "id": "V-X32-EVIDENCE-SELECTION-PROTOCOL",
+      "title": "Select complete evidence within a known source",
+      "url": "experiments/X-32/video/evidence-selection-protocol.md",
+      "kind": "registered evidence selection protocol",
+      "scope": "Known SciFact abstracts and archived media with matched controls and budgets.",
+      "caveat": "Evidence selection and semantic claim admission are separate.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-EVIDENCE-SELECTION-RESULT",
+      "title": "BM25 remained the reference for complete evidence selection",
+      "url": "experiments/X-32/video/evidence-selection-result.md",
+      "kind": "independent public held trial and archived source comparison",
+      "scope": "Published rationale sets, matched selectors and blinded video context comparisons.",
+      "caveat": "The primary multi-sentence subgroup contains fourteen pairs. The video cases were already exposed.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-EVIDENCE-SELECTION-PINS",
+      "title": "Evidence selection aggregate, grading and reproducibility pins",
+      "url": "experiments/X-32/video/evidence-selection-result.json",
+      "kind": "signed experimental evidence",
+      "scope": "Selector, benchmark archive, independent grades and source projection identities.",
+      "caveat": "The selected excerpts and rationale keys are held in private custody.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3866,6 +3893,66 @@
         "V-X32-CLAIM-LUNA-RESULT",
         "V-X32-CLAIM-LUNA-PINS"
       ]
+    },
+    {
+      "id": "F-176",
+      "basis": "frozen SciFact selector trial on 209 held pairs in 164 claim–paper components",
+      "statement": "At three sentences BM25 retrieved a complete annotated rationale in 166/209 pairs, distinct term coverage in 165/209 and the best contiguous window in 142/209. Coverage missed its gate with a −0.48-point paired difference and 95% interval [−2.56,+1.51].",
+      "limitation": "Fixed known abstract. The endpoint is published rationale recovery.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-EVIDENCE-SELECTION-RESULT",
+        "V-X32-EVIDENCE-SELECTION-PINS"
+      ]
+    },
+    {
+      "id": "F-177",
+      "basis": "minimum rationale length and packet-size comparison",
+      "statement": "In 14 pairs requiring multiple sentences in every rationale, distinct coverage retrieved 6 and BM25 5. In 195 singleton-sufficient pairs, coverage retrieved 159 and BM25 161. Their mean three-sentence packet sizes differed by less than one byte.",
+      "limitation": "The multi-sentence subgroup is small.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-EVIDENCE-SELECTION-RESULT",
+        "V-X32-EVIDENCE-SELECTION-PINS"
+      ]
+    },
+    {
+      "id": "F-178",
+      "basis": "blinded comparison of three-report packets for 20 archived media proposals",
+      "statement": "All three methods supported 15/20 proposals. BM25 and coverage selected identical reports in 18 cases. Twelve original bundles already fit within three reports.",
+      "limitation": "Reused three-film diagnostic. Semantic support and frozen reference match are distinct.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-EVIDENCE-SELECTION-RESULT",
+        "V-X32-EVIDENCE-SELECTION-PINS"
+      ]
+    },
+    {
+      "id": "F-179",
+      "basis": "paired post-hoc blind review of context sizes on reused video claims",
+      "statement": "Full source bundles supported 18/20 claims versus 16/20 for BM25, with two gains, zero losses and 1,094 additional report bytes. On seven cited cases the reviewer credited four BM25 packets against two original quotations, using 1,729 versus 607 bytes.",
+      "limitation": "Reused small panel and different byte budgets. Two reviewers agreed on 25/26 common packets.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-EVIDENCE-SELECTION-RESULT",
+        "V-X32-EVIDENCE-SELECTION-PINS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3921,7 +4008,8 @@
     "experiments/X-30/pusht/geometry-replication-result.json": "814d021adadbad795d3fbe0645514e837a4c97c6d1e7a385fa59c418df101c62",
     "experiments/X-32/video/claim-boundary-result.json": "6db544d7557209c815ce181de1b67cacefef9486057b95505f280bc6ab15e534",
     "experiments/X-32/video/claim-sources-result.json": "f535c656e262a1d82d32de8ba62dc9f705b8c53e362e928478a7786b2d95f007",
-    "experiments/X-32/video/claim-luna-result.json": "2c0d18c8771cd1bc414bce8135d8e36c68a0a843e0dc91abdb346c256933d0c8"
+    "experiments/X-32/video/claim-luna-result.json": "2c0d18c8771cd1bc414bce8135d8e36c68a0a843e0dc91abdb346c256933d0c8",
+    "experiments/X-32/video/evidence-selection-result.json": "6a08b2f93337f677a96f1fb4968a177f27fa005a853b6c4f684b43c7fe4083ad"
   },
   "experiments": [
     {
@@ -4698,6 +4786,34 @@
           "alternative": "Use a joint open-format claim and quote request as the admission mechanism.",
           "rationale": "Luna recovered eleven grounded free outputs on unchanged prompts. All seven model-supplied quotes pointed to exact text, and five still lacked support for the whole claim.",
           "pivot_trigger": "Qualify a staged extractor and constrained evidence selection on separate public development evidence, then verify retained units, conditions, and evidence-removal abstentions on independently frozen fresh sources.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-X32-CLAIM-SEPARATE-STAGES",
+        "findings": [
+          "F-169",
+          "F-173",
+          "F-174",
+          "F-176",
+          "F-177",
+          "F-178",
+          "F-179"
+        ],
+        "sources": [
+          "V-X32-EVIDENCE-SELECTION-RESULT",
+          "V-X32-EVIDENCE-SELECTION-PINS",
+          "V-X32-CLAIM-BOUNDARY",
+          "V-X32-CLAIM-LUNA-RESULT"
+        ],
+        "decision": {
+          "id": "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+          "topic": "Preserve eligible evidence when it fits and keep BM25 as the selection reference",
+          "preferred": "Separate typed proposals from independent source support. Carry the full eligible report bundle when it fits, use BM25 as the selection reference and retain Codex Luna Low as the hosted extraction reference.",
+          "alternative": "Replace BM25 with greedy distinct-term coverage or use an exact quote as the sole source packet.",
+          "rationale": "Coverage missed the held public gate. A fresh paired review of archived media recovered two claims with full context for 1,094 additional report bytes.",
+          "pivot_trigger": "Test fresh independently frozen source bundles with distributed units and conditions before automatic admission. Compare a separately qualified selector against BM25 and full admissible context at practical context budgets.",
           "status": "active"
         }
       }
