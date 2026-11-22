@@ -261,7 +261,13 @@ fn draw_params(a: i32, b: i32, rng: &mut Rng) -> Params {
     }
 }
 fn draw_slots(p: Params, rng: &mut Rng) -> [i32; 4] {
-    let preferred = |r: &mut Rng, sign: i32| if r.next() % 4 == 0 { 1 - sign } else { sign };
+    let preferred = |r: &mut Rng, sign: i32| {
+        if r.next().is_multiple_of(4) {
+            1 - sign
+        } else {
+            sign
+        }
+    };
     [
         rng.range(0, 3),
         preferred(rng, if p.n() < 0 { 1 } else { 0 }),
@@ -307,7 +313,12 @@ fn make_row(
         }
         // Draw only after answer-independent panel selection and grammar-wide admissibility.
         let slots = draw_slots(p, rng);
-        let target = behavior(p, slots);
+        let target = gs
+            .iter()
+            .find(|g| g.slots == slots)
+            .expect("registered grammar slots")
+            .behavior
+            .clone();
         if seen_targets.contains(&target) {
             continue;
         }

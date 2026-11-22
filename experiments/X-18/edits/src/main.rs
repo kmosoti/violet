@@ -156,7 +156,7 @@ fn train_grad(row: &Train, working: Slots, weight: f64, network: &[f64], gradien
         }
     }
     let middle = back(&network[HEAD..], &hidden, upstream, &mut gradient[HEAD..]);
-    let middle = std::array::from_fn(|i| middle[i] * (1.0 - hidden[i] * hidden[i]));
+    let middle: [f64; WIDTH] = std::array::from_fn(|i| middle[i] * (1.0 - hidden[i] * hidden[i]));
     back(&network[..HEAD], &feature, middle, &mut gradient[..HEAD]);
 }
 
