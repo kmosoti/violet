@@ -49,3 +49,13 @@ trace conventions before using results to grade a proposed
 interpretation. This check concerns the released formula and
 histories. Natural-language interpretation and action-policy
 evaluation require their own measurements.
+
+## Follow-up when the published histories agree
+
+If the two modes agree on every released trace, inspect the shared
+three-proposition equivalence template at all eight one-state valuations.
+A one-state trace repeats indefinitely, so the formula reduces to a
+Boolean predicate. Compare the native results to a separate Boolean
+calculation. Keep these mathematical counterexamples distinct from
+the published histories. Warehouse dynamics can restrict which
+valuations are physically reachable.
