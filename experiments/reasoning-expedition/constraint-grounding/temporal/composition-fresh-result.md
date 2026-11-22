@@ -82,3 +82,4 @@ closed catalog exists. Preserve independent checks for action
 identity, ambiguity and temporal behavior. New wording and real
 environment authority remain outside this qualification.
 [Release catalog](binding-result.md) · [Machine-readable evidence](composition-fresh-result.json)
+· [Independent transfer source](cleanup-source.md)

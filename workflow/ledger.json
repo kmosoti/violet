@@ -844,6 +844,7 @@
       "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-protocol.md",
       "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.md",
       "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.json",
+      "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-source.md",
       "experiments/reasoning-expedition/weighted-phase/protocol.md",
       "experiments/reasoning-expedition/weighted-phase/result.md",
       "experiments/reasoning-expedition/weighted-phase/result.json",

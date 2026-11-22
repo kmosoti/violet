@@ -1512,6 +1512,15 @@
       "scope": "Pinned hosted and independent evaluator artifacts, FabricO11y IDs, type-level costs, paired witnesses and the Spot package digest.",
       "caveat": "The complete temporal oracle compares Boolean action languages and depends on the pinned translator.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-INTAKE",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-source.md",
+      "title": "Pinned CleanUp World source for independent language transfer",
+      "kind": "controlled observation",
+      "scope": "Original published hard-labelled utterance and target files, exact alignment and duplicate profile.",
+      "caveat": "Source intake only. Target semantics, case enrollment and transfer performance have separate evidence requirements.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3090,6 +3099,15 @@
       "subjects": ["X-13"],
       "statement": "Of 43 admitted drafts, 19 had identical grounded formula trees, two were equivalent after automata translation, and 22 had a verified distinguishing cycle. Exact agreement reproduced the bounded counts. A positive control was separated only by a nonconstant cycle.",
       "limitation": "Auxiliary exact language check, with Spot translation as a dependency. Logical equivalence on infinite action valuations is separate from source authority and physical reachability."
+    },
+    {
+      "id": "F-141",
+      "as_of": "2026-11-22",
+      "basis": "bounded source intake of the original CleanUp World corpus, pinned by publisher revision and file digests",
+      "sources": ["V-X13-CLEANUP-INTAKE"],
+      "subjects": ["X-13"],
+      "statement": "The original hard-labelled CleanUp World files aligned across 857 paired rows and yielded 592 distinct utterances and 15 target spellings. One case-normalized and whitespace-normalized utterance appeared with two target spellings.",
+      "limitation": "Counts are literal. Distinct spellings can be logically equivalent. No transfer performance has been measured."
     }
   ],
   "pinned_receipts": {
