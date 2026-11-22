@@ -50,3 +50,7 @@ Codex Luna low delivered every reserved response on the exact local checked prom
 The released host replays once to reserve an effect and once to commit its result. Both transitions retain full replay validation, and the writer is free while the callback runs. Three paired 108-event synthetic trials held callbacks and receipt clocks fixed. Median host time fell from 44.872 to 27.996 seconds. Reducer launches fell from 254 to 158 in each pair. Event bytes, journal heads and all 109 historical states matched. Nine integration tests passed, including process death before and after receipt seal and a competing writer during dispatch. The timing artifact SHA-256 was `49be7116553f8a6ad35cd912d918ba3e135c34cf94aeca28e470065d69a47a10` and signed row was `2021`.
 
 The released host also recreated the four sealed native snapshots from copied archives. Signed row `2022` binds the replay check. The event scaffold is available as an experimental route. The measured Rust decisions tied the stateless control, and the local video transfer decision closed without advancement. The [machine-readable result](result.json) is bound to signed FabricO11y row `2023` with complete query readback.
+
+The later claim audit separated incomplete native input and
+semantic extraction errors from the exact typed verifier's
+matching behavior. [Video claim boundary audit](video/claim-boundary-result.md)

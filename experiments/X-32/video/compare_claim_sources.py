@@ -70,6 +70,9 @@ def make_prompt(subject, reports, method):
     if method == "free":
         return original
     instructions, _, _ = original.partition("Reports:\n")
+    instructions = instructions.replace(
+        "Return just JSON in one of these forms:", "The typed claim uses one of these JSON forms:", 1
+    )
     source = "\n".join(
         f'[{r["id"]}] {r["start_ms"]}-{r["end_ms"]} ms: {r["text"]}' for r in reports
     )

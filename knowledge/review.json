@@ -1755,6 +1755,33 @@
       "scope": "Independently recomputed 512 polygon scores, archive parity and CPU stage costs.",
       "caveat": "Raw physical keys and images remain local.",
       "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-BOUNDARY",
+      "title": "Why the X-32 video claims failed",
+      "url": "experiments/X-32/video/claim-boundary-result.md",
+      "kind": "executed retrospective diagnostic",
+      "scope": "Exact archived claim-verifier replay and independent semantic assessment across the three pinned films.",
+      "caveat": "Historical 11-claim cohort plus synthetic trust-boundary probes.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-BOUNDARY-RESULT",
+      "title": "Archived claim verifier replay and semantic review",
+      "url": "experiments/X-32/video/claim-boundary-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Six archived terminal receipts, Rust verifier hash, semantic review, bounded execution and signed readback.",
+      "caveat": "Sufficiency judgments are from one independent review.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-SOURCES-PROTOCOL",
+      "title": "Paired video claim extraction",
+      "url": "experiments/X-32/video/claim-sources-protocol.md",
+      "kind": "prospective experiment protocol",
+      "scope": "Matched native speech and publisher captions crossed with free and literal-cited Qwen typed proposals.",
+      "caveat": "Source-literal binding checks provenance and a separate semantic review judges full support.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3662,6 +3689,48 @@
         "V-X30-GEOMETRY-REPLICATION",
         "V-X30-GEOMETRY-REPLICATION-PINS"
       ]
+    },
+    {
+      "id": "F-167",
+      "basis": "exact replay of all sealed retrospective verifier receipts",
+      "statement": "X-32 admitted none of 11 fresh claims. The Rust replay identified six format or type rejections, four typed-reference disagreements, and one unavailable eligible report.",
+      "limitation": "The four disagreement receipts summarize the normalized typed comparison.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-BOUNDARY",
+        "V-X32-CLAIM-BOUNDARY-RESULT"
+      ]
+    },
+    {
+      "id": "F-168",
+      "basis": "independent retrospective semantic classification of inputs and generated proposals",
+      "statement": "Eligible reports expressed the complete reference relation in three cases, including one contradictory bundle. Seven were partial or ambiguous and one was unavailable. All nine parsed proposals had material errors and no rejection was solely equivalent spelling.",
+      "limitation": "One independent reviewer classified the small historical cohort.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-BOUNDARY",
+        "V-X32-CLAIM-BOUNDARY-RESULT"
+      ]
+    },
+    {
+      "id": "F-169",
+      "basis": "single-factor verifier probes with an unchanged trusted card and typed claim",
+      "statement": "The exact typed verifier passed supporting, unrelated and contradictory reports with the same time span. It rejected disjoint timing, wrong unit and missing-condition controls.",
+      "limitation": "The probes isolate the receipt boundary. They do not estimate the rate of false semantic support on natural proposals.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-BOUNDARY",
+        "V-X32-CLAIM-BOUNDARY-RESULT"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3714,7 +3783,8 @@
     "experiments/X-30/pusht/action-diagnostic-result.json": "fa512a9fc8007b179140a80562272f3c88ca889655915697e800e1c407e20ed8",
     "experiments/X-30/pusht/goal-readout-result.json": "84e6656572c61efc9ee217b7d901629a0c8713e9c677f5a40665457920a433d1",
     "experiments/X-30/pusht/pair-readout-result.json": "933b160fa030272258a11f9e1e74335d2c00ce530f0ce684161226df54c96271",
-    "experiments/X-30/pusht/geometry-replication-result.json": "814d021adadbad795d3fbe0645514e837a4c97c6d1e7a385fa59c418df101c62"
+    "experiments/X-30/pusht/geometry-replication-result.json": "814d021adadbad795d3fbe0645514e837a4c97c6d1e7a385fa59c418df101c62",
+    "experiments/X-32/video/claim-boundary-result.json": "6db544d7557209c815ce181de1b67cacefef9486057b95505f280bc6ab15e534"
   },
   "experiments": [
     {
@@ -4419,6 +4489,28 @@
           "alternative": "Keep the frozen geometry calibration as a reproducible candidate on a materially different fixed action workload.",
           "rationale": "The 128-start replication achieved a positive effect estimate across all four strata, and its lower paired confidence bound missed the registered threshold.",
           "pivot_trigger": "Reopen placement only with a different decision-relevant task or improved evidence protocol and a prospectively independent physical endpoint.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "findings": [
+          "F-167",
+          "F-168",
+          "F-169"
+        ],
+        "sources": [
+          "V-X32-CLAIM-BOUNDARY",
+          "V-X32-CLAIM-BOUNDARY-RESULT",
+          "V-X32-CLAIM-SOURCES-PROTOCOL"
+        ],
+        "decision": {
+          "id": "V-D-X32-CLAIM-SUPPORT",
+          "topic": "Require independent full-claim support in addition to exact typed matches",
+          "preferred": "Retain the trusted-card match as a typed check, bind citations to available evidence separately, and require independent semantic support for fresh video claim admission.",
+          "alternative": "Reuse typed equality and temporal overlap as the only admission checks.",
+          "rationale": "The same typed claim passed with contradictory same-time report text, and retrospective review found both incomplete observations and material extraction errors.",
+          "pivot_trigger": "Consider empirically tested changes to automated admission after a frozen source-paired study detects independently grounded wins with zero falsely supported controls.",
           "status": "active"
         }
       }

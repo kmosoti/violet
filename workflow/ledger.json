@@ -7,9 +7,9 @@
     "state": "complete",
     "work_window": "One four-core worker, 16 GB RAM, and 12 cumulative worker-hours",
     "acceptance": "Replay both workflow lifecycles under interruption. Score eight held transfers per film on three fresh sources and independently verify eight small Rust functions and four small programs.",
-    "evidence": ["experiments/X-32/README.md", "experiments/X-32/verification/README.md", "experiments/X-32/result.md", "experiments/X-32/result.json"],
-    "next_action": "Test whether a better typed extraction adapter yields admissible fresh claims on a prospectively frozen cohort.",
-    "outcome": "Experimental event scaffold verified across both workflows and four sealed native snapshots. Rust accepted 3/12 with exact stateless selection parity. Local video arms both scored 2/24 and admitted no fresh claims. Hosted Codex Luna low scored 17/24 on exact matched prompts. The registered local advancement gate was false. Paired synthetic host time fell from 44.872s to 27.996s with identical history. Signed FabricO11y final row 2023 was read back."
+    "evidence": ["experiments/X-32/README.md", "experiments/X-32/verification/README.md", "experiments/X-32/result.md", "experiments/X-32/result.json", "experiments/X-32/video/claim-boundary-result.md", "experiments/X-32/video/claim-boundary-result.json", "experiments/X-32/video/claim-sources-protocol.md"],
+    "next_action": "Use fresh pinned source windows to compare extraction from native speech and creator captions under free and literal-cited proposal interfaces. Keep typed equality, exact source binding and semantic support distinct in any admission decision.",
+    "outcome": "Experimental event scaffold verified across both workflows and four sealed native snapshots. Rust accepted 3/12 with exact stateless selection parity. Local video arms both scored 2/24 and admitted no fresh claims. Hosted Codex Luna low scored 17/24 on exact matched prompts. The registered local advancement gate was false. Paired synthetic host time fell from 44.872s to 27.996s with identical history. Signed FabricO11y final row 2023 was read back. Retrospective replay reproduced all eleven claim verdicts. Independent review found incomplete observations and material extraction errors. An exact typed match passed with unrelated or contradictory same-time reports, so claim support needs a separate check."
   },
   {
     "study": "X-31",
