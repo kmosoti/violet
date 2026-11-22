@@ -42,3 +42,7 @@ replay, testing, compilation and both evaluations. The independent
 label scoring took 0.12 seconds. The exhaustive witness worker
 rebuilt the same executable by hash and took 0.56 seconds.
 [Protocol](protocol.md) · [Machine-readable evidence](result.json)
+
+The follow-up covers every released warehouse row and measures how
+many additional differences can be exposed by recombining observed
+transitions. [Warehouse rule mutation census](census-result.md)

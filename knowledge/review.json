@@ -1431,6 +1431,15 @@
       "scope": "976 published grounded formulas with positive and negative traces, two native modes and an independently checked eight-valuation structural probe.",
       "caveat": "Frozen generator and evaluator code differ on one operator. The one-state probe concerns logical valuations. Physical reachability and natural-language grounding remain open.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-CENSUS",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/census-result.md",
+      "title": "Warehouse rule mutation census and witnesses from observed transitions",
+      "kind": "controlled observation",
+      "scope": "19,082 changes across all 976 rows of the pinned VLTL-Bench warehouse release, with independently replayed pair scoring and shortest bounded witnesses.",
+      "caveat": "Constructed changes under fixed action grounding. Histories stop at four explicit states with a repeated terminal. Transitions recombined from examples do not establish executable warehouse reachability.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2874,6 +2883,24 @@
       "subjects": ["X-13"],
       "statement": "Equivalence and one-way-implication modes both reproduced all 1,952 published warehouse trace judgments. Exhaustive enumeration of the equivalence template found two distinguishing one-state valuations among eight, one in each acceptance direction.",
       "limitation": "One warehouse release, three records with the operator, and an isolated meaning change. The synthetic valuations establish logical differences before any physical reachability check."
+    },
+    {
+      "id": "F-126",
+      "as_of": "2026-11-22",
+      "basis": "frozen published warehouse inputs and exact native and independent bounded trace comparison",
+      "sources": ["V-X13-VLTL-CENSUS"],
+      "subjects": ["X-13"],
+      "statement": "Of 19,082 warehouse rule changes, 18,651 disagreed with their reference on a history of at most four states. The released positive and negative histories missed 4,318 of those changes, affecting 838 of 976 records.",
+      "limitation": "Four constructed mutation families with related cases and fixed canonical action bindings. A missing counterexample establishes agreement only within the tested trace domain."
+    },
+    {
+      "id": "F-127",
+      "as_of": "2026-11-22",
+      "basis": "independently reproduced shortest witnesses on graphs built from each publisher trace pair",
+      "sources": ["V-X13-VLTL-CENSUS"],
+      "subjects": ["X-13"],
+      "statement": "Recombining observed transitions exposed 716 of 4,318 changes missed by the published pairs, covering 507 records. None of the 117 missed action-role swaps acquired a witness in its example graph.",
+      "limitation": "Starts, ends and transitions came from the same released examples. A recombined path is evidence about the declared graph and still needs executable validation for real action decisions."
     }
   ],
   "pinned_receipts": {
