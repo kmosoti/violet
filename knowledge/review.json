@@ -929,6 +929,15 @@
       "caveat": "The linked source states its evidence cutoff and scope."
     },
     {
+      "id": "V-X29-SSV2-DIRECTION",
+      "title": "Temporal order and untrained motion on the same SSv2 frames",
+      "url": "experiments/X-29/video-control/direction-result.md",
+      "kind": "controlled observation",
+      "year": 2026,
+      "scope": "Two-label direction, the released classifier's top-five ranks, and an untrained pixel control on 12 public validation clips.",
+      "caveat": "The reversed label is a synthetic reference. Transfer to other actions and independently grounded video questions is unmeasured."
+    },
+    {
       "id": "V-X29-CAUSAL-NATIVE",
       "title": "Native intervention and counterfactual outcomes across four arms",
       "url": "experiments/X-29/knowledge/causal-native.md",
@@ -2460,6 +2469,24 @@
       "subjects": ["X-30"],
       "statement": "Equal quarters led six timing schedules on calibration IoU. On 318 eligible separate validation questions at exactly four windows, equal quarters had 129 possible IoP and 92 possible IoU matches. Narrow windows centered in each quarter had 167 and 82 respectively.",
       "limitation": "Timing annotations only, with eligible clip clocks of 32 to 58 seconds and study clips excluded."
+    },
+    {
+      "id": "F-95",
+      "as_of": "2026-11-22",
+      "basis": "sealed native V-JEPA 2 inference and independent same-frame SSv2 direction replay",
+      "sources": ["V-X29-SSV2-DIRECTION"],
+      "subjects": ["X-29"],
+      "statement": "The released V-JEPA 2 action head met both the original and the synthetic inverse two-label direction references on 12 of 12 paired clips. Reversing the interior while holding both endpoints fixed displaced 10 of 12 original preferences. Ordered inputs scored 9 of 12 top one and 11 of 12 top five across the 174-way head.",
+      "limitation": "Two purpose-selected classes. A single archive part, earlier clips excluded, and no inference through the latent predictor."
+    },
+    {
+      "id": "F-96",
+      "as_of": "2026-11-22",
+      "basis": "independent untrained motion comparison against the same frame permutations",
+      "sources": ["V-X29-SSV2-DIRECTION"],
+      "subjects": ["X-29", "X-30"],
+      "statement": "An untrained grayscale block matcher got 11 of 12 ordered directions and retained two original directions after endpoint-fixed interior reversal, versus 12 and two for the learned head. Candidate time was 1.07 seconds on one physical CPU core for the pixel control and 421.68 seconds on four for the learned head across 36 clip views.",
+      "limitation": "Exact reversal swaps pixel votes by construction. The pixel method estimates overall vertical motion and can count camera motion. Its output scope and work differ from the 174-way head."
     }
   ],
   "pinned_receipts": {
@@ -2941,6 +2968,7 @@
         "V-X29-DECISION",
         "V-X29-CAPACITY",
         "V-X29-VIDEO",
+        "V-X29-SSV2-DIRECTION",
         "V-X29-CAUSAL-NATIVE",
         "V-X29-CAUSAL-CONSTANT",
         "V-X29-MEMORY-NATIVE",
@@ -2980,7 +3008,8 @@
         "V-X30-FILM-DIAGRAMS",
         "V-X30-FILM-WITHDRAWAL",
         "V-X30-NEXTGQA-INTAKE",
-        "V-X30-NEXTGQA-DIRECTED"
+        "V-X30-NEXTGQA-DIRECTED",
+        "V-X29-SSV2-DIRECTION"
       ]
     },
     {

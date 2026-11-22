@@ -229,10 +229,14 @@
       "experiments/X-29/knowledge/scienceworld-native.md",
       "experiments/X-29/knowledge/memory-query-projection.md",
       "experiments/X-29/knowledge/visual-native.md",
+      "experiments/X-29/video-control/direction-protocol.md",
+      "experiments/X-29/video-control/direction-pixels/README.md",
+      "experiments/X-29/video-control/direction-result.md",
+      "experiments/X-29/video-control/direction-result.json",
       "experiments/X-29/runs/final-native/README.md"
     ],
     "next_action": "Retain the incumbent. Any new adoption claim needs a separately registered, independently supported comparison.",
-    "outcome": "The frozen Rust decision returned failed_control on H1, H2 and H3. The native grammar gain, full-table causal calculation, video controls, and equal native memory/action outcomes support task-specific module roles. The separate 96-image visual diagnostic preserved its missing cases and failed competence gate."
+    "outcome": "The frozen Rust decision returned failed_control on H1, H2 and H3. The native grammar gain, full-table causal calculation, video controls, and equal native memory/action outcomes support task-specific module roles. The separate 96-image visual diagnostic preserved its missing cases and failed competence gate. On 12 new SSv2 clips, two-label directional choice was 12/12 for the released action head and 11/12 for a pixel-motion control. Both retained two original directions after endpoint-fixed interior reversal."
   },
   {
     "study": "X-30",
@@ -269,7 +273,7 @@
       "experiments/X-30/media/nextgqa-directed-result.md",
       "experiments/X-30/media/nextgqa-directed-result.json"
     ],
-    "next_action": "Close the four-still directed-caption branch at its development gate. A disjoint motion-preserving observation trial can isolate the missing action evidence from timing by using explicit panel or segment citations and auditing geometric and semantic headroom before held enrollment.",
+    "next_action": "Close the four-still directed-caption branch at its development gate. Use explicit source-bound segment citations and audit geometric and semantic headroom before enrolling a disjoint motion-preserving comparison. Match video inputs across the signed pixel-motion control, a candidate observer with broader action coverage, and the no-motion comparison. Require independent semantic and citation checks.",
     "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. The first NExT-GQA adaptation yielded zero grounded answers, and the GPU reproduced all 17 CPU report texts. On two different validation clips, generic and directed reports each had zero correct choices and zero sufficient reports across six questions. Direct stills yielded one correct choice with insufficient cited content. A panel-resolution geometric replay raised possible temporal coverage from 0/6 to 6/6 using the same frames."
   },
   {

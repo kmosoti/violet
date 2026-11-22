@@ -33,6 +33,8 @@ On the 87 enrolled CLadder questions, switching on causal operations raised the 
 
 On four public Something-Something V2 clips, the V-JEPA 2 classifier put the correct action in its top five on all four with ordered video and on none with a single frame repeated. The control changed both motion and how much of the scene was visible across frames. [Verified video finding](knowledge/video-motion.md)
 
+On 12 new clips, preserving the exact frames and reversing their order switched the action head’s two-label motion direction on every clip. Holding first and last frames fixed and reversing the interior changed 10 of 12 preferences. An untrained pixel-motion control got 11 of 12 native directions, versus 12 of 12 for the learned head. [Same-frame intervention and matched control](video-control/direction-result.md)
+
 ## Evidence register
 
 The architecture register covers all seven layers and local checkpoint variants. All 182 rows at register revision `82c67674` have exact FabricO11y query receipts. At that cutoff X-29 measured 52 entries and attempted one additional endpoint. Thirty entries carry earlier Violet evidence. Ninety have a documented blocker and nine are research proposals. The knowledge index also contains an audited correction to the original V-JEPA comparison. [Architecture register](coverage/README.md) · [FabricO11y receipts](runs/fabric-map/README.md) · [Reviewed claims](knowledge/README.md) · [V-JEPA correction](knowledge/vjepa-correction.md)
