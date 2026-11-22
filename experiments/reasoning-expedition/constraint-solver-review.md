@@ -124,3 +124,64 @@ first independently valid solution, objective at a common deadline,
 open proof cases, end-to-end cold and warm times, and measured memory.
 Failure to improve a frozen quality–time frontier leaves the existing
 discrete path in place.
+
+## A candidate for the original pairwise integration study
+
+The X-13 plan names CEGAR-to-Metron assurance as one of three
+directed handoffs. Its dependency rules require a pass or a
+reasoned waiver for each edge. X-09 scoped verification, X-11
+guarded reconciliation, and X-12 scoped admission have completed
+comparisons. The learned planner, masked editor, and scoped
+telemetry treatments in X-03, X-04 and X-10 missed promotion.
+The witness-guided repair proposal consumes none of those three
+treatments. A prospective waiver for this pair can preserve their
+negative results and the requirements for other pairs.
+[Original plan and gate](../../source/Post-AR%20Experiment%20Plan.md)
+
+Prior evidence does not close the pairwise study. The X-09 runner
+certifies four fixed claims on released transition worlds. X-12
+matched its same-information scoped script, and X-32's native
+durable and stateless routes reproduced the same decisions. The
+two-system advantage has yet to be measured on a common workload.
+[Scoped checks](../X-09/README.md) ·
+[Admission comparison](../X-12/result.md) ·
+[Lifecycle comparison](../X-32/result.md)
+
+Use the X-18 finite Rust repair grammar for a development screen.
+Each root has 32 authorized patches and 81 finite input pairs.
+The earlier exact grammar baseline resolved 31 of 72 ambiguous
+held roots from six public examples and a training-only prior.
+Keep those results as historical calibration. Freeze disjoint
+guard families and qualify a new read-only finite checker
+independently before using them. The checker returns a scoped
+full-grid proof or the first mismatching input and expected
+value. Its output binds the task, candidate, checked domain,
+revision, and verifier. A receipt never carries authority to
+change the grant.
+[Rust repair protocol](../X-18/edits/protocol.md) ·
+[Earlier ambiguity results](../X-18/edits/result.md)
+
+Give the paired mechanism and each standalone the same authorized
+grammar, examples, prior, checker, and two-call ceiling. Use the
+strong scoped script with grammar ordering and witness replay,
+and a conventional counterexample-guided search with a witness
+cache and the same neutral admission. In the coupled arm, Metron
+uses CEGAR evidence to reject inconsistent patches. Its proposed
+next query minimizes the worst-case number of surviving patches
+across possible verifier replies computed from public candidate
+behaviors. Ablate the witness values while preserving verdict
+and provenance, and repeat the resulting adaptive queries under
+the same budgets. Measure end-to-end time and compute, including
+checking, orchestration and transport. A flat implementation of
+the same query rule measures the cost of the handoff.
+
+The held promotion condition is at least five absolute points
+more independently compiled, correct and authorized repairs than
+each standalone, with a positive paired lower bound across
+families, zero new authority violations, and independent replay.
+Development should stop before held testing on saturation, a tie
+with the strongest conventional selector at equal or lower cost,
+or a gain that survives without witness evidence. Bound the
+initial one-core candidate and independent replay to 15 minutes
+each. The X-13 launch remains contingent on a frozen fixture,
+checker qualification and recorded pair-specific waivers.
