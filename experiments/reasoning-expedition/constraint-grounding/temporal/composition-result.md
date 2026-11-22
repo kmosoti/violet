@@ -89,3 +89,7 @@ and independent workers took 1.67 and 0.12 seconds respectively on one
 core each. Records 2300–2301 bind the concurrent replay. Its independent
 reader was revised to verify the existing publisher-trace field after
 the first attempt encountered a schema mismatch.
+
+A fresh preregistered comparison put the same exact spelling adapter
+in both arms before grading and checked the resulting rules for
+full temporal equivalence. [Fresh comparison](composition-fresh-result.md)

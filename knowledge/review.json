@@ -1494,6 +1494,24 @@
       "scope": "Pinned independent scores, signed FabricO11y references, provider usage and shortest distinguishing histories for the matched screen and spelling-only diagnostic.",
       "caveat": "Development-panel results using bounded terminal-self-loop histories.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-FRESH",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.md",
+      "title": "Fresh paired closed-catalog warehouse grounding and exact temporal checks",
+      "kind": "controlled observation",
+      "scope": "24 paired public instructions, fixed same-model comparison with one call per arm, common exact action spelling adapter and independent bounded and complete temporal comparison.",
+      "caveat": "New exact token sequences in the same published controlled grammar. Template overlap, physical reachability, open language and live authorization are outside the test.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-FRESH-RECEIPTS",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.json",
+      "title": "Fresh warehouse grounding run pins and paired outcome",
+      "kind": "controlled observation",
+      "scope": "Pinned hosted and independent evaluator artifacts, FabricO11y IDs, type-level costs, paired witnesses and the Spot package digest.",
+      "caveat": "The complete temporal oracle compares Boolean action languages and depends on the pinned translator.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3045,9 +3063,37 @@
       "subjects": ["X-13"],
       "statement": "Allowing simultaneous actions expanded the comparison to 20,540 bounded histories and left all agreement outcomes unchanged. The rule preventing two actions from occurring together matched all 340 histories in its expanded domain. One earlier temporal-scope disagreement acquired a shorter distinguishing history.",
       "limitation": "Sensitivity check on the normalized drafts and same public cases. Histories have at most four explicit states with a repeating final state. Permitted action subsets do not establish physical reachability."
+    },
+    {
+      "id": "F-138",
+      "as_of": "2026-11-22",
+      "basis": "fresh preregistered paired comparison on 24 closed-catalog instructions with independent enrollment and scoring",
+      "sources": ["V-X13-VLTL-FRESH"],
+      "subjects": ["X-13"],
+      "statement": "On 20 unambiguous instructions, complete binding and bounded semantic matches rose from seven standalone to thirteen with native markings, with six paired wins and no losses. The shared ambiguity policy held all four ambiguous cases in each arm. The common exact spelling adapter recovered three standalone drafts.",
+      "limitation": "One output per condition per public case, extra derived context in the marked arm, and the same release generator and catalog. The result clears the registered assistance screen."
+    },
+    {
+      "id": "F-139",
+      "as_of": "2026-11-22",
+      "basis": "independent action-binding and bounded-history grading of the six improved pairs",
+      "sources": ["V-X13-VLTL-FRESH", "V-X13-VLTL-FRESH-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "Two improved pairs already had complete action bindings in both arms and differed in temporal logic. Three standalone drafts misbound an action and one failed the formula gate. Six admitted drafts in each arm matched both publisher examples but failed a distinguishing history.",
+      "limitation": "Post-grade attribution on the fresh cases. The publisher's reference and recurrent action valuations do not settle human intent or environmental feasibility."
+    },
+    {
+      "id": "F-140",
+      "as_of": "2026-11-22",
+      "basis": "canonical formula-tree comparison, pinned Spot symmetric-difference checks and independently replayed concrete separating cycles",
+      "sources": ["V-X13-VLTL-FRESH", "V-X13-VLTL-FRESH-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "Of 43 admitted drafts, 19 had identical grounded formula trees, two were equivalent after automata translation, and 22 had a verified distinguishing cycle. Exact agreement reproduced the bounded counts. A positive control was separated only by a nonconstant cycle.",
+      "limitation": "Auxiliary exact language check, with Spot translation as a dependency. Logical equivalence on infinite action valuations is separate from source authority and physical reachability."
     }
   ],
   "pinned_receipts": {
+    "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.json": "8a7aefbb65063fe3d42b07555c483e625b6ba0f849cb5f7e437d8f42fb910b75",
     "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json": "aee53a7590faf4172f68dd31b46add02930629f708f57fe3acddebc315284f71",
     "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e",
     "experiments/X-00/runs/20261118-policy-v1/worker.json": "50976ef45ba567acf6b39e5ef57843c44104400bd41d96cc5effa73d1f4e7b66",
