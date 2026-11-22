@@ -1083,11 +1083,11 @@
     },
     {
       "id": "V-X30-NEXTGQA-INTAKE",
-      "title": "NExT-GQA annotation join, blind overlap controls and source clock",
+      "title": "NExT-GQA blind overlap controls and one-clip answer grounding",
       "url": "experiments/X-30/media/nextgqa-intake.md",
       "kind": "study result",
-      "scope": "Joined author validation and test annotations with video-blind temporal controls and a single development clip.",
-      "caveat": "No answer model or held-source accuracy is measured by the overlap controls.",
+      "scope": "Joined author validation and test annotations, evaluated video-blind temporal controls, and independently scored a one-clip answer and citation development pilot.",
+      "caveat": "The answer-only transport diagnostic is post-run. No held-source score or semantic entailment result was obtained.",
       "year": 2026
     },
     {
@@ -1241,6 +1241,15 @@
       "kind": "study result",
       "scope": "Complete finite census on four public reservoir laws using one-edge, variable-history and hidden Markov fits.",
       "caveat": "The combined rule was excluded from fitting. The analytical references know the public mechanism library or the realized rule.",
+      "year": 2026
+    },
+    {
+      "id": "V-X06-MATCHED-NORMALIZATION",
+      "title": "Matched energy and autoregressive trajectory ranking",
+      "url": "experiments/X-06/trajectory-ranking/neural-result.md",
+      "kind": "study result",
+      "scope": "Single-seed 444-parameter recurrent controls with the same training traces, probe inputs and visible query pools.",
+      "caveat": "The finite public development screen failed. Unseen-law confirmation was not admitted.",
       "year": 2026
     },
     {
@@ -2342,7 +2351,7 @@
       "sources": ["V-X06-FITTED-CONTROLS"],
       "subjects": ["X-06"],
       "statement": "An action-conditioned HMM led the fitted controls with 6558/7567 verified ordinary matched-impossible selections and 5097/23328 on the public combined-rule census. The public-library and short-probe reference reached 7133 and 5875, respectively. Both reference gaps cleared the prespecified three-point development screen.",
-      "limitation": "Public finite development workload. The reference has mechanism-library information absent from the fitted controls. No learned energy model or unseen-law result has been measured."
+      "limitation": "Public finite development workload. The reference has mechanism-library information absent from the fitted controls. The later matched energy result is recorded separately in F-86."
     },
     {
       "id": "F-85",
@@ -2352,6 +2361,24 @@
       "subjects": ["X-30"],
       "statement": "The NExT-GQA join matched all 8911 question records to temporal labels. On the 5516 test rows eligible under the strict local interval and choice policy, a duration midpoint window of half a second reached IoP 0.5 on 1324 questions and IoU 0.5 on one. The window was identical for all questions in each video.",
       "limitation": "Video-blind temporal control only. It does not measure answer accuracy or semantic entailment."
+    },
+    {
+      "id": "F-86",
+      "as_of": "2026-11-22",
+      "basis": "sealed matched recurrent forecasts and independent complete deterministic replay",
+      "sources": ["V-X06-FITTED-CONTROLS", "V-X06-MATCHED-NORMALIZATION"],
+      "subjects": ["X-06"],
+      "statement": "The 444-parameter energy and autoregressive arms verified 6442 and 6459 ordinary matched-impossible trajectories out of 7567, and 5020 and 5025 combined-rule trials out of 23328. The fitted HMM reached 6558 and 5097. Energy failed the prespecified three-point screen on both panels.",
+      "limitation": "One fixed seed, short horizons, and public reservoir laws. This result does not generalize to all energy objectives or test an unseen transition law."
+    },
+    {
+      "id": "F-87",
+      "as_of": "2026-11-22",
+      "basis": "sealed one-clip inference, independent exact replay and post-run answer-only projection",
+      "sources": ["V-X30-NEXTGQA-INTAKE"],
+      "subjects": ["X-30"],
+      "statement": "The native NExT-GQA development clip had zero grounded answers in each four-question arm. Strict correctness was 2/4 for question-only and 0/4 with reports. A separately sealed answer-only diagnostic that ignored citation transport recovered all eight choices and yielded 2/4 and 1/4. Only one case had any report interval meeting the native overlap threshold before answer scoring.",
+      "limitation": "One public development clip. The answer-only projection is retrospective and does not replace the strict result. Report entailment and generalization were not measured."
     }
   ],
   "pinned_receipts": {
@@ -2858,8 +2885,8 @@
         "device": "Bounded Fedora CPU, existing gated GPU route if qualified.",
         "dependencies": "X-29",
         "priority": "Local research program",
-        "phase": "sealed simulator and correction results and four-arm full creator film comparison",
-        "status": "partial evidence verified, including all three full sources. The rendered fifth arm and eligible film withdrawal remain open."
+        "phase": "sealed simulator, creator film comparisons, and a native NExT-GQA development clip",
+        "status": "Partial evidence verified, including all three full creator sources. The single-clip native test found timing and response-transport limitations. Fresh held-source grounding remains open."
       },
       "origin": "experiments/X-30/README.md",
       "sources": [

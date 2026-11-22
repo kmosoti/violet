@@ -260,10 +260,11 @@
       "experiments/X-30/media/FILM-WITHDRAWAL-RESULT.md",
       "experiments/X-30/media/film-withdrawal-result.json",
       "experiments/X-30/media/nextgqa-intake.md",
-      "experiments/X-30/media/nextgqa-span-controls.json"
+      "experiments/X-30/media/nextgqa-span-controls.json",
+      "experiments/X-30/media/nextgqa-pilot-result.json"
     ],
-    "next_action": "Qualify the fresh NExT-GQA clip's report timing and answer adapter before a disjoint film comparison. Use report entailment as well as native temporal overlap.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. The signed creator-film comparison yielded 0/24 grounded transfers for fresh typed and diagram arms, and all 138 raw responses omitted citations. The independently enrolled 11-question withdrawal pilot had zero grounded full-evidence answers and did not meet conditional coverage."
+    "next_action": "Qualify independent answer and citation channels and observation timing on development data before enrolling disjoint films. Use report entailment as well as native temporal overlap.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. The signed creator-film comparison yielded 0/24 grounded transfers for fresh typed and diagram arms, and all 138 raw responses omitted citations. The independently enrolled 11-question withdrawal pilot had zero grounded full-evidence answers. A public NExT-GQA development clip produced zero native grounded answers in both arms; a post-run diagnostic identified both response transport and report timing limitations."
   },
   {
     "study": "X-15",
@@ -696,13 +697,17 @@
       "experiments/X-06/trajectory-ranking/fitted-result.md",
       "experiments/X-06/trajectory-ranking/fitted-inputs.json",
       "experiments/X-06/trajectory-ranking/fitted-candidate-receipt.json",
-      "experiments/X-06/trajectory-ranking/fitted-result.json"
+      "experiments/X-06/trajectory-ranking/fitted-result.json",
+      "experiments/X-06/trajectory-ranking/neural-development.md",
+      "experiments/X-06/trajectory-ranking/neural-interface.md",
+      "experiments/X-06/trajectory-ranking/neural-result.md",
+      "experiments/X-06/trajectory-ranking/neural-result.json"
     ],
-    "next_action": "Compare globally normalized trajectory energy against a parameter-matched autoregressive ranker on the public development panel. A competitive result is required before any independent held-law comparison.",
+    "next_action": "Close the matched trajectory-normalization branch at the failed public development gate. Retain the HMM fitted baseline and independently verified known-library reference. A new mechanism needs its own competitive public comparison before an independent held-law test.",
     "active_card": {
       "device": "Bounded single-core CPU with isolated ranker and independent transition replay"
     },
-    "outcome": "The original exact ranker yielded 4,024 verified realizations of 7,776, versus 1,645 with independent edges. In a later public-rule development census the HMM was the best fitted control, and the library-and-probe reference led it by 7.60 and 3.34 points on the two prespecified panels. Independent replay matched every count, admitting a matched learned development comparison."
+    "outcome": "The original exact ranker yielded 4,024 verified realizations of 7,776 versus 1,645 with independent edges. The public library and probes led the fitted HMM by 7.60 and 3.34 points on the public development panels. The learned energy arm trailed the HMM by 1.53 and 0.33 points and closely matched its parameter-matched autoregressive control. Independent replay confirmed every count. Neither panel qualified for held-law confirmation."
   },
   {
     "study": "X-08",

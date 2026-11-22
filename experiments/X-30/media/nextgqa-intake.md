@@ -63,6 +63,36 @@ and half-open interval overlaps. Missing, invalid and abstained
 predictions remain in the denominator. This development check does not
 evaluate held-film transfer or source entailment.
 
+## One-clip result
+
+| Input | Strict answer correct | Admitted citation | Native grounded answer | Answer-only diagnostic |
+| --- | ---: | ---: | ---: | ---: |
+| Question only | 2 / 4 | 0 / 4 | 0 / 4 | 2 / 4 |
+| Question and reports | 0 / 4 | 1 / 4 | 0 / 4 | 1 / 4 |
+
+The only admitted citation met neither temporal overlap threshold.
+An independent replay reconstructed all eight requests and reproduced
+the strict score. Two rejected responses used unique exact option
+text, and three responses supplied answer letters along with invalid
+citation field types. A post-run answer-only projection used only
+the visible option list and the frozen response. It recovered a
+choice for all eight submissions. The projection was sealed before
+checking correctness. The strict results and citation decisions
+stay as originally scored.
+
+Separating answer decoding from citation admission recovers one
+correct report-assisted answer in this diagnostic. The current
+report intervals still offer insufficient coverage for an informative
+grounding comparison on the whole clip. A future comparison should
+freeze typed choice and cited-interval contracts and audit whether the
+observation intervals can express the annotated evidence before
+enrolling disjoint videos. One clip gives no reliable estimate of
+the effect of supplying reports.
+
+The observation, strict predictions, and score have Fabric011y
+entries 2097–2099. Entries 2102–2103 bind the answer transport
+diagnostic. [Machine-readable development result](nextgqa-pilot-result.json)
+
 Independent annotation join SHA-256
 `a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153`.
 Independent span controls SHA-256
