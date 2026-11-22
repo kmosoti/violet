@@ -11,7 +11,7 @@ sys.path.insert(0, str(SURVEY))
 from run_offline import LEWM, REGISTRY, mount_extra, sandbox, weights
 
 
-def run_model():
+def run_model(diagnostic=None):
     model = weights("lewm-pusht")
     upstream = REGISTRY / "implementations" / LEWM
     mounts = [(HERE / "predict.py", "/adapter/predict.py"),
@@ -22,18 +22,25 @@ def run_model():
               (upstream / "jepa.py", "/adapter/lewm_jepa.py"),
               (REGISTRY / "runtime/cram-extras/einops", "/extra/einops")]
     mounts += mount_extra("PIL") + mount_extra("pillow")
-    return sandbox(["/adapter/predict.py"], mounts)
+    if diagnostic is None:
+        return sandbox(["/adapter/predict.py"], mounts)
+    mounts.append((HERE / "action_diagnostic.py", "/adapter/action_diagnostic.py"))
+    return sandbox(["/adapter/action_diagnostic.py", diagnostic], mounts)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stream", nargs=3, type=Path, metavar=("INPUT", "OUTPUT", "DIAGNOSTICS"))
+    parser.add_argument("--action-diagnostic", choices=("forecast", "endpoints"))
     args = parser.parse_args()
     if args.stream is None:
-        return run_model()
+        return run_model(args.action_diagnostic)
     case, prediction, diagnostics = args.stream
     with case.open() as source, prediction.open("x") as output, diagnostics.open("x") as logs:
-        return subprocess.run([sys.executable, "-B", __file__], stdin=source,
+        command = [sys.executable, "-B", __file__]
+        if args.action_diagnostic is not None:
+            command += ["--action-diagnostic", args.action_diagnostic]
+        return subprocess.run(command, stdin=source,
                               stdout=output, stderr=logs, check=False).returncode
 
 

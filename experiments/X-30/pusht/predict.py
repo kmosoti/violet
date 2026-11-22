@@ -7,7 +7,7 @@ from infer_pusht import image_tensor, load, torch
 from world import rollout as historical_rollout
 
 
-def predict(model, case, parity=False):
+def forecast(model, case, parity=False):
     if set(case) != {"id", "history", "goal", "past_actions", "plans"} or len(case["history"]) != 3:
         raise ValueError("expected candidate history, goal, and plans only")
     pixels = torch.stack([image_tensor(frame) for frame in case["history"]]).unsqueeze(0)
@@ -28,10 +28,15 @@ def predict(model, case, parity=False):
         torch.testing.assert_close(forecasts[0, :, 3:5], previous, rtol=1e-4, atol=1e-5)
         print(json.dumps({"native_horizon_two_parity": True}), file=sys.stderr, flush=True)
     target = model.encode({"pixels": goal})["emb"][0, -1]
-    costs = torch.square(forecasts[0, :, -1] - target).mean(dim=-1)
+    terminal = forecasts[0, :, -1]
+    costs = torch.square(terminal - target).mean(dim=-1)
     if costs.shape != (4,) or not torch.isfinite(costs).all():
         raise ValueError("nonfinite goal comparison")
-    return costs.tolist()
+    return terminal, forecasts[0, 0, 2], costs
+
+
+def predict(model, case, parity=False):
+    return forecast(model, case, parity)[2].tolist()
 
 
 @torch.inference_mode()
