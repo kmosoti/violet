@@ -28,6 +28,14 @@ Require visible and isolated mask IoU at least 0.85 and native
 visible block retention at least 0.995. An unverified branch keeps
 the retrospective result incomplete.
 
+The first replay stopped at the image check. The pinned simulator
+draws the shape interiors at 1.2 times their base color, clipped to
+the byte range, and uses the base color around the outline. Use
+both renderer-defined shades for the block mask and pusher
+occlusion. Keep the geometry floors and frozen physical inputs.
+Check a displaced polygon as a negative control before admitting
+replay. Forecast and endpoint scores were unopened at this amendment.
+
 One offline model process receives the historical start pixels,
 action bank and declared goal. It emits four endpoint vectors,
 the last observed vector and four original latent goal costs.
