@@ -96,7 +96,7 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
             prompt = manifest["instruction"] + "\n\n" + "\n\n".join(fields)
             image_path = None
         elif kind in {"vltl_lifted", "vltl_composite", "vltl_composite_v2", "cleanup_transfer",
-                      "cleanup_arbitration_propose", "cleanup_arbitration_review"}:
+                      "cleanup_arbitration_propose", "cleanup_arbitration_review", "cleanup_compiled"}:
             prefix = kind.replace("_", "-")
             if (set(row) != {"id", "prompt"} or not isinstance(row["prompt"], str)
                     or len(input_id) != 24 or any(c not in "0123456789abcdef" for c in input_id)
@@ -166,6 +166,12 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
             manifest.get("response_byte_limit"), manifest.get("call_deadline_seconds")) != (
                 "X-13", "cleanup-transfer", 48, common.MODEL, common.EFFORT, 4_096, 4_096, 90):
         raise RuntimeError("CleanUp transfer requires its 48 registered Luna Low calls and fixed budget")
+    if manifest.get("input_kind") == "cleanup_compiled" and (
+            manifest.get("study"), manifest.get("lane"), len(calls), manifest["model"],
+            manifest["reasoning_effort"], manifest.get("request_byte_limit"),
+            manifest.get("response_byte_limit"), manifest.get("call_deadline_seconds")) != (
+                "X-13", "cleanup-compiled", 48, common.MODEL, common.EFFORT, 4096, 4096, 90):
+        raise RuntimeError("Compiled CleanUp requires its 48 registered Luna Low calls and fixed budget")
     kind = manifest.get("input_kind")
     if kind in {"cleanup_arbitration_propose", "cleanup_arbitration_review"}:
         count_valid = (len(calls) == 24 if kind.endswith("_propose")
@@ -226,7 +232,7 @@ def load_addendum(path: Path, manifest: dict, manifest_hash: str) -> tuple[dict,
     if manifest.get("input_kind") == "x32_transfer" and spec.get("input_sha256") != manifest.get("projection_sha256"):
         raise RuntimeError("X-32 score contract does not bind the frozen transfer projection")
     if (manifest.get("input_kind") in {"vltl_lifted", "vltl_composite", "vltl_composite_v2", "cleanup_transfer",
-                                      "cleanup_arbitration_propose", "cleanup_arbitration_review"}
+                                      "cleanup_arbitration_propose", "cleanup_arbitration_review", "cleanup_compiled"}
             and spec.get("input_sha256") != manifest.get("projection_sha256")):
         raise RuntimeError("VLTL score contract does not bind the common projection")
     return addendum, common.digest(raw)
@@ -412,7 +418,7 @@ def run(args: argparse.Namespace) -> None:
         raise RuntimeError("H1 hosted calls require the separately frozen scorer addendum")
     if addendum is None and manifest.get("input_kind") in {
         "x32_transfer", "vltl_lifted", "vltl_composite", "vltl_composite_v2", "cleanup_transfer",
-        "cleanup_arbitration_propose", "cleanup_arbitration_review",
+        "cleanup_arbitration_propose", "cleanup_arbitration_review", "cleanup_compiled",
     }:
         raise RuntimeError("the hosted calls require the separately frozen scorer addendum")
     lock_fd = common.acquire_dispatch_lock()
