@@ -93,6 +93,38 @@ The observation, strict predictions, and score have Fabric011y
 entries 2097–2099. Entries 2102–2103 bind the answer transport
 diagnostic. [Machine-readable development result](nextgqa-pilot-result.json)
 
+## Validation timing coverage
+
+An annotation-only audit compared eleven question-blind schedules on
+the 3,355 eligible validation questions. Windows start at zero, repeat
+at the stated stride, and clip to the declared duration. A question
+counts if any one window in the schedule reaches 0.5 against any
+published supporting interval. The two columns allow different
+winning windows. These are upper bounds assuming perfect selection
+from the schedule. No model generated reports from these windows.
+
+| Window schedule | Total windows across 567 videos | Possible IoP ≥ 0.5 | Possible IoU ≥ 0.5 |
+| --- | ---: | ---: | ---: |
+| 30-second grid | 1,042 | 607 (18.1%) | 498 (14.8%) |
+| 1-second grid | 24,038 | 3,345 (99.7%) | 388 (11.6%) |
+| 4-second grid | 6,224 | 2,902 (86.5%) | 1,705 (50.8%) |
+| 4- and 16-second grids together | 7,847 | 2,902 (86.5%) | 2,306 (68.7%) |
+
+Adding 16-second windows to the 4-second grid covered 601 additional
+questions on IoU for 1,623 extra windows. The native IoP count stayed
+the same. This supports testing a two-scale schedule under a measured
+observation budget. The one-second schedule nearly saturates the
+native temporal upper bound while offering low coverage on the more
+length-sensitive IoU check. A uniformly chosen one-second window
+would be expected to pass IoP on about 776 questions and IoU on about
+17. This selection control uses no question, image, or answer.
+
+The audit used only the official validation tables. Its Fabric011y
+entry is 2104. The validation timing result only compares candidate
+intervals. Reports, actual selections, runtime of media inference,
+answer correctness, and source entailment require separate checks.
+[Complete timing schedule measurements](nextgqa-window-result.json)
+
 Independent annotation join SHA-256
 `a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153`.
 Independent span controls SHA-256

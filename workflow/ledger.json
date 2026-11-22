@@ -261,9 +261,10 @@
       "experiments/X-30/media/film-withdrawal-result.json",
       "experiments/X-30/media/nextgqa-intake.md",
       "experiments/X-30/media/nextgqa-span-controls.json",
-      "experiments/X-30/media/nextgqa-pilot-result.json"
+      "experiments/X-30/media/nextgqa-pilot-result.json",
+      "experiments/X-30/media/nextgqa-window-result.json"
     ],
-    "next_action": "Qualify independent answer and citation channels and observation timing on development data before enrolling disjoint films. Use report entailment as well as native temporal overlap.",
+    "next_action": "Qualify independent answer and citation channels and actual report generation on the 4- and 16-second validation schedule before enrolling disjoint films. Measure observation cost, report entailment, and native temporal overlap.",
     "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. The signed creator-film comparison yielded 0/24 grounded transfers for fresh typed and diagram arms, and all 138 raw responses omitted citations. The independently enrolled 11-question withdrawal pilot had zero grounded full-evidence answers. A public NExT-GQA development clip produced zero native grounded answers in both arms; a post-run diagnostic identified both response transport and report timing limitations."
   },
   {

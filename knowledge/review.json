@@ -1086,7 +1086,7 @@
       "title": "NExT-GQA blind overlap controls and one-clip answer grounding",
       "url": "experiments/X-30/media/nextgqa-intake.md",
       "kind": "study result",
-      "scope": "Joined author validation and test annotations, evaluated video-blind temporal controls, and independently scored a one-clip answer and citation development pilot.",
+      "scope": "Joined author validation and test annotations, audited validation window schedules, and independently scored a one-clip answer and citation development pilot.",
       "caveat": "The answer-only transport diagnostic is post-run. No held-source score or semantic entailment result was obtained.",
       "year": 2026
     },
@@ -2379,6 +2379,15 @@
       "subjects": ["X-30"],
       "statement": "The native NExT-GQA development clip had zero grounded answers in each four-question arm. Strict correctness was 2/4 for question-only and 0/4 with reports. A separately sealed answer-only diagnostic that ignored citation transport recovered all eight choices and yielded 2/4 and 1/4. Only one case had any report interval meeting the native overlap threshold before answer scoring.",
       "limitation": "One public development clip. The answer-only projection is retrospective and does not replace the strict result. Report entailment and generalization were not measured."
+    },
+    {
+      "id": "F-88",
+      "as_of": "2026-11-22",
+      "basis": "sealed validation annotation replay and independent exact checks of four window schedules",
+      "sources": ["V-X30-NEXTGQA-INTAKE"],
+      "subjects": ["X-30"],
+      "statement": "On 3355 NExT-GQA validation questions, the union of 4- and 16-second grids preserves the 4-second grid's 2902 possible IoP matches and raises possible IoU matches from 1705 to 2306 at 0.5. A one-second grid reaches 3345 possible IoP matches and only 388 possible IoU matches.",
+      "limitation": "These are timing limits under perfect candidate-window selection. No actual report generation, media cost, answer correctness or source entailment was measured."
     }
   ],
   "pinned_receipts": {
