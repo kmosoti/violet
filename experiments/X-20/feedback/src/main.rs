@@ -76,15 +76,15 @@ impl Transport {
     }
 
     fn carrier(self, state: Cell) -> Cell {
-        if let Self::Grid(bits) = self {
-            if state.cost < SENTINEL {
-                let steps = f64::from((1u16 << bits) - 1);
-                let code = (state.cost * steps / 63.0).round();
-                return Cell {
-                    cost: code * 63.0 / steps,
-                    ..state
-                };
-            }
+        if let Self::Grid(bits) = self
+            && state.cost < SENTINEL
+        {
+            let steps = f64::from((1u16 << bits) - 1);
+            let code = (state.cost * steps / 63.0).round();
+            return Cell {
+                cost: code * 63.0 / steps,
+                ..state
+            };
         }
         state
     }

@@ -43,11 +43,10 @@ impl Rng {
         }
     }
 }
-#[derive(Clone)]
+type GraphKey = (usize, Vec<(usize, usize, usize)>);
+
 struct Topology {
     family: &'static str,
-    split: &'static str,
-    depth: usize,
     n: usize,
     edges: Vec<(usize, usize)>,
     critical: usize,
@@ -65,7 +64,7 @@ fn add_suffix(t: &mut Topology, count: usize, rng: &mut Rng, random_dag: bool) {
     if random_dag {
         for u in start..t.n {
             for v in u + 1..t.n {
-                if rng.next() % 3 == 0 {
+                if rng.next().is_multiple_of(3) {
                     t.edges.push((u, v));
                 }
             }
@@ -88,7 +87,7 @@ fn target(t: &Topology) -> usize {
         _ => unreachable!(),
     }
 }
-fn topology(family: &'static str, split: &'static str, depth: usize, rng: &mut Rng) -> Topology {
+fn topology(family: &'static str, depth: usize, rng: &mut Rng) -> Topology {
     let (n, edges) = match family {
         "direct_short" => (2, vec![(0, 1)]),
         "lanes_short" => (5, vec![(0, 1), (1, 2), (1, 3), (2, 4), (3, 4)]),
@@ -118,8 +117,7 @@ fn topology(family: &'static str, split: &'static str, depth: usize, rng: &mut R
                 (1, 5),
                 (5, 6),
                 (6, 7),
-                (7, 8),
-                (8, 10),
+                (7, 10),
             ],
         ),
         "fork_long" => {
@@ -152,8 +150,6 @@ fn topology(family: &'static str, split: &'static str, depth: usize, rng: &mut R
     };
     let mut t = Topology {
         family,
-        split,
-        depth,
         n,
         edges,
         critical: 0,
@@ -221,28 +217,36 @@ fn make_root(
     depth: usize,
     ordinal: usize,
     rng: &mut Rng,
-    used_graphs: &mut HashSet<String>,
+    used_graphs: &mut HashSet<GraphKey>,
 ) -> serde_json::Value {
     loop {
-        let mut t = topology(family, split, depth, rng);
+        let t = topology(family, depth, rng);
         let mut weights: Vec<usize> = (0..t.edges.len()).map(|_| rng.range(1, 9)).collect();
         let low = rng.range(1, 8);
         weights[t.critical] = low;
         weights[t.dead] = low + 1;
-        let mut signature = format!("{}|", t.n);
-        for (i, (u, v)) in t.edges.iter().enumerate() {
-            signature.push_str(&format!("{u},{v},{};", weights[i]));
-        }
-        if used_graphs.contains(&signature) {
-            continue;
-        }
+        let signature = |weights: &[usize]| {
+            let edges: Vec<_> = t
+                .edges
+                .iter()
+                .zip(weights)
+                .map(|(&(u, v), &w)| (u, v, w))
+                .collect();
+            (t.n, edges)
+        };
         let mut swapped = weights.clone();
         swapped.swap(t.critical, t.dead);
+        let positive = signature(&weights);
+        let negative = signature(&swapped);
+        if used_graphs.contains(&positive) || used_graphs.contains(&negative) {
+            continue;
+        }
         let threshold = shortest(&t, &weights);
         if shortest(&t, &swapped) != threshold + 1 {
             continue;
         }
-        used_graphs.insert(signature);
+        used_graphs.insert(positive);
+        used_graphs.insert(negative);
         let root =
             digest(format!("{seed}\0{split}\0{family}\0{ordinal}\0{}", rng.next()).as_bytes());
         let mut permutation: Vec<usize> = (0..t.n).collect();
@@ -287,14 +291,14 @@ fn main() {
     let mut rng = Rng::new(&seed);
     let mut used_graphs = HashSet::new();
     let mut index = 0usize;
-    let mut emit = |split: &'static str,
-                    family: &'static str,
-                    depth: usize,
-                    count: usize,
-                    rng: &mut Rng,
-                    writers: &mut std::collections::BTreeMap<String, BufWriter<std::fs::File>>,
-                    used: &mut HashSet<String>,
-                    index: &mut usize| {
+    let emit = |split: &'static str,
+                family: &'static str,
+                depth: usize,
+                count: usize,
+                rng: &mut Rng,
+                writers: &mut std::collections::BTreeMap<String, BufWriter<std::fs::File>>,
+                used: &mut HashSet<GraphKey>,
+                index: &mut usize| {
         for _ in 0..count {
             let row = make_root(&seed, split, family, depth, *index, rng, used);
             *index += 1;
