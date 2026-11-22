@@ -5,6 +5,8 @@ use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 
+mod goal_rank;
+
 const W: usize = 192;
 const K: usize = W + 6;
 const BRANCHES: usize = 4;
@@ -160,7 +162,10 @@ struct Ridge {
     weights: Vec<[f64; POSE]>,
 }
 
-fn solve(mut covariance: Vec<Vec<f64>>, rhs: &mut [[f64; POSE]]) -> io::Result<()> {
+fn solve<const OUTPUTS: usize>(
+    mut covariance: Vec<Vec<f64>>,
+    rhs: &mut [[f64; OUTPUTS]],
+) -> io::Result<()> {
     let size = rhs.len();
     for row in 0..size {
         for col in 0..=row {
@@ -178,7 +183,7 @@ fn solve(mut covariance: Vec<Vec<f64>>, rhs: &mut [[f64; POSE]]) -> io::Result<(
             };
         }
     }
-    for out in 0..POSE {
+    for out in 0..OUTPUTS {
         for row in 0..size {
             let product: f64 = (0..row).map(|i| covariance[row][i] * rhs[i][out]).sum();
             rhs[row][out] = (rhs[row][out] - product) / covariance[row][row];
@@ -284,6 +289,12 @@ fn write_line(out: &mut fs::File, values: impl IntoIterator<Item = f64>) -> io::
 
 fn main() -> io::Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
+    if matches!(
+        args.first().map(String::as_str),
+        Some("rank-fit" | "rank-predict")
+    ) {
+        return goal_rank::run(&args);
+    }
     if args.len() != 5 {
         return Err(bad(
             "expected fit|predict, scene TSV, forecast TSV, labels or models TSV, new output",
