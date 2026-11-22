@@ -23,6 +23,7 @@ DAVIS_SCHEMA = "violet-davis-frame-queries-input-v1"
 MANIFEST_LIMIT = 64 * 1024
 IMAGE_LIMIT = 3 * 1024**2
 MIN_DIMENSION, MAX_DIMENSION = 96, 1024
+DAVIS_MAX_DIMENSION = 1152
 MICROBATCH = 3
 MAX_CASES = 24
 DAVIS_MAX_CASES = 18 * len(CHECKPOINTS)
@@ -35,7 +36,9 @@ def read_manifest(raw):
     manifest = parse_json(raw)
     need(exact_fields(manifest, "schema cases") and manifest["schema"] in (SCHEMA, DAVIS_SCHEMA),
          "unexpected referring-expression input schema")
-    limit = DAVIS_MAX_CASES if manifest["schema"] == DAVIS_SCHEMA else MAX_CASES
+    davis = manifest["schema"] == DAVIS_SCHEMA
+    limit = DAVIS_MAX_CASES if davis else MAX_CASES
+    max_dimension = DAVIS_MAX_DIMENSION if davis else MAX_DIMENSION
     rows = manifest["cases"]
     need(isinstance(rows, list) and 1 <= len(rows) <= limit, f"expected 1 to {limit} still images")
     cases = set()
@@ -46,7 +49,7 @@ def read_manifest(raw):
              "invalid or repeated case ID")
         cases.add(case)
         need(hex_digest(row["image_sha256"]) and all(
-             type(row[axis]) is int and MIN_DIMENSION <= row[axis] <= MAX_DIMENSION
+             type(row[axis]) is int and MIN_DIMENSION <= row[axis] <= max_dimension
              for axis in ("width", "height")), f"invalid image dimensions or hash: {case}")
         prompts = row["prompts"]
         need(isinstance(prompts, list) and len(prompts) == MICROBATCH, f"expected three prompts: {case}")

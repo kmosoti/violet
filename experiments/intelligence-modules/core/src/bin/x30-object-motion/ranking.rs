@@ -268,8 +268,8 @@ pub(super) fn choose_davis_frames(manifest: &[u8], detector: &[u8]) -> Result<Va
         check(
             is_digest(&frame.image_sha256)
                 && frame.image_sha256 == detector.image_sha256
-                && (96..=1024).contains(&frame.width)
-                && (96..=1024).contains(&frame.height),
+                && (96..=1152).contains(&frame.width)
+                && (96..=1152).contains(&frame.height),
             "unbound DAVIS frame identity or dimensions",
         )?;
         check(
