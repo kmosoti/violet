@@ -16,6 +16,7 @@ from time import monotonic_ns
 HERE = Path(__file__).resolve().parent
 LEARNED = HERE.parent / "learned"
 sys.path.insert(0, str(LEARNED))
+sys.path.insert(0, str(HERE))
 from invoke import (
     EXPERIMENTS, OFFLINE, ORIENTATIONS, OUTPUT_LIMIT, TIMEOUT_NS, candidate_output, remaining,
     runtime_mounts, single_gpu, source_identity as learned_source_identity, verified_bytes,
