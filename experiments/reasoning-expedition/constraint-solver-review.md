@@ -234,3 +234,21 @@ endpoint, closing this route before held integration. A
 different X-13 route would need a discriminating workload,
 constituent qualification and any recorded pair-specific waivers.
 [Development screen](../X-13/witness-headroom/result.md)
+
+## Same-information control for the assurance handoff
+
+Crossing ambiguous repairs with simulated revision, scope and expiry
+faults can test conformance. It leaves the proposed search comparison
+tied when the strongest standalone can apply the same admission rule,
+certificate cache and next-query policy. Starting from the same
+transcript, it chooses the same first query. A matching deterministic
+reply leaves the same transcript for the next query, so the two
+routes continue to agree through the call cap. The condition applies
+when both routes have identical information, policy and tie rules.
+Different interfaces can still affect failure containment or the
+cost of checking an obligation.
+
+Keep this pair waiting for a qualified mechanism or a separately
+measurable fault model that differentiates the handoff from a
+same-information standalone. The X-30 localization and tracking
+comparison concerns image evidence and tests a different capability.

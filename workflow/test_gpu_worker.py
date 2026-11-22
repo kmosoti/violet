@@ -245,6 +245,38 @@ class AdmissionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "checkpoint release differs"):
                     gpu.admit_candidate(record)
 
+    def test_named_object_motion_binds_each_stage_to_its_model(self):
+        with TemporaryDirectory() as temp, patch.object(gpu, "ROOT", Path(temp)):
+            manifest = gpu.named_motion_manifest()
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+            python = Path(sys.executable).resolve()
+            det_release = gpu.NAMED_MOTION_ROOT / "checkpoint.release.json"
+            sam_release = gpu.OBJECT_MOTION_ROOT / "checkpoint.release.json"
+            profile = {"schema": "violet-x30-named-motion-gpu-v1", "detector_release_sha256": "a" * 64,
+                       "tracker_release_sha256": "b" * 64,
+                       "slots": {"probe": "c" * 64, "main": "d" * 64, "detected": "e" * 64, "reference": "f" * 64}}
+            hashes = {det_release: "a" * 64, sam_release: "b" * 64, python: "0" * 64}
+            with (patch.object(gpu, "reviewed_bytes", return_value=json.dumps(profile).encode()),
+                  patch.object(gpu, "digest", side_effect=hashes.__getitem__)):
+                for slot, release, launcher in (
+                    ("main", det_release, manifest.with_name("invoke_detector.py")),
+                    ("detected", sam_release, gpu.object_motion_manifest().with_name("invoke.py")),
+                ):
+                    folder = gpu.NAMED_MOTION_ROOT / slot
+                    binding = folder / "input/binding.json"
+                    hashes[binding] = profile["slots"][slot]
+                    command = [str(python), "-I", "-B", str(launcher), str(binding.parent),
+                               hashes[binding], str(release), hashes[release], str(folder / "gpu-v1")]
+                    record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["motion_slot"], slot)
+                    with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                        gpu.admit_candidate(record | {"command": [*command[:-1], "/tmp/unregistered"]})
+                    hashes[binding] = "0" * 64
+                    with self.assertRaisesRegex(ValueError, "inputs differ"):
+                        gpu.admit_candidate(record)
+
 
 class DirectedFilmTest(unittest.TestCase):
     @classmethod
