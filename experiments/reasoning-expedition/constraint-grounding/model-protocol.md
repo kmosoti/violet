@@ -108,3 +108,22 @@ constraints. Compare reviewers within each run. Treat any comparison
 between the two runs as descriptive. Record setup, worker cost and the
 compiled reference separately. Free synthesis and selection from a
 known set are distinct capabilities.
+
+## Witness coverage after the typed screen
+
+A reviewer can catch a wrong rule only where the proposed and authoritative
+behaviors differ. The typed screen's two fixed points exposed one of nine
+wrong proposals, so the original two-catch advance criterion was unreachable.
+Freeze the completed comparison. Run a separate post-hoc coverage audit that
+keeps the same four offered patterns and two-point budget.
+
+For each rule, evaluate all four patterns on the unlabeled native points.
+At each point, list the pairs of patterns that predict opposite bits.
+Choose the two points whose union separates the most pairs. For tied choices,
+prefer shorter scalar sequences, lower offsets, and opaque ID order.
+Two points with the same set of separated pairs are interchangeable for
+the score. Keep one representative per distinct set and search those pairs
+exactly in Rust. This policy sees neither the selected model draft nor
+the authoritative labels. Freeze the chosen points and use the independent
+grader to measure what an oracle could catch at them. The audit measures
+potential coverage with the original drafts and makes no new model calls.

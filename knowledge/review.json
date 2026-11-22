@@ -1413,6 +1413,15 @@
       "scope": "All 851 distinct strings and 3,053 unique offsets in the Unicode 18 grapheme conformance suite, two explicit alternate interpretations, isolated Rust and independent marker scoring.",
       "caveat": "One formally specified source and a deliberately stale rule. This qualifies the native oracle and controls for a later model comparison.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-UNICODE-MODEL-REVIEW",
+      "url": "experiments/reasoning-expedition/constraint-grounding/model-result.md",
+      "title": "Free-response and typed model review of Unicode rule replacements",
+      "kind": "controlled observation",
+      "scope": "Matched checkpoint and source information within each review screen, 14 rule targets, 1,351 native offsets and three seeded controls.",
+      "caveat": "Development evidence on one public standard. The typed screen supplies a complete option menu and changes which review points can be used.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2811,6 +2820,15 @@
       "subjects": ["X-13"],
       "statement": "The Unicode 18 extended reference matched all 3,053 unique conformance offsets. A shared stale Indic rule produced ten incorrect breaks exclusively in the changed rule group. The legitimate legacy profile differed from the extended oracle at 83 offsets. Agreement alone missed the injected correlated error and profile choice changed observable behavior.",
       "limitation": "The shared error was deliberately injected. This qualifies a finite test oracle and seeded mechanism controls. Natural lowering and matched reviewer outcomes remain unmeasured."
+    },
+    {
+      "id": "F-121",
+      "as_of": "2026-11-22",
+      "basis": "sealed local model completions, shared Rust syntax gate and independent grading of the seeded controls",
+      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
+      "subjects": ["X-13"],
+      "statement": "Qwen2.5-1.5B-Instruct returned zero executable rule expressions in 14 open-response requests. One of 34 review responses met the schema. Neither review route caught the seeded stale rule with a supported witness.",
+      "limitation": "The 64-token free-response interface failed before the comparison could distinguish review strategies on natural executable drafts."
     }
   ],
   "pinned_receipts": {
