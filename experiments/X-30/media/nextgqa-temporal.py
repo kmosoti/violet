@@ -3,6 +3,7 @@
 
 import argparse
 from importlib import import_module
+import json
 from pathlib import Path
 import sys
 from time import monotonic
@@ -105,9 +106,14 @@ def attach(contacts, vision, original_projection, observations, output):
             and observed["projection_sha256"] == digest(original_projection / "manifest.json"),
             "speech observations differ from frozen source")
     receipt = read_json(vision / "receipt.json")
+    if receipt.get("schema") == "x30-nextgqa-temporal-vision-receipt-v1":
+        require(receipt.get("experiment") == "x30-nextgqa-temporal-v1"
+                and receipt.get("projection_sha256") == digest(contacts / "manifest.json"),
+                "GPU observation belongs to a different experiment or projection")
+    else:
+        require(receipt.get("mode") == "vision", "unexpected observation receipt")
     predictions_path = vision / "predictions.jsonl"
     verify(predictions_path, receipt["predictions_sha256"])
-    import json
     predictions = [json.loads(line) for line in predictions_path.read_bytes().splitlines()]
     check_prediction(requests(contacts, rows), predictions, "vision")
     require(receipt["requested"] == receipt["admitted"] == len(rows)
