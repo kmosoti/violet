@@ -26,9 +26,11 @@ enum Arm {
     Static,
     Anchor,
     Sequential,
+    Learned,
 }
 
 const ARMS: [Arm; 3] = [Arm::Static, Arm::Anchor, Arm::Sequential];
+const LEARNED_ARMS: [Arm; 4] = [Arm::Static, Arm::Anchor, Arm::Sequential, Arm::Learned];
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, Ord, PartialOrd)]
 #[serde(rename_all = "snake_case")]
@@ -215,6 +217,11 @@ fn project_proposals(fixture: &[u8], forward: &[u8], reverse: &[u8]) -> Result<V
     }
     let mut seen = BTreeSet::new();
     let mut proposals = Vec::new();
+    let expected_arms = if traces.values().any(|trace| trace.arms.contains_key(&Arm::Learned)) {
+        LEARNED_ARMS.as_slice()
+    } else {
+        ARMS.as_slice()
+    };
     for binding in &projection.rows {
         let row = traces
             .get(&(binding.id.clone(), binding.mode))
@@ -225,7 +232,7 @@ fn project_proposals(fixture: &[u8], forward: &[u8], reverse: &[u8]) -> Result<V
                 && is_digest(&binding.source_sha256)
                 && is_digest(&binding.rgb_sha256)
                 && binding.frame_sha256.iter().all(|d| is_digest(d))
-                && row.arms.keys().copied().eq(ARMS),
+                && row.arms.keys().eq(expected_arms),
             "incorrect projection or arm binding",
         )?;
         for (&arm, &track) in &row.arms {
@@ -388,10 +395,15 @@ fn grade(proposals: &[u8], key: &[u8], key_sha: &str) -> Result<Value> {
     let proposals: Vec<Proposal> = serde_json::from_value(package["proposals"].clone())?;
     let keys: Vec<Key> = serde_json::from_slice(key)?;
     let by_case: BTreeMap<_, _> = keys.iter().map(|row| (row.id.as_str(), row)).collect();
+    let expected_arms = if proposals.iter().any(|proposal| proposal.arm == Arm::Learned) {
+        LEARNED_ARMS.as_slice()
+    } else {
+        ARMS.as_slice()
+    };
     check(
         matches!(keys.len(), 12 | 15 | 18)
             && by_case.len() == keys.len()
-            && proposals.len() == 6 * keys.len(),
+            && proposals.len() == 2 * expected_arms.len() * keys.len(),
         "incomplete grade roster",
     )?;
     let mut seen = BTreeSet::new();

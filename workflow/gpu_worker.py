@@ -28,6 +28,7 @@ TEMPORAL_SLOT = "nextgqa-temporal"
 TEMPORAL_OUTPUT = Path("/data/violet/x30-nextgqa-intake/temporal-v1/gpu")
 DIRECTED_SLOT = "nextgqa-directed"
 MOTION_ROOT = Path("/data/violet/x30-nextgqa-intake/motion-v1")
+OBJECT_MOTION_ROOT = Path("/data/violet/x30-learned-object-motion-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -258,6 +259,9 @@ def admit_candidate(record):
     if manifest == motion_manifest():
         admit_motion_video(record, manifest)
         return
+    if manifest == object_motion_manifest():
+        admit_object_motion(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -298,6 +302,47 @@ def admit_candidate(record):
 
 def motion_manifest():
     return ROOT / "experiments/X-30/media/motion-observer/gpu.json"
+
+
+def object_motion_manifest():
+    return ROOT / "experiments/X-30/media/object-motion/learned/gpu.json"
+
+
+def admit_object_motion(record, manifest):
+    registered = reviewed_bytes(manifest)
+    profile = json.loads(registered)
+    if (not isinstance(profile, dict) or set(profile) != {"schema", "checkpoint_sha256", "slots"}
+            or profile["schema"] != "violet-x30-sam2-gpu-registration-v1"
+            or not isinstance(profile["slots"], dict) or set(profile["slots"]) != {"probe", "main"}
+            or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+                   for value in (profile["checkpoint_sha256"], *profile["slots"].values()))):
+        raise ValueError("invalid SAM 2 tracking registration")
+    python = Path(sys.executable).resolve(strict=True)
+    launcher = manifest.with_name("invoke.py")
+    release = OBJECT_MOTION_ROOT / "checkpoint.release.json"
+    if digest(release) != profile["checkpoint_sha256"]:
+        raise ValueError("SAM 2 checkpoint release differs from the committed registration")
+    for slot, binding in profile["slots"].items():
+        folder = OBJECT_MOTION_ROOT / slot
+        output = folder / "gpu-v1"
+        expected = [str(python), "-I", "-B", str(launcher), str(folder / "input"), binding,
+                    str(release), profile["checkpoint_sha256"], str(output)]
+        if record["command"] == expected and record.get("physical_cores") == 4:
+            if digest(folder / "input/binding.json") != binding:
+                raise ValueError("SAM 2 projection binding differs from the committed registration")
+            sources = [launcher, launcher.with_name("predict.py"),
+                       ROOT / "experiments/X-31/gpu/pilot.py", vision_manifest("pilot"),
+                       ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
+                       ROOT / "experiments/local-benchmarks/run.py"]
+            fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
+                            for path in sources}
+            record["gpu"].update(profile="x30-learned-object-motion", motion_slot=slot,
+                                 vision_output=str(output), source_sha256=fingerprints,
+                                 vision_host_python_sha256=digest(python),
+                                 vision_registration_sha256=sha256(registered).hexdigest(),
+                                 vision_projection_sha256=binding)
+            return
+    raise ValueError("SAM 2 tracking requires its exact reviewed invocation on four physical CPU cores")
 
 
 def admit_motion_video(record, manifest):
