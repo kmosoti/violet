@@ -51,3 +51,16 @@ distinguishing history as semantic evidence. Passing through length
 four leaves untested histories open. This public development panel
 does not test original action-name grounding or generalization to
 unseen formula families.
+
+## Source wording follow-up
+
+The first grading pass exposed a source ambiguity in the rule that
+one proposition can only happen after another. Test the published
+strong-until formula, the sealed model formula, and two precedence
+interpretations over all two-proposition traces through four states.
+Both precedence interpretations permit the prerequisite to never occur
+when the restricted event never occurs. One permits simultaneous
+occurrence and the other requires an earlier prerequisite. Compare
+native results with direct first-event times and report which readings
+the released trace pair can distinguish. Preserve the original scores.
+[Strong and weak until semantics](https://spot.lre.epita.fr/tl.pdf#page=7)
