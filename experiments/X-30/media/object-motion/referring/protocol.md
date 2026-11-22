@@ -57,7 +57,12 @@ a top box with at least half IoU with their respective targets.
 Independently reread source boxes and description identities.
 Report individual correct results, wrong selections of the other
 same-category object, abstentions, and paired wins or losses against
-the category result. Advance the descriptive input for a follow-up
+the category result. A separate reviewer sees only the images and
+descriptions. Record whether each description has one visible
+interpretation and where the reviewer places that object, then
+compare with the label after the review is frozen. Use this check
+as a diagnostic and keep the complete enrolled panel in the score.
+Advance the descriptive input for a follow-up
 if it localizes both objects in at least half of images, reaches
 one third in each stratum, and adds at least 12 net correct targets
 over the category. This tests a provided description on a derived
