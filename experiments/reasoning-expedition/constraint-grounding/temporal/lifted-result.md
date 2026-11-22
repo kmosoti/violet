@@ -5,7 +5,7 @@ and Codex with Luna Low each supplied seven formulas the Rust checker
 could execute. Luna matched the publisher on all seven executable
 formulas throughout the tested domain. Qwen matched on one. The
 models saw the same instructions, proposition names and grammar.
-They did not receive the publisher formulas or trace labels.
+The publisher formulas and trace labels stayed with the checker.
 [Protocol](lifted-protocol.md) · [VLTL-Bench](https://arxiv.org/abs/2507.00877)
 
 | Outcome | Qwen shared 8 | Luna Low shared 8 | Qwen all 25 |
@@ -44,6 +44,13 @@ Qwen accepts while the publisher and both conditional readings reject.
 The two witnesses answer different questions about the draft. The
 registered publisher-agreement scores remain as measured.
 
+The one Luna response the parser rejected came from that same row.
+It used the unsupported past-time operator `once`. Reading `once` as
+“at or before the current step,” the formula matched the inclusive
+precedence reading on all 340 histories. This was a separate check on
+the sealed response. Its vocabulary rejection and publisher-agreement
+score remain part of the registered comparison.
+
 ## What this establishes for Violet
 
 Keep grammar admission, consistency with example histories and
@@ -63,6 +70,6 @@ differ. The model worker took 106.48 seconds on six physical CPU
 cores. The eight hosted calls finished in 20.14 seconds under the
 subscription harness. These are measured costs for different systems
 and request counts. The native gate and trace worker took 2.43 seconds
-and independent replay took 0.27 seconds. FabricO11y records 2278–2284
+and independent replay took 0.27 seconds. FabricO11y records 2278–2285
 bind the fixtures, model calls, native outputs and wording control.
 [Machine-readable evidence](lifted-result.json)

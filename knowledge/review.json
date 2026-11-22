@@ -1458,6 +1458,15 @@
       "scope": "Twenty changed rules and four equivalent controls across 24 reset states, 48 sealed single-token choices, executable endpoint comparison and prior bounded equivalence certificates.",
       "caveat": "One checkpoint, one response format and a prewritten menu covering six predicates. The model did not supply the rules. Scope is deterministic Taxi-v3.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-LIFTED",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/lifted-result.md",
+      "title": "Warehouse instructions compiled into executable temporal rules",
+      "kind": "controlled observation",
+      "scope": "One published instruction for each of 25 warehouse formula patterns, 25 local Qwen proposals and eight matched Codex Luna Low proposals, native syntax checks and independent bounded replay.",
+      "caveat": "Public development cases with named propositions supplied, one output per model and terminal-self-loop histories through four states. A separate wording check identifies a difference between benchmark semantics and conditional precedence.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2937,6 +2946,24 @@
       "subjects": ["X-13"],
       "statement": "The native checker found 20 of 20 altered rules distinguishable with a reachable counterexample, versus zero with routine examples. Qwen2.5-1.5B-Instruct chose both rules on all 48 prompts. On the witness condition the checker with scope certificates admitted 24 decisions; requiring model agreement admitted only the four equivalence controls.",
       "limitation": "A small cohort with constructed alternatives that share rule templates. It tests one learned review format against already executable options and leaves language-to-predicate compilation open."
+    },
+    {
+      "id": "F-130",
+      "as_of": "2026-11-22",
+      "basis": "pinned publisher sentences, identical matched prompts, sealed model outputs and independent exact bounded trace comparison",
+      "sources": ["V-X13-VLTL-LIFTED"],
+      "subjects": ["X-13"],
+      "statement": "Both models compiled seven of eight shared instructions, with seven bounded publisher-reference matches for Luna Low and one for Qwen. In Qwen's full 25-instruction screen, 20 compiled, six matched both published labels and two agreed on all tested histories. Four passed both labels and still had a distinguishing history.",
+      "limitation": "A public development comparison with a small shared subset, named propositions and different model runtimes. Reference agreement is bounded and leaves human intent and physical warehouse reachability separate."
+    },
+    {
+      "id": "F-131",
+      "as_of": "2026-11-22",
+      "basis": "post-grade native evaluation and independent first-event comparisons for a publisher precedence rule",
+      "sources": ["V-X13-VLTL-LIFTED"],
+      "subjects": ["X-13"],
+      "statement": "The released precedence pair agreed with the publisher's eventuality requirement, both conditional precedence readings and Qwen's draft. Separate traces distinguished those readings and exposed a Qwen error shared across them. Luna's rejected past-time formula matched the inclusive conditional reading on all 340 checked traces under inclusive once semantics.",
+      "limitation": "One row and a post-grade analysis. The registered grammar excludes the past-time operator and the published paired scores retain the original meanings."
     }
   ],
   "pinned_receipts": {
