@@ -473,7 +473,7 @@ def grade(dest, predictions):
                 d[k]["programs"] += 1
                 d[k]["coordinate_exact"] += v == orig
                 d[k]["behavior_exact"] += values(v) == actual
-    for root, roles in groups.items():
+    for roles in groups.values():
         a, e, n = (roles[x] for x in ("anchor", "equivalent", "near"))
         tr = truth[a]
         for key in roster:
