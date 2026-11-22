@@ -68,6 +68,11 @@ separate evidence that they improve relative action scores.
 The estimates and choices are scoped to the fixed four-branch
 menu, two-dimensional simulator, and released checkpoint.
 
+The follow-up fitted action scores directly to physical outcomes.
+The forecast correction gained overlap over fixed geometry,
+and the calibrated geometry arm achieved a slightly higher mean.
+[Physical preference comparison](pair-readout-result.md)
+
 The two fitted readouts occupy 49,942 bytes together. On four
 physical CPU cores, held prediction used 8.32 s and peaked at
 396 MB. The wall-time breakdown is 0.77 s for observed geometry,

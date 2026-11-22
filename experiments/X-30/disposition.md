@@ -105,3 +105,10 @@ accurately than a matched readout of the observed embedding. On
 compared with 0.257 for pixel geometry. Keep the pose decoder as a
 research measurement and retain pixel geometry for placement on
 this task. [Fresh placement comparison](pusht/goal-readout-result.md)
+
+Direct physical-pair supervision raised mean IoU on a further
+64 held starts from 0.278 for fixed geometry to 0.288 for calibrated
+geometry and 0.286 for the forecast correction. The forecast
+correction missed its paired advancement gate. Preserve the
+existing forecast and pose evidence and close the tested LeWM
+placement-ranking line on this menu. [Physical preference comparison](pusht/pair-readout-result.md)

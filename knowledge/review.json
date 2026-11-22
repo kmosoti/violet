@@ -1701,6 +1701,33 @@
       "scope": "Prospective data assignment, exact physical grade, paired intervals, opposite-order readback and CPU costs.",
       "caveat": "Raw model features and score keys stay in local custody.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-PAIR-READOUT-PROTOCOL",
+      "title": "Fixed physical pairwise readout protocol",
+      "url": "experiments/X-30/pusht/pair-readout-protocol.md",
+      "kind": "registered local protocol",
+      "scope": "Frozen equal history labels, four action branches and two independent 32-start cohorts.",
+      "caveat": "Promotion requires fresh physical preference and matched controls.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-PAIR-READOUT",
+      "title": "Calibrated geometry led the direct physical ranking trial",
+      "url": "experiments/X-30/pusht/pair-readout-result.md",
+      "kind": "independently graded comparison",
+      "scope": "Fresh 64-root placement and curved-pair evaluation of geometry and matched image and forecast corrections.",
+      "caveat": "One candidate design, one checkpoint and one fixed menu; descriptive readback remains exploratory.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-PAIR-READOUT-PINS",
+      "title": "Physical ranking aggregate, enrollment and sealed run pins",
+      "url": "experiments/X-30/pusht/pair-readout-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Independent 256-polygon grade, verified input disjointness, control deltas and resource usage.",
+      "caveat": "Raw model features, images and physical keys stay in local custody.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3524,6 +3551,48 @@
         "V-X30-GOAL-READOUT",
         "V-X30-GOAL-READOUT-PINS"
       ]
+    },
+    {
+      "id": "F-161",
+      "basis": "prospective physical pair supervision and independently scored fresh placement",
+      "statement": "On 64 fresh PushT roots, direct forecast calibration raised mean terminal IoU over fixed pixel from 0.2777 to 0.2858, while matched current reached 0.2859 and calibrated geometry 0.2876. Exact search reached 0.2958. Forecast missed the registered gate.",
+      "limitation": "The paired intervals allow gains and losses. Fixed 40-action plans and this frozen checkpoint.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-PAIR-READOUT",
+        "V-X30-PAIR-READOUT-PINS"
+      ]
+    },
+    {
+      "id": "F-162",
+      "basis": "descriptive paired control readback on the same cohort",
+      "statement": "The geometry-only calibration gained 0.0099 mean IoU over fixed pixel geometry with paired 95% interval [0.0013, 0.0201]. It improved 12 roots, worsened six and tied 46.",
+      "limitation": "The geometry-only contrast was secondary to the registered forecast gate. Independent replication is required for a promotion claim.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-PAIR-READOUT",
+        "V-X30-PAIR-READOUT-PINS"
+      ]
+    },
+    {
+      "id": "F-163",
+      "basis": "independently replayed opposite-order and override decisions",
+      "statement": "Forecast ranked the better curved branch on 57 of 64 roots versus 56 for calibrated geometry and 55 for the matched current arm. Its 22 overrides of fixed pixel geometry improved 12 starts and worsened ten.",
+      "limitation": "Pair order accuracy and replacement gain have different consequences. A small pair lead does not establish whole-menu physical utility.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-PAIR-READOUT",
+        "V-X30-PAIR-READOUT-PINS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3574,7 +3643,8 @@
     "experiments/public-models/weight-space-reuse-smoke.json": "b92cca70e47a69f8e4201916ee68897b831881ed57752be923056f9d705ed8b1",
     "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json": "e64fcbe66f00f2e6ba6e702c5270fadaf929aae5338bd1064b10f5f6706bb658",
     "experiments/X-30/pusht/action-diagnostic-result.json": "fa512a9fc8007b179140a80562272f3c88ca889655915697e800e1c407e20ed8",
-    "experiments/X-30/pusht/goal-readout-result.json": "84e6656572c61efc9ee217b7d901629a0c8713e9c677f5a40665457920a433d1"
+    "experiments/X-30/pusht/goal-readout-result.json": "84e6656572c61efc9ee217b7d901629a0c8713e9c677f5a40665457920a433d1",
+    "experiments/X-30/pusht/pair-readout-result.json": "933b160fa030272258a11f9e1e74335d2c00ce530f0ce684161226df54c96271"
   },
   "experiments": [
     {
@@ -4235,6 +4305,28 @@
           "alternative": "Evaluate a low-capacity scorer trained on physical action differences with a fresh paired cohort.",
           "rationale": "Frozen forecast features improved mean pose estimates and lost to the geometry control on the placement endpoint. Opposite-order ranking remains a distinct bottleneck.",
           "pivot_trigger": "A deployable forecast score fitted to a physical decision endpoint clears the independently checked geometry and matched nonforecast alternatives.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-LEWM-POSE-READOUT",
+        "findings": [
+          "F-161",
+          "F-162",
+          "F-163"
+        ],
+        "sources": [
+          "V-X30-PAIR-READOUT",
+          "V-X30-PAIR-READOUT-PINS"
+        ],
+        "decision": {
+          "id": "V-D-LEWM-PAIR-READOUT",
+          "topic": "Close the tested LeWM placement-ranking line for the fixed PushT menu",
+          "preferred": "Retain fixed pixel geometry for placement, while preserving the forecast correspondence and pose measurement evidence.",
+          "alternative": "Replicate the simpler geometry calibration with a fresh geometry-specific decision gate.",
+          "rationale": "Forecast features lacked a measured advantage against calibrated geometry and the matched current arm even under direct physical pairwise supervision.",
+          "pivot_trigger": "Reopen use of a forecast for placement only with an independently motivated different task, menu or score mechanism and a fresh physical endpoint.",
           "status": "active"
         }
       }
