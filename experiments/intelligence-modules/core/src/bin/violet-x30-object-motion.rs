@@ -9,6 +9,10 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use violet_modules::world::{Claim, Decision, Event, EventData, Query, Scope, Span, World};
 
+#[path = "x30-object-motion/readout.rs"]
+mod readout;
+use readout::{Choice, Direction, vertical_decision};
+
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type BoxPpm = [i64; 4];
 type Track = [Option<BoxPpm>; 4];
@@ -50,20 +54,6 @@ fn arm_set(arms: impl Iterator<Item = Arm>) -> &'static [Arm] {
         Some(Arm::Learned) => &LEARNED_ARMS,
         _ => &ARMS,
     }
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, Ord, PartialOrd)]
-#[serde(rename_all = "snake_case")]
-enum Direction {
-    Up,
-    Down,
-    NoEvent,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-struct Choice {
-    direction: Direction,
-    interval: Option<usize>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -173,38 +163,6 @@ fn read_pinned(path: &str, expected: &str) -> Result<Vec<u8>> {
 
 fn valid_box([x0, y0, x1, y1]: BoxPpm) -> bool {
     0 <= x0 && x0 < x1 && x1 <= 1_000_000 && 0 <= y0 && y0 < y1 && y1 <= 1_000_000
-}
-
-fn vertical_decision(track: Track) -> Option<Choice> {
-    let [Some(start), Some(first), Some(second), Some(end)] = track else {
-        return None;
-    };
-    let center2 = [start, first, second, end].map(|[_, y0, _, y1]| y0 + y1);
-    let difference = [
-        center2[1] - center2[0],
-        center2[2] - center2[1],
-        center2[3] - center2[2],
-    ];
-    let exceptional: Vec<_> = difference
-        .iter()
-        .enumerate()
-        .filter(|(_, dy)| dy.abs() > 50_000)
-        .collect();
-    match exceptional.as_slice() {
-        [] => Some(Choice {
-            direction: Direction::NoEvent,
-            interval: None,
-        }),
-        [(at, dy)] if dy.abs() >= 150_000 => Some(Choice {
-            direction: if **dy > 0 {
-                Direction::Down
-            } else {
-                Direction::Up
-            },
-            interval: Some(*at),
-        }),
-        _ => None,
-    }
 }
 
 fn cited_slots(choice: Option<Choice>) -> Vec<usize> {
@@ -516,7 +474,10 @@ fn main() -> Result<()> {
             score["key_sha256"] = json!(key_sha);
             save(out,&score)
         }
-        _ => Err("use propose BINDING SHA FORWARD SHA REVERSE SHA OUT or grade PROPOSALS SHA KEY SHA OUT".into()),
+        [action, inputs, input_sha, out] if action == "readout" => {
+            save(out, &readout::compare(&read_pinned(inputs, input_sha)?)?)
+        }
+        _ => Err("use propose BINDING SHA FORWARD SHA REVERSE SHA OUT, grade PROPOSALS SHA KEY SHA OUT, or readout INPUTS SHA OUT".into()),
     }
 }
 
