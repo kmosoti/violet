@@ -138,8 +138,8 @@ treatments. A prospective waiver for this pair can preserve their
 negative results and the requirements for other pairs.
 [Original plan and gate](../../source/Post-AR%20Experiment%20Plan.md)
 
-Prior evidence does not close the pairwise study. The X-09 runner
-certifies four fixed claims on released transition worlds. X-12
+The pairwise study remains open. The X-09 runner certifies
+four fixed claims on released transition worlds. X-12
 matched its same-information scoped script, and X-32's native
 durable and stateless routes reproduced the same decisions. The
 two-system advantage has yet to be measured on a common workload.
@@ -183,5 +183,10 @@ Development should stop before held testing on saturation, a tie
 with the strongest conventional selector at equal or lower cost,
 or a gain that survives without witness evidence. Bound the
 initial one-core candidate and independent replay to 15 minutes
-each. The X-13 launch remains contingent on a frozen fixture,
-checker qualification and recorded pair-specific waivers.
+each. The independently replayed development screen found that
+both witness policies selected all 100 hypothetical truths and
+certified the same 75. The standalone saturated the selection
+endpoint, closing this route before held integration. A
+different X-13 route would need a discriminating workload,
+constituent qualification and any recorded pair-specific waivers.
+[Development screen](../X-13/witness-headroom/result.md)

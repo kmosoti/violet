@@ -262,10 +262,12 @@
       "experiments/X-30/media/nextgqa-intake.md",
       "experiments/X-30/media/nextgqa-span-controls.json",
       "experiments/X-30/media/nextgqa-pilot-result.json",
-      "experiments/X-30/media/nextgqa-window-result.json"
+      "experiments/X-30/media/nextgqa-window-result.json",
+      "experiments/X-30/media/nextgqa-temporal-protocol.md",
+      "experiments/X-30/media/nextgqa-temporal-result.json"
     ],
-    "next_action": "Qualify independent answer and citation channels and actual report generation on the 4- and 16-second validation schedule before enrolling disjoint films. Measure observation cost, report entailment, and native temporal overlap.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. The signed creator-film comparison yielded 0/24 grounded transfers for fresh typed and diagram arms, and all 138 raw responses omitted citations. The independently enrolled 11-question withdrawal pilot had zero grounded full-evidence answers. A public NExT-GQA development clip produced zero native grounded answers in both arms; a post-run diagnostic identified both response transport and report timing limitations."
+    "next_action": "On disjoint development clips, qualify question-directed observation against generic reports and direct native pixels at a common observation budget. Require actionable report evidence before committing to a held grounding comparison.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. Earlier creator-film and NExT-GQA grounding pilots produced zero grounded transfers. On the matched NExT-GQA development clip all 12 answer replies decoded, all three arms produced zero grounded answers, and both report packets had zero single-report semantic headroom. A recovered GPU route reproduced all 17 CPU report texts in 107.71 seconds versus 499.90 on CPU."
   },
   {
     "study": "X-15",
@@ -770,7 +772,13 @@
     "state": "waiting",
     "work_window": "Paired simulation",
     "acceptance": "At least one pair yields an independently reproduced material gain over both standalone systems and preserves simulated authority boundaries.",
-    "evidence": [],
-    "next_action": "Freeze one interface and pairwise endpoint after the constituent studies qualify."
+    "evidence": [
+      "experiments/reasoning-expedition/constraint-solver-review.md",
+      "experiments/X-13/witness-headroom/README.md",
+      "experiments/X-13/witness-headroom/result.md",
+      "experiments/X-13/witness-headroom/result.json"
+    ],
+    "next_action": "Close the finite Rust witness-ordering route at its saturated development control. Any new X-13 route must identify a material advantage over strong standalones and qualify its constituent edges or record pair-specific waivers before execution.",
+    "outcome": "An independent two-call development screen verified 100 of 100 correct selections and 75 proofs with each witness ordering at 176 calls. Verdict-only feedback selected 68 and certified 48 at the same calls. The two witness policies tied on every root. The original held integration has yet to qualify."
   }
 ]

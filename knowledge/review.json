@@ -1086,8 +1086,8 @@
       "title": "NExT-GQA blind overlap controls and one-clip answer grounding",
       "url": "experiments/X-30/media/nextgqa-intake.md",
       "kind": "study result",
-      "scope": "Joined author validation and test annotations, audited validation window schedules, and independently scored a one-clip answer and citation development pilot.",
-      "caveat": "The answer-only transport diagnostic is post-run. No held-source score or semantic entailment result was obtained.",
+      "scope": "Joined author annotations, audited validation timing, scored one-clip split-channel answers, and compared the exact CPU and GPU outputs.",
+      "caveat": "Single previously used development clip for model reporting. The semantic review checks sufficiency of one emitted report per answer.",
       "year": 2026
     },
     {
@@ -1257,8 +1257,17 @@
       "title": "A checked handoff for experimental constraint solvers",
       "url": "experiments/reasoning-expedition/constraint-solver-review.md",
       "kind": "research review",
-      "scope": "Separates source interpretation, discrete reduction, phase proposal generation and independently checked certification.",
-      "caveat": "Analytic conditions and counterexamples plus historical results. The proposed phase dynamics and routing experiment are untested.",
+      "scope": "Separates source interpretation, discrete reduction, phase proposal generation and independent certification, and records the X-13 finite repair screening route.",
+      "caveat": "Analytic conditions and counterexamples plus historical and development outcomes. A new phase solver remains an experimental proposal.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-COUNTEREXAMPLE-HEADROOM",
+      "title": "Counterexample feedback and candidate ordering in finite Rust repair",
+      "url": "experiments/X-13/witness-headroom/result.md",
+      "kind": "study result",
+      "scope": "All public-compatible hypothetical truths for ambiguous X-18 development roots and a two-call exact verifier.",
+      "caveat": "Development census over two reused families. Real integration, held generalization and authority testing are separate gates.",
       "year": 2026
     },
     {
@@ -2388,6 +2397,33 @@
       "subjects": ["X-30"],
       "statement": "On 3355 NExT-GQA validation questions, the union of 4- and 16-second grids preserves the 4-second grid's 2902 possible IoP matches and raises possible IoU matches from 1705 to 2306 at 0.5. A one-second grid reaches 3345 possible IoP matches and only 388 possible IoU matches.",
       "limitation": "These are timing limits under perfect candidate-window selection. No actual report generation, media cost, answer correctness or source entailment was measured."
+    },
+    {
+      "id": "F-89",
+      "as_of": "2026-11-22",
+      "basis": "sealed split-channel native inference and independent exact and semantic review",
+      "sources": ["V-X30-NEXTGQA-INTAKE"],
+      "subjects": ["X-30"],
+      "statement": "All 12 separate answer replies decoded. Across four questions per arm the coarse reports yielded zero correct answers, the multiscale reports yielded two, and the question-only control yielded one. Neither report arm yielded an admitted citation or had a single report independently judged sufficient to distinguish any correct option.",
+      "limitation": "One reused development clip. Sufficiency is assessed under the one-report citation contract. The counts do not estimate held accuracy or joint report support."
+    },
+    {
+      "id": "F-90",
+      "as_of": "2026-11-22",
+      "basis": "sealed paired observation receipts and exact output digest replay",
+      "sources": ["V-X30-NEXTGQA-INTAKE"],
+      "subjects": ["X-30"],
+      "statement": "After restoring the sealed Python runtime fingerprint, the bounded RTX 3060 Laptop worker reproduced all 17 SmolVLM report texts from the CPU route. Observation wall times were 107.71 seconds on GPU and 499.90 on CPU for a measured ratio of 4.64. GPU attributable memory peaked at 3533614560 bytes and returned to zero.",
+      "limitation": "One video, same 17 contact sheets, five groups, and the existing split-vision wrapper. Timings do not include source projection, response generation, or the recovery operation."
+    },
+    {
+      "id": "F-91",
+      "as_of": "2026-11-22",
+      "basis": "sealed bounded Rust development census and independent Python replay",
+      "sources": ["V-CONSTRAINT-SOLVER-REVIEW", "V-X13-COUNTEREXAMPLE-HEADROOM"],
+      "subjects": ["X-13"],
+      "statement": "Both witness-guided repair policies selected all 100 hypothetical truths and certified 75 with 176 checker calls, matching on every ambiguous root. Minimax with verdict-only feedback selected 68 and certified 48 at the same calls. The saturated standalone selection control closes this development route before held integration.",
+      "limitation": "Finite X-18 grammar and reused development families. This result measures information and call headroom. It does not qualify the original X-13 integration gate."
     }
   ],
   "pinned_receipts": {
@@ -2894,8 +2930,8 @@
         "device": "Bounded Fedora CPU, existing gated GPU route if qualified.",
         "dependencies": "X-29",
         "priority": "Local research program",
-        "phase": "sealed simulator, creator film comparisons, and a native NExT-GQA development clip",
-        "status": "Partial evidence verified, including all three full creator sources. The single-clip native test found timing and response-transport limitations. Fresh held-source grounding remains open."
+        "phase": "sealed simulator, creator films, and matched native video observation and answer tests",
+        "status": "Partial evidence verified, including all three full creator sources. The matched native clip reproduced CPU and GPU reports exactly and localized the grounding failure to insufficient generic reports. Fresh held-source grounding remains open."
       },
       "origin": "experiments/X-30/README.md",
       "sources": [
