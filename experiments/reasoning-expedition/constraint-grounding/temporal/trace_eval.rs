@@ -10,7 +10,7 @@ const MAX_FORMULA_TOKENS: usize = 512;
 const MAX_TRACE_STATES: usize = 4096;
 
 #[derive(Clone, Copy)]
-enum Mode {
+pub(crate) enum Mode {
     Equivalence,
     OneWay,
 }
@@ -139,7 +139,7 @@ impl Parser<'_> {
     }
 }
 
-fn evaluate(formula: &str, trace: &[u8], mode: Mode) -> io::Result<bool> {
+pub(crate) fn evaluate(formula: &str, trace: &[u8], mode: Mode) -> io::Result<bool> {
     let tokens: Vec<_> = formula
         .split_ascii_whitespace()
         .take(MAX_FORMULA_TOKENS + 1)
