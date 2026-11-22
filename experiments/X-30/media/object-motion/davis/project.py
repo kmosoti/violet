@@ -163,7 +163,7 @@ def project_tracker(root, key_sha, choice_sha):
                    ["ffmpeg", "-version"], text=True, timeout=5).splitlines()[0]}).decode(), end="")
 
 
-def collect_tracker(root, tracker_sha):
+def collect_tracker(root, tracker_sha, lanes=LANES, reference="reference"):
     path = root / "tracker-gpu/receipt.json"
     verify(path, tracker_sha)
     receipt = read_json(path)
@@ -171,8 +171,8 @@ def collect_tracker(root, tracker_sha):
     verify(binding_path, receipt["binding_sha256"])
     manifests = read_json(binding_path)["manifests"]
     require(receipt["status"] == "passed" and set(manifests) == set(receipt["orientations"])
-            and "reference" in manifests and set(manifests) <= LANES, "failed or misbound tracker")
-    tracks = {lane: {} for lane in LANES}
+            and reference in manifests and set(manifests) <= lanes, "failed or misbound tracker")
+    tracks = {lane: {} for lane in lanes}
     for lane, manifest_sha in manifests.items():
         manifest = root / "tracker-input" / lane / "clips.json"
         out = root / "tracker-gpu" / f"{lane}.jsonl"

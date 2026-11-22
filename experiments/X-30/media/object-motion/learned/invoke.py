@@ -26,9 +26,11 @@ import pilot
 
 OFFLINE = pilot.inference.OFFLINE
 ORIENTATIONS = ("forward", "reverse")
+CROP_BINDING_SCHEMA = "violet-crop-tracking-binding-v1"
 HANDOFF_LANES = {
     "violet-davis-tracking-binding-v1": ("mapped", "free", "reference"),
     "violet-creator-tracking-binding-v1": ("mapped", "reference"),
+    CROP_BINDING_SCHEMA: ("full", "low_detail_crop", "native_detail_crop"),
 }
 MODEL = "facebook/sam2.1-hiera-tiny"
 REVISION = "de431c4043854a71d8101e17995dfe596bf101a5"
@@ -176,8 +178,9 @@ def binding_manifests(binding):
     schema, manifests = binding["schema"], binding["manifests"]
     if schema in HANDOFF_LANES:
         lanes = HANDOFF_LANES[schema]
+        required = set(lanes) if schema == CROP_BINDING_SCHEMA else {"reference"}
         predict.need(predict.exact_fields(binding, "schema manifests") and isinstance(manifests, dict)
-                     and {"reference"} <= manifests.keys() <= set(lanes)
+                     and required <= manifests.keys() <= set(lanes)
                      and all(predict.hex_digest(sha) for sha in manifests.values()),
                      "invalid seed-comparison tracking bindings")
         return {mode: manifests[mode] for mode in lanes if mode in manifests}
@@ -186,7 +189,12 @@ def binding_manifests(binding):
     return {mode: manifests[mode] for mode in ORIENTATIONS}
 
 
-def verify_handoff_chronology(projections):
+def verify_handoff_chronology(projections, schema):
+    if schema == CROP_BINDING_SCHEMA:
+        roster = [row["id"] for row in projections["full"][1]]
+        predict.need(len(roster) in (9, 12) and all([row["id"] for row in rows] == roster
+                     for _, rows, _ in projections.values()), "crop views do not have the same ordered roster")
+        return
     _, reference_rows, _ = projections["reference"]
     reference_rgb = {row["id"]: row["rgb_sha256"] for row in reference_rows}
     for mode, (_, rows, _) in projections.items():
@@ -309,7 +317,7 @@ def main():
         manifests = binding_manifests(binding)
         projections = {mode: projection_mounts(projection / mode, sha) for mode, sha in manifests.items()}
         if binding["schema"] in HANDOFF_LANES:
-            verify_handoff_chronology(projections)
+            verify_handoff_chronology(projections, binding["schema"])
             receipt.update(binding_schema=binding["schema"],
                            absent_lanes=[mode for mode in HANDOFF_LANES[binding["schema"]] if mode not in manifests])
         weights, receipt["checkpoint"] = checkpoint_mounts(

@@ -34,6 +34,7 @@ REFERRING_ROOT = Path("/data/violet/x30-referring-expression-v1")
 RANKING_ROOT = Path("/data/violet/x30-referring-rank-v1")
 DAVIS_ROOT = Path("/data/violet/x30-davis-handoff-v1")
 CREATOR_ROOT = Path("/data/violet/x30-creator-transfer-v1")
+CROP_ROOT = Path("/data/violet/x30-small-object-crop-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -274,7 +275,7 @@ def admit_candidate(record):
                     video_handoff_manifest("davis", "detector"), video_handoff_manifest("creator", "detector")):
         admit_referring(record, manifest)
         return
-    if manifest in (video_handoff_manifest("davis", "tracker"), video_handoff_manifest("creator", "tracker")):
+    if manifest in tuple(video_handoff_manifest(study, "tracker") for study in ("davis", "creator", "crop")):
         admit_handoff_tracker(record, manifest)
         return
     args = record["command"]
@@ -406,7 +407,7 @@ def admit_handoff_tracker(record, manifest):
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
     study = manifest.parent.name
-    base = {"davis": DAVIS_ROOT, "creator": CREATOR_ROOT}[study]
+    base = {"davis": DAVIS_ROOT, "creator": CREATOR_ROOT, "crop": CROP_ROOT}[study]
     if (not isinstance(profile, dict)
             or set(profile) != {"schema", "checkpoint_sha256", "binding_sha256"}
             or profile["schema"] != f"violet-x30-{study}-tracker-gpu-v1"
