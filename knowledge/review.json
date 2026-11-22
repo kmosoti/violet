@@ -1440,6 +1440,15 @@
       "scope": "19,082 changes across all 976 rows of the pinned VLTL-Bench warehouse release, with independently replayed pair scoring and shortest bounded witnesses.",
       "caveat": "Constructed changes under fixed action grounding. Histories stop at four explicit states with a repeated terminal. Transitions recombined from examples do not establish executable warehouse reachability.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-TAXI-REACHABILITY",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/taxi-result.md",
+      "title": "Reachable counterexamples to four Taxi completion rules",
+      "kind": "controlled observation",
+      "scope": "All 300 reset observations and six completion rules, deterministic Gymnasium 1.2.3 Taxi-v3, independent shortest witness reconstruction and live replay.",
+      "caveat": "Thirty-command horizon, constructed rules and native simulator authority. Equal-access reviewer performance and natural-language translation remain open.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2901,6 +2910,15 @@
       "subjects": ["X-13"],
       "statement": "Recombining observed transitions exposed 716 of 4,318 changes missed by the published pairs, covering 507 records. None of the 117 missed action-role swaps acquired a witness in its example graph.",
       "limitation": "Starts, ends and transitions came from the same released examples. A recombined path is evidence about the declared graph and still needs executable validation for real action decisions."
+    },
+    {
+      "id": "F-128",
+      "as_of": "2026-11-22",
+      "basis": "sealed Rust shortest-witness search and independent exact action replay against the pinned Gymnasium implementation",
+      "sources": ["V-X13-TAXI-REACHABILITY"],
+      "subjects": ["X-13"],
+      "statement": "Four weakened Taxi completion rules had a reachable disagreement at all 300 legal reset states. Both correct controls agreed through 30 commands. The independent scorer matched all 1,800 shortest-witness decisions and replayed all 1,200 witnesses.",
+      "limitation": "A deterministic release and prewritten monitor variants. The corrected scorer compared with actual termination after a retained first scoring error. The result qualifies reachability evidence and leaves model reviewer separation unmeasured."
     }
   ],
   "pinned_receipts": {

@@ -51,3 +51,6 @@ and two byte-identical evaluations. The independent scorer rederived
 the trace projection and mutation roster and took 10.61 seconds. Both
 worker records are query-visible in FabricO11y as 2266 and 2267.
 [Machine-readable evidence](census-result.json)
+
+An executable follow-up tests reachable counterexamples in a separate
+published environment. [Taxi witness replay](taxi-result.md)
