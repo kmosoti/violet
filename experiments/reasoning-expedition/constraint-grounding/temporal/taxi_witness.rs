@@ -77,14 +77,18 @@ fn prefix(
     path
 }
 
-fn witnesses(graph: &Graph, start: usize) -> Witnesses {
+fn search(graph: &Graph, start: usize) -> (Witnesses, Option<Vec<usize>>) {
     let mut found = std::array::from_fn(|_| None);
+    let mut success = None;
     let mut parents = [None; STATES];
     parents[start] = Some((start, 0));
     let mut queue = VecDeque::from([(start, 0)]);
     while let Some((state, depth)) = queue.pop_front() {
         let before = State::decode(state);
         for (action, edge) in graph[state].iter().enumerate() {
+            if edge.terminated && success.is_none() {
+                success = Some(prefix(start, state, action, &parents));
+            }
             for (witness, predicted) in
                 found
                     .iter_mut()
@@ -103,7 +107,7 @@ fn witnesses(graph: &Graph, start: usize) -> Witnesses {
             }
         }
     }
-    found
+    (found, success)
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -181,29 +185,42 @@ fn load(mut input: impl BufRead) -> io::Result<([bool; STATES], Graph)> {
     Ok((starts, graph))
 }
 
-fn run() -> io::Result<()> {
-    if env::args_os().nth(1).is_some() {
-        return Err(invalid("unexpected CLI argument"));
+fn write_trace(mut output: impl Write, trace: Option<Vec<usize>>) -> io::Result<()> {
+    if let Some(actions) = trace {
+        for (index, action) in actions.into_iter().enumerate() {
+            if index != 0 {
+                write!(output, ",")?;
+            }
+            write!(output, "{action}")?;
+        }
+    } else {
+        write!(output, "-")?;
     }
+    writeln!(output)
+}
+
+fn run() -> io::Result<()> {
+    let mut args = env::args_os().skip(1);
+    let examples = match (args.next().as_deref(), args.next()) {
+        (None, None) => false,
+        (Some(value), None) if value == "--success" => true,
+        _ => return Err(invalid("expected zero arguments or --success")),
+    };
     let (starts, graph) = load(io::stdin().lock())?;
     let mut output = BufWriter::new(io::stdout().lock());
     for (state, included) in starts.into_iter().enumerate() {
         if !included {
             continue;
         }
-        for (name, witness) in MONITORS.into_iter().zip(witnesses(&graph, state)) {
+        let (witnesses, success) = search(&graph, state);
+        if examples {
+            write!(output, "{state}\t")?;
+            write_trace(&mut output, success)?;
+            continue;
+        }
+        for (name, witness) in MONITORS.into_iter().zip(witnesses) {
             write!(output, "{state}\t{name}\t")?;
-            if let Some(actions) = witness {
-                for (index, action) in actions.into_iter().enumerate() {
-                    if index != 0 {
-                        write!(output, ",")?;
-                    }
-                    write!(output, "{action}")?;
-                }
-            } else {
-                write!(output, "-")?;
-            }
-            writeln!(output)?;
+            write_trace(&mut output, witness)?;
         }
     }
     output.flush()
@@ -211,7 +228,7 @@ fn run() -> io::Result<()> {
 
 fn main() -> ExitCode {
     if let Err(error) = run() {
-        eprintln!("{error}\nUsage: taxi_witness < edges.tsv");
+        eprintln!("{error}\nUsage: taxi_witness [--success] < edges.tsv");
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
@@ -246,9 +263,10 @@ mod tests {
         graph[start][1].next = right;
         graph[left][4].next = at_destination;
         graph[right][0].next = at_destination;
-        let found = witnesses(&graph, start);
+        let (found, success) = search(&graph, start);
         assert_eq!(found[2], Some(vec![0, 4]));
         assert_eq!(found[3], Some(vec![5]));
+        assert_eq!(success, None);
     }
 
     #[test]
@@ -260,12 +278,16 @@ mod tests {
             next: terminal,
             terminated: true,
         };
-        assert_eq!(witnesses(&graph, start)[1], None);
+        let (found, success) = search(&graph, start);
+        assert_eq!(found[1], None);
+        assert_eq!(success, Some(vec![5]));
 
         graph[start][0] = Edge {
             next: terminal,
             terminated: true,
         };
-        assert_eq!(witnesses(&graph, start)[0], Some(vec![0]));
+        let (found, success) = search(&graph, start);
+        assert_eq!(found[0], Some(vec![0]));
+        assert_eq!(success, Some(vec![0]));
     }
 }
