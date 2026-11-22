@@ -18,6 +18,7 @@ PIN = ROOT/"experiments/X-29/h2/qwen-instruct-pins.json"
 
 def main():
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--typed", action="store_true")
     parser.add_argument("requests", type=Path)
     parser.add_argument("requests_sha")
     parser.add_argument("venv", type=Path)
@@ -29,10 +30,13 @@ def main():
     rows = list(map(json.loads, requests.splitlines()))
     if not 1 <= len(rows) <= 48 or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("wrong experiment stage roster")
-    if any(set(r) != {"id","prompt"} or len(r["prompt"].encode()) > 7500 for r in rows):
+    fields = {"id","prompt","choices"} if args.typed else {"id","prompt"}
+    if any(set(r) != fields or len(r["prompt"].encode()) > 7500 for r in rows):
         raise ValueError("invalid or oversized prompt")
     revision = subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True,timeout=5).strip()
-    sources = released.checked_sources(revision, extra=(Path(__file__), HERE/"model_bridge.py", HERE/"model_prompts.py", PIN))
+    bridge = HERE/("typed_bridge.py" if args.typed else "model_bridge.py")
+    prompt_source = HERE/("typed_options.py" if args.typed else "model_prompts.py")
+    sources = released.checked_sources(revision, extra=(Path(__file__), bridge, prompt_source, PIN))
     mounts, environment, identity, _ = released.model_mounts(
         args.venv, args.runtime_baseline, released.BASELINE_WEIGHTS
     )
@@ -43,7 +47,7 @@ def main():
             raise ValueError(f"Qwen file changed: {file}")
     mounts = [(path, dest) for path,dest in mounts if not dest.startswith(("/checkpoint/", "/candidate/"))]
     mounts.extend((path,f"/checkpoint/{file}") for file,path in checkpoint.items())
-    mounts.append((HERE/"model_bridge.py", "/candidate/model_bridge.py"))
+    mounts.append((bridge, "/candidate/model_bridge.py"))
     raw, wall = released.run_sandbox(
         ["/runtime/python/bin/python3.12","-s","/candidate/model_bridge.py"], mounts, requests, environment
     )
@@ -51,6 +55,9 @@ def main():
     for sent, returned in zip(rows, predictions, strict=True):
         if returned["id"] != sent["id"] or returned["prompt_sha256"] != digest(sent["prompt"].encode()):
             raise ValueError("model response does not bind to prompt")
+        if args.typed and (returned["text"] not in sent["choices"]
+                           or set(returned["choice_logits"]) != set(sent["choices"])):
+            raise ValueError("typed response escaped its allowed choices")
     output = b"".join(map(wire,predictions))
     if released.file_hash(checkpoint["model.safetensors"]) != pin["files"]["model.safetensors"]:
         raise ValueError("Qwen weights changed in-run")

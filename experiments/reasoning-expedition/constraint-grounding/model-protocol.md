@@ -77,3 +77,34 @@ that agrees with the authority and differs from the draft at the
 same offset. This guards against a spurious improvement from format
 failures and blanket holds. Completion caps, missing outputs and
 parse failures remain in the denominator.
+
+## Diagnostic with a typed readout
+
+The first screen returned prose for all 14 open-response translation
+requests. A second screen separates choosing the intended rule from
+writing its surface syntax. For each rule, offer the same checkpoint
+two to four native patterns, one following the current source and
+the rest controlled variants. Project every option through the bound
+Rust evaluator on the 1,351-point domain. Require the source option
+to agree with the independently qualified reference. Deduplicate
+identical projections before assigning the choice letters by hash.
+The screen assumes a complete offered menu and measures selection
+under that assumption.
+
+The model produces one allowed token for the rule choice. Each review
+has two fixed point requests with one allowed token per request.
+Both see the same points and source. The self-review prompts also
+show the selected rule. The candidate receives only the next-token
+choices for each request. A choice of the unresolved-profile token
+holds the proposal and requires separate qualification. The two
+stale control points and the two ambiguous-profile points discriminate
+their seeded alternatives. Other cases use the first two points in
+the previously frozen unlabeled shortlist order.
+
+Use the same Qwen snapshot, FP32 CPU configuration, independent oracle
+and advancement gate. Score the typed run as a separate diagnostic.
+Its available menu and fixed probes change both search and response
+constraints. Compare reviewers within each run. Treat any comparison
+between the two runs as descriptive. Record setup, worker cost and the
+compiled reference separately. Free synthesis and selection from a
+known set are distinct capabilities.
