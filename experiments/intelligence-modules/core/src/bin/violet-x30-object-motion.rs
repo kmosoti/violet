@@ -9,6 +9,8 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use violet_modules::world::{Claim, Decision, Event, EventData, Query, Scope, Span, World};
 
+#[path = "x30-object-motion/ranking.rs"]
+mod ranking;
 #[path = "x30-object-motion/readout.rs"]
 mod readout;
 use readout::{Choice, Direction, vertical_decision};
@@ -477,7 +479,12 @@ fn main() -> Result<()> {
         [action, inputs, input_sha, out] if action == "readout" => {
             save(out, &readout::compare(&read_pinned(inputs, input_sha)?)?)
         }
-        _ => Err("use propose BINDING SHA FORWARD SHA REVERSE SHA OUT, grade PROPOSALS SHA KEY SHA OUT, or readout INPUTS SHA OUT".into()),
+        [action, input, input_sha, detector, detector_sha, ranks, rank_sha, out] if action == "rank" => {
+            let choices = ranking::choose(&read_pinned(input, input_sha)?,
+                &read_pinned(detector, detector_sha)?, &read_pinned(ranks, rank_sha)?)?;
+            save(out, &choices)
+        }
+        _ => Err("use propose BINDING SHA FORWARD SHA REVERSE SHA OUT, grade PROPOSALS SHA KEY SHA OUT, readout INPUTS SHA OUT, or rank INPUT SHA DETECTOR SHA RANKING SHA OUT".into()),
     }
 }
 
