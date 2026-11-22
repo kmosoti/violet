@@ -60,7 +60,7 @@ def validate_row(row):
             "invalid seeded box")
 
 
-def project(key, expected, output):
+def project(key, expected, output, *, member_limit=24 * 1024 * 1024):
     started = monotonic()
     rows = key_rows(key, expected)
     for row in rows:
@@ -74,7 +74,7 @@ def project(key, expected, output):
         ident = row["id"]
         source = input_path(key.parent / "media", Path(row["media_file"]).name)
         verify(source, row["source_sha256"])
-        if source.stat().st_size > 24 * 1024 * 1024:
+        if source.stat().st_size > member_limit:
             raise ValueError("source data exceeds the frozen member limit")
         sampled = decode(source, row["frames"][0], row["frames"][-1])
         verify(source, row["source_sha256"])

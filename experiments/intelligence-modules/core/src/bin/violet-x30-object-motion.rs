@@ -27,10 +27,30 @@ enum Arm {
     Anchor,
     Sequential,
     Learned,
+    DetectorStatic,
+    DetectorFrame,
+    DetectorAssociated,
+    DetectorTrack,
+    ReferenceTrack,
 }
 
 const ARMS: [Arm; 3] = [Arm::Static, Arm::Anchor, Arm::Sequential];
 const LEARNED_ARMS: [Arm; 4] = [Arm::Static, Arm::Anchor, Arm::Sequential, Arm::Learned];
+const NAMED_ARMS: [Arm; 5] = [
+    Arm::DetectorStatic,
+    Arm::DetectorFrame,
+    Arm::DetectorAssociated,
+    Arm::DetectorTrack,
+    Arm::ReferenceTrack,
+];
+
+fn arm_set(arms: impl Iterator<Item = Arm>) -> &'static [Arm] {
+    match arms.max() {
+        Some(arm) if arm >= Arm::DetectorStatic => &NAMED_ARMS,
+        Some(Arm::Learned) => &LEARNED_ARMS,
+        _ => &ARMS,
+    }
+}
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, Ord, PartialOrd)]
 #[serde(rename_all = "snake_case")]
@@ -217,11 +237,7 @@ fn project_proposals(fixture: &[u8], forward: &[u8], reverse: &[u8]) -> Result<V
     }
     let mut seen = BTreeSet::new();
     let mut proposals = Vec::new();
-    let expected_arms = if traces.values().any(|trace| trace.arms.contains_key(&Arm::Learned)) {
-        LEARNED_ARMS.as_slice()
-    } else {
-        ARMS.as_slice()
-    };
+    let expected_arms = arm_set(traces.values().flat_map(|trace| trace.arms.keys().copied()));
     for binding in &projection.rows {
         let row = traces
             .get(&(binding.id.clone(), binding.mode))
@@ -395,11 +411,7 @@ fn grade(proposals: &[u8], key: &[u8], key_sha: &str) -> Result<Value> {
     let proposals: Vec<Proposal> = serde_json::from_value(package["proposals"].clone())?;
     let keys: Vec<Key> = serde_json::from_slice(key)?;
     let by_case: BTreeMap<_, _> = keys.iter().map(|row| (row.id.as_str(), row)).collect();
-    let expected_arms = if proposals.iter().any(|proposal| proposal.arm == Arm::Learned) {
-        LEARNED_ARMS.as_slice()
-    } else {
-        ARMS.as_slice()
-    };
+    let expected_arms = arm_set(proposals.iter().map(|proposal| proposal.arm));
     check(
         matches!(keys.len(), 12 | 15 | 18)
             && by_case.len() == keys.len()
@@ -413,6 +425,7 @@ fn grade(proposals: &[u8], key: &[u8], key_sha: &str) -> Result<Value> {
         let gold = by_case.get(row.id.as_str()).ok_or("no sealed reference")?;
         check(
             seen.insert((&row.id, row.mode, proposal.arm))
+                && expected_arms.contains(&proposal.arm)
                 && gold.source_id == row.source_id
                 && gold.source_sha256 == row.source_sha256
                 && gold.boxes_ppm.into_iter().all(valid_box)

@@ -29,6 +29,7 @@ TEMPORAL_OUTPUT = Path("/data/violet/x30-nextgqa-intake/temporal-v1/gpu")
 DIRECTED_SLOT = "nextgqa-directed"
 MOTION_ROOT = Path("/data/violet/x30-nextgqa-intake/motion-v1")
 OBJECT_MOTION_ROOT = Path("/data/violet/x30-learned-object-motion-v1")
+NAMED_MOTION_ROOT = Path("/data/violet/x30-named-object-motion-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -262,6 +263,9 @@ def admit_candidate(record):
     if manifest == object_motion_manifest():
         admit_object_motion(record, manifest)
         return
+    if manifest == named_motion_manifest():
+        admit_named_motion(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -306,6 +310,55 @@ def motion_manifest():
 
 def object_motion_manifest():
     return ROOT / "experiments/X-30/media/object-motion/learned/gpu.json"
+
+
+def named_motion_manifest():
+    return ROOT / "experiments/X-30/media/object-motion/named/gpu.json"
+
+
+def admit_named_motion(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    if (not isinstance(profile, dict)
+            or set(profile) != {"schema", "detector_release_sha256", "tracker_release_sha256", "slots"}
+            or profile["schema"] != "violet-x30-named-motion-gpu-v1"
+            or not isinstance(profile["slots"], dict)
+            or set(profile["slots"]) not in ({"probe", "main"}, {"probe", "main", "detected", "reference"})
+            or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+                   for value in (profile["detector_release_sha256"], profile["tracker_release_sha256"],
+                                 *profile["slots"].values()))):
+        raise ValueError("invalid named object motion registration")
+    python = Path(sys.executable).resolve(strict=True)
+    detector = manifest.with_name("invoke_detector.py")
+    tracker = object_motion_manifest().with_name("invoke.py")
+    for slot, binding in profile["slots"].items():
+        folder = NAMED_MOTION_ROOT / slot
+        detection = slot in ("probe", "main")
+        launcher = detector if detection else tracker
+        release_root = NAMED_MOTION_ROOT if detection else OBJECT_MOTION_ROOT
+        release = release_root / "checkpoint.release.json"
+        pin = profile["detector_release_sha256" if detection else "tracker_release_sha256"]
+        output = folder / "gpu-v1"
+        expected = [str(python), "-I", "-B", str(launcher), str(folder / "input"), binding,
+                    str(release), pin, str(output)]
+        if record["command"] != expected or record.get("physical_cores") != 4:
+            continue
+        if digest(release) != pin or digest(folder / "input/binding.json") != binding:
+            raise ValueError("named object motion inputs differ from the committed registration")
+        sources = [tracker, tracker.with_name("predict.py"),
+                   ROOT / "experiments/X-31/gpu/pilot.py", vision_manifest("pilot"),
+                   ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
+                   ROOT / "experiments/local-benchmarks/run.py"]
+        if detection:
+            sources.extend([detector, detector.with_name("detect.py")])
+        fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
+        record["gpu"].update(profile="x30-named-object-motion", motion_slot=slot,
+                             vision_output=str(output), source_sha256=fingerprints,
+                             vision_host_python_sha256=digest(python),
+                             vision_registration_sha256=sha256(raw).hexdigest(),
+                             vision_projection_sha256=binding)
+        return
+    raise ValueError("named object motion requires its exact reviewed invocation on four physical CPU cores")
 
 
 def admit_object_motion(record, manifest):
