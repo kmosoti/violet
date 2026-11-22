@@ -96,6 +96,7 @@ def main():
     stage = operations.add_parser("stage")
     stage.add_argument("manifest", type=Path)
     stage.add_argument("destination", type=Path)
+    stage.add_argument("--end-ms", type=int)
     checks = operations.add_parser("audit")
     checks.add_argument("sources", type=Path)
     checks.add_argument("attempts", type=Path)
@@ -104,7 +105,7 @@ def main():
     options = parser.parse_args()
     if options.command == "stage":
         media.read_frames = read_frames
-        result = media.stage(options.manifest, options.destination, intake=True)
+        result = media.stage(options.manifest, options.destination, intake=True, end_ms=options.end_ms)
         print(media.wire({"episode": result["episode"], "source_sha256": result["media_sha256"],
                           "windows_enrolled": len(result["windows"]),
                           "windows_available": sum(row["status"] == "ready" for row in result["windows"])}).decode(), end="")

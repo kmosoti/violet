@@ -27,6 +27,7 @@ WIDTH, HEIGHT, FPS = 256, 256, 8
 PIXELS = WIDTH * HEIGHT * 3
 MAX_DURATION_MS = 120 * 60 * 1000
 YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+NEXTGQA_ID = re.compile(r"nextgqa-[0-9]{1,11}")
 
 
 def digest(path):
@@ -70,7 +71,10 @@ def validate_source(document, synthetic=False, intake=False):
     if not isinstance(episode, str):
         raise ValueError("episode identity must be text")
     allowed = {"synthetic-x30"} if synthetic else EPISODES
-    known_episode = YOUTUBE_ID.fullmatch(episode) if intake else episode in allowed
+    if intake:
+        known_episode = YOUTUBE_ID.fullmatch(episode) or NEXTGQA_ID.fullmatch(episode)
+    else:
+        known_episode = episode in allowed
     if not known_episode:
         raise ValueError("unknown episode")
     if not isinstance(document["authorization"], str) or not document["authorization"].strip():
@@ -215,9 +219,12 @@ def project_window(source, stage_dir, lo, hi):
     }
 
 
-def stage(manifest, destination, synthetic=False, intake=False):
+def stage(manifest, destination, synthetic=False, intake=False, *, end_ms=None):
     doc, source = source_manifest(manifest, synthetic, intake)
-    streams, duration = probe(source)
+    streams, source_duration = probe(source)
+    if end_ms is not None and (not intake or type(end_ms) is not int or not 0 < end_ms <= source_duration):
+        raise ValueError("an intake end must lie within the playable source duration")
+    duration = source_duration if end_ms is None else end_ms
     destination.mkdir(mode=0o700)
     windows = []
     for index, start in enumerate(range(0, duration, WINDOW_MS)):
@@ -241,6 +248,8 @@ def stage(manifest, destination, synthetic=False, intake=False):
     }
     if intake:
         result["intake_only"] = True
+    if end_ms is not None:
+        result["source_duration_ms"] = source_duration
     seal(destination / "manifest.json", wire(result))
     return result
 
@@ -248,6 +257,11 @@ def stage(manifest, destination, synthetic=False, intake=False):
 def read_projection(directory):
     path = directory / "manifest.json"
     data = read_json(path)
+    if "source_duration_ms" in data and (
+        data.get("intake_only") is not True or type(data["source_duration_ms"]) is not int
+        or not 0 < data["duration_ms"] <= data["source_duration_ms"] <= MAX_DURATION_MS
+    ):
+        raise ValueError("projection end is outside the intake source duration")
     periods = [(i, min(i+WINDOW_MS, data["duration_ms"])) for i in range(0, data["duration_ms"], WINDOW_MS)]
     if [(w["start_ms"], w["end_ms"]) for w in data["windows"]] != periods:
         raise ValueError("projection does not cover the declared episode timeline")
@@ -385,6 +399,7 @@ def main():
     cohort = project.add_mutually_exclusive_group()
     cohort.add_argument("--synthetic", action="store_true")
     cohort.add_argument("--intake", action="store_true")
+    project.add_argument("--end-ms", type=int)
     inspect = command.add_parser("timeline")
     inspect.add_argument("directory", type=Path)
     inspect.add_argument("output", type=Path)
@@ -397,7 +412,7 @@ def main():
     elif args.mode == "register":
         register_source(args.episode, args.media, args.source_url, args.authorization, args.manifest)
     elif args.mode == "stage":
-        report = stage(args.manifest, args.destination, args.synthetic, args.intake)
+        report = stage(args.manifest, args.destination, args.synthetic, args.intake, end_ms=args.end_ms)
         print(wire({"episode": report["episode"], "source_sha256": report["media_sha256"],
                     "windows_enrolled": len(report["windows"]),
                     "windows_available": sum(w["status"] == "ready" for w in report["windows"])}).decode(), end="")
