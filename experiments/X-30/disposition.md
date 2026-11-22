@@ -48,6 +48,15 @@ introduced competing components in the quiet control. Future
 projections should preserve center and extent as separate
 observations. [Native creator-scene result](media/object-motion/creator/result.md)
 
+The matched Perception Test crop comparison used 12 fresh small-object
+tracks balanced across upward, downward and no-event motion. The native
+crop improved mean overlap from 0.271 to 0.369 over the same degraded
+crop. All three later boxes passed on two sources in each crop and on
+three in the full frame. Among the nine fully contained sources, the
+full frame still led by one. Keep the full frame as the static tracking
+control and use separate claims for center and extent.
+[Matched crop results](media/object-motion/crop/result.md)
+
 ### Full creator films
 
 X-31 independently scored four answer arms over complete copies of the three

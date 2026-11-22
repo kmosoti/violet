@@ -1395,6 +1395,15 @@
       "scope": "One 3Blue1Brown scene, two overlapping windows, four sampled checkpoints per window, historical source linkage and exact-IoU replay.",
       "caveat": "The native probe is palette-specific. The second quiet reference uses an author-source coordinate and the model routes share the old small-object inference paths.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-SMALL-OBJECT-CROP",
+      "url": "experiments/X-30/media/object-motion/crop/result.md",
+      "title": "Matched small-object crop, position and extent comparison",
+      "kind": "controlled observation",
+      "scope": "12 disjoint Perception Test validation tracks, exact common starting box, equal crop geometry and model input size, independently scored motion classes.",
+      "caveat": "One static crop rule and one SAM 2 checkpoint. The contained subset is retrospective.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2766,6 +2775,24 @@
       "subjects": ["X-30"],
       "statement": "The native probe recovered the programmed three-unit left and two-unit upward move with endpoint centroid errors of 1.04 and 0.87 native pixels relative to the ideal source locations. The unanchored probe declined two quiet-window checkpoints when title text introduced multiple compact red regions.",
       "limitation": "The probe knows the palette and shape family. The motion comparison covers a single native source scene and does not measure film narrative understanding."
+    },
+    {
+      "id": "F-118",
+      "as_of": "2026-11-22",
+      "basis": "matched same-area crop views, independent exact box scoring and signed GPU replay",
+      "sources": ["V-X30-SMALL-OBJECT-CROP"],
+      "subjects": ["X-30"],
+      "statement": "The native-detail crop improved later mean IoU from 0.271 to 0.369 over the matched low-detail crop, with two of 12 complete box tracks each. The full frame gave 0.422 and three complete box tracks. Its complete-track lead persisted among the nine sources fully contained across scored checkpoints.",
+      "limitation": "A single short balanced panel, one checkpoint and a known starting box. The crop containment subgroup was scored after unblinding."
+    },
+    {
+      "id": "F-119",
+      "as_of": "2026-11-22",
+      "basis": "independent center and overlap scoring on published track annotations with Rust readout parity",
+      "sources": ["V-X30-SMALL-OBJECT-CROP"],
+      "subjects": ["X-30"],
+      "statement": "The full frame supported four of 12 exact motion decisions with center evidence and three with box overlap. The native-detail crop supported three and two, respectively. Neither crop supported an upward event, and every arm had unsupported motion assertions.",
+      "limitation": "Four examples per class and four sampled checkpoints per clip. These results support distinct position and extent contracts under the evaluated gates."
     }
   ],
   "pinned_receipts": {

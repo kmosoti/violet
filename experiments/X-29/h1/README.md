@@ -97,6 +97,13 @@ split. Keep replay runs on the same frozen input hashes when comparing
 prediction digests. Scope result records and retain terminal worker receipts
 with their exact source revisions.
 
+Frozen replay uses the 96 selected native PNGs and the 64 development PNGs
+with their bound manifests and the no-images archive. The retained PNGs
+were verified against the full release at the pinned archive digest.
+Building a new image census or a new development panel requires downloading
+the full v1.0 ZIP and checking its SHA-256 from the table above.
+[Official CoGenT release](https://cs.stanford.edu/people/jcjohns/clevr/)
+
 ## Recorded results
 
 - [Initial development and matched hosted probe](runs/r1/README.md)
