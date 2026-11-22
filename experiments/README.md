@@ -16,6 +16,8 @@
 
 [X-06 · Ranking complete trajectories](X-06/trajectory-ranking/result.md) compares full hidden-state consistency with locally plausible steps under both rules of the finite simulator.
 
+[X-08 · Learning new classes without forgetting old ones](X-08/continual-replay/result.md) evaluates three matched replay policies, a fixed readout diagnostic and byte-exact model and memory rollback.
+
 [Checked handoffs for constraint solvers](reasoning-expedition/constraint-solver-review.md) reviews differential grounding, discrete reduction and phase-based search against the current implementations and evidence.
 
 [X-29 · Testing the components of composite intelligence](X-29/README.md) records native runs, control comparisons, independent grades and revisions to the knowledge store.

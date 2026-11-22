@@ -688,14 +688,20 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Qualified GPU",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
     "acceptance": "Developmental replay preserves competence within the frozen tolerance, improves on new tasks and permits reproducible rollback.",
-    "evidence": [],
-    "next_action": "Freeze drift and replay budgets for the frozen and FIFO controls.",
+    "evidence": [
+      "experiments/X-08/continual-replay/protocol.md",
+      "experiments/X-08/continual-replay/prior-diagnostic.md",
+      "experiments/X-08/continual-replay/result.md",
+      "experiments/X-08/continual-replay/result.json"
+    ],
+    "next_action": "Use uniform replay as the bounded reference. A prospective continuation should test exposure-balanced training or training-time logit adjustment on a fresh class order before changing the memory system.",
     "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    }
+      "device": "Bounded single-core CPU with episode-isolated Rust training and independent image label grading"
+    },
+    "outcome": "Uniform replay retained 78.84% old-class accuracy versus 23.09% for FIFO, but lost 16.40 points from acquisition. Balanced replay had no reliable advantage. Both learned the newest classes and replayed every restored descendant. A fixed final readout correction recovered older digits at the cost of falling below the new-class threshold."
   },
   {
     "study": "X-07",

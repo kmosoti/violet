@@ -1179,6 +1179,15 @@
       "scope": "Separates source interpretation, discrete reduction, phase proposal generation and independently checked certification.",
       "caveat": "Analytic conditions and counterexamples plus historical results. The proposed phase dynamics and routing experiment are untested.",
       "year": 2026
+    },
+    {
+      "id": "V-X08-REPLAY",
+      "title": "Retaining earlier classes under 400-example replay and exact rollback",
+      "url": "experiments/X-08/continual-replay/result.md",
+      "kind": "study result",
+      "scope": "Five paired Split MNIST fits, three bounded replay buffers, frozen and current-only controls, and exact fresh-process checkpoint rollback.",
+      "caveat": "Pooled pixels, a fixed five-pair class order and 6,634 parameters. The readout diagnostic reused the same test panel after primary scoring.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2109,6 +2118,15 @@
       "subjects": ["X-06", "X-32"],
       "statement": "Positive uncapped dual accrual rules out a finite full-state equilibrium with positive measured violation. Two equal zero phases on a two-color edge have zero phase gradient and continue to decode to a conflict even as its weight grows. Metron's typed solver checks and Violet's event bindings provide partial integration surfaces.",
       "limitation": "A different phase update, bounded escapes or verified solver handoff may help empirically. No new phase implementation or wall-time dominance is established."
+    },
+    {
+      "id": "F-69",
+      "as_of": "2026-11-22",
+      "basis": "equal adaptive update and training budgets, independent test labels and exact checkpoint rollback",
+      "sources": ["V-X08-REPLAY"],
+      "subjects": ["X-08"],
+      "statement": "In the class-incremental MNIST panel, uniform memory replay reached 78.84% older-class accuracy and 92.28% on new classes. FIFO reached 23.09% and 92.79%. The replay routes still lost more than ten points from acquisition under every seed, while 60 restored descendant checkpoints and their predictions matched exactly.",
+      "limitation": "This comparison uses one fixed digit order, a small model, 400 replay records and one shared ten-class head. A separate post-hoc log-frequency readout recovered older accuracy and suppressed new accuracy; training with class-aware scores remains unmeasured."
     }
   ],
   "pinned_receipts": {
