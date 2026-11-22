@@ -37,6 +37,7 @@ def run(binder):
         assert {r["id"] for r in requests} == set(answers)
         assert all(r["max_input_tokens"] == 1500 and r["max_new_tokens"] == 160 for r in requests)
         for request in requests:
+            assert 'rule unit slot use "unspecified"' in request["prompt"]
             if ".native." in request["id"]:
                 assert "drone" in request["prompt"] and "The rover" not in request["prompt"]
             else:

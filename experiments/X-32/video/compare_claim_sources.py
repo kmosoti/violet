@@ -67,6 +67,12 @@ def validate_reports(reports, start, end):
 
 def make_prompt(subject, reports, method):
     original = proposal_prompt({"subject": subject, "reports": reports})
+    original = original.replace(
+        "Use integer for an integer unit.",
+        'Use integer for an integer unit. For either rule unit slot use "unspecified" '
+        "when the source gives no unit.",
+        1,
+    )
     if method == "free":
         return original
     instructions, _, _ = original.partition("Reports:\n")

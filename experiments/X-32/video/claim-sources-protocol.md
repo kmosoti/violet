@@ -9,10 +9,10 @@ and time window for four routes. Cross time-aligned SONAR speech
 reports and complete timed creator-caption cues with free typed
 proposals and proposals that must cite exact words. Use the same
 pinned Qwen2.5-1.5B-Instruct CPU runtime and 1,500 input and 160
-generated token caps in all four routes. Preserve the original X-32
-free prompt body. The cited prompt adds report IDs and requests
-literal supporting passages. The fourth route is a test of this
-additional proposal requirement.
+generated token caps in all four routes. Reuse the original X-32
+typed prompt with a shared rule-unit convention. A rule unit slot
+uses `unspecified` when the source provides no unit. The cited prompt
+adds report IDs and requests literal supporting passages.
 
 The candidate receives complete available speech reports or caption
 cues wholly inside the matched time window, as well as the subject
