@@ -792,11 +792,14 @@
     "acceptance": "At least one pair yields an independently reproduced material gain over both standalone systems and preserves simulated authority boundaries.",
     "evidence": [
       "experiments/reasoning-expedition/constraint-solver-review.md",
+      "experiments/reasoning-expedition/weighted-phase/protocol.md",
+      "experiments/reasoning-expedition/weighted-phase/result.md",
+      "experiments/reasoning-expedition/weighted-phase/result.json",
       "experiments/X-13/witness-headroom/README.md",
       "experiments/X-13/witness-headroom/result.md",
       "experiments/X-13/witness-headroom/result.json"
     ],
     "next_action": "Close the finite Rust witness-ordering route at its saturated development control. Any new X-13 route must identify a material advantage over strong standalones and qualify its constituent edges or record pair-specific waivers before execution.",
-    "outcome": "An independent two-call development screen verified 100 of 100 correct selections and 75 proofs with each witness ordering at 176 calls. Verdict-only feedback selected 68 and certified 48 at the same calls. The two witness policies tied on every root. The original held integration has yet to qualify."
+    "outcome": "An independent two-call development screen verified 100 of 100 correct selections and 75 proofs with each witness ordering at 176 calls. Verdict-only feedback selected 68 and certified 48 at the same calls. The two witness policies tied on every root. A separate dense signed cut solver screen closed its adaptive phase schedule at 2 of 80 published optimum hits, versus 66 for fixed phase and 80 for annealing. The original held integration has yet to qualify."
   }
 ]

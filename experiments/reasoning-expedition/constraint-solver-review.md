@@ -162,11 +162,12 @@ unit and report objective gap as a secondary measure. A prospective
 advance requires at least ten percentage points of gain over each
 frozen heuristic control. For a claim of consistency, compare paired
 per-graph hit rates with a one-sided exact sign test and report ties.
-Keep the ten-graph result scoped to this generator even if it passes. Control
-saturation or a tie ends this screen without a GPU port. A positive
-result would justify a separately frozen family and a cold/warm GPU
-cost comparison. This is a proposed experiment and has no measured
-outcomes.
+The CPU comparison is complete. Annealing reached the reference
+optimum in 80 of 80 evaluation runs, fixed phase in 66, adaptive
+discrete search in 57, and adaptive phase in two. With the same tuned
+phase schedule the adaptive arm trailed fixed phase on all ten graphs.
+The advancement gate closes this penalty schedule at development.
+[Protocol](weighted-phase/protocol.md) · [Independent results](weighted-phase/result.md)
 
 ## A candidate for the original pairwise integration study
 

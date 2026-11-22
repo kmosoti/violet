@@ -1294,7 +1294,16 @@
       "url": "experiments/reasoning-expedition/constraint-solver-review.md",
       "kind": "research review",
       "scope": "Separates source interpretation, discrete reduction, phase proposal generation and independent certification, and records the X-13 finite repair screening route.",
-      "caveat": "Analytic conditions and counterexamples plus historical and development outcomes. A new phase solver remains an experimental proposal.",
+      "caveat": "Analytic counterexamples and controlled development outcomes. A checked constraint handoff and bounded search results address different parts of the proposed architecture.",
+      "year": 2026
+    },
+    {
+      "id": "V-DENSE-SIGNED-CUT",
+      "title": "Fixed and adaptive phase search on dense signed Max-Cut",
+      "url": "experiments/reasoning-expedition/weighted-phase/result.md",
+      "kind": "controlled observation",
+      "scope": "Published Biq Mac cases, disjoint tuning and evaluation sizes, four shared-budget search arms, independent rescoring, equal-sweep diagnostics and a bounded exact reference.",
+      "caveat": "Ten evaluation graphs from one generator, each with eight paired trials, under one CPU deadline and frozen schedules.",
       "year": 2026
     },
     {
@@ -2558,7 +2567,7 @@
       "sources": ["V-CONSTRAINT-SOLVER-REVIEW"],
       "subjects": ["X-06", "X-13"],
       "statement": "Positive uncapped tension accrual rules out a full-state recurrence over an interval with positive accumulated violation. Repeated rounded conflicts can still signal a stall. A three-assumption conflict entails a three-literal clause and may permit assignments that pairwise repulsion would penalize.",
-      "limitation": "The recurrence statement assumes the specified monotone update. The planned dense signed Max-Cut comparison against adaptive discrete weighting has no measured outcomes."
+      "limitation": "The recurrence statement assumes the specified monotone update. The measured dense signed Max-Cut comparison uses capped, decaying weights."
     },
     {
       "id": "F-102",
@@ -2577,6 +2586,15 @@
       "subjects": ["X-30"],
       "statement": "On six upward-source clips, the learned track met the citation overlap criterion in both orientations for two sources with the true interval supplied. The frozen motion decisions were exact in both orientations for one source. Both stage-specific ceilings were below the three-source class gate.",
       "limitation": "The two readbacks bound improvements holding the counterpart output fixed. The direction is the original source label, and reverse playback depicts the opposite movement."
+    },
+    {
+      "id": "F-104",
+      "as_of": "2026-11-22",
+      "basis": "320 independently rescored one-second paired trials on ten held Biq Mac graphs",
+      "sources": ["V-DENSE-SIGNED-CUT", "V-CONSTRAINT-SOLVER-REVIEW"],
+      "subjects": ["X-06", "X-13"],
+      "statement": "Incremental annealing reached the published optimum on 80 of 80 runs, fixed phase on 66, adaptive discrete on 57, and adaptive phase on two. The phase arms used the same tuned schedule. Adaptive phase lost to fixed phase on all ten graphs and scored lower at equal completed sweeps on both prespecified replay graphs.",
+      "limitation": "The equal-work diagnostic covers two graph-seed pairs. The CPU screen bounds conclusions about this penalty rule to the frozen dense signed workload and budget."
     }
   ],
   "pinned_receipts": {
