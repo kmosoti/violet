@@ -40,7 +40,8 @@ def run(executable, path, expected, output, command):
         "selector_sha256": sha256(program).hexdigest(),
         "candidate_sha256": expected,
         "predictions_sha256": sha256(predictions).hexdigest(),
-        "phase": command,
+        "phase": "train" if command[0] == "calibration" else "held",
+        "command": command,
         "cases": len(inputs),
     }, sort_keys=True) + "\n").encode())
 
