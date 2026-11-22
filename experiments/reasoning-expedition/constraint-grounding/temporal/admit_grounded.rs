@@ -59,7 +59,43 @@ fn tokens(formula: &str) -> Vec<&str> {
     tokens
 }
 
-fn admit(body: &str, catalog: &Catalog) -> Admission {
+fn atom_character(byte: &u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-')
+}
+
+fn replace_declared_atoms(formula: &str, bindings: [Option<&str>; ROLES.len()]) -> String {
+    let bytes = formula.as_bytes();
+    let mut normalized = String::with_capacity(formula.len());
+    let mut copied = 0;
+    for (start, _) in formula.char_indices() {
+        if start < copied
+            || start
+                .checked_sub(1)
+                .and_then(|i| bytes.get(i))
+                .is_some_and(atom_character)
+        {
+            continue;
+        }
+        let matched = ROLES
+            .into_iter()
+            .zip(bindings)
+            .filter_map(|(role, atom)| atom.map(|atom| (role, atom)))
+            .filter(|(_, atom)| {
+                formula[start..].starts_with(*atom)
+                    && !bytes.get(start + atom.len()).is_some_and(atom_character)
+            })
+            .max_by_key(|(_, atom)| atom.len());
+        if let Some((role, atom)) = matched {
+            normalized.push_str(&formula[copied..start]);
+            normalized.push_str(role);
+            copied = start + atom.len();
+        }
+    }
+    normalized.push_str(&formula[copied..]);
+    normalized
+}
+
+fn admit(body: &str, catalog: &Catalog, normalize_atoms: bool) -> Admission {
     if body.len() > MAX_BODY_BYTES {
         return Admission::Status("shape");
     }
@@ -99,6 +135,13 @@ fn admit(body: &str, catalog: &Catalog) -> Admission {
         bound |= 1 << index;
     }
 
+    let normalized_atoms;
+    let formula = if normalize_atoms {
+        normalized_atoms = replace_declared_atoms(formula, bindings);
+        &normalized_atoms
+    } else {
+        formula
+    };
     let tokens = tokens(formula);
     let mut used = 0u8;
     for &token in &tokens {
@@ -192,7 +235,11 @@ fn load_catalog(input: impl BufRead) -> io::Result<Catalog> {
     Ok(catalog)
 }
 
-fn read_proposals(input: impl BufRead, catalog: &Catalog) -> io::Result<Vec<(String, Admission)>> {
+fn read_proposals(
+    input: impl BufRead,
+    catalog: &Catalog,
+    normalize_atoms: bool,
+) -> io::Result<Vec<(String, Admission)>> {
     let mut seen = BTreeSet::new();
     let mut results = Vec::new();
     rows(input, MAX_PROPOSALS, |row| {
@@ -212,7 +259,7 @@ fn read_proposals(input: impl BufRead, catalog: &Catalog) -> io::Result<Vec<(Str
         if !seen.insert(id.to_owned()) {
             return Err(invalid(format!("duplicate ID {id}")));
         }
-        results.push((id.to_owned(), admit(body, catalog)));
+        results.push((id.to_owned(), admit(body, catalog, normalize_atoms)));
         Ok(())
     })?;
     Ok(results)
@@ -223,11 +270,13 @@ fn run() -> io::Result<()> {
     let path = args
         .next()
         .ok_or_else(|| invalid("missing canonical atom catalog"))?;
-    if args.next().is_some() {
-        return Err(invalid("unexpected CLI argument"));
-    }
+    let normalize_atoms = match args.next() {
+        None => false,
+        Some(flag) if flag == "--normalize-atoms" && args.next().is_none() => true,
+        Some(_) => return Err(invalid("unexpected CLI argument")),
+    };
     let catalog = load_catalog(BufReader::new(File::open(path)?))?;
-    let results = read_proposals(io::stdin().lock(), &catalog)?;
+    let results = read_proposals(io::stdin().lock(), &catalog, normalize_atoms)?;
     let mut output = BufWriter::new(io::stdout().lock());
     for (id, result) in results {
         let (status, formula, bindings) = result.fields();
@@ -238,7 +287,9 @@ fn run() -> io::Result<()> {
 
 fn main() -> ExitCode {
     if let Err(error) = run() {
-        eprintln!("{error}\nUsage: admit_grounded canonical-atoms.tsv < proposals.tsv");
+        eprintln!(
+            "{error}\nUsage: admit_grounded canonical-atoms.tsv [--normalize-atoms] < proposals.tsv"
+        );
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
@@ -249,6 +300,10 @@ fn main() -> ExitCode {
 mod tests {
     use super::*;
 
+    fn strict(body: &str, catalog: &Catalog) -> Admission {
+        admit(body, catalog, false)
+    }
+
     fn catalog() -> Catalog {
         load_catalog(&b"idle\npickup(box)\ndeliver(box,dock)\n"[..]).unwrap()
     }
@@ -256,7 +311,7 @@ mod tests {
     #[test]
     fn hold_and_shape() {
         let catalog = catalog();
-        assert_eq!(admit("  hold   ", &catalog).fields(), ("hold", "-", "-"));
+        assert_eq!(strict("  hold   ", &catalog).fields(), ("hold", "-", "-"));
         for body in [
             "HOLD",
             "",
@@ -264,14 +319,14 @@ mod tests {
             "prop_1 ||| prop_1=idle",
             "prop_1 || prop_4=idle;broken",
         ] {
-            assert_eq!(admit(body, &catalog).fields(), ("shape", "-", "-"));
+            assert_eq!(strict(body, &catalog).fields(), ("shape", "-", "-"));
         }
     }
 
     #[test]
     fn role_order_and_scope() {
         let catalog = catalog();
-        let result = admit(
+        let result = strict(
             "(prop_3) until next(prop_1) || prop_3=idle; prop_1 = pickup(box)",
             &catalog,
         );
@@ -284,17 +339,17 @@ mod tests {
             )
         );
         assert_eq!(
-            admit("prop_3 || prop_3=idle", &catalog).fields().0,
+            strict("prop_3 || prop_3=idle", &catalog).fields().0,
             "admitted"
         );
         assert_eq!(
-            admit("prop_1 || prop_1=idle;prop_2=pickup(box)", &catalog)
+            strict("prop_1 || prop_1=idle;prop_2=pickup(box)", &catalog)
                 .fields()
                 .0,
             "formula"
         );
         assert_eq!(
-            admit("prop_1 until || prop_1=idle", &catalog).fields().0,
+            strict("prop_1 until || prop_1=idle", &catalog).fields().0,
             "formula"
         );
     }
@@ -310,13 +365,36 @@ mod tests {
             "prop_1 || prop_1=Idle",
             "prop_1 || prop_1=deliver(box, dock)",
         ] {
-            assert_eq!(admit(body, &catalog).fields(), ("binding", "-", "-"));
+            assert_eq!(strict(body, &catalog).fields(), ("binding", "-", "-"));
         }
         assert_eq!(
-            admit("globally prop_1 || prop_1=deliver(box,dock)", &catalog)
+            strict("globally prop_1 || prop_1=deliver(box,dock)", &catalog)
                 .fields()
                 .0,
             "admitted"
+        );
+    }
+
+    #[test]
+    fn declared_atom_spelling_does_not_repair_structure_or_bindings() {
+        let catalog = catalog();
+        let direct = "globally(idle implies next(deliver(box,dock))) || prop_1=idle;prop_2=deliver(box,dock)";
+        let named = "globally(prop_1 implies next(prop_2)) || prop_1=idle;prop_2=deliver(box,dock)";
+        assert_eq!(strict(direct, &catalog).fields().0, "formula");
+        assert_eq!(admit(direct, &catalog, true), strict(named, &catalog));
+        for invalid in [
+            "globally idle_ || prop_1=idle",
+            "globally my-idle || prop_1=idle",
+            "pickup(box) || prop_1=idle",
+            "globally (idle implies) || prop_1=idle",
+        ] {
+            assert_eq!(admit(invalid, &catalog, true).fields().0, "formula");
+        }
+        assert_eq!(
+            admit("idle || prop_1=idle;prop_2=idle", &catalog, true)
+                .fields()
+                .0,
+            "binding"
         );
     }
 }

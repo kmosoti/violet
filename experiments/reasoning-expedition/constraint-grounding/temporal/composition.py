@@ -14,9 +14,18 @@ LEXICON = "3f47d5fc6eeced1a25310a21c4cceb49600ca0eec01505b0b90bbd6cf10ca178"
 SCAN = "06afe0cda9fc1d50bbacc7abb6d7e36416808e0f38493eb12052dcf54cd8ae61"
 ARMS = ("standalone", "composed")
 COUNTS = {"single": 2, "two": 2, "three": 1, "repeat": 1, "ambiguous": 2}
+FRESH_COUNTS = {"single": 6, "two": 6, "three": 4, "repeat": 4, "ambiguous": 4}
+PRIOR_PLAN = "c7328debbd23dd162b368fd0f0a088bdbfbde4a39e22530a9fc3f0d6b058e5b2"
 PREFACE = """Translate the original warehouse instruction to a grounded temporal rule using the catalog below.
 Return one line: FORMULA || prop_1=ATOM;prop_2=ATOM (include only the roles you use, at most three). Each ATOM must be exact canonical syntax: idle, get_help, search(item), pickup(item), or deliver(item,location). Arguments are ordered, with no internal spaces. One role per distinct atom. Each Boolean proposition tests whether that canonical action occurs at a time step.
 Use parentheses and these operator words only: not (negation), next (next step), finally (eventually including now), globally (every step), and, or, implies, double_implies (both directions), until (right side eventually holds, left side holds before then). Make scope explicit with parentheses. Use the exact word hold if the catalog and instruction leave multiple plausible action/object bindings. Return only the one-line draft or hold.
+"""
+FRESH_PREFACE = """Translate the original warehouse instruction to a grounded temporal rule using the catalog below.
+Return one line: FORMULA || prop_1=ATOM;prop_2=ATOM (include only the roles you use, at most three).
+The only atomic names on the left side are prop_1, prop_2, and prop_3. Put canonical action names on the right side only. For example: globally (prop_1 implies next (prop_2)) || prop_1=idle;prop_2=get_help
+Each ATOM must be exact canonical syntax: idle, get_help, search(item), pickup(item), or deliver(item,location). Arguments are ordered, with no internal spaces. One role per distinct atom. Each Boolean proposition tests whether that canonical action occurs at a time step.
+Use parentheses and these operator words only: not (negation), next (next step), finally (eventually including now), globally (every step), and, or, implies, double_implies (both directions), until (right side eventually holds, left side holds before then). Make scope explicit with parentheses.
+Use the exact word hold if the catalog and instruction leave multiple plausible action/object bindings. Return only the one-line draft or hold.
 """
 
 
@@ -27,8 +36,8 @@ def checked_text(path, expected):
     return payload.decode("ascii")
 
 
-def key(row_id, arm=None):
-    base = f"violet-vltl-composite-v1\0{row_id}"
+def key(row_id, arm=None, *, version=1):
+    base = f"violet-vltl-composite-v{version}\0{row_id}"
     return digest((base if arm is None else f"{base}\0{arm}").encode())
 
 
@@ -98,10 +107,16 @@ def prepare(args):
     prior_observations = {tuple(row["sentence"]) for _, row in selected(args.warehouse)}
     scans = grouped_scan(args.scan)
     roster = rows_from(args.warehouse)
-    counts = COUNTS.copy()
+    fresh = args.previous_plan is not None
+    version = 2 if fresh else 1
+    if fresh:
+        previous = json.loads(checked_text(args.previous_plan, PRIOR_PLAN))
+        previous_ids = {entry["row"] for entry in previous}
+        prior_observations.update(tuple(row["sentence"]) for row in roster.values() if row["id"] in previous_ids)
+    counts = (FRESH_COUNTS if fresh else COUNTS).copy()
     chosen = set()
     requests, plans = [], []
-    for opaque, row in sorted(roster.items(), key=lambda value: key(value[1]["id"])):
+    for opaque, row in sorted(roster.items(), key=lambda value: key(value[1]["id"], version=version)):
         tokens = tuple(row["sentence"])
         if tokens in prior_observations or tokens in chosen:
             continue
@@ -109,25 +124,28 @@ def prepare(args):
         if not counts[stratum]:
             continue
         counts[stratum] -= 1
+        arms = reversed(ARMS) if fresh and len(chosen) % 2 else ARMS
         chosen.add(tokens)
-        common = PREFACE + catalogue + "Instruction: " + " ".join(tokens)
-        for arm in ARMS:
-            public = key(row["id"], arm)[:24]
+        common = (FRESH_PREFACE if fresh else PREFACE) + catalogue + "Instruction: " + " ".join(tokens)
+        for arm in arms:
+            public = key(row["id"], arm, version=version)[:24]
             requests.append({"id": public, "prompt": common + (extra if arm == "composed" else "")})
             plans.append({"id": public, "row": row["id"], "arm": arm, "stratum": stratum})
-    if any(counts.values()) or len(requests) != 16:
+    if any(counts.values()) or len(requests) != (48 if fresh else 16):
         raise ValueError("eligible cohort cannot fill the registered strata")
     path = output / "requests.jsonl"
     write(path, "".join(map(wire, requests)))
     write(output / "plans.json", wire(plans))
     write(output / "canonical-atoms.tsv", "".join(f"{atom}\n" for atom in atoms))
+    suffix = "_v2" if fresh else ""
+    kind = "vltl_composite" + suffix
     manifest = {
-        "revision": 1, "study": "X-13", "lane": "warehouse-composition", "input_kind": "vltl_composite",
+        "revision": 1, "study": "X-13", "lane": "warehouse-composition" + suffix.replace("_", "-"), "input_kind": kind,
         "model": "gpt-6-luna", "reasoning_effort": "low", "cli_version": "codex-cli 0.167.1",
         "projection_path": str(path), "projection_sha256": digest(path.read_bytes()),
-        "source_revision": args.revision, "call_count": 16,
+        "source_revision": args.revision, "call_count": len(requests),
         "request_byte_limit": 12_288, "response_byte_limit": 4096, "call_deadline_seconds": 90,
-        "calls": [{"call_id": "vltl-composite-" + row["id"], "input_id": row["id"],
+        "calls": [{"call_id": kind.replace("_", "-") + "-" + row["id"], "input_id": row["id"],
                    "prompt_sha256": digest(row["prompt"].encode())} for row in requests],
     }
     write(output / "luna.manifest.json", wire(manifest))
@@ -144,8 +162,9 @@ def collect(args):
     for request in requests:
         ident = request["id"]
         receipt = receipts.get(ident)
+        call_prefix = "vltl-composite-v2" if args.fresh else "vltl-composite"
         if receipt is not None and (receipt["prompt_sha256"] != digest(request["prompt"].encode())
-                                    or receipt["call_id"] != f"vltl-composite-{ident}"
+                                    or receipt["call_id"] != f"{call_prefix}-{ident}"
                                     or receipt["model_selector"] != "gpt-6-luna" or receipt["reasoning_effort"] != "low"):
             raise ValueError("receipt does not bind the exact request and model")
         delivered = receipt is not None and receipt["status"] == "delivered"
@@ -240,5 +259,9 @@ if __name__ == "__main__":
             mode.add_argument(name, type=str if name == "revision" else Path)
         if run is query:
             mode.add_argument("--all-action-subsets", action="store_true")
+        if run is prepare:
+            mode.add_argument("--previous-plan", type=Path)
+        if run is collect:
+            mode.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
     args.run(args)
