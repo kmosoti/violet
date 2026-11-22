@@ -1800,6 +1800,33 @@
       "scope": "Pre-generation source review, independently scored sealed outputs, per-arm counts and worker receipt pins.",
       "caveat": "No cited output reached the literal binder on the held cohort.",
       "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-LUNA-PROTOCOL",
+      "title": "Same-input Codex Luna Low claim comparison",
+      "url": "experiments/X-32/video/claim-luna-protocol.md",
+      "kind": "preregistered same-input diagnostic protocol",
+      "scope": "Exact sealed local request bytes and three independent grading checks.",
+      "caveat": "Provider system configuration and output budget differ from local inference.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-LUNA-RESULT",
+      "title": "Luna Low recovered grounded claims from the same video prompts",
+      "url": "experiments/X-32/video/claim-luna-result.md",
+      "kind": "independently scored exact-input diagnostic",
+      "scope": "All 60 original requests, eight pre-enrolled claims and seven evidence removal controls.",
+      "caveat": "The three-source, reused claim panel measures comparative feasibility.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-LUNA-PINS",
+      "title": "Matched hosted typed claim aggregate and artifact pins",
+      "url": "experiments/X-32/video/claim-luna-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Response seals, exact prompt digests, independent grade and provider usage.",
+      "caveat": "The evaluator inputs and raw model outputs remain under private custody.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3794,6 +3821,51 @@
         "V-X32-CLAIM-SOURCES-RESULT",
         "V-X32-CLAIM-SOURCES-PINS"
       ]
+    },
+    {
+      "id": "F-173",
+      "basis": "independent comparison of byte-identical prompts across deployment configurations",
+      "statement": "Luna Low grounded 11/16 original premise-by-source slots with free typed responses, five in native speech and six in captions. The same local Qwen prompts grounded 0/16. All 60 hosted requests delivered.",
+      "limitation": "Eight reused underlying premises across three sources. The paired result includes model, runtime and output budget differences.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-LUNA-RESULT",
+        "V-X32-CLAIM-LUNA-PINS"
+      ]
+    },
+    {
+      "id": "F-174",
+      "basis": "separate blinded claim support and exact citation sufficiency judgments",
+      "statement": "Luna Low bound all seven submitted quotations exactly, and two supported the whole claim. The quote route grounded 2/16 originals and lost nine otherwise grounded slots compared with free responses.",
+      "limitation": "The tested intervention requests a typed answer and literal quote in a single response.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-LUNA-RESULT",
+        "V-X32-CLAIM-LUNA-PINS"
+      ]
+    },
+    {
+      "id": "F-175",
+      "basis": "same-input evidence-removal controls under sealed transport",
+      "statement": "Luna Low free responses had 1/14 non-abstentions after evidence removal, compared with 10/14 for local Qwen. The quote routes had 2/14 for Luna and 1/14 for Qwen.",
+      "limitation": "Non-abstention includes malformed outputs and measures the seven selected removal controls in both source lanes.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-LUNA-RESULT",
+        "V-X32-CLAIM-LUNA-PINS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3848,7 +3920,8 @@
     "experiments/X-30/pusht/pair-readout-result.json": "933b160fa030272258a11f9e1e74335d2c00ce530f0ce684161226df54c96271",
     "experiments/X-30/pusht/geometry-replication-result.json": "814d021adadbad795d3fbe0645514e837a4c97c6d1e7a385fa59c418df101c62",
     "experiments/X-32/video/claim-boundary-result.json": "6db544d7557209c815ce181de1b67cacefef9486057b95505f280bc6ab15e534",
-    "experiments/X-32/video/claim-sources-result.json": "f535c656e262a1d82d32de8ba62dc9f705b8c53e362e928478a7786b2d95f007"
+    "experiments/X-32/video/claim-sources-result.json": "f535c656e262a1d82d32de8ba62dc9f705b8c53e362e928478a7786b2d95f007",
+    "experiments/X-32/video/claim-luna-result.json": "2c0d18c8771cd1bc414bce8135d8e36c68a0a843e0dc91abdb346c256933d0c8"
   },
   "experiments": [
     {
@@ -4599,6 +4672,32 @@
           "alternative": "Issue a single open-format request for a complete normalized typed claim and copied supporting text to the same small model.",
           "rationale": "Caption availability improved while grounded extraction remained zero. The citation condition recovered no structured proposal; the registered gate failed in each evidence lane.",
           "pivot_trigger": "Reopen only after a better-qualified extraction interface or checkpoint demonstrates strict typed and semantic validity on public development evidence. A same-prompt stronger autoregressive diagnostic can distinguish the pinned checkpoint from interface-level limits.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-X32-CLAIM-EXTRACTION-CLOSED",
+        "findings": [
+          "F-169",
+          "F-170",
+          "F-173",
+          "F-174",
+          "F-175"
+        ],
+        "sources": [
+          "V-X32-CLAIM-LUNA-RESULT",
+          "V-X32-CLAIM-LUNA-PINS",
+          "V-X32-CLAIM-SOURCES-RESULT",
+          "V-X32-CLAIM-BOUNDARY"
+        ],
+        "decision": {
+          "id": "V-D-X32-CLAIM-SEPARATE-STAGES",
+          "topic": "Keep typed proposal generation and source support verification separate",
+          "preferred": "Use Codex Luna Low as a hosted research reference for free typed extraction. Preserve timed captions, exact literal identity, and independently checked full-claim support. Require fresh evaluation before automatic admission.",
+          "alternative": "Use a joint open-format claim and quote request as the admission mechanism.",
+          "rationale": "Luna recovered eleven grounded free outputs on unchanged prompts. All seven model-supplied quotes pointed to exact text, and five still lacked support for the whole claim.",
+          "pivot_trigger": "Qualify a staged extractor and constrained evidence selection on separate public development evidence, then verify retained units, conditions, and evidence-removal abstentions on independently frozen fresh sources.",
           "status": "active"
         }
       }

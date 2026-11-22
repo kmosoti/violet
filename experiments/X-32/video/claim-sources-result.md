@@ -65,3 +65,6 @@ and embeddings were temporary. Fabric011y rows 2372–2379 cover
 archive replay, preparation, checks and the sealed candidate
 outputs and grade. [Archive audit](claim-boundary-result.md) ·
 [Sealed aggregate evidence](claim-sources-result.json)
+
+The exact same 60 prompts later produced grounded claims under
+the hosted Codex Luna Low configuration. [Matched hosted comparison](claim-luna-result.md)
