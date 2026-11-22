@@ -316,7 +316,7 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "pilot_verified",
+    "state": "not_promoted",
     "work_window": "Shared CPU first",
     "acceptance": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
     "evidence": [
@@ -324,10 +324,13 @@
       "experiments/public-models/catalog.json",
       "experiments/X-17/qualification/README.md",
       "experiments/X-17/qualification/result.md",
-      "experiments/X-17/qualification/result.json"
+      "experiments/X-17/qualification/result.json",
+      "experiments/X-17/traces/protocol.md",
+      "experiments/X-17/traces/result.md",
+      "experiments/X-17/traces/result.json"
     ],
-    "next_action": "Freeze behavior probes and independently witnessed near misses before training. Group exact source overlap across categories and hold out linked semantic families. Keep matched token and execution-derived controls.",
-    "outcome": "The public EquiBench qualification checked 1,200 pairs and independently reproduced the lexical controls. Token overlap ranked the positive first in 197/200 renaming groups and 112/200 combined groups. Algorithm and renaming categories share all 200 anchors. The checked fields have no direct structured input traces. No trained comparison or executable outcome was measured."
+    "next_action": "Keep direct execution and explicit abstention on unresolved behavior. A new learned route must separately test verified boundary-aware view selection and syntax-invariant inputs on fresh families before asking for adoption.",
+    "outcome": "Across six held Rust families and three seeds, paired embedding and matched reconstruction both chose the near miss on all 192 roots. Sixteen native probes selected 103 equivalent programs and abstained on 89, while the exhaustive oracle distinguished every pair. The paired view missed the verified-selection and source-rank criteria. The independent EquiBench qualification remains a separate benchmark structure audit."
   },
   {
     "study": "X-18",

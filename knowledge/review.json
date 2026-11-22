@@ -1116,6 +1116,15 @@
       "scope": "Lexical controls, blank companions, exact cross-category overlap and trace-field availability on 1,200 released Python pairs.",
       "caveat": "The qualification ran no submitted programs or trained models.",
       "year": 2026
+    },
+    {
+      "id": "V-X17-FINITE-TRACES",
+      "title": "X-17 matched finite Rust trace prediction and reconstruction",
+      "url": "experiments/X-17/traces/result.md",
+      "kind": "study result",
+      "scope": "Native finite-domain verification, six fitted representations and held Rust near-miss decisions.",
+      "caveat": "Guarded arithmetic on a bounded domain with one source featurizer. No general equivalence or full JEPA inference claim.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1982,7 +1991,16 @@
       "sources": ["V-X17-EQUIBENCH"],
       "subjects": ["X-17"],
       "statement": "On three 200-group EquiBench categories, token overlap ranked 116 algorithmic, 197 renaming, and 112 combined labeled equivalents first. Algorithmic and renaming categories share 200 exact anchor strings. Five negative sources are blank. The files carry source and problem HTML, with no direct execution trace fields.",
-      "limitation": "This is a qualification of a public Python dataset. The trace-aligned representation comparison and held native behavior check remain open."
+      "limitation": "This qualification of a public Python dataset includes no trained model, executed submission or held native behavior check."
+    },
+    {
+      "id": "F-62",
+      "as_of": "2026-11-22",
+      "basis": "sealed native outputs with independent formula and held embedding replay",
+      "sources": ["V-X17-FINITE-TRACES", "V-X17-EQUIBENCH"],
+      "subjects": ["X-17"],
+      "statement": "Paired nonlinear trace prediction and matched reconstruction each selected the wrong program on all 192 held Rust case groups in each of three seeds. Sixteen exact probes selected the equivalent on 103 groups and abstained on 89. Exhaustive 81-input checks resolved all 192. The paired source rank remained below the registered threshold.",
+      "limitation": "A scoped result on generated bounded Rust and one matched representation comparison. Neither the sampled-probe diagnostic nor the code feature mapping covers arbitrary programs."
     }
   ],
   "pinned_receipts": {
@@ -2138,12 +2156,14 @@
         "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
         "dependencies": "X-21",
         "priority": "Local benchmark program",
-        "phase": "local benchmark",
-        "status": "protocol proposed"
+        "phase": "independently graded finite Rust comparison",
+        "status": "completed without paired-route promotion"
       },
       "origin": "research/local-benchmarks/README.md",
       "sources": [
         "V-LOCAL-BENCH",
+        "V-X17-EQUIBENCH",
+        "V-X17-FINITE-TRACES",
         "S-P01",
         "S-P02",
         "S-P03",
