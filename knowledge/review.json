@@ -1125,6 +1125,15 @@
       "scope": "Native finite-domain verification, six fitted representations and held Rust near-miss decisions.",
       "caveat": "Guarded arithmetic on a bounded domain with one source featurizer. No general equivalence or full JEPA inference claim.",
       "year": 2026
+    },
+    {
+      "id": "V-X19-CODEC",
+      "title": "X-19 residual concept code admission for finite Rust programs",
+      "url": "experiments/X-19/codec/result.md",
+      "kind": "study result",
+      "scope": "Held slopes and single-input operator changes with native reference outputs, matched flat quantizers, exact guard interventions and lossless typed encoding.",
+      "caveat": "Two trained additive levels on bounded typed arithmetic. No released NCM, neural tokenizer or generation endpoint was run.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2001,6 +2010,15 @@
       "subjects": ["X-17"],
       "statement": "Paired nonlinear trace prediction and matched reconstruction each selected the wrong program on all 192 held Rust case groups in each of three seeds. Sixteen exact probes selected the equivalent on 103 groups and abstained on 89. Exhaustive 81-input checks resolved all 192. The paired source rank remained below the registered threshold.",
       "limitation": "A scoped result on generated bounded Rust and one matched representation comparison. Neither the sampled-probe diagnostic nor the code feature mapping covers arbitrary programs."
+    },
+    {
+      "id": "F-63",
+      "as_of": "2026-11-22",
+      "basis": "independently verified native program behaviors and sealed codec round trips",
+      "sources": ["V-X19-CODEC", "V-NCM"],
+      "subjects": ["X-19"],
+      "statement": "Lossless typed packing recovered all 720 held programs at 26 bits. Exact guards plus a learned body at 30 bits recovered all behaviors in two of three seeds for either hierarchy or flat joint assignment. In the third seed, the two routes recovered 630 and 693. The remaining errors all involved two body coefficients.",
+      "limitation": "The paired 30-bit body coefficient substitution was post hoc. The codec screen did not admit learned generation or evaluate general Rust."
     }
   ],
   "pinned_receipts": {
@@ -2212,13 +2230,14 @@
         "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
         "dependencies": "X-21",
         "priority": "Local benchmark program",
-        "phase": "local benchmark",
-        "status": "protocol proposed"
+        "phase": "independently verified codec admission screen",
+        "status": "completed without learned codec promotion"
       },
       "origin": "research/local-benchmarks/README.md",
       "sources": [
         "V-LOCAL-BENCH",
-        "V-NCM"
+        "V-NCM",
+        "V-X19-CODEC"
       ]
     },
     {

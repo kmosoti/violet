@@ -355,14 +355,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Shared CPU first",
     "acceptance": "Improve executable correctness or latency at matched correctness versus the strongest flat control on held-out semantic families.",
     "evidence": [
       "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json"
+      "experiments/public-models/catalog.json",
+      "experiments/X-19/codec/protocol.md",
+      "experiments/X-19/codec/result.md",
+      "experiments/X-19/codec/result.json"
     ],
-    "next_action": "Specify train-only residual codebooks, a flat latent control, and a codec round-trip screen before candidate selection."
+    "next_action": "Use the verified lossless typed tuple as the representation reference. A prospective generation comparison should test exact typed coarse-to-fine ordering against the flat typed control at matched end-to-end budgets.",
+    "outcome": "The 26-bit lossless tuple recovered 720/720 held programs. At 30 bits the guarded residual and joint arms passed for two of three seeds, with 630/720 and 693/720 in the third seed respectively. Neither learned arm met the all-seed codec gate, and generation remained outside this experiment."
   },
   {
     "study": "X-20",

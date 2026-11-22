@@ -6,6 +6,8 @@
 
 [X-17 · Paired Rust execution traces](X-17/traces/result.md) compares source-only learned representations on independently verified equivalents and near misses in held-out guard families.
 
+[X-19 · Residual concept codes](X-19/codec/result.md) measures round-trip Rust behavior under learned residual codes, equal-rate flat controls and lossless typed packing.
+
 [X-29 · Testing the components of composite intelligence](X-29/README.md) records native runs, control comparisons, independent grades and revisions to the knowledge store.
 
 [X-28 · General reasoning, memory and symbols](reasoning-expedition/README.md) maps seven architectural layers onto transfer evidence and preregisters three comparisons for grounded rules, causal inference, and long-horizon revision.
