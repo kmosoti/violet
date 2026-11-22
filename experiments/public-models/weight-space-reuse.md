@@ -92,3 +92,9 @@ separate training objectives and their own independent checks.
 [Model stitching](https://arxiv.org/abs/2106.07682) ·
 [Distillation](https://arxiv.org/abs/1503.02531) ·
 [Room-history evidence](../reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.md)
+
+The held readout trial matched 11 of 24 rules with pretrained
+context, 16 with reset contextual layers and pretrained embeddings,
+12 with lexical features, and 17 with native retrieval. Violet
+retained native retrieval for this comparison and kept the adapter
+available for research. [Held-source result](../reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.md)

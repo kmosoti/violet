@@ -1620,6 +1620,33 @@
       "scope": "Real cached checkpoint, isolated CPU worker, model feature extraction and deterministic fit of three rank-four readouts.",
       "caveat": "Development inputs only. No held-source accuracy measurement or deployment approval.",
       "year": 2026
+    },
+    {
+      "id": "V-WEIGHTS-RULE-PROTOCOL",
+      "title": "Frozen checkpoint typed rule proposer protocol",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-protocol.md",
+      "kind": "sealed research protocol",
+      "scope": "Public CleanUp source cohort, matched head controls, offline model run and independent exact endpoint.",
+      "caveat": "Closed deck and bounded local model. This protocol describes a registered test.",
+      "year": 2026
+    },
+    {
+      "id": "V-WEIGHTS-RULE-RESULT",
+      "title": "Frozen Qwen readout trailed native retrieval and contextual reset",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.md",
+      "kind": "independently graded comparison",
+      "scope": "24 source-held instructions, five frozen methods, four exact order-reversal pair diagnostics and host resource receipt.",
+      "caveat": "One checkpoint, one reset seed, two CleanUp source families and conservative template blocking.",
+      "year": 2026
+    },
+    {
+      "id": "V-WEIGHTS-RULE-PINS",
+      "title": "Frozen Qwen held-source scores and signed run pins",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Corrected enrollment, exact equivalence grades, paired comparisons and artifact pins.",
+      "caveat": "The case-level target labels, candidates and evaluator remain in local evidence custody.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3331,6 +3358,34 @@
       "basis": "bounded CPU execution and replay from pinned source",
       "statement": "Cached Qwen produced three rank-four rule heads of 14,888 bytes each, trained on 39 development examples, and emitted 13 development proposals per arm. A fresh process reproduced all head and proposal bytes in 16.23 seconds at a 2.82 GB peak.",
       "limitation": "This establishes workstation fit and byte-replay under the measured configuration. Held-source accuracy is pending."
+    },
+    {
+      "id": "F-153",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-13"
+      ],
+      "sources": [
+        "V-WEIGHTS-RULE-RESULT",
+        "V-WEIGHTS-RULE-PINS"
+      ],
+      "basis": "prospective source-held comparison with independent Spot equivalence",
+      "statement": "In the frozen Qwen rule head comparison, native retrieval matched 17 of 24 source rules, the reset head 16, lexical head 12, pretrained head 11 and original constrained choice 3. The pretrained head missed all three registered comparative gates.",
+      "limitation": "One checkpoint, one contextual reset seed, four pairs and two CleanUp source families. The readouts were fit to a 13-rule closed deck."
+    },
+    {
+      "id": "F-154",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-13"
+      ],
+      "sources": [
+        "V-WEIGHTS-RULE-RESULT",
+        "V-WEIGHTS-RULE-PINS"
+      ],
+      "basis": "source cohort audit, matched readouts and independently witnessed order pairs",
+      "statement": "Every held reference was present in the training deck. The pretrained and reset-context arms both solved two of four full order-reversal pairs, while native retrieval and lexical each solved one. The reset retains pretrained input embeddings.",
+      "limitation": "Conservative template groups can leave related paraphrases. Four matched pairs do not establish broad temporal generalization."
     }
   ],
   "pinned_receipts": {
@@ -3378,7 +3433,8 @@
     "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.json": "223a39152219a0c60d7be9dccb62231b5f44426cbf7747a0a2842b378f7a14d7",
     "experiments/public-models/wsp-rust/intervention-01.json": "31acce7548803f8199877740fd75f84919b10a9b6edce1027b7137e892233076",
     "experiments/public-models/wsp-rust/result-01.json": "48d98d21df9d9a6cb3998301d5bf96e5f6fda2734b4413d6b4ad9aefdb17ee3f",
-    "experiments/public-models/weight-space-reuse-smoke.json": "b92cca70e47a69f8e4201916ee68897b831881ed57752be923056f9d705ed8b1"
+    "experiments/public-models/weight-space-reuse-smoke.json": "b92cca70e47a69f8e4201916ee68897b831881ed57752be923056f9d705ed8b1",
+    "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json": "e64fcbe66f00f2e6ba6e702c5270fadaf929aae5338bd1064b10f5f6706bb658"
   },
   "experiments": [
     {
@@ -3975,6 +4031,27 @@
           "alternative": "Use native retrieval, a lexical model, or a later architecture-compatible transfer if it offers more independently verified utility.",
           "rationale": "CleanUp's typed deck makes proposal-only equivalence measurable. Prior direct Qwen edits changed scores without increasing functional passes.",
           "pivot_trigger": "A frozen held-source comparison establishes which proposal method clears the registered utility and resource requirements.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-WEIGHTS-READOUT",
+        "findings": [
+          "F-153",
+          "F-154"
+        ],
+        "sources": [
+          "V-WEIGHTS-RULE-RESULT",
+          "V-WEIGHTS-RULE-PINS"
+        ],
+        "decision": {
+          "id": "V-D-WEIGHTS-RETAIN-NATIVE",
+          "topic": "Retain native retrieval after the frozen Qwen rule readout",
+          "preferred": "Keep native retrieval as the reference for this CleanUp route. Retain the frozen readout as an experimental adapter.",
+          "alternative": "Replicate a new, capability-matched donor intervention with a separate exact endpoint.",
+          "rationale": "Native retrieval and reset context both exceeded the pretrained head on held source annotations. The original prompted diagnostic is weaker than the registered controls.",
+          "pivot_trigger": "An intervention tailored to a specific missing task capability clears independently registered controls with acceptable cost and coverage.",
           "status": "active"
         }
       }
