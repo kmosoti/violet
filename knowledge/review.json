@@ -1476,6 +1476,24 @@
       "scope": "All 976 released warehouse rows, 701 distinct observations, 1,588 annotated roles and 1,608 raw phrase occurrences. Matched exact catalog arms, trace adjudication and independent replay.",
       "caveat": "The same closed lexicon generated the benchmark language. Trace adjudication uses the published formula and labels. New vocabulary, mention-to-role grouping and rule translation need separate evidence.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-COMPOSITION",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.md",
+      "title": "Paired whole-instruction grounding and exact role-name normalization",
+      "kind": "controlled observation",
+      "scope": "Eight paired public warehouse instructions, 16 Codex Luna Low calls with the same catalog, Rust admission and independent bounded history replay. A spelling-only diagnostic reuses the original responses.",
+      "caveat": "One draw per prompt. The composed arm adds derived input and slightly more tokens. The spelling normalization is post hoc. The bounded domain does not establish physical reachability.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-COMPOSITION-RECEIPTS",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json",
+      "title": "Whole-instruction native and model replay receipts",
+      "kind": "controlled observation",
+      "scope": "Pinned independent scores, signed FabricO11y references, provider usage and shortest distinguishing histories for the matched screen and spelling-only diagnostic.",
+      "caveat": "Development-panel results using bounded terminal-self-loop histories.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3000,9 +3018,28 @@
       "subjects": ["X-13"],
       "statement": "Removing the marked spans, the catalog found all 1,608 warehouse phrase occurrences plus 15 shorter overlaps. The leftmost-longest rule removed all extras and reproduced the exact span set on all 976 released rows and every distinct observation. Seventeen intervals still had ambiguous bindings.",
       "limitation": "One closed grammar and its generator catalog, with original token boundaries. Exact span recovery leaves assignment to temporal roles and user intent open."
+    },
+    {
+      "id": "F-135",
+      "as_of": "2026-11-22",
+      "basis": "same-model paired comparison, exact released alias catalog and independent sealed bounded-history evaluation",
+      "sources": ["V-X13-VLTL-COMPOSITION"],
+      "subjects": ["X-13"],
+      "statement": "On eight original warehouse instructions, the standalone Luna Low model produced zero strict bounded agreements. Supplying Violet's role-marked action phrases and candidate bindings produced two agreements, with one qualifying under the common ambiguity rule. The composition missed its predeclared development gate by choosing an ambiguous binding once.",
+      "limitation": "Eight public development instructions, one call per arm per instruction, and extra derived prompt content in the composed condition."
+    },
+    {
+      "id": "F-136",
+      "as_of": "2026-11-22",
+      "basis": "post-grade exact canonical spelling normalization and independent evaluation on unchanged hosted responses",
+      "sources": ["V-X13-VLTL-COMPOSITION"],
+      "subjects": ["X-13"],
+      "statement": "Substituting the declared roles for exact canonical action names repaired all 11 formula rejections without another model call. Across eight instructions, bounded agreement rose to four for standalone and six for composed. Requiring unambiguous bindings yielded three and five respectively. Three admitted drafts passed both original trace labels and still differed on an exact distinguishing history.",
+      "limitation": "Post hoc on the same public cohort. Exhausted histories contain zero or one tracked action per state and at most four explicit states with a repeating final state."
     }
   ],
   "pinned_receipts": {
+    "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json": "4bb05c84fa64e5e01f486da73bdfa2accf1b8f5ff9a8cd2e7d532aaac09a069a",
     "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e",
     "experiments/X-00/runs/20261118-policy-v1/worker.json": "50976ef45ba567acf6b39e5ef57843c44104400bd41d96cc5effa73d1f4e7b66",
     "experiments/X-00/runs/20261118-policy-v1/limit.json": "80012d7d4e76ac859627f1f219ff6f094af43ad931b04210bba520deebce7186",

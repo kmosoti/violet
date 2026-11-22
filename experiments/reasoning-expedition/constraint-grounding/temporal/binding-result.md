@@ -60,3 +60,9 @@ matched the sealed native candidate sets. The raw scanner replay
 preserved the earlier three mode outputs byte for byte. FabricO11y
 records 2287–2290 identify both experiments and independent grades.
 [Machine-readable results](binding-result.json)
+
+The paired whole-instruction follow-up checked whether exposing these
+same matches helped the model turn instructions into executable rules.
+It isolated a spelling problem at the native admission boundary and
+found semantic errors beyond the two publisher examples.
+[Whole-instruction translation](composition-result.md)
