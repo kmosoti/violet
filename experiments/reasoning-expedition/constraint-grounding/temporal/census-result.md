@@ -54,3 +54,7 @@ worker records are query-visible in FabricO11y as 2266 and 2267.
 
 An executable follow-up tests reachable counterexamples in a separate
 published environment. [Taxi witness replay](taxi-result.md)
+
+A later warehouse study measures the same example-pair limitation on
+model-produced formulas and checks a discrepancy in source wording.
+[Warehouse rule translation](lifted-result.md)

@@ -10,6 +10,8 @@ from project import PROPOSITIONS, SOURCE, action_atom, trace_mask
 
 ROW = 797
 GATE_SHA = "d3c599aba0933f252db0fedf7456b949a2cf5d5739df5bbabde66d37673dcdc4"
+PROPOSALS_SHA = "a7d2be4df4d37d4b7e18e8dd18a127f4c30a09ec83560de50bf815fb68292832"
+LUNA_FORMULA = "globally (prop_1 implies once (prop_2))"
 FORMULAS = {
     "publisher": "not prop_1 until prop_2",
     "inclusive_precedence": "( ( not prop_1 ) until prop_2 ) or globally ( not prop_1 )",
@@ -30,7 +32,7 @@ def direct(trace):
     }
 
 
-def check(source, gate, binary, output):
+def check(source, gate, binary, output, proposals=None):
     raw = source.read_bytes()
     if sha256(raw).hexdigest() != SOURCE or sha256(gate.read_bytes()).hexdigest() != GATE_SHA:
         raise ValueError("source or sealed model gate does not match its pin")
@@ -71,6 +73,27 @@ def check(source, gate, binary, output):
               "native_matches": len(expected), "comparisons": comparisons,
               "released_pair": {label: {"trace": trace, "acceptance": checked[trace]} for label, trace in pair.items()},
               "first_qwen_only_acceptance": {"trace": common_failure, "acceptance": checked[common_failure]}}
+    if proposals is not None:
+        data = proposals.read_bytes()
+        if sha256(data).hexdigest() != PROPOSALS_SHA:
+            raise ValueError("proposals do not match the sealed model outputs")
+        [luna] = [item for item in map(json.loads, data.splitlines())
+                  if item["arm"] == "luna" and item["id"] == ident]
+        if luna["delivery"] != "delivered" or luna["text"].strip() != LUNA_FORMULA:
+            raise ValueError("unexpected Luna proposal for precedence row")
+        def past_scope(trace):
+            seen = 0
+            for state in trace:
+                seen |= state & 2
+                if state & 1 and not seen:
+                    return False
+            return True
+        if any(past_scope(trace) != flags["inclusive_precedence"] for trace, flags in checked.items()):
+            raise ValueError("past-time check differs from inclusive precedence")
+        record["luna_scope_check"] = {"proposals_sha256": PROPOSALS_SHA, "sealed_formula": LUNA_FORMULA,
+                                      "assume_once_includes_current_state": True,
+                                      "matched_inclusive_precedence": len(checked),
+                                      "protocol_rejection_retained": "vocabulary"}
     with output.open("x") as stream:
         json.dump(record, stream, indent=2)
         stream.write("\n")
@@ -81,5 +104,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("source", "gate", "binary", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--proposals", type=Path)
     args = parser.parse_args()
-    check(args.source, args.gate, args.binary, args.output)
+    check(args.source, args.gate, args.binary, args.output, args.proposals)
