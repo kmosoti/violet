@@ -1361,6 +1361,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-FIXED-BOX-RANKING",
+      "title": "Reference-grounded comparison of fixed-box choice methods",
+      "url": "experiments/X-30/media/object-motion/ranking/result.md",
+      "kind": "controlled observation",
+      "scope": "Seven frozen choice methods on 24 disjoint same-category RefCOCOg UMD images. Exact replay, primary gate, and separate device measurements.",
+      "caveat": "Still imagery and supplied descriptions. One contrastive checkpoint and fixed crop and blur views. Fixed-set coverage is measured after labels are read.",
+      "year": 2026
+    },
+    {
       "id": "V-X07-HANDOFF",
       "title": "Repair proposals and goal ranking on the matched public workload",
       "url": "experiments/model-comparisons/repair-handoff-result.md",
@@ -2685,6 +2694,24 @@
       "subjects": ["X-30"],
       "statement": "The category shortlist contained 47 of 48 targets and both in 23 of 24 images before confidence filtering. Individual descriptions had 45 correct boxes in their first five, including 22 with another box ranked first. Removing the floor alone left the 23 correct top-one descriptions unchanged.",
       "limitation": "Shortlist coverage uses the published target after inference and indicates headroom for a ranker. It supplies no achieved ranking or moving-video result."
+    },
+    {
+      "id": "F-112",
+      "as_of": "2026-11-22",
+      "basis": "matched category shortlist on a disjoint 24-image panel with rational-IoU replay",
+      "sources": ["V-X30-FIXED-BOX-RANKING", "V-X30-REFERRING-EXPRESSION"],
+      "subjects": ["X-30"],
+      "statement": "The category shortlist covered all 48 targets. Mapping Grounding DINO's description proposals back to it selected 34 targets and both targets on 12 images, versus 32 and 10 for free description detection. The separately dispatched CLIP crop-and-context average selected 28 and 7 and missed its transfer gate.",
+      "limitation": "The mapping is a deterministic IoU-and-confidence proxy. The measured gain over free description detection describes this 24-image development comparison."
+    },
+    {
+      "id": "F-113",
+      "as_of": "2026-11-22",
+      "basis": "matched original proposal indices, single-checkpoint view ablation, and ranker row permutation replay",
+      "sources": ["V-X30-FIXED-BOX-RANKING"],
+      "subjects": ["X-30"],
+      "statement": "The CLIP crop-only rule selected both targets on 11 images, compared with seven for the blurred-context view and seven for their average. Permuting image and prompt rows reproduced byte-identical choices. Changing the shortlist geometry order without changing its proposal binding failed validation.",
+      "limitation": "The observed ordering is specific to the two fixed visual views, the one released encoder and supplied language. Performance after a tracking handoff remains unmeasured."
     }
   ],
   "pinned_receipts": {

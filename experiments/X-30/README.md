@@ -5,6 +5,7 @@ The [architecture decisions](disposition.md) record the verified correction, Pus
 The [named-object experiment](media/object-motion/named/result.md) tests whether released object names can replace annotated starting boxes. Its staged checks separate identifying the object, tracking it, and reading when it moved.
 The [motion-rule comparison](media/object-motion/readout/result.md) isolates when-motion decisions on the same sealed trajectories.
 The [referring-expression test](media/object-motion/referring/result.md) separates finding plausible boxes from choosing the object described by the user.
+The [fixed-box ranking comparison](media/object-motion/ranking/result.md) compares a second model against reusing the original detector's description proposals.
 
 X-30 measures three separate outcomes. The episode lane follows how observations turn into timestamped claims and what survives into later answers. The PushT lane checks whether a rendered view changes which action achieves an independent spatial goal. The correction lane tests whether a verified revision changes a later answer or action and survives replay.
 
