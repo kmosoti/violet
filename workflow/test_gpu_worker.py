@@ -186,6 +186,37 @@ class AdmissionTest(unittest.TestCase):
                     gpu.admit_candidate(record)
 
 
+    def test_motion_video_pins_both_invocations_and_substitute_dependencies(self):
+        with TemporaryDirectory() as directory, patch.object(gpu, "ROOT", Path(directory)):
+            manifest = gpu.motion_manifest()
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+            registration = {
+                "schema": "violet-x30-motion-gpu-registration-v1",
+                "release_sha256": "a" * 64,
+                "dependencies_sha256": "b" * 64,
+                "projections": {"probe": "c" * 64, "main": "d" * 64},
+            }
+            with (patch.object(gpu, "reviewed_bytes", return_value=json.dumps(registration).encode()),
+                  patch.object(gpu, "digest", return_value="b" * 64) as digest):
+                for slot, projection in registration["projections"].items():
+                    base = gpu.MOTION_ROOT / slot
+                    command = [str(Path(sys.executable).resolve()), "-I", "-B",
+                               str(manifest.with_name("invoke.py")), str(base / "input"), projection,
+                               str(gpu.MOTION_ROOT / "checkpoint.release.json"), "a" * 64,
+                               str(base / "gpu-v1")]
+                    record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["motion_slot"], slot)
+                    self.assertEqual(record["gpu"]["vision_projection_sha256"], projection)
+                    for change in (dict(command=[*command[:-1], "/tmp/output"]), dict(physical_cores=3)):
+                        with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                            gpu.admit_candidate(record | change)
+                digest.return_value = "e" * 64
+                with self.assertRaisesRegex(ValueError, "supplementary libraries differ"):
+                    gpu.admit_candidate(record)
+
+
 class DirectedFilmTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

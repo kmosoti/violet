@@ -27,6 +27,7 @@ GPU_OVERHEAD_MARGIN = 16 * MIB
 TEMPORAL_SLOT = "nextgqa-temporal"
 TEMPORAL_OUTPUT = Path("/data/violet/x30-nextgqa-intake/temporal-v1/gpu")
 DIRECTED_SLOT = "nextgqa-directed"
+MOTION_ROOT = Path("/data/violet/x30-nextgqa-intake/motion-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -254,6 +255,9 @@ def admit_candidate(record):
     if manifest in (vision_manifest("pilot"), vision_manifest("film")):
         admit_vision(record, manifest)
         return
+    if manifest == motion_manifest():
+        admit_motion_video(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -290,6 +294,49 @@ def admit_candidate(record):
             raise ValueError(f"runtime toolkit does not match the build component {rel}")
     gpu.update(candidate_sha256=checksum, build_receipt=str(manifest.relative_to(ROOT)),
                components_sha256=sha256(reference).hexdigest())
+
+
+def motion_manifest():
+    return ROOT / "experiments/X-30/media/motion-observer/gpu.json"
+
+
+def admit_motion_video(record, manifest):
+    launcher = manifest.with_name("invoke.py")
+    python = Path(sys.executable).resolve(strict=True)
+    args = record["command"]
+    registered = reviewed_bytes(manifest)
+    profile = json.loads(registered)
+    if not isinstance(profile, dict) or not isinstance(profile.get("projections"), dict):
+        raise ValueError("invalid X-30 motion registration")
+    projections = profile.get("projections", {})
+    release = MOTION_ROOT / "checkpoint.release.json"
+    hashes = (profile.get("release_sha256"), profile.get("dependencies_sha256"), *projections.values())
+    if (profile.get("schema") != "violet-x30-motion-gpu-registration-v1"
+            or set(profile) != {"schema", "release_sha256", "dependencies_sha256", "projections"}
+            or set(projections) != {"probe", "main"}
+            or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes)):
+        raise ValueError("invalid X-30 motion registration")
+    expected = {}
+    for slot, projection in projections.items():
+        base = MOTION_ROOT / slot
+        command = (str(python), "-I", "-B", str(launcher), str(base / "input"), projection,
+                   str(release), profile["release_sha256"], str(base / "gpu-v1"))
+        expected[command] = slot
+    slot = expected.get(tuple(args))
+    if slot is None or record.get("physical_cores") != 4:
+        raise ValueError("X-30 motion requires its exact reviewed invocation on four physical CPU cores")
+    if digest(MOTION_ROOT / "dependencies/release.json") != profile["dependencies_sha256"]:
+        raise ValueError("X-30 motion supplementary libraries differ from the committed registration")
+    sources = [launcher, launcher.with_name("predict.py"),
+               ROOT / "experiments/X-31/gpu/pilot.py", vision_manifest("pilot"),
+               ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
+               ROOT / "experiments/local-benchmarks/run.py"]
+    fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
+    record["gpu"].update(profile="x30-native-motion", motion_slot=slot,
+                         vision_output=str(MOTION_ROOT / slot / "gpu-v1"),
+                         vision_registration_sha256=sha256(registered).hexdigest(),
+                         vision_projection_sha256=projections[slot],
+                         source_sha256=fingerprints, vision_host_python_sha256=digest(python))
 
 
 def execute(record, leaf, receipt, cancel, run_command):
@@ -346,6 +393,8 @@ def execute(record, leaf, receipt, cancel, run_command):
             gpu["vision_receipt_sha256"] = digest(TEMPORAL_OUTPUT / "receipt.json")
         if result == (0, None) and gpu.get("film_slot") == DIRECTED_SLOT:
             gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
+        if result == (0, None) and "motion_slot" in gpu:
+            gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:
         for _ in range(60):
