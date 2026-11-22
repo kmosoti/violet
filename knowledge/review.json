@@ -1152,6 +1152,15 @@
       "scope": "Crossed loss and release order, matched left-to-right control, exact public-constraint search, and native full-domain Rust checks on held guard families.",
       "caveat": "A bounded four-operator grammar and small trained numeric interface. Batched native evaluation supplies no per-patch latency estimate.",
       "year": 2026
+    },
+    {
+      "id": "V-X05-RELEASE",
+      "title": "Filling executable edits in parallel from one shared checkpoint",
+      "url": "experiments/model-comparisons/release-schedules-result.md",
+      "kind": "study result",
+      "scope": "One-call fill, independent absorbing-mask release, and matched-confidence release on the original structured action edits with five paired fits.",
+      "caveat": "A previously scored 123-case regression panel with two blanks per edit. CPU timings exclude model fit, transport and process startup.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2055,6 +2064,15 @@
       "subjects": ["X-18"],
       "statement": "Exact grammar search matched all public examples on 144 held cases and recovered the full behavior on 103. Four-pass diffusion recovered 10, 8 and 10 across three fits. The tentative learned tie-break among public-valid programs recovered 29, 33 and 29 of 72 ambiguous cases, versus 31 for the standalone search.",
       "limitation": "The tie-break diagnostic was post hoc. The small learned model fit few training behaviors and the finite typed experiment says nothing about generalized Rust generation."
+    },
+    {
+      "id": "F-66",
+      "as_of": "2026-11-22",
+      "basis": "same-checkpoint release intervention, exact historical regression and independent behavioral grading",
+      "sources": ["V-X05-RELEASE", "S-P07", "V-X18-RUST-EDITS"],
+      "subjects": ["X-05"],
+      "statement": "On 123 original executable edits, one-call fill lowered CPU p95 and averaged 31.43% success against 31.56% for one-at-a-time masked decoding. Under changed dynamics those scores were 17.89% and 21.05%. Three-round absorbing release with categorical readout reached 33.19% overall and 38.95% under shift but was slower and lost overall and under shift in one of five seeds. The original grammar averaged 44.00% overall.",
+      "limitation": "The finite grid has exactly two blanks per edit, the scope is a previously scored panel, and the independent-clock comparison includes empty rounds while the model state stays fixed. The study does not evaluate a dedicated flow-trained checkpoint, joint token prediction or a qualified GPU path."
     }
   ],
   "pinned_receipts": {

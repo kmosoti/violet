@@ -644,14 +644,19 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Qualified GPU",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
     "acceptance": "Discrete flow improves the correctness–latency frontier without stability loss on the same edits.",
-    "evidence": [],
-    "next_action": "Compare the discrete flow schedule with the qualified masked decoder.",
+    "evidence": [
+      "experiments/model-comparisons/release-schedules-protocol.md",
+      "experiments/model-comparisons/release-schedules-result.md",
+      "experiments/model-comparisons/release-schedules-result.json"
+    ],
+    "next_action": "Keep the ranked grammar on the tested edit domain. Reopen the learned schedule decision for longer interacting edits, a trained joint proposal or a distinct flow model with a measured advantage.",
     "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    }
+      "device": "Bounded single-core CPU with offline candidate and independent original evaluator"
+    },
+    "outcome": "The trained two-blank editor stayed at about 31% one-at-a-time and in one call. One call saved latency and lost under shift. Independent categorical release averaged 33.19% and 38.95% under shift, but lost in one paired seed and took longer. No learned release route passed the CPU gate."
   },
   {
     "study": "X-06",

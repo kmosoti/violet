@@ -12,6 +12,8 @@
 
 [X-20 · Remembering route costs](X-20/feedback/result.md) tests floating-point and discrete feedback on independently verified weighted paths.
 
+[X-05 · Filling executable edits in parallel](model-comparisons/release-schedules-result.md) measures six ways of releasing blanks from one shared masked model and checks the original grammar baseline.
+
 [X-29 · Testing the components of composite intelligence](X-29/README.md) records native runs, control comparisons, independent grades and revisions to the knowledge store.
 
 [X-28 · General reasoning, memory and symbols](reasoning-expedition/README.md) maps seven architectural layers onto transfer evidence and preregisters three comparisons for grounded rules, causal inference, and long-horizon revision.
