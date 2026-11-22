@@ -282,6 +282,43 @@ class AdmissionTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         gpu.admit_candidate(record)
 
+    def test_ranking_uses_distinct_proposal_and_clip_lanes(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            data, previous = root / "ranking-data", root / "detector"
+            with patch.multiple(gpu, ROOT=root, RANKING_ROOT=data, NAMED_MOTION_ROOT=previous):
+                python = Path(sys.executable).resolve()
+                detector = gpu.referring_manifest().with_name("invoke.py")
+                clip = gpu.ranking_manifest("rank").with_name("invoke.py")
+                releases = {"proposals": previous / "checkpoint.release.json", "rank": data / "release.json"}
+                hashes = {python: "c" * 64, releases["proposals"]: "a" * 64, releases["rank"]: "b" * 64}
+                for stage, slot, launch in (("proposals", "detector", detector), ("rank", "rank", clip)):
+                    with self.subTest(stage=stage):
+                        manifest = gpu.ranking_manifest(stage)
+                        manifest.parent.mkdir(parents=True, exist_ok=True)
+                        manifest.touch()
+                        projection = data / f"{slot}-input"
+                        projection.mkdir(parents=True)
+                        path = projection / "manifest.json"
+                        suffix = "rank-input-v1" if stage == "rank" else "expression-input-v1"
+                        content = json.dumps({"schema": f"violet-referring-{suffix}", "cases": [{}] * 24}).encode()
+                        path.write_bytes(content)
+                        binding = sha256(content).hexdigest()
+                        release = releases[stage]
+                        marker = "-rank" if stage == "rank" else ""
+                        model = "clip" if stage == "rank" else "detector"
+                        profile = {"schema": f"violet-x30-referring{marker}-gpu-v1", "image_count": 24,
+                                   f"{model}_release_sha256": hashes[release], "manifest_sha256": binding}
+                        command = [str(python), "-I", "-B", str(launch), str(projection),
+                                   binding, str(release), hashes[release], str(data / f"{slot}-gpu")]
+                        record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+                        with (patch.object(gpu, "reviewed_bytes", return_value=json.dumps(profile).encode()),
+                              patch.object(gpu, "digest", side_effect=hashes.__getitem__)):
+                            gpu.admit_candidate(record)
+                            self.assertEqual(record["gpu"]["vision_output"], str(data / f"{slot}-gpu"))
+                            with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                                gpu.admit_candidate(record | {"command": [*command[:3], str(root / "wrong.py"), *command[4:]]})
+
     def test_named_object_motion_binds_each_stage_to_its_model(self):
         with TemporaryDirectory() as temp, patch.object(gpu, "ROOT", Path(temp)):
             manifest = gpu.named_motion_manifest()

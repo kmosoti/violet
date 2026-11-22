@@ -31,6 +31,7 @@ MOTION_ROOT = Path("/data/violet/x30-nextgqa-intake/motion-v1")
 OBJECT_MOTION_ROOT = Path("/data/violet/x30-learned-object-motion-v1")
 NAMED_MOTION_ROOT = Path("/data/violet/x30-named-object-motion-v1")
 REFERRING_ROOT = Path("/data/violet/x30-referring-expression-v1")
+RANKING_ROOT = Path("/data/violet/x30-referring-rank-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -267,7 +268,7 @@ def admit_candidate(record):
     if manifest == named_motion_manifest():
         admit_named_motion(record, manifest)
         return
-    if manifest == referring_manifest():
+    if manifest in (referring_manifest(), ranking_manifest("proposals"), ranking_manifest("rank")):
         admit_referring(record, manifest)
         return
     args = record["command"]
@@ -324,23 +325,35 @@ def referring_manifest():
     return ROOT / "experiments/X-30/media/object-motion/referring/gpu.json"
 
 
+def ranking_manifest(stage):
+    return ROOT / "experiments/X-30/media/object-motion/ranking" / f"{stage}-gpu.json"
+
+
 def admit_referring(record, manifest):
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
+    rank = manifest == ranking_manifest("rank")
+    model_key = "clip_release_sha256" if rank else "detector_release_sha256"
+    schema = "violet-x30-referring-rank-gpu-v1" if rank else "violet-x30-referring-gpu-v1"
     if (not isinstance(profile, dict)
-            or set(profile) != {"schema", "detector_release_sha256", "manifest_sha256", "image_count"}
-            or profile["schema"] != "violet-x30-referring-gpu-v1"
+            or set(profile) != {"schema", model_key, "manifest_sha256", "image_count"}
+            or profile["schema"] != schema
             or any(not isinstance(profile[key], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[key])
-                   for key in ("detector_release_sha256", "manifest_sha256"))
+                   for key in (model_key, "manifest_sha256"))
             or type(profile["image_count"]) is not int
             or profile["image_count"] not in (16, 18, 20, 22, 24)):
         raise ValueError("invalid referring expression registration")
     python = Path(sys.executable).resolve(strict=True)
-    launcher = manifest.with_name("invoke.py")
-    release = NAMED_MOTION_ROOT / "checkpoint.release.json"
-    projection = REFERRING_ROOT / "input"
-    output = REFERRING_ROOT / "gpu-v1"
-    pin, binding = profile["detector_release_sha256"], profile["manifest_sha256"]
+    release = RANKING_ROOT / "release.json" if rank else NAMED_MOTION_ROOT / "checkpoint.release.json"
+    detector = referring_manifest().with_name("invoke.py")
+    launcher = manifest.with_name("invoke.py") if rank else detector
+    if rank:
+        projection, output = RANKING_ROOT / "rank-input", RANKING_ROOT / "rank-gpu"
+    elif manifest == ranking_manifest("proposals"):
+        projection, output = RANKING_ROOT / "detector-input", RANKING_ROOT / "detector-gpu"
+    else:
+        projection, output = REFERRING_ROOT / "input", REFERRING_ROOT / "gpu-v1"
+    pin, binding = profile[model_key], profile["manifest_sha256"]
     expected = [str(python), "-I", "-B", str(launcher), str(projection), binding, str(release), pin, str(output)]
     if record["command"] != expected or record.get("physical_cores") != 4:
         raise ValueError("referring expression study requires its exact reviewed invocation on four physical CPU cores")
@@ -350,7 +363,8 @@ def admit_referring(record, manifest):
     if digest(release) != pin or len(input_raw) > 64 * 1024 or sha256(input_raw).hexdigest() != binding:
         raise ValueError("referring expression inputs differ from the committed registration")
     inputs = json.loads(input_raw)
-    if (not isinstance(inputs, dict) or inputs.get("schema") != "violet-referring-expression-input-v1"
+    input_schema = "violet-referring-rank-input-v1" if rank else "violet-referring-expression-input-v1"
+    if (not isinstance(inputs, dict) or inputs.get("schema") != input_schema
             or not isinstance(inputs.get("cases"), list) or len(inputs["cases"]) != profile["image_count"]):
         raise ValueError("referring expression input count differs from the committed registration")
     named = named_motion_manifest().parent
@@ -359,8 +373,11 @@ def admit_referring(record, manifest):
                learned / "invoke.py", learned / "predict.py", ROOT / "experiments/X-31/gpu/pilot.py",
                vision_manifest("pilot"), ROOT / "experiments/X-30/media/media.py",
                ROOT / "experiments/X-30/media/inference.py", ROOT / "experiments/local-benchmarks/run.py"]
+    if rank:
+        sources.extend((detector, detector.with_name("predict.py")))
     fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
-    record["gpu"].update(profile="x30-referring-expression", vision_output=str(output),
+    lane = "x30-referring-ranking" if rank else "x30-referring-expression"
+    record["gpu"].update(profile=lane, vision_output=str(output),
                          source_sha256=fingerprints, vision_host_python_sha256=digest(python),
                          vision_registration_sha256=sha256(raw).hexdigest(), vision_projection_sha256=binding,
                          referring_image_count=profile["image_count"])
@@ -541,7 +558,8 @@ def execute(record, leaf, receipt, cancel, run_command):
             gpu["vision_receipt_sha256"] = digest(TEMPORAL_OUTPUT / "receipt.json")
         if result == (0, None) and gpu.get("film_slot") == DIRECTED_SLOT:
             gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
-        if result == (0, None) and ("motion_slot" in gpu or gpu.get("profile") == "x30-referring-expression"):
+        if result == (0, None) and ("motion_slot" in gpu
+                                   or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:
