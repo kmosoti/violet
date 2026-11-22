@@ -200,35 +200,67 @@ fn main() {
                 .flat_map(|x| (-DOMAIN..=DOMAIN).map(move |y| (x, y)))
                 .filter(|(x, y)| ax * x + ay * y == c)
                 .count();
-            if witnesses < 2 { continue; }
-            let m = if rng.bit() { rng.range(1, 3) } else { -rng.range(1, 3) };
-            let n = if rng.bit() { rng.range(1, 3) } else { -rng.range(1, 3) };
+            if witnesses < 2 {
+                continue;
+            }
+            let m = if rng.bit() {
+                rng.range(1, 3)
+            } else {
+                -rng.range(1, 3)
+            };
+            let n = if rng.bit() {
+                rng.range(1, 3)
+            } else {
+                -rng.range(1, 3)
+            };
             let p = Params {
-                ax, ay, c, m, n, h: rng.range(-4, 4),
+                ax,
+                ay,
+                c,
+                m,
+                n,
+                h: rng.range(-4, 4),
                 cross: if rng.bit() { rng.range(-1, 1) } else { 0 },
-                delta: if rng.bit() { rng.range(1, 5) } else { -rng.range(1, 5) },
+                delta: if rng.bit() {
+                    rng.range(1, 5)
+                } else {
+                    -rng.range(1, 5)
+                },
                 inclusive: rng.bit(),
             };
             let anchor_behavior = truth(p, p.inclusive);
             let near_behavior = truth(p, !p.inclusive);
-            if anchor_behavior == near_behavior || behaviors.contains(&anchor_behavior) || behaviors.contains(&near_behavior) { continue; }
+            if anchor_behavior == near_behavior
+                || behaviors.contains(&anchor_behavior)
+                || behaviors.contains(&near_behavior)
+            {
+                continue;
+            }
             let members = [
                 ("anchor", source(p, "anchor", false)),
                 ("equivalent", source(p, "equivalent", true)),
                 ("near", source(p, "near", false)),
             ];
-            if members.iter().any(|(_, src)| sources.contains(src)) { continue; }
-            let root = digest_hex(format!("{seed}\0ordinary\0{ax}\0{ay}\0{made}\0{}", rng.next()).as_bytes());
-            let serialized = members.iter().map(|(role, src)| {
-                sources.insert(src.clone());
-                let id = digest_hex(format!("{seed}\0{root}\0{role}\0{src}").as_bytes());
-                json!({"id":id,"role":role,"source":src})
-            }).collect::<Vec<_>>();
+            if members.iter().any(|(_, src)| sources.contains(src)) {
+                continue;
+            }
+            let root = digest_hex(
+                format!("{seed}\0ordinary\0{ax}\0{ay}\0{made}\0{}", rng.next()).as_bytes(),
+            );
+            let serialized = members
+                .iter()
+                .map(|(role, src)| {
+                    sources.insert(src.clone());
+                    let id = digest_hex(format!("{seed}\0{root}\0{role}\0{src}").as_bytes());
+                    json!({"id":id,"role":role,"source":src})
+                })
+                .collect::<Vec<_>>();
             behaviors.insert(anchor_behavior);
             behaviors.insert(near_behavior);
             let row = json!({"root":root,"family":format!("slope_{ax}_{ay}"),"split":split,"stratum":"ordinary","params":{"a":ax,"b":ay,"c":c,"m":m,"n":n,"h":p.h,"cross":p.cross,"delta":p.delta,"inclusive":p.inclusive},"members":serialized});
             let w = writers.get_mut(split).unwrap();
-            serde_json::to_writer(&mut *w, &row).unwrap(); w.write_all(b"\n").unwrap();
+            serde_json::to_writer(&mut *w, &row).unwrap();
+            w.write_all(b"\n").unwrap();
             made += 1;
         }
         if split == "test" {
@@ -242,12 +274,29 @@ fn main() {
                 extreme_counts[extreme] += 1;
                 let mut accepted = false;
                 while !accepted {
-                    let m = if rng.bit() { rng.range(1, 3) } else { -rng.range(1, 3) };
-                    let n = if rng.bit() { rng.range(1, 3) } else { -rng.range(1, 3) };
+                    let m = if rng.bit() {
+                        rng.range(1, 3)
+                    } else {
+                        -rng.range(1, 3)
+                    };
+                    let n = if rng.bit() {
+                        rng.range(1, 3)
+                    } else {
+                        -rng.range(1, 3)
+                    };
                     let p = Params {
-                        ax, ay, c, m, n, h: rng.range(-4, 4),
+                        ax,
+                        ay,
+                        c,
+                        m,
+                        n,
+                        h: rng.range(-4, 4),
                         cross: if rng.bit() { rng.range(-1, 1) } else { 0 },
-                        delta: if rng.bit() { rng.range(1, 5) } else { -rng.range(1, 5) },
+                        delta: if rng.bit() {
+                            rng.range(1, 5)
+                        } else {
+                            -rng.range(1, 5)
+                        },
                         inclusive,
                     };
                     let anchor_behavior = truth(p, p.inclusive);
@@ -257,31 +306,52 @@ fn main() {
                         .filter(|(x, y)| ax * x + ay * y == c)
                         .count();
                     if witness_count != 1
-                        || anchor_behavior.iter().zip(&near_behavior).filter(|(a, b)| a != b).count() != 1
+                        || anchor_behavior
+                            .iter()
+                            .zip(&near_behavior)
+                            .filter(|(a, b)| a != b)
+                            .count()
+                            != 1
                         || anchor_behavior == near_behavior
-                        || behaviors.contains(&anchor_behavior) || behaviors.contains(&near_behavior) { continue; }
+                        || behaviors.contains(&anchor_behavior)
+                        || behaviors.contains(&near_behavior)
+                    {
+                        continue;
+                    }
                     let members = [
                         ("anchor", source(p, "anchor", false)),
                         ("equivalent", source(p, "equivalent", true)),
                         ("near", source(p, "near", false)),
                     ];
-                    if members.iter().any(|(_, src)| sources.contains(src)) { continue; }
-                    let root = digest_hex(format!("{seed}\0single_witness\0{ax}\0{ay}\0{slot}\0{}", rng.next()).as_bytes());
-                    let serialized = members.iter().map(|(role, src)| {
-                        sources.insert(src.clone());
-                        let id = digest_hex(format!("{seed}\0{root}\0{role}\0{src}").as_bytes());
-                        json!({"id":id,"role":role,"source":src})
-                    }).collect::<Vec<_>>();
+                    if members.iter().any(|(_, src)| sources.contains(src)) {
+                        continue;
+                    }
+                    let root = digest_hex(
+                        format!("{seed}\0single_witness\0{ax}\0{ay}\0{slot}\0{}", rng.next())
+                            .as_bytes(),
+                    );
+                    let serialized = members
+                        .iter()
+                        .map(|(role, src)| {
+                            sources.insert(src.clone());
+                            let id =
+                                digest_hex(format!("{seed}\0{root}\0{role}\0{src}").as_bytes());
+                            json!({"id":id,"role":role,"source":src})
+                        })
+                        .collect::<Vec<_>>();
                     behaviors.insert(anchor_behavior);
                     behaviors.insert(near_behavior);
                     let row = json!({"root":root,"family":format!("slope_{ax}_{ay}"),"split":split,"stratum":"single_witness","params":{"a":ax,"b":ay,"c":c,"m":m,"n":n,"h":p.h,"cross":p.cross,"delta":p.delta,"inclusive":p.inclusive},"members":serialized});
                     let w = writers.get_mut(split).unwrap();
-                    serde_json::to_writer(&mut *w, &row).unwrap(); w.write_all(b"\n").unwrap();
+                    serde_json::to_writer(&mut *w, &row).unwrap();
+                    w.write_all(b"\n").unwrap();
                     accepted = true;
                 }
             }
             assert_eq!(extreme_counts, [4, 4]);
         }
     }
-    for writer in writers.values_mut() { writer.flush().unwrap(); }
+    for writer in writers.values_mut() {
+        writer.flush().unwrap();
+    }
 }
