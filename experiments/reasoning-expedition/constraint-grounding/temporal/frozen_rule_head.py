@@ -33,17 +33,42 @@ def digest(path):
 
 
 @torch.inference_mode()
-def encode(model, tokenizer, texts):
+def encode(model, tokenizer, prompts, token_limit):
     vectors = []
-    for start in range(0, len(texts), BATCH):
-        prompt = ["Navigation instruction: " + text for text in texts[start:start + BATCH]]
-        tokens = tokenizer(prompt, return_tensors="pt", padding=True, add_special_tokens=False)
-        if tokens.input_ids.shape[1] > 128:
-            raise ValueError("Instruction exceeds the 128-token workload bound")
+    for start in range(0, len(prompts), BATCH):
+        batch = prompts[start:start + BATCH]
+        tokens = tokenizer(batch, return_tensors="pt", padding=True, add_special_tokens=False)
+        if tokens.input_ids.shape[1] > token_limit:
+            raise ValueError(f"Prompt exceeds {token_limit} tokens")
         hidden = model(**tokens, use_cache=False).last_hidden_state
         last = tokens.attention_mask.sum(dim=1) - 1
-        vectors.append(hidden[torch.arange(len(prompt)), last, :].float())
+        vectors.append(hidden[torch.arange(len(batch)), last, :].float())
     return torch.cat(vectors)
+
+
+@torch.inference_mode()
+def original_choice(model, tokenizer, evaluation, labels):
+    if not model.config.tie_word_embeddings or len(labels) > 26:
+        raise ValueError("Original choice needs a tied output head and at most 26 formula labels")
+    letters = [chr(ord("A") + i) for i in range(len(labels))]
+    ids = [tokenizer.encode(" " + letter, add_special_tokens=False) for letter in letters]
+    if any(len(tokens) != 1 for tokens in ids) or len({t[0] for t in ids}) != len(labels):
+        raise ValueError("Choice letters must each be a single distinct token")
+    deck = "\n".join(f"{letter}. {rule}" for letter, rule in zip(letters, labels))
+    prompts = []
+    for _, text in evaluation:
+        query = (f"Select the temporal logic formula for this room instruction: {text}\n"
+                 "The prefix operators are F (eventually), G (always), & (and), "
+                 "! (not), and | (or). Return one formula letter.\n" + deck)
+        prompts.append(tokenizer.apply_chat_template(
+            [{"role": "user", "content": query}], tokenize=False, add_generation_prompt=True,
+        ) + "Choice:")
+    h = encode(model, tokenizer, prompts, 512)
+    selected = model.get_input_embeddings().weight[[t[0] for t in ids]].float()
+    logits = h @ selected.T
+    if not torch.isfinite(logits).all():
+        raise ValueError("Nonfinite original choice scores")
+    return [labels[i] for i in logits.argmax(dim=1).tolist()]
 
 
 def lexical_features(texts):
@@ -83,6 +108,7 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument("--weights-sha256", required=True)
     parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--original-choice", action="store_true")
     args = parser.parse_args()
     training = read_rows(args.train, labeled=True)
     evaluation = read_rows(args.evaluate, labeled=False)
@@ -99,6 +125,8 @@ def main():
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
     texts = [row[1] for row in training + evaluation]
+    prompts = ["Navigation instruction: " + text for text in texts]
+    labels = sorted({row[2] for row in training})
     config = AutoConfig.from_pretrained(args.checkpoint, local_files_only=True)
     if config.model_type != "qwen2" or config.hidden_size != FEATURES:
         raise ValueError("Unqualified donor architecture")
@@ -108,7 +136,8 @@ def main():
         args.checkpoint, config=config, torch_dtype=torch.float32,
         local_files_only=True, use_safetensors=True, attn_implementation="eager",
     ).eval()
-    pretrained = encode(model, tokenizer, texts)
+    pretrained = encode(model, tokenizer, prompts, 128)
+    original = original_choice(model, tokenizer, evaluation, labels) if args.original_choice else None
     embeddings = model.get_input_embeddings().weight.detach()
     del model
     torch.manual_seed(SEED)
@@ -117,10 +146,9 @@ def main():
     with torch.no_grad():
         model.get_input_embeddings().weight.copy_(embeddings)
     del embeddings
-    reset = encode(model, tokenizer, texts)
+    reset = encode(model, tokenizer, prompts, 128)
     del model
 
-    labels = sorted({row[2] for row in training})
     indices = {label: i for i, label in enumerate(labels)}
     targets = torch.tensor([indices[row[2]] for row in training])
     boundary = len(training)
@@ -143,6 +171,9 @@ def main():
         },
         "predictions": {row[0]: {} for row in evaluation},
     }
+    if original is not None:
+        for row, label in zip(evaluation, original):
+            results["predictions"][row[0]]["original"] = label
     for name, features in (("pretrained", pretrained), ("reset", reset),
                            ("lexical", lexical_features(texts))):
         # Leave inference mode storage before autograd saves the readout input.
