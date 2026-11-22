@@ -3036,10 +3036,19 @@
       "subjects": ["X-13"],
       "statement": "Substituting the declared roles for exact canonical action names repaired all 11 formula rejections without another model call. Across eight instructions, bounded agreement rose to four for standalone and six for composed. Requiring unambiguous bindings yielded three and five respectively. Three admitted drafts passed both original trace labels and still differed on an exact distinguishing history.",
       "limitation": "Post hoc on the same public cohort. Exhausted histories contain zero or one tracked action per state and at most four explicit states with a repeating final state."
+    },
+    {
+      "id": "F-137",
+      "as_of": "2026-11-22",
+      "basis": "native and independent replay of all canonical action subsets at each state for the 13 admitted diagnostic drafts",
+      "sources": ["V-X13-VLTL-COMPOSITION", "V-X13-VLTL-COMPOSITION-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "Allowing simultaneous actions expanded the comparison to 20,540 bounded histories and left all agreement outcomes unchanged. The rule preventing two actions from occurring together matched all 340 histories in its expanded domain. One earlier temporal-scope disagreement acquired a shorter distinguishing history.",
+      "limitation": "Sensitivity check on the normalized drafts and same public cases. Histories have at most four explicit states with a repeating final state. Permitted action subsets do not establish physical reachability."
     }
   ],
   "pinned_receipts": {
-    "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json": "4bb05c84fa64e5e01f486da73bdfa2accf1b8f5ff9a8cd2e7d532aaac09a069a",
+    "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json": "aee53a7590faf4172f68dd31b46add02930629f708f57fe3acddebc315284f71",
     "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e",
     "experiments/X-00/runs/20261118-policy-v1/worker.json": "50976ef45ba567acf6b39e5ef57843c44104400bd41d96cc5effa73d1f4e7b66",
     "experiments/X-00/runs/20261118-policy-v1/limit.json": "80012d7d4e76ac859627f1f219ff6f094af43ad931b04210bba520deebce7186",

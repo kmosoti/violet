@@ -1,7 +1,7 @@
 """Project paired warehouse prompts and compare grounded drafts by native replay."""
 from argparse import ArgumentParser
 from collections import defaultdict
-from itertools import product
+from itertools import combinations, product
 import json
 from pathlib import Path
 import re
@@ -167,7 +167,9 @@ def histories(alphabet):
 
 
 def encode(trace, mapping):
-    return ",".join(str(mapping.get(atom, 0)) for atom in trace)
+    masks = (sum(mapping.get(atom, 0) for atom in state)
+             if isinstance(state, tuple) else mapping.get(state, 0) for state in trace)
+    return ",".join(map(str, masks))
 
 
 def query(args):
@@ -184,7 +186,11 @@ def query(args):
             proposal = {atom: PROPOSITIONS[role] for role, atom in pairs}
             reference = {action_atom(item): PROPOSITIONS[role] for role, item in row["prop_dict"].items()}
             original = " ".join(row["grounded_tl"])
-            alphabet = [None, *sorted(reference.keys() | proposal.keys())]
+            atoms = sorted(reference.keys() | proposal.keys())
+            if args.all_action_subsets:
+                alphabet = [state for size in range(len(atoms) + 1) for state in combinations(atoms, size)]
+            else:
+                alphabet = [None, *atoms]
             summaries[ident] = alphabet
             for slot, field in enumerate(("good_trace", "bad_trace")):
                 masks = trace_mask(row[field], proposal)
@@ -232,5 +238,7 @@ if __name__ == "__main__":
         mode.set_defaults(run=run)
         for name in fields:
             mode.add_argument(name, type=str if name == "revision" else Path)
+        if run is query:
+            mode.add_argument("--all-action-subsets", action="store_true")
     args = parser.parse_args()
     args.run(args)

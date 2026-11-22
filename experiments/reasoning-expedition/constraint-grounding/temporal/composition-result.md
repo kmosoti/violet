@@ -58,19 +58,34 @@ reference. All three had passed both publisher-labeled examples:
   separated that choice from the publisher rule. The composed model
   held on the ambiguous term.
 
+## Simultaneous actions
+
+The initial zero-or-one-action alphabet could miss a defect in a rule
+that governs two actions occurring together. Row 7851 is such a rule.
+An additional replay allowed each subset of the tracked actions at
+each state. Across all 13 admitted drafts, it compared 20,540 histories
+through four states. The same three drafts differed, and the qualified
+counts stayed at three standalone and five composed. The composed
+draft on row 7851 matched all 340 histories in its expanded scope,
+including the state with both actions. Under the expanded alphabet,
+row 5735 has an even shorter disagreement. Start with neither action,
+then let idle and get help occur together and repeat, with no delivery.
+The standalone draft accepts and the reference rejects.
+
 Violet can retain exact whole-phrase extraction and lower canonical
 action names through the model's explicit bindings. Promotion of a
 temporal rule still requires separate evidence for reference resolution
 and behavior. Preserve the binding candidate set and ask about the
 specific object choice when it changes the outcome. Use executable
 distinguishing histories to check the temporal rule. The repaired
-comparison reused eight public development cases. The results cover
-zero-or-one-action histories through four explicit states with a
-repeating final state. Broader language, simultaneous actions outside
-the publisher examples and real warehouse reachability remain open.
+comparison reused eight public development cases. All compared
+histories have up to four explicit states with a repeating final
+state. Broader language and real warehouse reachability remain open.
 [Catalog binding](binding-result.md) · [Machine-readable evidence](composition-result.json)
 
 FabricO11y records 2292–2298 bind the paired preparation, hosted calls,
 both native passes and both independent checks. The diagnostic native
 and independent workers took 1.67 and 0.12 seconds respectively on one
-core each.
+core each. Records 2300–2301 bind the concurrent replay. Its independent
+reader was revised to verify the existing publisher-trace field after
+the first attempt encountered a schema mismatch.

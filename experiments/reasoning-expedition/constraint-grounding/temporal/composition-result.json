@@ -1,5 +1,11 @@
 {
   "bounded_workers": {
+    "concurrent_native": {
+      "elapsed_seconds": 0.915585,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 59207680,
+      "physical_cores": 1
+    },
     "diagnostic_native": {
       "elapsed_seconds": 1.667418,
       "kernel": "7.3.4-200.fc44.x86_64",
@@ -10,6 +16,12 @@
       "elapsed_seconds": 57.988416,
       "kernel": "7.3.4-200.fc44.x86_64",
       "memory_peak_bytes": 58765312,
+      "physical_cores": 1
+    },
+    "independent_concurrent": {
+      "elapsed_seconds": 0.315715,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 20754432,
       "physical_cores": 1
     },
     "independent_diagnostic": {
@@ -30,6 +42,87 @@
       "memory_peak_bytes": 72482816,
       "physical_cores": 1
     }
+  },
+  "concurrent_sensitivity": {
+    "arms": {
+      "composed": {
+        "admitted": 7,
+        "concurrent_agreement": 6,
+        "newly_exposed_disagreements": 0,
+        "qualified_concurrent_agreement": 5,
+        "single_action_agreement": 6
+      },
+      "standalone": {
+        "admitted": 6,
+        "concurrent_agreement": 4,
+        "newly_exposed_disagreements": 0,
+        "qualified_concurrent_agreement": 3,
+        "single_action_agreement": 4
+      }
+    },
+    "concurrency_control": {
+      "arm": "composed",
+      "history_count": 340,
+      "matched_all": true,
+      "publisher_id": 7851
+    },
+    "distinct_proposal_history_comparisons": 20540,
+    "distinguishing_histories": [
+      {
+        "arm": "standalone",
+        "first_difference": [
+          [],
+          [
+            "get_help",
+            "idle"
+          ]
+        ],
+        "proposal_bit": 1,
+        "publisher_id": 5735,
+        "reference_bit": 0,
+        "source_pair": [
+          1,
+          0
+        ],
+        "tested": 4680
+      },
+      {
+        "arm": "composed",
+        "first_difference": [
+          []
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 2636,
+        "reference_bit": 1,
+        "source_pair": [
+          1,
+          0
+        ],
+        "tested": 4680
+      },
+      {
+        "arm": "standalone",
+        "first_difference": [
+          [
+            "deliver(backpack,loading_dock)"
+          ]
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 6922,
+        "reference_bit": 1,
+        "source_pair": [
+          1,
+          0
+        ],
+        "tested": 4680
+      }
+    ],
+    "first_independent_check": {
+      "status": "schema mismatch on existing publisher-label field",
+      "worker_sha256": "cae9d69c25b28be02205a09ab5def7be3e4d1785bfcef6d7c172d39088bdbee6"
+    },
+    "model_calls": 0,
+    "scope": "post-hoc sensitivity over all concurrent action subsets, bounded length 1..4, terminal self-loop; no model rerun, not physical reachability"
   },
   "diagnostic": {
     "arms": {
@@ -93,8 +186,10 @@
     "scope": "post-hoc exact atom spelling repair only; same model responses and author-grounded bounded histories"
   },
   "fabric011y": {
+    "concurrent_native": 2300,
     "diagnostic_native": 2297,
     "hosted": 2294,
+    "independent_concurrent_score": 2301,
     "independent_diagnostic_score": 2298,
     "independent_paired_score": 2296,
     "independent_roster": 2292,
@@ -136,9 +231,13 @@
     "reasoning_effort": "low"
   },
   "pinned_sha256": {
+    "concurrent_native_seal": "b7a35a5b07d6851368d5a1da1e3c49ef365dad99fc6dea9bcedbf6a27f48c5c2",
+    "concurrent_native_source": "9dd7136712297c2a69ee89249a346bcfc2eae706276439c9403acdacd44fd223",
     "diagnostic_native_seal": "934067d590a8c1bde276ba1f0212e0075efc288cd6e952394b5124de291be14b",
     "diagnostic_source": "2a6a4d621bb63c23b5e7b1076e026d21c793ff9efc8132a7b76b6c28e946935a",
     "hosted_receipt": "002a480e9bd54482ee7f072dd19f76524e46c7917623a0c96766f78a9d400252",
+    "independent_concurrent_score": "691bc33f10cd686ca1ac7fe49e6f02f5f993fab95205a3fe35590125f431c25b",
+    "independent_concurrent_scorer": "990f56d251284beb2fc932f58bda6be22dff13b5e05ef429945128a00a33de09",
     "independent_diagnostic_score": "2669988bb76eb17e92d75eeeb363c7e1475534938ebb536b56d95e40169fa6de",
     "independent_diagnostic_scorer": "f218fbafd31e5b5b414e907f78f37616f632e13e67f4a52aae67fdac6e41b46f",
     "independent_paired_score": "9bdbb74947e24b954ad3150754af51fb28597d303b508b3431f60494dcb36019",

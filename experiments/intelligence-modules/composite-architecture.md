@@ -67,6 +67,8 @@ draft's own binding resolves it exactly. Keep one parser and evaluator
 for both spellings. Require independent evidence for ambiguous objects
 and for the rule's temporal scope. Three admitted drafts passed both
 published traces and still had a distinguishing history.
+The same three disagreed when the bounded histories allowed all
+subsets of tracked actions at each state.
 [Whole-instruction comparison](../reasoning-expedition/constraint-grounding/temporal/composition-result.md)
 
 The candidate space remains open. NCM can propose summaries for a source-support checker. In the eight-article audit both readers found 0/8 NCM summaries fully supported and 8/8 lead sentences supported. An evidence-grounded summarization route therefore has an extractive baseline. CODI and Coconut can be tested as reasoning proposers, GPT-2 and Mamba as sequence models, and Edit Flow as an editor. They have different native objectives. The checkpoint map links each measured effect to a tensor, an intervention where available and a limitation. Hosted Luna Low stays a separately measured autoregressive comparison. [Grounding audit](../capability-atlas/grounding/result.md) · [Capability and weight map](../capability-atlas/README.md) · [Hosted baseline](../capability-atlas/provider/result.md)
