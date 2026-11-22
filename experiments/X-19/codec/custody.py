@@ -294,15 +294,15 @@ def seal(dest, native):
         }
     witnesses = {}
     strata = {r["root"]: r["stratum"] for _, r, _, _ in programs}
-    for root, vals in groups.items():
+    for group_id, vals in groups.items():
         assert vals["anchor"] == vals["equivalent"]
         diff = [
             list(DOMAIN[i])
             for i, (x, y) in enumerate(zip(vals["anchor"], vals["near"]))
             if x != y
         ]
-        assert len(diff) == 1 if strata[root] == "single_witness" else len(diff) >= 2
-        witnesses[root] = diff
+        assert len(diff) == 1 if strata[group_id] == "single_witness" else len(diff) >= 2
+        witnesses[group_id] = diff
     for split, expected in [("train", 768), ("dev", 192), ("test", 720)]:
         rows = projection[split]
         assert len(rows) == expected
