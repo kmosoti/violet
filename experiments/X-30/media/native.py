@@ -127,12 +127,20 @@ def text(rows):
         length = ids["input_ids"].shape[-1]
         value = {"id": row["id"], "prompt_sha256": sha256(row["prompt"].encode()).hexdigest(),
                  "prompt_tokens": length, "status": "context_limit"}
-        if length <= 1536:
-            inferred = model.generate(**ids, max_new_tokens=row.get("max_new_tokens", 96), do_sample=False,
+        metered = "max_input_tokens" in row
+        if metered:
+            value["output_tokens"] = 0
+        if length <= row.get("max_input_tokens", 1536):
+            limit = row.get("max_new_tokens", 96)
+            inferred = model.generate(**ids, max_new_tokens=limit, do_sample=False,
                                       temperature=None, top_p=None, top_k=None,
                                       pad_token_id=tokenizer.eos_token_id)
-            value.update(status="delivered", text=tokenizer.decode(inferred[0, length:],
-                                                                    skip_special_tokens=True))
+            generated = inferred[0, length:]
+            if metered:
+                if inferred.shape[-1] < length or generated.shape[-1] > limit:
+                    raise ValueError("native generation returned an invalid sequence length")
+                value["output_tokens"] = generated.shape[-1]
+            value.update(status="delivered", text=tokenizer.decode(generated, skip_special_tokens=True))
         yield value
 
 

@@ -55,6 +55,10 @@ VISION_PROMPT = (
 )
 BATCH_LIMITS = {"speech_encoder": (12, 360), "speech_decoder": (12, 360),
                 "vision": (4, 360), "movie": (3, 420), "text": (12, 360)}
+TEXT_REQUEST_FIELDS = {"id", "prompt", "max_new_tokens"}
+METERED_REQUEST_FIELDS = TEXT_REQUEST_FIELDS | {"max_input_tokens"}
+METERED_PREDICTION_FIELDS = {"id", "prompt_sha256", "prompt_tokens", "status",
+                            "output_tokens", "peak_rss_kib"}
 
 
 def hf_mounts(model, hashes):
@@ -131,6 +135,41 @@ def profile(mode):
     return mounts, {"PYTHONPATH": ":".join(paths)}, {"revision": revision, **hashes}
 
 
+def valid_metered_request(row):
+    return (set(row) == METERED_REQUEST_FIELDS
+            and isinstance(row["id"], str)
+            and isinstance(row["prompt"], str) and len(row["prompt"].encode()) <= 8192
+            and type(row["max_input_tokens"]) is int and 1 <= row["max_input_tokens"] <= 1500
+            and type(row["max_new_tokens"]) is int and 1 <= row["max_new_tokens"] <= 384)
+
+
+def valid_text_request(row):
+    if not isinstance(row, dict):
+        return False
+    if "max_input_tokens" in row:
+        return valid_metered_request(row)
+    return (set(row) == TEXT_REQUEST_FIELDS
+            and 1 <= row["max_new_tokens"] <= 96 and len(row["prompt"].encode()) <= 8192)
+
+
+def check_metered_prediction(request, row):
+    status = row.get("status")
+    fields = METERED_PREDICTION_FIELDS | {"text"} if status == "delivered" else METERED_PREDICTION_FIELDS
+    if set(row) != fields or type(row["peak_rss_kib"]) is not int or row["peak_rss_kib"] < 1:
+        raise ValueError("invalid metered text prediction schema")
+    prompt_tokens, output_tokens = row["prompt_tokens"], row["output_tokens"]
+    if type(prompt_tokens) is not int or type(output_tokens) is not int or prompt_tokens < 1:
+        raise ValueError("invalid metered text token counts")
+    if status == "delivered":
+        if (prompt_tokens > request["max_input_tokens"]
+                or not 0 <= output_tokens <= request["max_new_tokens"]
+                or not isinstance(row["text"], str)
+                or (output_tokens == 0 and row["text"] != "")):
+            raise ValueError("invalid delivered metered text prediction")
+    elif status != "context_limit" or prompt_tokens <= request["max_input_tokens"] or output_tokens != 0:
+        raise ValueError("invalid rejected metered text prediction")
+
+
 def check_prediction(requests, rows, mode):
     desired = [(r["id"], c) for r in requests for c in
                (("ordered", "reversed") if mode == "movie" else (None,))]
@@ -144,9 +183,17 @@ def check_prediction(requests, rows, mode):
             raise ValueError("model returned a different input digest")
         if "prompt" in matching and row.get("prompt_sha256") != hashlib.sha256(matching["prompt"].encode()).hexdigest():
             raise ValueError("model did not bind the request prompt")
+        if mode == "text" and "max_input_tokens" in matching:
+            check_metered_prediction(matching, row)
 
 
 def inference(mode, rows, directory):
+    if mode == "text":
+        metered = [row for row in rows if "max_input_tokens" in row]
+        if any(not valid_metered_request(row) for row in metered):
+            raise ValueError("invalid bounded text inference request")
+        if metered and len({row["id"] for row in rows}) != len(rows):
+            raise ValueError("duplicate request identifier")
     directory.mkdir(mode=0o700)
     if not rows:
         seal(directory / "receipt.json", wire({"mode": mode, "status": "no_admitted_inputs", "rows": 0}))
@@ -313,9 +360,7 @@ def main():
         print(wire(summary["counts"]).decode(), end="")
     else:
         rows = read_json(args.requests)
-        if not isinstance(rows, list) or not rows or any(
-                set(row) != {"id", "prompt", "max_new_tokens"} or
-                not 1 <= row["max_new_tokens"] <= 96 or len(row["prompt"].encode()) > 8192 for row in rows):
+        if not isinstance(rows, list) or not rows or any(not valid_text_request(row) for row in rows):
             raise ValueError("invalid bounded text inference request")
         if len({row["id"] for row in rows}) != len(rows):
             raise ValueError("duplicate request identifier")

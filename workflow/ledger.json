@@ -251,10 +251,17 @@
       "experiments/X-30/media/RESULTS.md",
       "experiments/X-30/pusht/results.md",
       "experiments/X-30/runs/fabric-receipts.json",
-      "experiments/X-30/media/INTAKE.md"
+      "experiments/X-30/media/INTAKE.md",
+      "experiments/X-30/media/FILM-DIAGRAM-PROTOCOL.md",
+      "experiments/X-30/media/FILM-DIAGRAM-READBACK.md",
+      "experiments/X-30/media/film-diagram-candidate-replay.json",
+      "experiments/X-30/media/film-diagram-result.json",
+      "experiments/X-30/media/FILM-WITHDRAWAL-PROTOCOL.md",
+      "experiments/X-30/media/FILM-WITHDRAWAL-RESULT.md",
+      "experiments/X-30/media/film-withdrawal-result.json"
     ],
-    "next_action": "Independently score the fifth full-film arm using visual readback of projections of the same claims, exact question cutoffs and an unchanged answer budget. Design an eligible matched evidence withdrawal panel.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. X-31 independently scored four answer arms on all three original creator films, with 1/24 grounded transfers for flat reports and 0/24 for the journal. Signed readbacks and source bytes match. The fifth arm and eligible film withdrawal remain open."
+    "next_action": "Test citation selection on fresh frozen film sources, including false support and abstention. Advance a new conditional withdrawal comparison only after reliable full-evidence grounding.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. The signed creator-film comparison yielded 0/24 grounded transfers for fresh typed and diagram arms, and all 138 raw responses omitted citations. The independently enrolled 11-question withdrawal pilot had zero grounded full-evidence answers and did not meet conditional coverage."
   },
   {
     "study": "X-15",
@@ -453,9 +460,14 @@
       "experiments/X-14/validation/sealed/verification.md",
       "experiments/X-14/qualification/runs/qualification-v1/score.json",
       "experiments/X-14/qualification/exploratory/runs/guidance-v1/score.json",
-      "experiments/X-14/qualification/terra/verification.md"
+      "experiments/X-14/qualification/terra/verification.md",
+      "experiments/X-14/qualification/fixtures/bootstrap-headroom.md",
+      "experiments/X-14/qualification/fixtures/development-evidence-audit.md",
+      "experiments/X-14/qualification/fixtures/development-evidence-roots.json",
+      "experiments/X-14/qualification/fixtures/development-compact-metering.json",
+      "experiments/X-14/qualification/fixtures/development-metered-smoke.json"
     ],
-    "next_action": "Revisit confirmatory matched-envelope research on harder held-out questions with room for gain and controlled realized inference usage.",
+    "next_action": "This development branch closed before model calls. A future retrieval design needs independently demonstrated proof coverage gain and disjoint held provenance. The separate native runtime metering smoke test passed.",
     "outcome": "Both deterministic methods scored 24/24 on synthetic qualifications, with 42 typed and 192 BM25 records. Twelve exploratory model calls gave 2/2 supported held-out answers per arm. Adaptive versus fixed gross token differences were 0.089% for BM25 and 2.87% for typed. The two cases were at ceiling."
   },
   {
@@ -672,9 +684,13 @@
     "evidence": [
       "experiments/X-06/trajectory-ranking/protocol.md",
       "experiments/X-06/trajectory-ranking/result.md",
-      "experiments/X-06/trajectory-ranking/result.json"
+      "experiments/X-06/trajectory-ranking/result.json",
+      "experiments/X-06/trajectory-ranking/probe-development-spec.md",
+      "experiments/X-06/trajectory-ranking/probe-identifiability.md",
+      "experiments/X-06/trajectory-ranking/probe-identifiability.json",
+      "experiments/X-06/trajectory-ranking/probe-future-options.json"
     ],
-    "next_action": "Use the exact known-law ranker as the control. A learned comparison needs unknown transitions or an expanded state whose exact ranking cost leaves material room for approximation.",
+    "next_action": "Verify that a public-probe and history-conditioned reference leaves useful headroom over strong fitted controls on the development rule change before fitting an energy ranker. Keep the known-law result as the exact control.",
     "active_card": {
       "device": "Bounded single-core CPU with isolated ranker and independent transition replay"
     },

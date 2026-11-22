@@ -1064,6 +1064,24 @@
       "year": 2026
     },
     {
+      "id": "V-X30-FILM-DIAGRAMS",
+      "title": "Matched diagram readback across three complete creator films",
+      "url": "experiments/X-30/media/FILM-DIAGRAM-READBACK.md",
+      "kind": "study result",
+      "scope": "Two frozen local arms across 60 primary film questions and nine controls, with independent exact and temporal localization checks.",
+      "caveat": "Reused creator questions for a diagnostic comparison. No gains on fresh held sources were measured.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-FILM-WITHDRAWAL",
+      "title": "Controlled withdrawal of timecoded film evidence",
+      "url": "experiments/X-30/media/FILM-WITHDRAWAL-RESULT.md",
+      "kind": "study result",
+      "scope": "Eleven independently enrolled creator-film cases, with full, targeted removal, unrelated removal, and prior-only inputs.",
+      "caveat": "No full-evidence response was grounded, leaving zero eligible cases for the conditional withdrawal endpoint.",
+      "year": 2026
+    },
+    {
       "id": "V-X31-PROTOCOL",
       "title": "Violet X-31 grounded video learning protocol",
       "url": "experiments/X-31/README.md",
@@ -1088,6 +1106,24 @@
       "kind": "study result",
       "scope": "Six full films, matched four-arm scores, eligible controls, and artifact and signed receipt bindings.",
       "caveat": "The full-film SVG readback arm was absent and no evidence withdrawals qualified.",
+      "year": 2026
+    },
+    {
+      "id": "V-X14-HEADROOM",
+      "title": "Exact bootstrap headroom for the matched harness study",
+      "url": "experiments/X-14/qualification/fixtures/bootstrap-headroom.md",
+      "kind": "research analysis",
+      "scope": "Exact lower-percentile thresholds for binary outcomes on 40, 60, and 80 independent paired families under the registered margin.",
+      "caveat": "Conditional on empirical binary family effects. The calculation assumes no held predictions and does not measure an adaptation gain.",
+      "year": 2026
+    },
+    {
+      "id": "V-X14-DEVELOPMENT-ROOTS",
+      "title": "Independent provenance audit of eight harness development roots",
+      "url": "experiments/X-14/qualification/fixtures/development-evidence-audit.md",
+      "kind": "study preparation",
+      "scope": "Eight approved development evidence groups, reuse reservations, 23 source digests and a local tokenizer accounting check.",
+      "caveat": "Lineage covers the reviewed scopes and documented overlap. No held families or model scores were established.",
       "year": 2026
     },
     {
@@ -1178,6 +1214,15 @@
       "kind": "study result",
       "scope": "Same-pool enumeration of at most six initial hypotheses per history and independent transition replay under regular and changed rules.",
       "caveat": "Both rules and prior weights are known. No learned ranker or generalization to unseen transition laws was tested.",
+      "year": 2026
+    },
+    {
+      "id": "V-X06-PROBE-IDENTIFIABILITY",
+      "title": "Public reset probes for delayed reversal in a reservoir",
+      "url": "experiments/X-06/trajectory-ranking/probe-identifiability.md",
+      "kind": "study result",
+      "scope": "Exact reset observation multisets for four public reservoir laws and future option rankings under observed prefixes.",
+      "caveat": "Public finite development fixture. No learned ranker, unseen law, or performance beyond this reset prior was evaluated.",
       "year": 2026
     },
     {
@@ -2163,6 +2208,114 @@
       "subjects": ["X-30", "X-31"],
       "statement": "All three originally requested creator films were enrolled in the completed X-31 comparison. On their 24 transfers, the local flat arm grounded one answer, the journal grounded zero, and the matched hosted reference grounded one. All 60 sealed typed question packets retain a cutoff-bound proposed claim.",
       "limitation": "The four-arm matched trial supplied no full-film SVG readback comparison. The film withdrawal controls had no eligible cases."
+    },
+    {
+      "id": "F-72",
+      "as_of": "2026-11-22",
+      "basis": "exact paired bootstrap distribution verified by independent multinomial enumeration",
+      "sources": ["V-X14-HEADROOM"],
+      "subjects": ["X-14"],
+      "statement": "Under one binary-scored answer per family, the 40-family gate needs at least 11 gains with zero losses over each comparator. Ten gains give an exact lower bound of 10 percentage points and tie the strict margin. A comparator already correct on 30 of 40 leaves too little room even for a perfect combined arm.",
+      "limitation": "This is an empirical bootstrap boundary, not a prediction of model accuracy or a substitute for the held factorial run. Multiple questions per family can produce fractional effects."
+    },
+    {
+      "id": "F-73",
+      "as_of": "2026-11-22",
+      "basis": "independent evidence lineage review and pinned tokenizer replay",
+      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
+      "subjects": ["X-14"],
+      "statement": "The source audit approved eight distinct scoped development groups and matched all 23 evidence files to their registered Git revision. The pinned tokenizer exactly reproduced 46 native input counts. The historical native rows had no generated token count.",
+      "limitation": "Only scoped development evidence and input metering were qualified. Held-family coverage, output-budget accounting, and comparative model outcomes remain open."
+    },
+    {
+      "id": "F-74",
+      "as_of": "2026-11-22",
+      "basis": "frozen key-free retrieval, chat tokenizer preflight, and independent pack review",
+      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
+      "subjects": ["X-14"],
+      "statement": "The development corpus yielded 558 anchored records. Global lexical and typed-scope retrieval returned identical rankings on five of eight questions. One typed scope parse failed. Three nonempty packs exceeded 1500 chat input tokens before review. Both retrievers supplied complete proofs on six questions and complete proofs within the input limit on five.",
+      "limitation": "This reports retrieval coverage and packing on eight development questions. Under a shared frozen lesson and deterministic inference the present packs permit at most two typed gains over BM25. No model calls or supported-answer accuracy measurements were made."
+    },
+    {
+      "id": "F-75",
+      "as_of": "2026-11-22",
+      "basis": "frozen token-bounded replay and independent complete-proof assessment",
+      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
+      "subjects": ["X-14"],
+      "statement": "The token-bounded projection kept all question-and-evidence packs at 802 tokens or below, including one empty typed pack. Independent proof coverage was 3 of 8 for BM25 and 4 of 8 for typed retrieval, compared with 6 of 8 in each arm before segmentation.",
+      "limitation": "Eight development questions, with no model inference. The independent scorer found complete unused covers for all three previously complete questions that lost coverage. The covers used four to six records and 376 to 581 tokens. This confirms packing feasibility for those cases under scorer-guided selection."
+    },
+    {
+      "id": "F-76",
+      "as_of": "2026-11-22",
+      "basis": "exact enumeration of visible reset traces with known-law reference parity",
+      "sources": ["V-X06-PROBE-IDENTIFIABILITY"],
+      "subjects": ["X-06"],
+      "statement": "Under uniform hidden directions, every reset probe of one or two actions aliases immediate and delayed manual reversal, with or without boundary flips. At three actions, 32 of 108 start and program combinations distinguish each pair. Independent replay confirmed a shared prefix whose two future proposals strictly reverse order under immediate and combined rules.",
+      "limitation": "Public development fixture and declared reset distribution only. The development enumerator observed a 0.45-point gain from two-action probes on the combined rule over prefix-only inference with the same known mixture. No learned ranking or unseen transition law was measured."
+    },
+    {
+      "id": "F-77",
+      "as_of": "2026-11-22",
+      "basis": "frozen key-free lexical reranking and independent complete-proof assessment",
+      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
+      "subjects": ["X-14"],
+      "statement": "Reranking up to 32 lexical candidates by rank and incremental query-term coverage left the typed record sets unchanged and altered two BM25 sets by one record each. Proof coverage remained 3 of 8 for BM25 and 4 of 8 for typed retrieval. The maximum measured question-and-evidence prompt was 814 tokens.",
+      "limitation": "A single frozen reranking algorithm over eight development questions, with no model calls. It does not test explicit semantic links or alternative scope parsers."
+    },
+    {
+      "id": "F-78",
+      "as_of": "2026-11-22",
+      "basis": "sealed paired film outputs and independent exact-answer and localized-citation eligibility review",
+      "sources": ["V-X30-FILM-DIAGRAMS"],
+      "subjects": ["X-30"],
+      "statement": "Fresh text from typed film packets matched 15 of 60 primary answers, and the same packets plus diagram readback matched 14 of 60. All 138 responses carried empty citation arrays despite having timecoded reports in input. All 69 native typed replays matched their archived rows in every field.",
+      "limitation": "Local diagnostic runs on the original creator questions. The signed aggregate scored zero grounded transfers in both contemporary arms. The withdrawal protocol used a separately enrolled panel."
+    },
+    {
+      "id": "F-79",
+      "as_of": "2026-11-22",
+      "basis": "sealed source-derived one-hop retrieval comparison and independent complete-proof assessment",
+      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
+      "subjects": ["X-14"],
+      "statement": "Global BM25, scoped BM25, and scoped one-hop relation expansion delivered 3/8, 4/8, and 4/8 complete proof packs. The relation arm supplied one additional proof over global BM25 and zero over scoped BM25. The design missed both the three-gain development requirement and the requirement that expansion contribute a proof.",
+      "limitation": "All 24 question-and-evidence packs fit the planning budget on eight development questions. No inference calls ran, and the 40-family held comparison remains open."
+    },
+    {
+      "id": "F-80",
+      "as_of": "2026-11-22",
+      "basis": "independent retained-report entailment review after candidate sealing",
+      "sources": ["V-X30-FILM-DIAGRAMS"],
+      "subjects": ["X-30"],
+      "statement": "Among 16 distinct primary film questions answered exactly by at least one local arm, nine had sufficient temporally admissible retained reports, five had eligible but insufficient reports, and two lacked a temporally eligible report. Both arms emitted zero citations.",
+      "limitation": "The assessment concerns potential support on exact-answer cases. It supplies no new candidate credit and does not measure the prevalence of sufficient reports across all 60 primary questions."
+    },
+    {
+      "id": "F-81",
+      "as_of": "2026-11-22",
+      "basis": "sealed four-arm film responses and independent withdrawal grading",
+      "sources": ["V-X30-FILM-WITHDRAWAL"],
+      "subjects": ["X-30"],
+      "statement": "Eleven of 24 nominations enrolled. The same three answers matched under full evidence and unrelated removal, and none matched under target removal. No arm produced an explicit null or an eligible localized citation. The full-grounding conditional denominator was zero.",
+      "limitation": "The specific authored film panel demonstrates exact-answer changes under removal. It does not estimate verified conditional withdrawal or public-film comprehension."
+    },
+    {
+      "id": "F-82",
+      "as_of": "2026-11-22",
+      "basis": "signed live bounded native generation smoke test",
+      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
+      "subjects": ["X-14"],
+      "statement": "The pinned local runtime reported 35 input tokens and four generated IDs for the bounded short request. It rejected a 1,630-token input at a 1,500-token ceiling and reported zero generated IDs.",
+      "limitation": "Two transport probes only. This validates exact accounting and input rejection, with no harness or retrieval success outcome."
+    },
+    {
+      "id": "F-83",
+      "as_of": "2026-11-22",
+      "basis": "frozen single-citation proposals on immutable answers and independent retrospective grounding review",
+      "sources": ["V-X30-FILM-DIAGRAMS"],
+      "subjects": ["X-30"],
+      "statement": "A separate question-only lexical citation selector grounded 13/120 archived primary responses. Including the fixed answer grounded 14/120, one paired gain with zero losses. Both selectors grounded 0/18 controls.",
+      "limitation": "Retrospective on the same three films and frozen answers. Generalization and false-support calibration on fresh sources remain open."
     }
   ],
   "pinned_receipts": {
@@ -2679,7 +2832,9 @@
         "V-X30-MEDIA",
         "V-X30-PUSHT",
         "V-X30-DISPOSITION",
-        "V-X30-PUBLISHER-INTAKE"
+        "V-X30-PUBLISHER-INTAKE",
+        "V-X30-FILM-DIAGRAMS",
+        "V-X30-FILM-WITHDRAWAL"
       ]
     },
     {

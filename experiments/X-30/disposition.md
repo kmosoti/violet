@@ -46,10 +46,11 @@ speech-and-vision arm and zero out of 24 for the typed journal. The matched
 hosted reference grounded one out of 24. Each of the 60 sealed typed question
 packets has at least one proposed claim, with cited evidence within the exact
 question cutoff. That provides inputs for a rendered comparison. Film evidence
-withdrawal had zero eligible rows. The fifth answer arm, which adds visual
-readback of the same claims, still requires independent scoring on full films.
-The comparison should preserve each original cutoff, the source subset and prompt
-budget. [X-31 methods and findings](../X-31/README.md) · [Machine-readable release](../X-31/result.json) · [Creator evidence bindings](media/full-film-evidence.json)
+withdrawal had zero eligible rows. The subsequent fifth-arm run added
+visual readback of the same claims. Independent review found all 138
+citation arrays empty across that matched local comparison. A separate
+11-question evidence-withdrawal pilot had zero grounded full-evidence
+answers and no conditional coverage. [X-31 methods and findings](../X-31/README.md) · [Machine-readable release](../X-31/result.json) · [Creator evidence bindings](media/full-film-evidence.json) · [Fifth-arm readback](media/FILM-DIAGRAM-READBACK.md) · [Withdrawal results](media/FILM-WITHDRAWAL-RESULT.md)
 
 ## Simulated action selection
 

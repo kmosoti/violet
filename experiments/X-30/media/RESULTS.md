@@ -1,6 +1,6 @@
 # X-30 audiovisual qualification
 
-Zero of the three requested public episodes were enrolled. The source check found creator references, but no authorized complete audio-and-video files for these runs. Public episode accuracy, transfer, and content coverage are therefore unmeasured. [Episode roster](availability.json)
+This qualification used a synthetic clip. At the time of this run, the source check had found creator references and enrollment stood at zero. X-31 subsequently enrolled and scored complete audiovisual copies of all three creator films. [Historical episode roster](availability.json) · [Full creator film evidence](../disposition.md#full-creator-films)
 
 ## 35-second synthetic clip
 
