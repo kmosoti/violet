@@ -1143,6 +1143,15 @@
       "scope": "Tied graph updates and verified path decisions across a shift from one or three training edges to five held edges.",
       "caveat": "A scalar min-plus recurrence with three fitted coefficients and fixed integer costs. The test measures precision and retained state with common arithmetic, rather than a packed state kernel or a released latent reasoning checkpoint.",
       "year": 2026
+    },
+    {
+      "id": "V-X18-RUST-EDITS",
+      "title": "X-18 discrete diffusion and matched four-site Rust repair",
+      "url": "experiments/X-18/edits/result.md",
+      "kind": "study result",
+      "scope": "Crossed loss and release order, matched left-to-right control, exact public-constraint search, and native full-domain Rust checks on held guard families.",
+      "caveat": "A bounded four-operator grammar and small trained numeric interface. Batched native evaluation supplies no per-patch latency estimate.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2037,6 +2046,15 @@
       "subjects": ["X-20"],
       "statement": "On 96 five-edge held graph pairs, retained float state and a uniform six-bit state each solved every pair in each of three fits. Integer reference also solved 96. With the same five passes and a state reset, no pair passed. Two- and four-bit grids lost most pairs under these weight and threshold conditions.",
       "limitation": "The learner already has the structural bias of a shortest-path recurrence. Verified gains over repeated computation without state do not establish a gain over discretized recurrence or general latent language-model reasoning."
+    },
+    {
+      "id": "F-65",
+      "as_of": "2026-11-22",
+      "basis": "sealed train-only fits and independent exhaustive native Rust verification",
+      "sources": ["V-X18-RUST-EDITS", "V-D3PM", "V-LLADA", "V-DREAM-CODER"],
+      "subjects": ["X-18"],
+      "statement": "Exact grammar search matched all public examples on 144 held cases and recovered the full behavior on 103. Four-pass diffusion recovered 10, 8 and 10 across three fits. The tentative learned tie-break among public-valid programs recovered 29, 33 and 29 of 72 ambiguous cases, versus 31 for the standalone search.",
+      "limitation": "The tie-break diagnostic was post hoc. The small learned model fit few training behaviors and the finite typed experiment says nothing about generalized Rust generation."
     }
   ],
   "pinned_receipts": {
@@ -2221,8 +2239,8 @@
         "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
         "dependencies": "X-21",
         "priority": "Local benchmark program",
-        "phase": "local benchmark",
-        "status": "protocol proposed"
+        "phase": "independently verified finite multi-site Rust comparison",
+        "status": "completed without diffusion promotion"
       },
       "origin": "research/local-benchmarks/first-comparisons.md",
       "sources": [
@@ -2231,7 +2249,8 @@
         "S-P06",
         "V-D3PM",
         "V-LLADA",
-        "V-DREAM-CODER"
+        "V-DREAM-CODER",
+        "V-X18-RUST-EDITS"
       ]
     },
     {

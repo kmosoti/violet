@@ -339,14 +339,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Shared CPU first",
     "acceptance": "Beat the strongest baseline on held-out functional correctness at the frozen resource envelope, or match it with materially lower cost.",
     "evidence": [
       "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json"
+      "experiments/public-models/catalog.json",
+      "experiments/X-18/edits/protocol.md",
+      "experiments/X-18/edits/result.md",
+      "experiments/X-18/edits/result.json"
     ],
-    "next_action": "Extend the Rust scorer to independent held-out tasks and freeze the maximal feedback budget."
+    "next_action": "Keep the exact public-constraint search for this finite grammar. Any new diffusion study should qualify learning on training and development, then test a distinct larger edit surface on fresh held families under a fixed verifier budget.",
+    "outcome": "Exact grammar search recovered 103/144 held full behaviors and fit all 144 public example sets. Four-call diffusion recovered 10, 8 and 10 of 144 across the paired fits and did not clear the quality gate. Keeping only public-valid patches raised the learned route in a post hoc diagnostic but did not consistently improve the ambiguous cases over grammar."
   },
   {
     "study": "X-19",

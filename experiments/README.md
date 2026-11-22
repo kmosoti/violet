@@ -6,6 +6,8 @@
 
 [X-17 · Paired Rust execution traces](X-17/traces/result.md) compares source-only learned representations on independently verified equivalents and near misses in held-out guard families.
 
+[X-18 · Four-site Rust repair](X-18/edits/result.md) compares diffusion, masked and left-to-right editing with exact search under identical examples and verification.
+
 [X-19 · Residual concept codes](X-19/codec/result.md) measures round-trip Rust behavior under learned residual codes, equal-rate flat controls and lossless typed packing.
 
 [X-20 · Remembering route costs](X-20/feedback/result.md) tests floating-point and discrete feedback on independently verified weighted paths.
