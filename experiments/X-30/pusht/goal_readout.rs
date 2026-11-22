@@ -289,6 +289,9 @@ fn write_line(out: &mut fs::File, values: impl IntoIterator<Item = f64>) -> io::
 
 fn main() -> io::Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
+    if args.first().is_some_and(|mode| mode == "geometry-predict") {
+        return goal_rank::geometry_predict(&args);
+    }
     if matches!(
         args.first().map(String::as_str),
         Some("rank-fit" | "rank-predict")

@@ -76,22 +76,15 @@ fn local_goal(scene: &Scene) -> [f64; 2] {
     [c * dx + s * dy, -s * dx + c * dy]
 }
 
-fn branches(
-    scene: &Scene,
-    forecast: &[f64],
-    pixel: &[f64],
-    arm: Inputs,
-    projection: &Projection,
-) -> [Vec<f64>; BRANCHES] {
+fn geometry_branches(scene: &Scene, pixel: &[f64]) -> [Vec<f64>; BRANCHES] {
     let [gx, gy] = local_goal(scene);
     let (px, py) = (scene.geometry[4], scene.geometry[5]);
-    let current = &forecast[BRANCHES * W..(BRANCHES + 1) * W];
     std::array::from_fn(|i| {
         let h = pixel[i];
         let q = &scene.geometry[6 + 4 * i..10 + 4 * i];
         let (dx, dy) = (q[0] + q[2], q[1] + q[3]);
         let (ox, oy) = (q[0] - q[2], q[1] - q[3]);
-        let mut features = vec![
+        vec![
             h,
             h * h,
             q[0],
@@ -104,17 +97,78 @@ fn branches(
             ox * gy - oy * gx,
             dx * px + dy * py,
             dx * py - dy * px,
-        ];
+        ]
+    })
+}
+
+fn branches(
+    scene: &Scene,
+    forecast: &[f64],
+    pixel: &[f64],
+    arm: Inputs,
+    projection: &Projection,
+) -> [Vec<f64>; BRANCHES] {
+    let mut derived = geometry_branches(scene, pixel);
+    for (i, features) in derived.iter_mut().enumerate() {
         let projected = match arm {
-            Inputs::Geometry => return features,
-            Inputs::Current => projection.apply(current),
+            Inputs::Geometry => break,
+            Inputs::Current => projection.apply(&forecast[BRANCHES * W..(BRANCHES + 1) * W]),
             Inputs::Forecast => projection.apply(&forecast[i * W..(i + 1) * W]),
         };
+        let q = &scene.geometry[6 + 4 * i..10 + 4 * i];
         for z in projected {
             features.extend(q.iter().map(|a| z * a));
         }
-        features
-    })
+    }
+    derived
+}
+
+fn utility(geometry_score: f64, features: &[f64], weights: &[f64]) -> f64 {
+    geometry_score
+        + features
+            .iter()
+            .zip(weights)
+            .map(|(x, w)| x * w)
+            .sum::<f64>()
+}
+
+fn pixel_scores(row: &str, width: usize) -> io::Result<Vec<f64>> {
+    let scores = numbers(row.split('\t'), width)?;
+    if scores.iter().any(|x| !(0.0..=1.0).contains(x)) {
+        return Err(bad("invalid benchmark overlap"));
+    }
+    Ok(scores)
+}
+
+pub(super) fn geometry_predict(args: &[String]) -> io::Result<()> {
+    if args.len() != 5 {
+        return Err(bad(
+            "expected geometry-predict scene TSV, pixel TSV, model TSV, new output",
+        ));
+    }
+    let scenes = keyed(&args[1], Scene::parse)?;
+    let pixel = keyed(&args[2], |row| pixel_scores(row, BRANCHES))?;
+    if !scenes.keys().eq(pixel.keys()) {
+        return Err(bad("scene and pixel IDs differ"));
+    }
+    let model = fs::read_to_string(&args[3])?;
+    let weights = numbers(model.trim_end_matches('\n').split('\t'), COMMON)?;
+    let mut out = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&args[4])?;
+    for (id, scene) in &scenes {
+        let raw = &pixel[id];
+        let branches = geometry_branches(scene, raw);
+        let scores: [f64; BRANCHES] =
+            std::array::from_fn(|i| utility(raw[i], &branches[i], &weights));
+        if scores.iter().any(|score| !score.is_finite()) {
+            return Err(bad("nonfinite calibrated utility"));
+        }
+        write!(out, "{id}\t")?;
+        write_line(&mut out, scores)?;
+    }
+    Ok(())
 }
 
 fn pair_difference(left: &[f64], right: &[f64]) -> Vec<f64> {
@@ -166,14 +220,7 @@ pub(super) fn run(args: &[String]) -> io::Result<()> {
         numbers(r.split('\t'), (BRANCHES + 1) * W + BRANCHES)
     })?;
     let pixel = keyed(&args[3], |r| {
-        let v = numbers(
-            r.split('\t'),
-            if training { 2 * BRANCHES } else { BRANCHES },
-        )?;
-        if v.iter().any(|x| !(0.0..=1.0).contains(x)) {
-            return Err(bad("invalid benchmark overlap"));
-        }
-        Ok(v)
+        pixel_scores(r, if training { 2 * BRANCHES } else { BRANCHES })
     })?;
     if !scenes.keys().eq(forecasts.keys()) || !scenes.keys().eq(pixel.keys()) {
         return Err(bad("scene, forecast, and pixel IDs differ"));
@@ -218,7 +265,7 @@ pub(super) fn run(args: &[String]) -> io::Result<()> {
                     .iter()
                     .zip(scores)
                 {
-                    output.push(h + x.iter().zip(beta).map(|(x, b)| x * b).sum::<f64>());
+                    output.push(utility(*h, x, beta));
                 }
             }
             if output.iter().any(|s| !s.is_finite()) {
