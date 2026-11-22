@@ -1352,6 +1352,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-REFERRING-EXPRESSION",
+      "title": "Paired selection of same-category targets from released descriptions",
+      "url": "experiments/X-30/media/object-motion/referring/result.md",
+      "kind": "controlled observation",
+      "scope": "Separate released descriptions and one shared category on 24 paired RefCOCOg UMD test images. Independent benchmark scoring, blind visual readback, and exact overlap replay.",
+      "caveat": "One derived still panel and one checkpoint. The scorer sees the annotations offline. Description writing, model training overlap, and video transfer remain unmeasured.",
+      "year": 2026
+    },
+    {
       "id": "V-X07-HANDOFF",
       "title": "Repair proposals and goal ranking on the matched public workload",
       "url": "experiments/model-comparisons/repair-handoff-result.md",
@@ -2658,6 +2667,24 @@
       "subjects": ["X-30"],
       "statement": "Frozen tracker boxes allowed sufficient citation overlap in both views on 22 of 30 sources. Across the three tested methods, at least one grounded each of these 22. On 50 of 58 complete tracker views, a trajectory for the true label was feasible within a 1.25-percentage-point maximum center correction.",
       "limitation": "The overlap and routing ceilings use labels retrospectively. Feasibility of a trajectory for the true label does not identify it from the observed boxes."
+    },
+    {
+      "id": "F-110",
+      "as_of": "2026-11-22",
+      "basis": "paired held release descriptions against the identical-category query with blinded visual judgment and independently recomputed overlap",
+      "sources": ["V-X30-REFERRING-EXPRESSION"],
+      "subjects": ["X-30"],
+      "statement": "Grounding DINO Tiny selected 23 of 48 described targets at the primary confidence floor versus 17 with the shared category. Both released descriptions succeeded in 5 of 24 images. A blinded reviewer marked valid target points for both descriptions on 19 images, five of which also passed both model queries.",
+      "limitation": "One reviewer, one frozen detector and a small same-category still subset. The descriptive route missed its advancement gate."
+    },
+    {
+      "id": "F-111",
+      "as_of": "2026-11-22",
+      "basis": "frozen top-five proposal sets assessed independently under matched pixels and exact overlap",
+      "sources": ["V-X30-REFERRING-EXPRESSION"],
+      "subjects": ["X-30"],
+      "statement": "The category shortlist contained 47 of 48 targets and both in 23 of 24 images before confidence filtering. Individual descriptions had 45 correct boxes in their first five, including 22 with another box ranked first. Removing the floor alone left the 23 correct top-one descriptions unchanged.",
+      "limitation": "Shortlist coverage uses the published target after inference and indicates headroom for a ranker. It supplies no achieved ranking or moving-video result."
     }
   ],
   "pinned_receipts": {

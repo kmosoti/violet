@@ -289,10 +289,13 @@
       "experiments/X-30/media/object-motion/named/result.json",
       "experiments/X-30/media/object-motion/readout/protocol.md",
       "experiments/X-30/media/object-motion/readout/result.md",
-      "experiments/X-30/media/object-motion/readout/result.json"
+      "experiments/X-30/media/object-motion/readout/result.json",
+      "experiments/X-30/media/object-motion/referring/protocol.md",
+      "experiments/X-30/media/object-motion/referring/result.md",
+      "experiments/X-30/media/object-motion/referring/result.json"
     ],
-    "next_action": "Retain strict, dominant interval, and reference-seeded SAM 2 as controls. The nearest-feasible motion rule missed two advancement requirements on reused tracks. Qualify target selection on separately judged unambiguous initial images and compare motion rules on new sources before a combined creator-footage test.",
-    "outcome": "Independent scoring found 32/32 correction parity with scan. Held PushT SVG and creator grounding fell short of promotion. Detector-seeded SAM 2 and independent detections grounded the same 2 of 12 sources. Reference-seeded SAM 2 grounded 9 of 18 and 4 of 12 in the two prior panels. On those same 30 tracks, dominant interval grounded 19 pairs and nearest feasible 20 versus 13 for strict, with two and three wrong answered orientations versus one. Nearest missed its error and net-gain gates. The retained boxes had adequate citation overlap on 22 pairs when supplied the true support frames."
+    "next_action": "Keep the category shortlist as a development proposal source and test a separate description-conditioned ranker on a prospectively frozen disjoint panel. Retain strict, dominant interval, and reference-seeded SAM 2 as motion controls. Before combining them on creator footage, qualify tracking with independently selected targets and compare motion rules on fresh sources.",
+    "outcome": "Independent scoring found 32/32 correction parity with scan. Held PushT SVG and creator grounding fell short of promotion. Detector-seeded SAM 2 and independent detections grounded the same 2 of 12 sources. On 30 reference-seeded tracks, dominant interval grounded 19 pairs and nearest feasible 20 versus 13 for strict, with two and three wrong answered orientations versus one. Nearest missed its error and gain gates. On 24 new RefCOCOg images, descriptions selected 23 of 48 targets versus 17 for the category, and five pairs passed. The category shortlist contained 47 targets and both targets in 23 images before confidence filtering."
   },
   {
     "study": "X-15",
