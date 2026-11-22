@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-20",
+  "as_of": "2026-11-22",
   "sources": [
     {
       "id": "V-HOST",
@@ -1556,6 +1556,69 @@
       "kind": "controlled observation",
       "scope": "Frozen input and review hashes, witness projection verification, paired comparisons, candidate ceiling, lexical control and notation diagnostic.",
       "caveat": "The source-label candidate ceiling uses known labels and the notation check is post-grade.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-COMPILED",
+      "title": "Exact room-history decoding exposed a judgment bottleneck",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.md",
+      "kind": "controlled observation",
+      "scope": "CleanUp 24 held source commands, five separating histories across 13 rules, paired Luna Low and native tests.",
+      "caveat": "A closed formula deck, four Boolean room predicates and a bounded search for separating histories.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-COMPILED-RECEIPTS",
+      "title": "Room-history study receipts",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.json",
+      "kind": "signed research evidence",
+      "scope": "Paired endpoint, minimum basis, diagnostic probes, pinned score and FabricO11y records 2331–2337.",
+      "caveat": "Full independent referee and its source inputs retain restricted custody.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-COMPILED-PROTOCOL",
+      "title": "Room-history comparison protocol",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-protocol.md",
+      "kind": "registered local protocol",
+      "scope": "Closed-deck proposal arms, exact history compiler, independent source-label scoring and registered gate.",
+      "caveat": "Published source annotations define the task endpoint.",
+      "year": 2026
+    },
+    {
+      "id": "V-WEIGHTS-REUSE",
+      "title": "Reusing pretrained representations in Violet",
+      "url": "experiments/public-models/weight-space-reuse.md",
+      "kind": "research protocol",
+      "scope": "Pinned donor audit and proposed low-rank typed readout, contextual reset and lexical comparison.",
+      "caveat": "Proposal capability requires independent held-source validation.",
+      "year": 2026
+    },
+    {
+      "id": "V-X25-WSP-INTERVENTION",
+      "title": "X-25 frozen Qwen target and orthogonal sham",
+      "url": "experiments/public-models/wsp-rust/intervention-01.json",
+      "kind": "weight identity receipt",
+      "scope": "Original and derived checkpoints, localized column edit, retained tensor bytes and exact reload test.",
+      "caveat": "Artifact and reloading evidence applies to this pinned checkpoint and intervention.",
+      "year": 2026
+    },
+    {
+      "id": "V-X25-WSP-RESULT",
+      "title": "X-25 independent Rust weight-edit results",
+      "url": "experiments/public-models/wsp-rust/result-01.json",
+      "kind": "independently graded observation",
+      "scope": "Pinned fresh Exercism cohort, paired functional outcomes and signed evidence.",
+      "caveat": "Condition-specific BF16 intervention, Rust test suite and comparison.",
+      "year": 2026
+    },
+    {
+      "id": "V-WEIGHTS-SMOKE",
+      "title": "Frozen rule head development smoke and replay",
+      "url": "experiments/public-models/weight-space-reuse-smoke.json",
+      "kind": "measured runtime",
+      "scope": "Real cached checkpoint, isolated CPU worker, model feature extraction and deterministic fit of three rank-four readouts.",
+      "caveat": "Development inputs only. No held-source accuracy measurement or deployment approval.",
       "year": 2026
     }
   ],
@@ -3198,6 +3261,76 @@
       "subjects": ["X-13"],
       "statement": "The admitted proposal pair covered 20 of 24 source rules at best, below the 21 required to gain four over native retrieval. Lowering an unambiguous top-level infix operator recovered three reference-equivalent rules from four syntax rejects. Native retrieval already matched all three, leaving the ceiling unchanged.",
       "limitation": "The ceiling applies to choosing from these frozen proposals. A new proposer, reference evidence or narrower decision scope changes the bound."
+    },
+    {
+      "id": "F-148",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-13"
+      ],
+      "sources": [
+        "V-X13-CLEANUP-COMPILED",
+        "V-X13-CLEANUP-COMPILED-RECEIPTS"
+      ],
+      "basis": "independent exhaustive finite-history replay",
+      "statement": "Five room histories are necessary and sufficient to distinguish 13 development rules across 2,930 bounded histories. Combining four of the 48 distinct partitions distinguishes at most 12 rules.",
+      "limitation": "Minimality applies to the enumerated one-room-or-outside histories with at most four listed states. No unbounded optimality claim."
+    },
+    {
+      "id": "F-149",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-13"
+      ],
+      "sources": [
+        "V-X13-CLEANUP-COMPILED",
+        "V-X13-CLEANUP-COMPILED-RECEIPTS"
+      ],
+      "basis": "paired Luna Low comparison with independent unrestricted LTL equivalence",
+      "statement": "On 24 held CleanUp commands native retrieval matched 15 published rules, formula-deck Luna 11 and history-based Luna five. Probe agreement reduced admissions to two correct. The full candidate deck contained an equivalent rule for every held reference.",
+      "limitation": "One corpus, one hosted model setting, one closed deck and one exact temporal-relation endpoint. Two cases had truth-changing order probes."
+    },
+    {
+      "id": "F-150",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-13"
+      ],
+      "sources": [
+        "V-X13-CLEANUP-COMPILED",
+        "V-X13-CLEANUP-COMPILED-RECEIPTS"
+      ],
+      "basis": "post-grade fixed-basis distance audit",
+      "statement": "Eighteen signature pairs differ by a single bit. Three wrong admissions followed a single base error. Adding three histories to the fixed basis is necessary and sufficient to detect all single-bit errors in the tested history universe.",
+      "limitation": "The extension was tested mathematically. Model judgments on that extension are unmeasured."
+    },
+    {
+      "id": "F-151",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-25"
+      ],
+      "sources": [
+        "V-X25-WSP-INTERVENTION",
+        "V-X25-WSP-RESULT"
+      ],
+      "basis": "pinned tensor and fresh functional comparison",
+      "statement": "The Qwen target modified 895 BF16 words in one final MLP column and reproduced measured logit shifts. The parent, target and sham each passed 22 of 30 fresh Exercism cases. The target fixed Dominoes and broke Minesweeper.",
+      "limitation": "The effect on executable pass rate is tied to this checkpoint, intervention and cohort."
+    },
+    {
+      "id": "F-152",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-13"
+      ],
+      "sources": [
+        "V-WEIGHTS-REUSE",
+        "V-WEIGHTS-SMOKE"
+      ],
+      "basis": "bounded CPU execution and replay from pinned source",
+      "statement": "Cached Qwen produced three rank-four rule heads of 14,888 bytes each, trained on 39 development examples, and emitted 13 development proposals per arm. A fresh process reproduced all head and proposal bytes in 16.23 seconds at a 2.82 GB peak.",
+      "limitation": "This establishes workstation fit and byte-replay under the measured configuration. Held-source accuracy is pending."
     }
   ],
   "pinned_receipts": {
@@ -3241,7 +3374,11 @@
     "experiments/capability-atlas/rust-generation/result.json": "aa7ebbda7b358d276452cf2b4f12b97c96b13e6aff5018a77c92cdcba815e0bc",
     "experiments/capability-atlas/sequence/transfer/result.json": "96627fad19c7d02b67ff018264ebeedfd6272b55ea84574d0a3a74c08b5cbeae",
     "experiments/capability-atlas/map.json": "93f0bb6fb7ba2126a2c32c9cdc44fb19dc8f385d363ac248e44813551f517207",
-    "experiments/capability-atlas/fabric-readback.json": "4bf74b95d039b2f267abde7ec9f8a811e3efc7a9cc1eabe6920f028758946176"
+    "experiments/capability-atlas/fabric-readback.json": "4bf74b95d039b2f267abde7ec9f8a811e3efc7a9cc1eabe6920f028758946176",
+    "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.json": "223a39152219a0c60d7be9dccb62231b5f44426cbf7747a0a2842b378f7a14d7",
+    "experiments/public-models/wsp-rust/intervention-01.json": "31acce7548803f8199877740fd75f84919b10a9b6edce1027b7137e892233076",
+    "experiments/public-models/wsp-rust/result-01.json": "48d98d21df9d9a6cb3998301d5bf96e5f6fda2734b4413d6b4ad9aefdb17ee3f",
+    "experiments/public-models/weight-space-reuse-smoke.json": "b92cca70e47a69f8e4201916ee68897b831881ed57752be923056f9d705ed8b1"
   },
   "experiments": [
     {
@@ -3776,5 +3913,70 @@
         "V-X32-RESULTS"
       ]
     }
-  ]
+  ],
+    "decisions": [
+      {
+        "as_of": "2026-11-22",
+        "findings": [
+          "F-148",
+          "F-149",
+          "F-150"
+        ],
+        "sources": [
+          "V-X13-CLEANUP-COMPILED",
+          "V-X13-CLEANUP-COMPILED-RECEIPTS"
+        ],
+        "decision": {
+          "id": "V-D-CLEANUP-COMPILE",
+          "topic": "Room histories as exact audit evidence",
+          "preferred": "Use the exact compiler to generate distinguishing histories and audit typed rules.",
+          "alternative": "Use every history bit as the primary model proposal channel.",
+          "rationale": "Both paired utility gates fell short even when the deck contained the reference.",
+          "pivot_trigger": "A fresh independent evaluation against native and direct selection clears the paired utility and wrong-admission gates.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "findings": [
+          "F-151"
+        ],
+        "sources": [
+          "V-X25-WSP-INTERVENTION",
+          "V-X25-WSP-RESULT"
+        ],
+        "decision": {
+          "id": "V-D-WEIGHTS-PARENT",
+          "topic": "Retain the Qwen parent after the column intervention",
+          "preferred": "Retain the pinned parent and keep the X-25 edited copy experimental.",
+          "alternative": "Promote a new frozen, functionally verified weight intervention.",
+          "rationale": "The edit changed the intended logit margins and did not improve fresh native pass counts against parent or sham.",
+          "pivot_trigger": "A fresh, sealed Rust comparison shows material functional gain against parent and matched sham with no unacceptable collateral changes.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "findings": [
+          "F-149",
+          "F-151",
+          "F-152"
+        ],
+        "sources": [
+          "V-WEIGHTS-REUSE",
+          "V-X13-CLEANUP-COMPILED",
+          "V-X25-WSP-RESULT",
+          "V-WEIGHTS-SMOKE"
+        ],
+        "decision": {
+          "id": "V-D-WEIGHTS-READOUT",
+          "topic": "Pretrained contextual features through a typed rule head",
+          "preferred": "Use cached Qwen as the first frozen donor. Train a rank-four proposal head and test it with matched reset and lexical controls.",
+          "alternative": "Use native retrieval, a lexical model, or a later architecture-compatible transfer if it offers more independently verified utility.",
+          "rationale": "CleanUp's typed deck makes proposal-only equivalence measurable. Prior direct Qwen edits changed scores without increasing functional passes.",
+          "pivot_trigger": "A frozen held-source comparison establishes which proposal method clears the registered utility and resource requirements.",
+          "status": "active"
+        }
+      }
+    ]
 }

@@ -68,3 +68,22 @@ The index combines the seven-file snapshot with the [task ledger](../workflow/le
 ```
 
 The rebuild uses the Python standard library and SQLite FTS5. It runs offline, checks the inputs and publishes the database by atomic replacement. The check rebuilds the expected index in memory, verifies the existing database read-only, and compares the relational content and representative search results. Primary-paper readings establish what those authors report. Violet-specific performance, GPU enforcement and promotion require local experiment receipts.
+
+## Decisions and observations
+
+Findings hold dated observations, with a measurement basis, scope and
+citations. Local decisions link to the findings that justify the choice.
+They record an alternative and a condition for reconsideration. A new
+decision can name the earlier ID in `supersedes`. Both remain available
+in the index and `current_decisions` shows the active revision of each
+decision chain. Study hypotheses and evaluation gates live in their
+protocols. Study scheduling lives in the task ledger.
+
+```sql
+SELECT d.id, d.as_of, d.preferred, d.pivot_trigger,
+       f.statement, f.limitation
+FROM current_decisions d
+JOIN decision_findings b ON b.decision_id = d.id
+JOIN findings f ON f.id = b.finding_id
+ORDER BY d.as_of, d.id, f.id;
+```

@@ -42,6 +42,20 @@ CREATE TABLE findings (
     id TEXT PRIMARY KEY REFERENCES records, as_of TEXT NOT NULL, basis TEXT NOT NULL,
     statement TEXT NOT NULL, limitation TEXT NOT NULL
 );
+CREATE TABLE decision_ledger (
+    id TEXT PRIMARY KEY REFERENCES decisions,
+    as_of TEXT NOT NULL,
+    supersedes TEXT UNIQUE REFERENCES decisions
+);
+CREATE TABLE decision_findings (
+    decision_id TEXT REFERENCES decision_ledger,
+    finding_id TEXT REFERENCES findings,
+    PRIMARY KEY(decision_id, finding_id)
+);
+CREATE VIEW current_decisions AS
+    SELECT d.*, l.as_of, l.supersedes
+    FROM decision_ledger l JOIN decisions d ON d.id = l.id
+    WHERE NOT EXISTS (SELECT 1 FROM decision_ledger newer WHERE newer.supersedes = l.id);
 CREATE TABLE citations (
     record_id TEXT REFERENCES records, source_id TEXT REFERENCES sources,
     PRIMARY KEY(record_id, source_id)

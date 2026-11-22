@@ -35,3 +35,7 @@ Track interfaces are versioned research artifacts. Keep each track’s internal 
 | Harness refinement and symbolic retrieval | Synthetic qualification scored 24/24 in both arms. Exploratory adaptation reached 2/2 in all arms with unequal realized cost. | Independent questions, matched-budget ablations and supported answers determine which method to retain |
 
 The [knowledge base](../knowledge/README.md) links each reviewed finding to its source and scope. The [active plan](../experiments/README.md) applies those findings to the shared workstation.
+
+The [pretrained representation study](../experiments/public-models/weight-space-reuse.md) defines
+the donor choices, scope of weight interventions and controls for the
+first typed readout.

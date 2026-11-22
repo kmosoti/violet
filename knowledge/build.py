@@ -1,5 +1,6 @@
 """Reconcile Violet's local evidence and build or verify the offline SQLite index."""
 import argparse
+from datetime import date
 from graphlib import TopologicalSorter
 from hashlib import sha256
 import json
@@ -97,6 +98,25 @@ def populate(db):
                           priority=None, status="indexed"))
     edges = list(graph["edges"])
     origins = {s["id"]: REVIEW for s in extra_sources}
+    decision_entries = review.get("decisions", [])
+    decisions = [*graph["decisions"], *(entry["decision"] for entry in decision_entries)]
+    decision_ids = set(by_id(decisions))
+    supersession = {}
+    for entry in decision_entries:
+        decision = entry["decision"]
+        key = decision["id"]
+        previous = entry.get("supersedes")
+        require(previous is None or previous in decision_ids, f"Unknown superseded decision: {key}")
+        supersession[key] = [previous] if previous else []
+        require(date.fromisoformat(entry["as_of"]).isoformat() == entry["as_of"],
+                f"Invalid decision date: {key}")
+        require(entry["findings"], f"Decision lacks observations: {key}")
+        origins[key] = REVIEW
+        nodes.append(dict(id=key, type="Decision", title=decision["topic"], domain="Research",
+                          epistemic="dated decision", summary=" ".join(
+                              decision[k] for k in ("preferred", "rationale", "pivot_trigger")),
+                          source_ids=";".join(entry["sources"]), priority=None, status=decision["status"]))
+    list(TopologicalSorter(supersession).static_order())
     for card in local_cards:
         study = card["experiment"]
         key = study["id"]
@@ -116,8 +136,9 @@ def populate(db):
             db.execute("INSERT INTO records VALUES (?,?,?)", (row["id"], kind, origin))
     insert(db, "nodes", nodes)
     insert(db, "edges", edges)
-    for table in ("claims", "decisions", "roadmap", "hardware"):
+    for table in ("claims", "roadmap", "hardware"):
         insert(db, table, graph[table])
+    insert(db, "decisions", decisions)
     insert(db, "sources", graph["source_registry"] + extra_sources)
     insert(db, "experiments", list(experiments.values()))
     load_workflow(db, experiments, tasks, policy)
@@ -132,6 +153,10 @@ def populate(db):
                    (key, finding["as_of"], finding["basis"], finding["statement"], finding["limitation"]))
         citations.update((key, s) for s in finding["sources"])
         db.executemany("INSERT INTO finding_subjects VALUES (?,?)", [(key, s) for s in finding["subjects"]])
+    for entry in decision_entries:
+        key = entry["decision"]["id"]
+        db.execute("INSERT INTO decision_ledger VALUES (?,?,?)", (key, entry["as_of"], entry.get("supersedes")))
+        db.executemany("INSERT INTO decision_findings VALUES (?,?)", [(key, f) for f in entry["findings"]])
     db.executemany("INSERT INTO citations VALUES (?,?)", sorted(citations))
     db.executescript("""
         INSERT INTO search
