@@ -41,6 +41,16 @@ originally correct two-label preferences lost after interior reversal
 and at most one gained. Ties are unresolved. Report directional logit
 margin changes even when the preferred class stays the same.
 
+The non-learned control uses signed vertical motion from grayscale
+block matches on the same frame sequences. Its exact matching and
+abstention rules are frozen before scoring. It reports a direction
+or a tie across the two classes, with no access to the source
+labels. Full reversal swaps its motion votes by construction.
+Compare its ordered predictions and same-endpoint changes with the
+two-label readout of the learned head. Only the learned head
+produces a ranking across all 174 benchmark classes.
+[Signed pixel motion protocol](direction-pixels/README.md)
+
 Freeze every prediction before scoring. Independent replay checks
 fixture membership, the raw frame permutations and hashes, and both
 screen decisions. This is a component diagnostic on two deliberately
