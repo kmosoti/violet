@@ -510,6 +510,35 @@ mod tests {
     }
 
     #[test]
+    fn masked_gradient_matches_central_differences() {
+        let row = Train {
+            id: "gradient".into(),
+            p: [1, -2, 1, 1, -3, 2, -2, 1, 3],
+            probes: [[2, -1, 8]; 6],
+            slots: [3, 0, 1, 1],
+        };
+        let working = [MASK, 0, 1, MASK];
+        let mut rng = Rng(7);
+        let mut weights: Vec<_> = (0..ACTIVE).map(|_| (rng.unit() - 0.5) * 0.28).collect();
+        let mut gradient = vec![0.0; ACTIVE];
+        train_grad(&row, working, 0.7, &weights, &mut gradient);
+        let x = score_features(row.p, row.probes, working);
+        let loss = |w: &[f64]| {
+            let (_, logits) = forward(w, &x);
+            -0.7 * (probabilities(&logits[..4])[3].ln() + probabilities(&logits[8..])[1].ln())
+        };
+        for index in [0, FEATURES, HEAD + 3 * (WIDTH + 1) + 1, ACTIVE - 1] {
+            let previous = weights[index];
+            weights[index] = previous + 1e-5;
+            let upper = loss(&weights);
+            weights[index] = previous - 1e-5;
+            let lower = loss(&weights);
+            weights[index] = previous;
+            assert!(((upper - lower) / 2e-5 - gradient[index]).abs() < 1e-8);
+        }
+    }
+
+    #[test]
     fn one_call_crossed_schedules_cannot_change_the_patch() {
         let q = Query {
             id: "check".into(),
