@@ -36,6 +36,15 @@ occlusion. Keep the geometry floors and frozen physical inputs.
 Check a displaced polygon as a negative control before admitting
 replay. Forecast and endpoint scores were unopened at this amendment.
 
+The second replay stopped at native mask retention. Color bands
+can include mixed pixels where the anti-aliased pusher overlaps the
+block. Define visible retention outside the pusher footprint using
+its measured center and circle radius with a rasterization margin,
+independently of the pixel color classifier. Require exact RGB
+agreement outside that footprint and check that the offscreen
+render omits the pusher. The retention and geometry floors stay
+fixed. No forecast or endpoint encodings had run.
+
 One offline model process receives the historical start pixels,
 action bank and declared goal. It emits four endpoint vectors,
 the last observed vector and four original latent goal costs.
