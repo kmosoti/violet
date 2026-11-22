@@ -140,8 +140,9 @@ discrete path in place.
 ### Dense weighted-objective test
 
 The proposed dense soft-constraint benefit calls for a weighted objective.
-Biq Mac publishes dense signed `pm1d` Max-Cut families and reference
-optima. Use its ten 80-vertex graphs for tuning and its ten 100-vertex
+Biq Mac publishes dense signed `pm1d` Max-Cut families with
+99% edge density and tabulated reference optima. Use its ten 80-vertex
+graphs for tuning and its ten 100-vertex
 graphs for a frozen development comparison. Run eight paired restarts
 per graph on one physical CPU core with one second per restart from
 parsing through independent rescoring. Compare fixed phase, adaptive
@@ -152,14 +153,16 @@ Discrete adaptive weighting controls for the possibility that changing
 penalties accounts for a gain attributed to phase. Its SAT precedent
 motivates the control. The weighted task still scores the original
 integer weights on every complete assignment.
-[Biq Mac release and reference values](https://biqmac.aau.at/biqmaclib.html) ·
+[Biq Mac release](https://biqmac.aau.at/biqmaclib.html) ·
+[Reference optima, table 7](https://biqmac.aau.at/biqmaclib.pdf) ·
 [Discrete dynamic local search](https://cs.uwaterloo.ca/~dtompkin/papers/cp02-saps.pdf)
 
 Measure benchmark-optimum hits at the deadline with the graph as the
 unit and report objective gap as a secondary measure. A prospective
 advance requires at least ten percentage points of gain over each
-frozen heuristic control and consistent gains across graphs. Keep the
-ten-graph result scoped to this generator even if it passes. Control
+frozen heuristic control. For a claim of consistency, compare paired
+per-graph hit rates with a one-sided exact sign test and report ties.
+Keep the ten-graph result scoped to this generator even if it passes. Control
 saturation or a tie ends this screen without a GPU port. A positive
 result would justify a separately frozen family and a cold/warm GPU
 cost comparison. This is a proposed experiment and has no measured

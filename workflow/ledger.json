@@ -278,10 +278,14 @@
       "experiments/X-30/media/object-motion/protocol.md",
       "experiments/X-30/media/object-motion/tracker/README.md",
       "experiments/X-30/media/object-motion/result.md",
-      "experiments/X-30/media/object-motion/result.json"
+      "experiments/X-30/media/object-motion/result.json",
+      "experiments/X-30/media/object-motion/learned/protocol.md",
+      "experiments/X-30/media/object-motion/learned/README.md",
+      "experiments/X-30/media/object-motion/learned/result.md",
+      "experiments/X-30/media/object-motion/learned/result.json"
     ],
-    "next_action": "End the fixed-quarter SmolVLM2 and seeded template tracker branches at their development gates. Qualify target identity at event checkpoints on disjoint released tracks before revisiting answer composition. Compare a materially different tracking specialist with the frozen static and anchor controls, using exact event support and a common seed contract.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. Directed stills and matched native video returned no grounded answers. The subsequent 18-source target-tracking panel yielded two grounded pairs with sequential tracking and one with independent anchor matching. The world replay preserved all six independently supported single-orientation outcomes and kept 64 rejected proposals and 38 abstentions unknown."
+    "next_action": "Retain SAM 2 as a development comparison. Before testing creator answer composition, qualify independently selected targets and separate start-box sensitivity, target reidentification and motion classification on new sources under a fixed citation gate.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. Directed stills and matched native video returned no grounded answers. Sequential template tracking yielded two grounded pairs on the first object-motion panel. On a disjoint 18-source panel SAM 2 raised grounded pairs to nine, compared with three for a static seed and two for the sequential template. It missed the 12-pair and per-class gates with zero upward-source pairs. Independent scoring and both world routes matched on 144 decisions and admitted only 36 benchmark-supported orientation outcomes."
   },
   {
     "study": "X-15",

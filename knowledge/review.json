@@ -1316,6 +1316,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-LEARNED-OBJECT-MOTION",
+      "title": "Learned object tracking and independently verified motion citations",
+      "url": "experiments/X-30/media/object-motion/learned/result.md",
+      "kind": "controlled observation",
+      "scope": "Four trackers over exactly the same 18 disjoint sources and two box-seeded orientations, release-based scoring, and exact admission replay.",
+      "caveat": "A balanced static-camera development panel. Seed boxes come from released annotations and checkpoint-training overlap is unknown.",
+      "year": 2026
+    },
+    {
       "id": "V-X07-HANDOFF",
       "title": "Repair proposals and goal ranking on the matched public workload",
       "url": "experiments/model-comparisons/repair-handoff-result.md",
@@ -2541,6 +2550,33 @@
       "subjects": ["X-30"],
       "statement": "Both world-state routes kept all unreviewed motion proposals unknown, admitted the same six independently supported outcomes with the exact source-frame references, and left 64 rejected proposals and 38 abstentions unknown.",
       "limitation": "Annotation review is available offline. A production verifier's ability to recover target identity is unmeasured."
+    },
+    {
+      "id": "F-101",
+      "as_of": "2026-11-22",
+      "basis": "analytic review of the phase update, integer projection, and conflict-clause semantics",
+      "sources": ["V-CONSTRAINT-SOLVER-REVIEW"],
+      "subjects": ["X-06", "X-13"],
+      "statement": "Positive uncapped tension accrual rules out a full-state recurrence over an interval with positive accumulated violation. Repeated rounded conflicts can still signal a stall. A three-assumption conflict entails a three-literal clause and may permit assignments that pairwise repulsion would penalize.",
+      "limitation": "The recurrence statement assumes the specified monotone update. The planned dense signed Max-Cut comparison against adaptive discrete weighting has no measured outcomes."
+    },
+    {
+      "id": "F-102",
+      "as_of": "2026-11-22",
+      "basis": "balanced release-track comparison with separately verified world admission",
+      "sources": ["V-X30-LEARNED-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Box-seeded SAM 2.1 Hiera Tiny grounded 9 of 18 paired sources, versus 3 for the static seed, 2 for sequential template tracking, and 0 for independent anchor matching. The paired gate required 12 and at least three successes per class. The six original upward sources yielded zero grounded pairs.",
+      "limitation": "A 31-frame static-camera development subset with released starting boxes. Production target selection and unseeded creator footage remain to be qualified."
+    },
+    {
+      "id": "F-103",
+      "as_of": "2026-11-22",
+      "basis": "separate exact-answer and reference-overlap readbacks on the same sealed predictions",
+      "sources": ["V-X30-LEARNED-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "On six upward-source clips, the learned track met the citation overlap criterion in both orientations for two sources with the true interval supplied. The frozen motion decisions were exact in both orientations for one source. Both stage-specific ceilings were below the three-source class gate.",
+      "limitation": "The two readbacks bound improvements holding the counterpart output fixed. The direction is the original source label, and reverse playback depicts the opposite movement."
     }
   ],
   "pinned_receipts": {
