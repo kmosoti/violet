@@ -245,6 +245,43 @@ class AdmissionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "checkpoint release differs"):
                     gpu.admit_candidate(record)
 
+    def test_referring_expression_pins_count_input_release_and_output(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            with patch.multiple(gpu, ROOT=root, REFERRING_ROOT=data, NAMED_MOTION_ROOT=root / "previous"):
+                manifest = gpu.referring_manifest()
+                manifest.parent.mkdir(parents=True)
+                manifest.touch()
+                projection = data / "input"
+                projection.mkdir(parents=True)
+                inputs = projection / "manifest.json"
+                raw = json.dumps({"schema": "violet-referring-expression-input-v1", "cases": [{}] * 24}).encode()
+                inputs.write_bytes(raw)
+                binding = sha256(raw).hexdigest()
+                release = gpu.NAMED_MOTION_ROOT / "checkpoint.release.json"
+                python = Path(sys.executable).resolve()
+                command = [str(python), "-I", "-B", str(manifest.with_name("invoke.py")),
+                           str(projection), binding, str(release), "a" * 64, str(data / "gpu-v1")]
+                record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+                profile = {"schema": "violet-x30-referring-gpu-v1", "detector_release_sha256": "a" * 64,
+                           "manifest_sha256": binding, "image_count": 24}
+                hashes = {python: "b" * 64, release: "a" * 64}
+                with (patch.object(gpu, "reviewed_bytes", side_effect=lambda _: json.dumps(profile).encode()),
+                      patch.object(gpu, "digest", side_effect=hashes.__getitem__)):
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["referring_image_count"], 24)
+                    self.assertEqual(record["gpu"]["vision_projection_sha256"], binding)
+                    with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                        gpu.admit_candidate(record | {"command": [*command[:-1], "/tmp/unregistered"]})
+                    profile["image_count"] = 22
+                    with self.assertRaisesRegex(ValueError, "count differs"):
+                        gpu.admit_candidate(record)
+                    profile["image_count"] = 24
+                    inputs.write_bytes(raw + b" ")
+                    with self.assertRaisesRegex(ValueError, "inputs differ"):
+                        gpu.admit_candidate(record)
+
     def test_named_object_motion_binds_each_stage_to_its_model(self):
         with TemporaryDirectory() as temp, patch.object(gpu, "ROOT", Path(temp)):
             manifest = gpu.named_motion_manifest()

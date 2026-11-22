@@ -275,7 +275,8 @@ def main():
             args.toolkit = gpu.toolkit_path(args.toolkit)
             if (args.build_receipt and args.build_receipt.resolve()
                     in (gpu.vision_manifest("pilot"), gpu.vision_manifest("film"),
-                        gpu.motion_manifest(), gpu.object_motion_manifest(), gpu.named_motion_manifest())):
+                        gpu.motion_manifest(), gpu.object_motion_manifest(), gpu.named_motion_manifest(),
+                        gpu.referring_manifest())):
                 args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():
