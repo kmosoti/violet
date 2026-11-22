@@ -42,9 +42,11 @@ struct Query {
     history_actions: Vec<usize>,
     goal: usize,
     programs: Vec<Vec<usize>>,
+    #[serde(default)]
+    shortlist: Vec<usize>,
 }
 
-fn validate(workload: &Workload) -> Result<()> {
+fn validate(workload: &Workload, compare_shortlist: bool) -> Result<()> {
     if workload.train.is_empty()
         || workload.train.len() > 4096
         || workload.queries.is_empty()
@@ -77,7 +79,19 @@ fn validate(workload: &Workload) -> Result<()> {
             return Err("invalid planning query".into());
         }
         let horizon = query.programs[0].len();
-        if ![1, 3, 5, 10].contains(&horizon) {
+        if compare_shortlist {
+            if ![2, 8].contains(&horizon)
+                || query.programs.len() != 9
+                || ![1, 2].contains(&query.shortlist.len())
+                || query
+                    .shortlist
+                    .iter()
+                    .any(|&index| index >= query.programs.len())
+                || query.shortlist.windows(2).any(|pair| pair[0] >= pair[1])
+            {
+                return Err("invalid exhaustive two-blank repair or shortlist".into());
+            }
+        } else if ![1, 3, 5, 10].contains(&horizon) || !query.shortlist.is_empty() {
             return Err("unregistered planning horizon".into());
         }
         for actions in &query.programs {
@@ -349,8 +363,13 @@ fn winner(scores: &[f64]) -> Result<usize> {
     Ok(best)
 }
 
-pub fn evaluate(workload: &Workload, config: &Config, device: &Device) -> Result<Value> {
-    validate(workload)?;
+pub fn evaluate(
+    workload: &Workload,
+    config: &Config,
+    device: &Device,
+    compare_shortlist: bool,
+) -> Result<Value> {
+    validate(workload, compare_shortlist)?;
     let start = std::time::Instant::now();
     let mut parameter_count = 0;
     let mut training_updates = 0;
@@ -385,9 +404,8 @@ pub fn evaluate(workload: &Workload, config: &Config, device: &Device) -> Result
     device.synchronize()?;
     let training_ns = start.elapsed().as_nanos() as u64;
     let mut predictions = Vec::with_capacity(workload.queries.len());
-    for query in &workload.queries {
-        let start = std::time::Instant::now();
-        let scores = match (&table, &model) {
+    let score = |query: &Query| -> Result<Vec<f64>> {
+        Ok(match (&table, &model) {
             (Some(table), None) => query
                 .programs
                 .iter()
@@ -395,19 +413,62 @@ pub fn evaluate(workload: &Workload, config: &Config, device: &Device) -> Result
                 .collect(),
             (None, Some(model)) => model.terminal(query, device)?,
             _ => unreachable!(),
+        })
+    };
+    let evaluate_timed = |query: &Query, positions: Option<&[usize]>| -> Result<Value> {
+        let start = std::time::Instant::now();
+        let narrowed = positions.map(|positions| Query {
+            id: query.id.clone(),
+            world: query.world,
+            history: query.history.clone(),
+            history_actions: query.history_actions.clone(),
+            goal: query.goal,
+            programs: positions
+                .iter()
+                .map(|&i| query.programs[i].clone())
+                .collect(),
+            shortlist: Vec::new(),
+        });
+        let values = score(narrowed.as_ref().unwrap_or(query))?;
+        let best = winner(&values)?;
+        let elapsed_ns = start.elapsed().as_nanos() as u64;
+        let choice = positions.map_or(best, |indices| indices[best]);
+        Ok(json!({"id": query.id, "choice": choice, "scores": values, "elapsed_ns": elapsed_ns}))
+    };
+    if compare_shortlist {
+        let first = &workload.queries[0];
+        evaluate_timed(first, None)?;
+        evaluate_timed(first, Some(&first.shortlist))?;
+    }
+    for (index, query) in workload.queries.iter().enumerate() {
+        if !compare_shortlist {
+            predictions.push(evaluate_timed(query, None)?);
+            continue;
+        }
+        let positions = Some(query.shortlist.as_slice());
+        let (full, shortlist) = if index % 2 == 0 {
+            (
+                evaluate_timed(query, None)?,
+                evaluate_timed(query, positions)?,
+            )
+        } else {
+            let shortlist = evaluate_timed(query, positions)?;
+            (evaluate_timed(query, None)?, shortlist)
         };
-        predictions.push(
-            json!({"id": query.id, "choice": winner(&scores)?, "scores": scores,
-            "elapsed_ns": start.elapsed().as_nanos() as u64}),
-        );
+        predictions.push(json!({"id": query.id, "full": full, "shortlist": shortlist}));
     }
     let arm = match workload.arm {
         Arm::Tabular => "tabular",
         Arm::Recurrent => "recurrent",
         Arm::Latent => "latent",
     };
+    let study = if compare_shortlist {
+        "repair_planning"
+    } else {
+        "planning"
+    };
     Ok(
-        json!({"study": "planning", "arm": arm, "parameter_count": parameter_count,
+        json!({"study": study, "arm": arm, "parameter_count": parameter_count,
         "training_updates": training_updates, "training_ns": training_ns, "predictions": predictions}),
     )
 }

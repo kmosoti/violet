@@ -30,6 +30,7 @@ struct Config {
 #[serde(tag = "study", rename_all = "snake_case", deny_unknown_fields)]
 enum Workload {
     Planning(planning::Workload),
+    RepairPlanning(planning::Workload),
     Editing(editing::Workload),
 }
 
@@ -128,10 +129,11 @@ fn main() -> Result<()> {
     let device = select_device()?;
     let start = Instant::now();
     let results = match &config.workload {
-        Workload::Planning(_) if compare_release_schedules => {
+        Workload::Planning(_) | Workload::RepairPlanning(_) if compare_release_schedules => {
             return Err("release schedules require a masked editing configuration".into());
         }
-        Workload::Planning(workload) => planning::evaluate(workload, &config, &device)?,
+        Workload::Planning(workload) => planning::evaluate(workload, &config, &device, false)?,
+        Workload::RepairPlanning(workload) => planning::evaluate(workload, &config, &device, true)?,
         Workload::Editing(workload) => {
             editing::evaluate(workload, &config, &device, compare_release_schedules)?
         }
