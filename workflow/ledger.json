@@ -253,8 +253,8 @@
       "experiments/X-30/runs/fabric-receipts.json",
       "experiments/X-30/media/INTAKE.md"
     ],
-    "next_action": "Admit the three complete audiovisual sources and seal separate evidence rosters and answer keys before full episode scoring.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against the matched pixel geometry control. The synthetic clip qualified the media pipeline and showed an omitted revision. No original episode was enrolled. A separate publisher-file intake processed all three windows of the NASA Goddard eclipse release and replayed the resulting journal."
+    "next_action": "Independently score the fifth full-film arm using visual readback of projections of the same claims, exact question cutoffs and an unchanged answer budget. Design an eligible matched evidence withdrawal panel.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. X-31 independently scored four answer arms on all three original creator films, with 1/24 grounded transfers for flat reports and 0/24 for the journal. Signed readbacks and source bytes match. The fifth arm and eligible film withdrawal remain open."
   },
   {
     "study": "X-15",
@@ -711,11 +711,16 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Qualified GPU",
     "acceptance": "The hybrid improves primary utility independently over both qualified constituents with a positive paired lower bound at matched budget.",
-    "evidence": [],
-    "next_action": "Compare both constituents and their hybrid on the same cases after both standalone decisions.",
+    "evidence": [
+      "experiments/model-comparisons/repair-handoff-protocol.md",
+      "experiments/model-comparisons/repair-handoff-result.md",
+      "experiments/model-comparisons/repair-handoff-result.json"
+    ],
+    "next_action": "Reopen with independently qualified constituents and a fresh proposal source that expands verified coverage before testing a new selector.",
+    "outcome": "Both constituents missed standalone qualification. The paired CPU handoff diagnostic reached 37.22% for latent shortlist selection, 38.32% for the table on the same inputs, and 44.00% for grammar alone. Verified ceilings were 51.42% on the shortlist and 91.79% over all nine. Exact replay and original table compatibility verified. Signed records 2081–2085 were read back.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     }

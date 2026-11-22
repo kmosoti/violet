@@ -1,6 +1,6 @@
 # Episode grounding and state revision
 
-This lane compares report extraction, temporal encoding, structured state and visual readback for an entire authorized video. [Episode availability](availability.json) identifies the planned observations. A deterministic synthetic clip qualifies the signal path when original audiovisual files are unavailable.
+This lane compares report extraction, temporal encoding, structured state and visual readback for an entire video. The [initial availability snapshot](availability.json) records source status at the synthetic qualification. The [full-film evidence](../disposition.md#full-creator-films) records subsequent acquisition and independent scoring of the three planned titles.
 
 ## Input contract
 

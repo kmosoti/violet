@@ -1,6 +1,6 @@
 # X-30 · Watching, revising, and acting
 
-The [architecture decisions](disposition.md) record the verified correction, PushT, and synthetic media outcomes. The [episode lane](media/README.md) accepts complete local sources. [Episode availability](media/availability.json) records which planned sources were available.
+The [architecture decisions](disposition.md) record the verified correction, PushT, and media outcomes. The [episode lane](media/README.md) accepts complete local sources. The [full-film evidence](disposition.md#full-creator-films) identifies the creator films and the remaining matched comparison.
 
 X-30 measures three separate outcomes. The episode lane follows how observations turn into timestamped claims and what survives into later answers. The PushT lane checks whether a rendered view changes which action achieves an independent spatial goal. The correction lane tests whether a verified revision changes a later answer or action and survives replay.
 

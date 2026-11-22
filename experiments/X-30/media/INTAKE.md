@@ -16,7 +16,7 @@ Registration checks for playable video and audio streams, records SHA-256 and le
 
 - NASA Goddard published a complete audiovisual file of *Visualizing the 2017 All-American Eclipse* alongside its YouTube release. The low-resolution edition has 480 × 272 video and AAC narration. [NASA publisher page](https://svs.gsfc.nasa.gov/12117/) · [Creator's YouTube release](https://www.youtube.com/watch?v=ASuup2AEvMw)
 - An uploader can provide an MP4 exported from their own channel. [YouTube Studio export instructions](https://support.google.com/youtube/answer/56100)
-- A publisher-provided file is still needed for each of the original three X-30 episodes. [Veritasium contact](https://www.veritasium.com/contact) · [Kurzgesagt outreach](https://kurzgesagt.org/faq) · [3Blue1Brown episode page](https://www.3blue1brown.com/lessons/linear-transformations/)
+- The three original creator films were subsequently enrolled and independently scored in the four-arm X-31 comparison. [Full-film evidence](../disposition.md#full-creator-films)
 
 ## Verified intake
 

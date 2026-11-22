@@ -26,6 +26,31 @@ Preserve the observational boundary before changing formats. On the 35-second fi
 
 The rendered episode arm uses a research adapter for draft claims. The Rust `violet-project` entry point serves bounded verified inputs and does not admit facts from the draft arm. The simulator experiments use their own projection from visible pixels to control the information available to each policy.
 
+### Full creator films
+
+X-31 independently scored four answer arms over complete copies of the three
+planned creator films and three publisher films. The archived audiovisual
+bytes, completed observation and comparison manifests, score digests, and
+signed readbacks match the release record for the original creator titles.
+The case-sensitive video ID for *Linear Transformations and Matrices* is
+`kYB8IZa5AuE`. The earlier availability snapshot showed `kYB8IZa5aUE`.
+
+| Creator film | Runtime | Observation windows | Signed score record |
+| --- | ---: | ---: | ---: |
+| Veritasium · The Most Misunderstood Concept in Physics | 27:14 | 55 | 2004 |
+| Kurzgesagt · How to Build a Dyson Sphere | 7:49 | 16 | 1994 |
+| 3Blue1Brown · Linear Transformations and Matrices | 10:58 | 22 | 1999 |
+
+The creator cohort produced one grounded transfer out of 24 for the flat
+speech-and-vision arm and zero out of 24 for the typed journal. The matched
+hosted reference grounded one out of 24. Each of the 60 sealed typed question
+packets has at least one proposed claim, with cited evidence within the exact
+question cutoff. That provides inputs for a rendered comparison. Film evidence
+withdrawal had zero eligible rows. The fifth answer arm, which adds visual
+readback of the same claims, still requires independent scoring on full films.
+The comparison should preserve each original cutoff, the source subset and prompt
+budget. [X-31 methods and findings](../X-31/README.md) · [Machine-readable release](../X-31/result.json) · [Creator evidence bindings](media/full-film-evidence.json)
+
 ## Simulated action selection
 
 Keep rendered latent forecasts experimental on the held PushT workload. LeWM selected moves with mean terminal goal overlap of 0.262 from the default SVG view and 0.257 from native pixels. The geometry policy, given the same visible input and action options, reached 0.321. Default SVG minus geometry was −0.059, with a paired 95% interval of [−0.103, −0.019] across 32 held starts. The gap also persisted after the palette and layer-order change and under spatial reflection. Default SVG LeWM chose the retreat option on all 32 starts, and exact geometry ranked that option first on 17.

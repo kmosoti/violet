@@ -14,6 +14,8 @@
 
 [X-05 · Filling executable edits in parallel](model-comparisons/release-schedules-result.md) measures six ways of releasing blanks from one shared masked model and checks the original grammar baseline.
 
+[Repair proposals and goal ranking](model-comparisons/repair-handoff-result.md) checks whether a planner adds value to an editor's shortlist and measures separately how often the shortlist includes a better repair.
+
 [X-06 · Ranking complete trajectories](X-06/trajectory-ranking/result.md) compares full hidden-state consistency with locally plausible steps under both rules of the finite simulator.
 
 [X-08 · Learning new classes without forgetting old ones](X-08/continual-replay/result.md) evaluates three matched replay policies, a fixed readout diagnostic and byte-exact model and memory rollback.

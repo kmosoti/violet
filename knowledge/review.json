@@ -1082,6 +1082,15 @@
       "year": 2026
     },
     {
+      "id": "V-X31-SCORES",
+      "title": "Independent scores on six complete audiovisual sources",
+      "url": "experiments/X-31/result.json",
+      "kind": "study result",
+      "scope": "Six full films, matched four-arm scores, eligible controls, and artifact and signed receipt bindings.",
+      "caveat": "The full-film SVG readback arm was absent and no evidence withdrawals qualified.",
+      "year": 2026
+    },
+    {
       "id": "V-X32-METHODS",
       "title": "X-32 shared event lifecycle and frozen comparisons",
       "url": "experiments/X-32/README.md",
@@ -1187,6 +1196,15 @@
       "kind": "study result",
       "scope": "Five paired Split MNIST fits, three bounded replay buffers, frozen and current-only controls, and exact fresh-process checkpoint rollback.",
       "caveat": "Pooled pixels, a fixed five-pair class order and 6,634 parameters. The readout diagnostic reused the same test panel after primary scoring.",
+      "year": 2026
+    },
+    {
+      "id": "V-X07-HANDOFF",
+      "title": "Repair proposals and goal ranking on the matched public workload",
+      "url": "experiments/model-comparisons/repair-handoff-result.md",
+      "kind": "study result",
+      "scope": "Shared masked and grammar proposals, matched table and latent ranking, independently verified proposal ceilings, CPU component timing and exact replay.",
+      "caveat": "Reuses 123 already-scored structured repairs at five fit seeds. The original standalone qualification gates remain unmet.",
       "year": 2026
     }
   ],
@@ -2127,6 +2145,24 @@
       "subjects": ["X-08"],
       "statement": "In the class-incremental MNIST panel, uniform memory replay reached 78.84% older-class accuracy and 92.28% on new classes. FIFO reached 23.09% and 92.79%. The replay routes still lost more than ten points from acquisition under every seed, while 60 restored descendant checkpoints and their predictions matched exactly.",
       "limitation": "This comparison uses one fixed digit order, a small model, 400 replay records and one shared ten-class head. A separate post-hoc log-frequency readout recovered older accuracy and suppressed new accuracy; training with class-aware scores remains unmeasured."
+    },
+    {
+      "id": "F-70",
+      "as_of": "2026-11-22",
+      "basis": "frozen same-input proposals, matched shortlist ranking, independent execution and exact replay",
+      "sources": ["V-X07-HANDOFF"],
+      "subjects": ["X-07"],
+      "statement": "Grammar repair earned 44.00% verified success. The latent model on the shared shortlist earned 37.22%, and the table on that same shortlist reached 38.32%. The best verifiable shortlist choice reached 51.42%, while the best choice among all nine completions reached 91.79%. All 2,460 prediction records replayed exactly after clocks were excluded.",
+      "limitation": "The ceilings use independent evaluator information. This is a bounded CPU diagnostic using an existing cohort, with no fresh or GPU qualification."
+    },
+    {
+      "id": "F-71",
+      "as_of": "2026-11-22",
+      "basis": "full local source digests, sealed terminal manifests and matched independent score bindings",
+      "sources": ["V-X30-DISPOSITION", "V-X31-SCORES"],
+      "subjects": ["X-30", "X-31"],
+      "statement": "All three originally requested creator films were enrolled in the completed X-31 comparison. On their 24 transfers, the local flat arm grounded one answer, the journal grounded zero, and the matched hosted reference grounded one. All 60 sealed typed question packets retain a cutoff-bound proposed claim.",
+      "limitation": "The four-arm matched trial supplied no full-film SVG readback comparison. The film withdrawal controls had no eligible cases."
     }
   ],
   "pinned_receipts": {
@@ -2633,8 +2669,8 @@
         "device": "Bounded Fedora CPU, existing gated GPU route if qualified.",
         "dependencies": "X-29",
         "priority": "Local research program",
-        "phase": "sealed simulator and correction results, synthetic media qualification",
-        "status": "partial evidence verified; full episode inputs unavailable"
+        "phase": "sealed simulator and correction results and four-arm full creator film comparison",
+        "status": "partial evidence verified, including all three full sources. The rendered fifth arm and eligible film withdrawal remain open."
       },
       "origin": "experiments/X-30/README.md",
       "sources": [
@@ -2660,13 +2696,14 @@
         "device": "One bounded four-core CPU worker with 16 GB.",
         "dependencies": "X-30",
         "priority": "Local research program",
-        "phase": "source admission verified and candidate inference running",
-        "status": "in progress"
+        "phase": "six films and 64 native held cases independently scored",
+        "status": "complete without advancement. The matched journal scored 0/24 grounded transfers on each film cohort."
       },
       "origin": "experiments/X-31/README.md",
       "sources": [
         "V-X31-PROTOCOL",
-        "V-X31-QUALIFICATION"
+        "V-X31-QUALIFICATION",
+        "V-X31-SCORES"
       ]
     },
     {
