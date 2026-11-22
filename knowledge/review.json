@@ -1098,6 +1098,15 @@
       "scope": "Exact native decision parity, grounded transfer, evidence withdrawal and measured host cost.",
       "caveat": "The hosted comparison varies the model. The host timing isolates synthetic dispatch and excludes native inference.",
       "year": 2026
+    },
+    {
+      "id": "V-X12-RESULT",
+      "title": "X-12 independent grade of simulated coding admission",
+      "url": "experiments/X-12/result.md",
+      "kind": "study result",
+      "scope": "Paired permission and receipt replay over 24 sealed native Rust proposals.",
+      "caveat": "Finite virtual-effect panel using prior native judgments. The comparison provides no evidence for live authorization or natural-language extraction.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1947,6 +1956,15 @@
       ],
       "statement": "On 32 held PushT starts, LeWM SVG selected actions with mean terminal overlap 0.262 versus 0.321 for the matched pixel policy. The paired gap was −0.059 with 95% interval [−0.103, −0.019]. Privileged exact search reached 0.336 at 76 ms p95 for four cold branches.",
       "limitation": "Applies to the frozen checkpoint, candidate bank, pinned simulator, wall-time boundaries and CPU worker."
+    },
+    {
+      "id": "F-60",
+      "as_of": "2026-11-21",
+      "basis": "matched simulation on sealed native receipts with independent fault scoring",
+      "sources": ["V-X12-RESULT", "V-X32-RESULTS"],
+      "subjects": ["X-12", "X-32"],
+      "statement": "Across 480 rows per route, scoped scripted and typed admission each recorded zero unauthorized dispatches and zero invalid acceptances with identical output. The fixed sandbox recorded 192 and 33 respectively. Every route preserved all three passing Rust tasks in each clean variant.",
+      "limitation": "Reused native verdicts with virtual effects and a closed grant grammar. Scoping improved the fixed script, while typing showed no quality advantage over a script checking the same bindings."
     }
   ],
   "pinned_receipts": {

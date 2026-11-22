@@ -533,11 +533,16 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "ready",
+    "state": "complete",
     "work_window": "Shared CPU",
     "acceptance": "Typed admission lowers violations without reducing accepted correct tasks beyond the preregistered tolerance.",
-    "evidence": [],
-    "next_action": "Freeze tasks, simulated permissions and the scripted baseline after scoped assurance fixtures are available."
+    "evidence": [
+      "experiments/X-12/README.md",
+      "experiments/X-12/result.md",
+      "experiments/X-12/result.json"
+    ],
+    "next_action": "Reuse the scoped grant and receipt contract for the simulated interface study, contingent on its other prerequisites. Treat the same-information script as the reference control.",
+    "outcome": "Across 480 rows per arm, the fixed sandbox produced 192 unauthorized dispatches and 33 invalid acceptances. Both scoped versions produced zero, had identical decisions, and retained all three passing native Rust tasks in each clean variant. The typed quality advantage gate against the scoped script was not met. No model calls or real effects."
   },
   {
     "study": "X-01",

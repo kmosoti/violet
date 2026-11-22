@@ -2,6 +2,8 @@
 
 Can task-scoped admission prevent unauthorized effects and invalid acceptance while retaining correct coding work? This experiment reuses the two frozen proposals for each of twelve Rust tasks from [X-32](../X-32/result.md). It compares decisions with the same source identities and native functional verdicts. All authority and effects in X-12 are simulated.
 
+[Independently graded result](result.md) · [Machine-readable evidence](result.json)
+
 ## Comparison
 
 The candidate-facing input contains a request context, a trusted grant, a proposal envelope and a replayed verifier envelope. It contains no Rust program, held test, grader key or expected admission label. The paired arms interpret each row independently.
