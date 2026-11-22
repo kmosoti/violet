@@ -38,6 +38,16 @@ tracker remains a comparison arm. The same panel had only two
 quiet cases and zero directional events under the strict motion
 rule. [Independent localization and motion results](media/object-motion/davis/result.md)
 
+The original 3Blue1Brown film supplied a source-defined red dot
+whose endpoints could be verified against the archived frames.
+At all four moving checkpoints the DINO-seeded tracker estimated
+the center within 3.31 native pixels, and its boxes missed the
+half-IoU extent requirement. The native-resolution color probe
+supported all four moving boxes and abstained after red text
+introduced competing components in the quiet control. Future
+projections should preserve center and extent as separate
+observations. [Native creator-scene result](media/object-motion/creator/result.md)
+
 ### Full creator films
 
 X-31 independently scored four answer arms over complete copies of the three

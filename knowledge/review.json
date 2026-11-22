@@ -1386,6 +1386,15 @@
       "scope": "18 distinct DAVIS validation sequences, two published descriptions and released segmentation masks, paired GPU comparisons and independent rational scoring.",
       "caveat": "Four chronological checkpoint boxes per sequence. Strict truth contains two quiet cases and zero directional events. Checkpoint training overlap is unknown.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-CREATOR-NATIVE-DOT",
+      "url": "experiments/X-30/media/object-motion/creator/result.md",
+      "title": "Native video coordinates and extent on a published creator scene",
+      "kind": "controlled observation",
+      "scope": "One 3Blue1Brown scene, two overlapping windows, four sampled checkpoints per window, historical source linkage and exact-IoU replay.",
+      "caveat": "The native probe is palette-specific. The second quiet reference uses an author-source coordinate and the model routes share the old small-object inference paths.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2739,6 +2748,24 @@
       "subjects": ["X-30"],
       "statement": "The category shortlist covered 18 of 18 first frames and 71 of 72 checkpoints. A second released wording yielded 17 mapped starts and 15 free starts. Under the strict motion rule, all arms recovered both quiet cases. The panel supplied no strict directional event.",
       "limitation": "The dominant label rule gave one upward event. This is insufficient for estimating directional or general video-understanding performance."
+    },
+    {
+      "id": "F-116",
+      "as_of": "2026-11-22",
+      "basis": "author source alignment, independent palette-core masks and paired fixed, detector and tracker controls",
+      "sources": ["V-X30-CREATOR-NATIVE-DOT"],
+      "subjects": ["X-30"],
+      "statement": "A native red-component probe supported all four moving checkpoints and two of four quiet checkpoints in one 3Blue1Brown scene. Detector-seeded SAM 2 supported zero moving or quiet boxes at half-IoU while its center stayed within 3.31 pixels throughout the moving window. Reference-seeded SAM 2 supported one moving and four quiet checkpoints.",
+      "limitation": "One small colored graphic. The source-derived quiet label excluded other red objects by known geometry. Model resolution and checkpoint behavior were not independently varied."
+    },
+    {
+      "id": "F-117",
+      "as_of": "2026-11-22",
+      "basis": "publication-era Manim geometry and native-raster centroid replay",
+      "sources": ["V-X30-CREATOR-NATIVE-DOT"],
+      "subjects": ["X-30"],
+      "statement": "The native probe recovered the programmed three-unit left and two-unit upward move with endpoint centroid errors of 1.04 and 0.87 native pixels relative to the ideal source locations. The unanchored probe declined two quiet-window checkpoints when title text introduced multiple compact red regions.",
+      "limitation": "The probe knows the palette and shape family. The motion comparison covers a single native source scene and does not measure film narrative understanding."
     }
   ],
   "pinned_receipts": {
