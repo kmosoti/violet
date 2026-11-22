@@ -1539,6 +1539,24 @@
       "scope": "Frozen held split, shared prompt and independent grading pins, provider and native timings, paired discordance, consensus and room-occupancy sensitivity.",
       "caveat": "The consensus and room-occupancy checks reuse the registered test results as post-grade diagnostics.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-ARBITRATION",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-arbitration-result.md",
+      "title": "Fresh CleanUp formula versus trace-only arbitration",
+      "kind": "controlled observation",
+      "scope": "24 held instructions, frozen native and marked proposals, paired formula and anonymous distinguishing-history reviewers and complete independently scored source-label equivalence.",
+      "caveat": "One controlled navigation source, seven reviewer cases and four cue-matched crossed cases. This establishes annotation fidelity under the measured contracts.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-ARBITRATION-RECEIPTS",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-arbitration-result.json",
+      "title": "CleanUp arbitration seal and independently verified comparisons",
+      "kind": "controlled observation",
+      "scope": "Frozen input and review hashes, witness projection verification, paired comparisons, candidate ceiling, lexical control and notation diagnostic.",
+      "caveat": "The source-label candidate ceiling uses known labels and the notation check is post-grade.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3153,9 +3171,37 @@
       "subjects": ["X-13"],
       "statement": "Marked Luna and native retrieval jointly covered 21 of 24 cases under reference-aware selection. Accepting only exact agreement between them selected five correct cases and held 19. Accepting agreement between any two of the three systems selected 11 correct and four wrong rules.",
       "limitation": "All operating points are diagnostic on the original 24 cases. Reference-aware coverage is an upper bound for that proposal pair, and real routing or witness acquisition was not measured."
+    },
+    {
+      "id": "F-145",
+      "as_of": "2026-11-22",
+      "basis": "fresh blinded arbitration on a frozen 24-case transfer split with independently replayed distinguishing histories",
+      "sources": ["V-X13-CLEANUP-ARBITRATION", "V-X13-CLEANUP-ARBITRATION-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "Formula and trace-only review each produced 18 correct, five wrong and one held decision among 24. Native retrieval matched 17 and marked Luna matched nine. Trace-only review won three and lost two against native and split one win and one loss with formula review. The candidate-selection gate was missed.",
+      "limitation": "Seven of 24 cases had eligible disagreements. The other cases used shared admission policies. The comparison measures published logic and does not exercise physical authority."
+    },
+    {
+      "id": "F-146",
+      "as_of": "2026-11-22",
+      "basis": "independent verification of crossed history construction and one literal mention-order control",
+      "sources": ["V-X13-CLEANUP-ARBITRATION"],
+      "subjects": ["X-13"],
+      "statement": "Four disagreements supported histories with equal room counts, starting and ending states and loop entry, with opposite acceptance under the candidate formulas. Trace-only review matched all four source labels, formula review matched three, and the first-mentioned-room heuristic matched two.",
+      "limitation": "Four cases and one lexical control. Other shortcuts and broader temporal competence require additional evidence."
+    },
+    {
+      "id": "F-147",
+      "as_of": "2026-11-22",
+      "basis": "reference-aware coverage bound and exact post-grade Boolean-notation diagnostic on sealed drafts",
+      "sources": ["V-X13-CLEANUP-ARBITRATION", "V-X13-CLEANUP-ARBITRATION-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "The admitted proposal pair covered 20 of 24 source rules at best, below the 21 required to gain four over native retrieval. Lowering an unambiguous top-level infix operator recovered three reference-equivalent rules from four syntax rejects. Native retrieval already matched all three, leaving the ceiling unchanged.",
+      "limitation": "The ceiling applies to choosing from these frozen proposals. A new proposer, reference evidence or narrower decision scope changes the bound."
     }
   ],
   "pinned_receipts": {
+    "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-arbitration-result.json": "254e4d86a8620372dfa3b9d77fe51aa8eca587a7201ad82fc90ec203807b0adb",
     "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.json": "0f78cde48c400645589cb74e722eb37b3e585b6fedfeba5afd759fd607e6a8f6",
     "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.json": "8a7aefbb65063fe3d42b07555c483e625b6ba0f849cb5f7e437d8f42fb910b75",
     "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json": "aee53a7590faf4172f68dd31b46add02930629f708f57fe3acddebc315284f71",

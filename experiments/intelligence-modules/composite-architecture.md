@@ -90,6 +90,14 @@ accepted. The coordinator should treat proposer agreement as
 evidence to inspect and require a separate verification route.
 [CleanUp World transfer](../reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.md)
 
+On a new CleanUp split, formula-only and trace-only review each
+matched 18/24 source rules, against 17/24 for native retrieval. The
+admitted proposals jointly covered at most 20/24, below the 21/24
+needed for the selection gate. Separating histories remain useful
+for exposing disagreement. Expanding the cases a proposer can
+solve is a separate requirement for improving composite coverage.
+[Arbitration and candidate headroom](../reasoning-expedition/constraint-grounding/temporal/cleanup-arbitration-result.md)
+
 The candidate space remains open. NCM can propose summaries for a source-support checker. In the eight-article audit both readers found 0/8 NCM summaries fully supported and 8/8 lead sentences supported. An evidence-grounded summarization route therefore has an extractive baseline. CODI and Coconut can be tested as reasoning proposers, GPT-2 and Mamba as sequence models, and Edit Flow as an editor. They have different native objectives. The checkpoint map links each measured effect to a tensor, an intervention where available and a limitation. Hosted Luna Low stays a separately measured autoregressive comparison. [Grounding audit](../capability-atlas/grounding/result.md) · [Capability and weight map](../capability-atlas/README.md) · [Hosted baseline](../capability-atlas/provider/result.md)
 
 ## Run the sketch

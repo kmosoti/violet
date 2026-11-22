@@ -71,3 +71,7 @@ and 1.32 seconds for the common grammar-gate replay. The preparations
 and gate consumed one host core and no GPU. FabricO11y records
 2313–2319 bind the enrollment, calls, gate and independent checks.
 [Machine-readable evidence](cleanup-transfer-result.json)
+
+The subsequent fresh comparison tested whether a coordinator could
+select between native and marked proposals from the command and
+concrete histories. [Arbitration results](cleanup-arbitration-result.md)
