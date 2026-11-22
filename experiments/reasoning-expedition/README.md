@@ -2,7 +2,7 @@
 
 **What would convince us that Violet uses a concept it learned?** A candidate can recognize the same relation under fresh names, apply it to an unfamiliar combination, and change its decision when an observation contradicts it. Each step has a different test. A model that encodes a relation, a store that retrieves it, and a controller that acts on it can succeed or fail independently.
 
-X-28 is a primary-source literature expedition and preregistration. The research team compared evidence across seven layers, challenged transfer claims against simpler mechanisms, and examined prior Violet measurements. The three new experiments await execution. [Scientific decision](decision.md) · [Independent review](verification.md) · [Comparison and FabricO11y evidence](evidence-challenge.md)
+X-28 is a primary-source literature review and preregistration across seven layers. X-29 executed the follow-up and retained the incumbent for all three adoption decisions. The measured transfer, causal calculation, and memory results support several task-specific uses. [X-29 results](../X-29/README.md) · [Scientific decision](decision.md) · [Independent review](verification.md) · [Comparison and FabricO11y evidence](evidence-challenge.md)
 
 ## How to use the atlas
 
@@ -18,7 +18,7 @@ X-28 is a primary-source literature expedition and preregistration. The research
 
 The strongest positive evidence in this review for **using a learned relation** comes from a controlled navigation study. Training the model to respond correctly to an internal substitution helped it follow commands about novel sizes. Transfer to novel directions was much weaker. The result depends on a training oracle that supplied meaningful variables. Violet's first proposed test asks whether a binding inferred from observations survives an analogous intervention, a correction and a restart. [Transfer evidence and competing explanations](evidence-challenge.md) · [Architecture and removal criteria](architecture.md)
 
-## What is registered
+## What X-29 tested
 
 | Test | Published basis | Question for Violet |
 |---|---|---|
@@ -26,4 +26,4 @@ The strongest positive evidence in this review for **using a learned relation** 
 | [H2 · Causal inference](causal-reasoning.md) | CLadder v1 | Does the decision change appropriately under an intervention or counterfactual, given the stated model and identical public evidence? |
 | [H3 · Planning and memory](planning-and-memory.md) | ScienceWorld and LongMemEval v1 cleaned S | When the world changes, can Violet recover the former fact and choose the newly correct action? Cross storage structure with symbolic inference, then hold retrieved evidence fixed. |
 
-The [decision charter](decision-charter.md) sets the comparisons, resource budgets, uncertainty, and rules for declining a claim. The [public source inventory](source-pins.md) identifies exact versions, measured file digests where available, and which fields a candidate can see. Original items, newly authored interventions, privileged diagnostic inputs, and prior Violet results retain their own labels. Public benchmark exposure can be unknown even for a locally sealed question.
+The [decision charter](decision-charter.md) sets the comparisons, resource budgets, uncertainty, and rules for declining a claim. The [public source inventory](source-pins.md) identifies exact versions, measured file digests where available, and which fields a candidate can see. Original items, newly authored interventions, privileged diagnostic inputs, and prior Violet results retain their own labels. Public benchmark exposure can be unknown even for a locally sealed question. The [coverage register](../X-29/coverage/README.md) records measured checkpoints and the conditions for reopening untested architecture rows.

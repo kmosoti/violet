@@ -1449,6 +1449,15 @@
       "scope": "All 300 reset observations and six completion rules, deterministic Gymnasium 1.2.3 Taxi-v3, independent shortest witness reconstruction and live replay.",
       "caveat": "Thirty-command horizon, constructed rules and native simulator authority. Equal-access reviewer performance and natural-language translation remain open.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-TAXI-RULE-REVIEW",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/taxi-review-result.md",
+      "title": "Matched simulator evidence for model and native Taxi rule review",
+      "kind": "controlled observation",
+      "scope": "Twenty changed rules and four equivalent controls across 24 reset states, 48 sealed single-token choices, executable endpoint comparison and prior bounded equivalence certificates.",
+      "caveat": "One checkpoint, one response format and a prewritten menu covering six predicates. The model did not supply the rules. Scope is deterministic Taxi-v3.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2919,6 +2928,15 @@
       "subjects": ["X-13"],
       "statement": "Four weakened Taxi completion rules had a reachable disagreement at all 300 legal reset states. Both correct controls agreed through 30 commands. The independent scorer matched all 1,800 shortest-witness decisions and replayed all 1,200 witnesses.",
       "limitation": "A deterministic release and prewritten monitor variants. The corrected scorer compared with actual termination after a retained first scoring error. The result qualifies reachability evidence and leaves model reviewer separation unmeasured."
+    },
+    {
+      "id": "F-129",
+      "as_of": "2026-11-22",
+      "basis": "paired witness substitution with sealed model choices and independent same-evidence endpoint scoring",
+      "sources": ["V-X13-TAXI-RULE-REVIEW"],
+      "subjects": ["X-13"],
+      "statement": "The native checker found 20 of 20 altered rules distinguishable with a reachable counterexample, versus zero with routine examples. Qwen2.5-1.5B-Instruct chose both rules on all 48 prompts. On the witness condition the checker with scope certificates admitted 24 decisions; requiring model agreement admitted only the four equivalence controls.",
+      "limitation": "A small cohort with constructed alternatives that share rule templates. It tests one learned review format against already executable options and leaves language-to-predicate compilation open."
     }
   ],
   "pinned_receipts": {

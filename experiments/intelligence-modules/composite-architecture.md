@@ -33,6 +33,17 @@ The existing core emits ready inference and test requests and accepts completed 
 | An ordering of two supplied Sudoku candidates | CRAM returns a preferred index. To accept a board as a solution a downstream checker must examine the original clues and the board constraints. | 16/16 correct orderings with coupling; the fixed tie rule selected 7/16 after zeroing it. This experiment measured a ranker with candidates supplied. [Structured panel](../capability-atlas/structured/README.md) |
 | A near-term PushT state forecast | LeWM, a joint-embedding world model, returns a 192-number vector for a supplied action history. An action-taking controller would be a separate consumer. | It beat persistence on 24/24 episodes and reduced mean squared error by 89.07%. Whether an action moves the block toward a goal is a different endpoint. [Latent and simulator evidence](../capability-atlas/decision.md) |
 
+For a typed action-completion rule, use a native witness checker before
+asking for a learned review. The proposed observation carries the
+requested action, prior and resulting state, and the independently
+replayed completion flag as distinct fields. Hold when the evidence
+leaves conflicting candidates or when the declared scope cannot be
+checked. In the Taxi development test a certificate-enabled checker
+accepted all 24 decisions, while adding the learned review as a veto
+accepted four. This qualifies the checked route for that typed menu.
+The language-to-predicate boundary remains a separate experiment.
+[Matched Taxi decision evidence](../reasoning-expedition/constraint-grounding/temporal/taxi-review-result.md)
+
 The candidate space remains open. NCM can propose summaries for a source-support checker. In the eight-article audit both readers found 0/8 NCM summaries fully supported and 8/8 lead sentences supported. An evidence-grounded summarization route therefore has an extractive baseline. CODI and Coconut can be tested as reasoning proposers, GPT-2 and Mamba as sequence models, and Edit Flow as an editor. They have different native objectives. The checkpoint map links each measured effect to a tensor, an intervention where available and a limitation. Hosted Luna Low stays a separately measured autoregressive comparison. [Grounding audit](../capability-atlas/grounding/result.md) · [Capability and weight map](../capability-atlas/README.md) · [Hosted baseline](../capability-atlas/provider/result.md)
 
 ## Run the sketch

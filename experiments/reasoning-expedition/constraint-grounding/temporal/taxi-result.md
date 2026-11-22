@@ -41,3 +41,6 @@ positive output with disagreement. Its failed run is retained. The
 corrected scorer checked disagreement against native termination and
 used the original sealed predictions. The three FabricO11y records
 are 2269, 2270, and 2271. [Machine-readable evidence](taxi-result.json)
+
+The follow-up compared the model's choices and the native checker's
+decisions with the same reachable records. [Paired rule review](taxi-review-result.md)
