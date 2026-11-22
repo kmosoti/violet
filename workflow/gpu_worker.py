@@ -26,6 +26,8 @@ DESKTOP_RESERVE = 2048 * MIB
 GPU_OVERHEAD_MARGIN = 16 * MIB
 TEMPORAL_SLOT = "nextgqa-temporal"
 TEMPORAL_OUTPUT = Path("/data/violet/x30-nextgqa-intake/temporal-v1/gpu")
+DIRECTED_SLOT = "nextgqa-directed"
+DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
 def digest(path):
@@ -210,7 +212,8 @@ def admit_vision(record, manifest):
     launcher = directory / ("pilot.py" if pilot else "film.py")
     python = Path(sys.executable).resolve(strict=True)
     args = record["command"]
-    accepted = {"cuda"} if pilot else {"mit", "kurzgesagt", "3blue1brown", "veritasium", TEMPORAL_SLOT}
+    accepted = {"cuda"} if pilot else {"mit", "kurzgesagt", "3blue1brown", "veritasium",
+                                      TEMPORAL_SLOT, DIRECTED_SLOT}
     if (args[:-1] != [str(python), "-I", "-B", str(launcher)] or args[-1] not in accepted
             or record.get("physical_cores") != 4):
         raise ValueError("X-31 vision requires its exact reviewed invocation on four physical CPU cores")
@@ -222,6 +225,22 @@ def admit_vision(record, manifest):
                         ROOT / "experiments/X-31/publisher/sources.json",
                         ROOT / "experiments/X-31/publisher/vision-handoff.py"])
     fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
+    if args[-1] == DIRECTED_SLOT:
+        registration_path = vision_manifest(DIRECTED_SLOT)
+        registration_raw = reviewed_bytes(registration_path)
+        registration = json.loads(registration_raw)
+        if (not isinstance(registration, dict)
+                or set(registration) != {"schema", "projection_sha256", "request_count"}
+                or registration["schema"] != "violet-nextgqa-directed-gpu-registration-v1"
+                or not isinstance(registration["projection_sha256"], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", registration["projection_sha256"])
+                or type(registration["request_count"]) is not int or registration["request_count"] != 56):
+            raise ValueError("invalid directed vision registration")
+        registration_sha256 = sha256(registration_raw).hexdigest()
+        fingerprints[str(registration_path.relative_to(ROOT))] = registration_sha256
+        record["gpu"].update(experiment="x30-nextgqa-directed-v1", vision_output=str(DIRECTED_OUTPUT),
+                             vision_registration_sha256=registration_sha256,
+                             vision_projection_sha256=registration["projection_sha256"])
     record["gpu"].update(profile="x31-smolvlm-development" if pilot else "x31-smolvlm-film",
                          source_sha256=fingerprints, vision_host_python_sha256=digest(python))
     if not pilot:
@@ -292,6 +311,8 @@ def execute(record, leaf, receipt, cancel, run_command):
     else:
         verify_gate(record, record["gate"])
         admit_candidate(record)
+        if gpu.get("film_slot") == DIRECTED_SLOT:
+            env["VIOLET_DIRECTED_REGISTRATION_SHA256"] = gpu["vision_registration_sha256"]
         physical = command(["/usr/bin/nvidia-smi", "-i", BDF, "--query-gpu=memory.total,memory.free",
                             "--format=csv,noheader,nounits"])
         total, free = (int(v.strip()) * MIB for v in physical.split(","))
@@ -323,6 +344,8 @@ def execute(record, leaf, receipt, cancel, run_command):
         result = run_command(record["command"], cancel, env=env, sample=sample)
         if result == (0, None) and gpu.get("film_slot") == TEMPORAL_SLOT:
             gpu["vision_receipt_sha256"] = digest(TEMPORAL_OUTPUT / "receipt.json")
+        if result == (0, None) and gpu.get("film_slot") == DIRECTED_SLOT:
+            gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
         return result
     finally:
         for _ in range(60):

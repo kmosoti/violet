@@ -19,6 +19,13 @@ TEMPORAL_ROOT = Path("/data/violet/x30-nextgqa-intake/temporal-v1")
 TEMPORAL_SOURCE_ID = "nextgqa-6413546609"
 TEMPORAL_SOURCE_SHA256 = "04a8a40fca7b7aee55b84324e3c4bcfbf84ce2dc7a154b87e95e1412cfb72a6b"
 TEMPORAL_CLOCK_MS = 47000
+DIRECTED_SLOT = "nextgqa-directed"
+DIRECTED_ROOT = Path("/data/violet/x30-nextgqa-intake/directed-v1")
+DIRECTED_MODES = (("generic", 8, 4), ("targeted", 24, 12), ("direct", 24, 12))
+DIRECTED_REQUEST_COUNT = 56
+DIRECTED_SANDBOX_FLAG = "--directed"
+DIRECTED_STDIN_BYTES = 8192
+MAX_DIRECTED_PROMPT_BYTES = 1600
 GROUP_SIZE = 4
 TRIAL_METHOD = "split"
 METHOD = "split_vision"
@@ -195,18 +202,101 @@ def read_temporal_project(wire, prompt):
     return inputs, visuals, provenance
 
 
+def directed_prompt(prompt):
+    return isinstance(prompt, str) and bool(prompt.strip()) and len(prompt.encode()) <= MAX_DIRECTED_PROMPT_BYTES
+
+
+def read_directed_project(wire):
+    registration_raw = approved_file(
+        HERE / f"{DIRECTED_SLOT}.json", os.environ.get("VIOLET_DIRECTED_REGISTRATION_SHA256"), 16 * 1024)
+    registration = json.loads(registration_raw)
+    directory = DIRECTED_ROOT / "projection"
+    raw_projection = approved_file(directory / "manifest.json", registration["projection_sha256"], 256 * 1024)
+    projection = json.loads(raw_projection)
+    need(isinstance(projection, dict) and set(projection) == {"schema", "cohort_sha256", "rows"}
+         and projection["schema"] == "violet-nextgqa-directed-vision-v1"
+         and isinstance(projection["cohort_sha256"], str) and HEX.fullmatch(projection["cohort_sha256"]),
+         "invalid directed vision projection")
+    rows = projection["rows"]
+    fields = {"id", "mode", "source_id", "case_id", "window_id", "start_ms", "end_ms",
+              "sample_ms", "file", "sha256", "bytes", "prompt"}
+    need(isinstance(rows, list) and len(rows) == registration["request_count"] == DIRECTED_REQUEST_COUNT
+         and all(isinstance(row, dict) and row.keys() == fields for row in rows),
+         "directed vision request roster is incomplete")
+    sources = [rows[0]["source_id"], rows[4]["source_id"]]
+    need(all(isinstance(source, str) and re.fullmatch(r"[0-9]{1,32}", source) for source in sources)
+         and len(set(sources)) == 2, "directed vision requires two distinct source IDs")
+
+    inputs, visuals, contacts, cases = [], [], [], {}
+    offset = 0
+    for mode, count, per_source in DIRECTED_MODES:
+        for position, row in enumerate(rows[offset:offset + count]):
+            name = f"w{offset + position:04d}"
+            source_no, source_position = divmod(position, per_source)
+            case_no, window_no = divmod(source_position, 4)
+            contact_no = source_no * 4 + window_no
+            filename = f"c{contact_no:04d}.png"
+            need((row["id"], row["mode"], row["source_id"], row["window_id"], row["file"])
+                 == (name, mode, sources[source_no], f"c{window_no}", filename),
+                 f"invalid directed vision identity: {name}")
+            lo, hi, samples = row["start_ms"], row["end_ms"], row["sample_ms"]
+            need(type(lo) is int and type(hi) is int and 0 <= lo < hi
+                 and isinstance(samples, list) and len(samples) == 4
+                 and all(type(sample) is int and lo <= sample < hi for sample in samples)
+                 and samples == sorted(samples), f"invalid directed vision interval or samples: {name}")
+            need(type(row["bytes"]) is int and directed_prompt(row["prompt"]),
+                 f"invalid directed vision size or prompt: {name}")
+            path = directory / filename
+            contact = (lo, hi, samples, row["bytes"], row["sha256"])
+            case_id = row["case_id"]
+            if mode == "generic":
+                need(case_id is None and lo == (contacts[-1][1] if window_no else 0),
+                     f"noncontiguous directed vision windows: {name}")
+                raw = approved_file(path, row["sha256"], 2 * 1024 * 1024)
+                need(len(raw) == row["bytes"] and raw.startswith(CONTACT_HEADER),
+                     f"directed vision contact must be a sealed 512-by-512 PNG: {name}")
+                contacts.append(contact)
+            else:
+                need(contact == contacts[contact_no] and isinstance(case_id, str) and HEX.fullmatch(case_id),
+                     f"directed vision case or contact differs: {name}")
+                case_key = (source_no, case_no)
+                if mode == "targeted" and window_no == 0:
+                    need(case_id not in cases.values(), f"duplicate directed vision case: {name}")
+                    cases[case_key] = case_id
+                need(cases[case_key] == case_id, f"directed vision case order differs: {name}")
+            mount = f"/inputs/{name}.png"
+            inputs.append({"id": name, "file": mount, "sha256": row["sha256"], "prompt": row["prompt"]})
+            visuals.append((path, mount))
+        offset += count
+
+    need(all(len(wire(inputs[start:start + GROUP_SIZE])) <= DIRECTED_STDIN_BYTES
+             for start in range(0, len(inputs), GROUP_SIZE)), "directed vision group exceeds its wire bound")
+    provenance = {
+        "experiment": "x30-nextgqa-directed-v1", "cohort_sha256": projection["cohort_sha256"],
+        "projection_path": str(directory), "output_path": str(DIRECTED_ROOT / "gpu"),
+        "projection_sha256": sha256(raw_projection).hexdigest(),
+        "registration_sha256": sha256(registration_raw).hexdigest(),
+        "request_sha256": sha256(wire(inputs)).hexdigest(), "ordered_ids": [row["id"] for row in inputs],
+    }
+    return inputs, visuals, provenance
+
+
 def sandbox_main():
     import vision
 
-    need(sys.argv[1:] == [], "unexpected film sandbox invocation")
-    raw = sys.stdin.buffer.read(4097)
-    need(len(raw) <= 4096, "film sandbox request exceeds its bound")
+    args = sys.argv[1:]
+    directed = args == [DIRECTED_SANDBOX_FLAG]
+    need(not args or directed, "unexpected film sandbox invocation")
+    limit = DIRECTED_STDIN_BYTES if directed else 4096
+    raw = sys.stdin.buffer.read(limit + 1)
+    need(len(raw) <= limit, "film sandbox request exceeds its bound")
     rows = json.loads(raw)
     need(isinstance(rows, list) and 1 <= len(rows) <= GROUP_SIZE, "expected one bounded film group")
     ids = [row["id"] for row in rows]
     need(all(ROW_ID.fullmatch(name) for name in ids) and ids == sorted(set(ids)), "invalid film group order")
     for row in rows:
-        need(row["file"] == f"/inputs/{row['id']}.png" and row["prompt"] == vision.PROMPT
+        prompt_ok = directed_prompt(row["prompt"]) if directed else row["prompt"] == vision.PROMPT
+        need(row["file"] == f"/inputs/{row['id']}.png" and prompt_ok
              and HEX.fullmatch(row["sha256"]), "invalid film sandbox row")
     decisions, timing, memory = vision.infer(rows, "cuda", BATCH_SIZE, split_vision=True)
     for row in decisions:
@@ -237,7 +327,14 @@ def run_slot(slot):
     uuid = check_worker_env()
     vision_path = HERE / "vision.py"
     sources, mounts, environment, reviewed = verify_review(pilot, wire, vision_path)
-    if slot == TEMPORAL_SLOT:
+    if slot == DIRECTED_SLOT:
+        inputs, visuals, projected = read_directed_project(wire)
+        output = DIRECTED_ROOT / "gpu"
+        need(output.resolve() == output, "directed vision output must use the fixed directory")
+        output.mkdir(mode=0o700, exist_ok=True)
+        need(not any(output.iterdir()), "directed vision output must be empty")
+        receipt_schema = "x30-nextgqa-directed-vision-receipt-v1"
+    elif slot == TEMPORAL_SLOT:
         inputs, visuals, projected = read_temporal_project(wire, inference.VISION_PROMPT)
         output = TEMPORAL_ROOT / "gpu"
         need(output.resolve() == output, "temporal vision output must use the fixed directory")
@@ -261,6 +358,8 @@ def run_slot(slot):
              if target.removeprefix("/lib64/") not in inference.OFFLINE.RUNTIME_LIBS]
     files += [(vision_path, "/candidate/vision.py"), (Path(__file__).resolve(), "/candidate/film.py")]
     command = ["/runtime/python/bin/python3.12", "-B", "-s", "/candidate/film.py"]
+    if slot == DIRECTED_SLOT:
+        command.append(DIRECTED_SANDBOX_FLAG)
     devices = ["--dev-bind", "/dev/urandom", "/dev/urandom", "--proc", "/proc"]
     for device in pilot.DEVICES:
         devices += ["--dev-bind", device, device]
@@ -305,7 +404,7 @@ def main():
         sandbox_main()
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("slot", choices=(*SLOTS, TEMPORAL_SLOT))
+    parser.add_argument("slot", choices=(*SLOTS, TEMPORAL_SLOT, DIRECTED_SLOT))
     run_slot(parser.parse_args().slot)
 
 

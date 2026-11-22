@@ -1,7 +1,12 @@
+from hashlib import sha256
+from importlib.util import module_from_spec, spec_from_file_location
+import io
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -138,6 +143,129 @@ class AdmissionTest(unittest.TestCase):
                                dict(build_receipt=manifest, command=[*command[:-1], "nextgqa-temporal"])):
                     with self.subTest(change=change), self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
                         gpu.admit_candidate(temporal | change)
+
+    def test_directed_requires_the_committed_registration_and_fixed_invocation(self):
+        with TemporaryDirectory() as directory, patch.object(gpu, "ROOT", Path(directory)):
+            manifest = gpu.vision_manifest("film")
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+            registration_path = gpu.vision_manifest(gpu.DIRECTED_SLOT)
+            registration = dict(schema="violet-nextgqa-directed-gpu-registration-v1",
+                                projection_sha256="c" * 64, request_count=56)
+            registration_path.write_text(json.dumps(registration))
+            command = [str(Path(sys.executable).resolve()), "-I", "-B",
+                       str(manifest.with_name("film.py")), gpu.DIRECTED_SLOT]
+            record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+            tracked = {f"HEAD:{registration_path.relative_to(directory)}": registration_path.read_bytes()}
+
+            def reviewed(argv, **kwargs):
+                return tracked.get(argv[-1], b"committed")
+
+            real_review = gpu.reviewed_bytes
+            with (patch.object(gpu.subprocess, "check_output", side_effect=reviewed),
+                  patch.object(gpu, "reviewed_bytes", side_effect=lambda path:
+                               real_review(path) if path == registration_path else b"committed")):
+                gpu.admit_candidate(record)
+                self.assertEqual(record["gpu"]["profile"], "x31-smolvlm-film")
+                self.assertEqual(record["gpu"]["film_slot"], gpu.DIRECTED_SLOT)
+                self.assertEqual(record["gpu"]["vision_output"],
+                                 "/data/violet/x30-nextgqa-intake/directed-v1/gpu")
+                self.assertEqual(record["gpu"]["vision_projection_sha256"], registration["projection_sha256"])
+                checksum = gpu.digest(registration_path)
+                self.assertEqual(record["gpu"]["vision_registration_sha256"], checksum)
+                self.assertEqual(record["gpu"]["source_sha256"][str(registration_path.relative_to(directory))],
+                                 checksum)
+                for change in (dict(command=[*command, "/tmp/input"]), dict(physical_cores=3)):
+                    with self.subTest(change=change), self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                        gpu.admit_candidate(record | change)
+                registration_path.write_text(json.dumps(registration | {"request_count": 55}))
+                with self.assertRaisesRegex(ValueError, "differs from the committed version"):
+                    gpu.admit_candidate(record)
+                tracked[f"HEAD:{registration_path.relative_to(directory)}"] = registration_path.read_bytes()
+                with self.assertRaisesRegex(ValueError, "invalid directed vision registration"):
+                    gpu.admit_candidate(record)
+
+
+class DirectedFilmTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = spec_from_file_location("directed_film", gpu.vision_manifest("film").with_suffix(".py"))
+        cls.film = module_from_spec(spec)
+        spec.loader.exec_module(cls.film)
+
+    @staticmethod
+    def wire(value):
+        return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+    def test_projection_binds_order_and_reused_assets(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            projection = root / "projection"
+            projection.mkdir()
+            for index in range(8):
+                (projection / f"c{index:04d}.png").write_bytes(self.film.CONTACT_HEADER + bytes([index]))
+            rows = []
+            for mode in ("generic", "targeted", "direct"):
+                for source_index, source in enumerate(("9", "7")):
+                    for case in ([None] if mode == "generic" else range(3)):
+                        for window in range(4):
+                            path = projection / f"c{source_index * 4 + window:04d}.png"
+                            rows.append(dict(id=f"w{len(rows):04d}", mode=mode, source_id=source,
+                                             case_id=None if case is None else sha256(f"{source}-{case}".encode()).hexdigest(),
+                                             window_id=f"c{window}", start_ms=window * 4, end_ms=window * 4 + 4,
+                                             sample_ms=list(range(window * 4, window * 4 + 4)), file=path.name,
+                                             sha256=gpu.digest(path), bytes=path.stat().st_size, prompt=f"{mode} prompt"))
+            manifest = projection / "manifest.json"
+            registration = root / "nextgqa-directed.json"
+
+            def stage(entries):
+                manifest.write_bytes(self.wire(dict(schema="violet-nextgqa-directed-vision-v1",
+                                                    cohort_sha256="a" * 64, rows=entries)))
+                registration.write_bytes(self.wire(dict(schema="violet-nextgqa-directed-gpu-registration-v1",
+                                                        projection_sha256=gpu.digest(manifest), request_count=56)))
+                return gpu.digest(registration)
+
+            checksum = stage(rows)
+            with (patch.object(self.film, "HERE", root), patch.object(self.film, "DIRECTED_ROOT", root),
+                  patch.dict(os.environ, VIOLET_DIRECTED_REGISTRATION_SHA256=checksum)):
+                requests, mounts, provenance = self.film.read_directed_project(self.wire)
+                self.assertEqual(provenance["registration_sha256"], checksum)
+                self.assertEqual(provenance["ordered_ids"], [row["id"] for row in rows])
+                self.assertEqual(provenance["request_sha256"], sha256(self.wire(requests)).hexdigest())
+                self.assertEqual(mounts[0][0], mounts[8][0])
+                self.assertEqual(mounts[8][1], "/inputs/w0008.png")
+                manifest.write_bytes(manifest.read_bytes() + b" ")
+                with self.assertRaisesRegex(ValueError, "differs from its registration"):
+                    self.film.read_directed_project(self.wire)
+                for index, changes, detail in (
+                        (32, {"case_id": rows[36]["case_id"]}, "case order"),
+                        (8, {"file": "../c0000.png"}, "vision identity"),
+                        (8, {"prompt": "é" * 801}, "size or prompt"),
+                        (0, {"bytes": 1}, "sealed 512-by-512 PNG")):
+                    altered = rows.copy()
+                    altered[index] = altered[index] | changes
+                    with (self.subTest(index=index, changes=tuple(changes)),
+                          patch.dict(os.environ, VIOLET_DIRECTED_REGISTRATION_SHA256=stage(altered)),
+                          self.assertRaisesRegex(ValueError, detail)):
+                        self.film.read_directed_project(self.wire)
+
+    def test_custom_sandbox_prompt_is_directed_only(self):
+        row = dict(id="w0008", file="/inputs/w0008.png", sha256="a" * 64, prompt="A targeted request")
+        model = SimpleNamespace(PROMPT="The generic request", infer=lambda *_args, **_kwargs: ([], {}, {}))
+
+        def enter(rows, args):
+            with (patch.dict(sys.modules, vision=model), patch.object(sys, "argv", ["film.py", *args]),
+                  patch.object(sys, "stdin", SimpleNamespace(buffer=io.BytesIO(self.wire(rows))))):
+                self.film.sandbox_main()
+
+        enter([row], [self.film.DIRECTED_SANDBOX_FLAG])
+        enter([row | {"prompt": model.PROMPT}], [])
+        with self.assertRaisesRegex(ValueError, "invalid film sandbox row"):
+            enter([row], [])
+        with self.assertRaisesRegex(ValueError, "invalid film group order"):
+            enter([row, row], [self.film.DIRECTED_SANDBOX_FLAG])
+        with self.assertRaisesRegex(ValueError, "request exceeds its bound"):
+            enter([row | {"prompt": "x" * 8192}], [self.film.DIRECTED_SANDBOX_FLAG])
 
 
 if __name__ == "__main__":
