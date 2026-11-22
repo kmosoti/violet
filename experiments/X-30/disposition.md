@@ -98,3 +98,10 @@ pusher circle on executed endpoints increased the oracle diagnostic
 to 0.313, below the deployable geometry baseline's 0.321. Retain
 LeWM's action-conditioned vectors as a candidate input to a
 block-aligned objective on a fresh evaluation. [Action-consequence diagnostic](pusht/action-diagnostic-result.md)
+
+The first block-aligned readout estimated terminal pose more
+accurately than a matched readout of the observed embedding. On
+32 fresh starts its selected moves reached 0.235 mean terminal IoU,
+compared with 0.257 for pixel geometry. Keep the pose decoder as a
+research measurement and retain pixel geometry for placement on
+this task. [Fresh placement comparison](pusht/goal-readout-result.md)

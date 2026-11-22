@@ -1674,6 +1674,33 @@
       "year": 2026,
       "scope": "Retrospective model-specific correspondence, same-action wrong-start control and actual-endpoint goal scoring.",
       "caveat": "Replay validation was amended before inference; qualification of a physical policy requires a fresh study."
+    },
+    {
+      "id": "V-X30-GOAL-READOUT-PROTOCOL",
+      "title": "Block-aligned frozen forecast readout protocol",
+      "url": "experiments/X-30/pusht/goal-readout-protocol.md",
+      "kind": "registered local protocol",
+      "scope": "Independent fit, calibration and shifted held roots, two matched readouts and fresh physical gate.",
+      "caveat": "Evidence of useful action choice requires independent replay.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-GOAL-READOUT",
+      "title": "Better pose estimates fell short on physical placement",
+      "url": "experiments/X-30/pusht/goal-readout-result.md",
+      "kind": "independently graded comparison",
+      "scope": "Fresh 32-root physical placement, matched current-embedding control and independently recomputed goal overlap.",
+      "caveat": "One fixed four-branch menu, one model and one frozen linear readout.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-GOAL-READOUT-PINS",
+      "title": "Block-pose readout aggregate and sealed run pins",
+      "url": "experiments/X-30/pusht/goal-readout-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Prospective data assignment, exact physical grade, paired intervals, opposite-order readback and CPU costs.",
+      "caveat": "Raw model features and score keys stay in local custody.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3455,6 +3482,48 @@
       "basis": "goal score intervention using independently executed futures",
       "statement": "LeWM's goal score achieved mean terminal IoU 0.257 on forecasts and 0.256 on native actual endpoints. Pusher-omitted actual endpoints raised the diagnostic to 0.313. Matched pixel geometry reached 0.321 and exact search reached 0.336.",
       "limitation": "Executed endpoint encodes are privileged research controls. Their score does not establish performance of a deployable goal adapter."
+    },
+    {
+      "id": "F-158",
+      "basis": "prospective matched fit and independently scored fresh simulated placement",
+      "statement": "Forecast-pose readout achieved mean terminal block IoU 0.2348 on 32 fresh roots. Matched observed-embedding readout reached 0.2447, original latent goal 0.2553, pixel geometry 0.2575, exact four-branch search 0.2847. The held gate failed.",
+      "limitation": "Paired intervals allow gains and losses. One linear readout, fixed action bank and shifted simulator starts.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-GOAL-READOUT",
+        "V-X30-GOAL-READOUT-PINS"
+      ]
+    },
+    {
+      "id": "F-159",
+      "basis": "independent polygon geometry and pose diagnostics for all held branches",
+      "statement": "The frozen forecast readout reduced mean centroid error to 32.05 from 36.51 world pixels and yaw error to 0.208 from 0.256 radians against the matched current-embedding model.",
+      "limitation": "Pose error measures each branch in isolation. It does not establish action ranking or qualified policy utility.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-GOAL-READOUT",
+        "V-X30-GOAL-READOUT-PINS"
+      ]
+    },
+    {
+      "id": "F-160",
+      "basis": "descriptive readback of sealed opposite-order pairs",
+      "statement": "Physical ordering of the two curved branches was correct on 19 of 32 roots for the forecast readout, 20 for matched current readout, 22 for original latent goal score and 30 for pixel geometry. Paired signed yaw error was smaller in magnitude for the forecast readout, whose sign matched less often.",
+      "limitation": "All roots were reused from the already graded held panel. This descriptive check leaves the primary gate unchanged.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-GOAL-READOUT",
+        "V-X30-GOAL-READOUT-PINS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3504,7 +3573,8 @@
     "experiments/public-models/wsp-rust/result-01.json": "48d98d21df9d9a6cb3998301d5bf96e5f6fda2734b4413d6b4ad9aefdb17ee3f",
     "experiments/public-models/weight-space-reuse-smoke.json": "b92cca70e47a69f8e4201916ee68897b831881ed57752be923056f9d705ed8b1",
     "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json": "e64fcbe66f00f2e6ba6e702c5270fadaf929aae5338bd1064b10f5f6706bb658",
-    "experiments/X-30/pusht/action-diagnostic-result.json": "fa512a9fc8007b179140a80562272f3c88ca889655915697e800e1c407e20ed8"
+    "experiments/X-30/pusht/action-diagnostic-result.json": "fa512a9fc8007b179140a80562272f3c88ca889655915697e800e1c407e20ed8",
+    "experiments/X-30/pusht/goal-readout-result.json": "84e6656572c61efc9ee217b7d901629a0c8713e9c677f5a40665457920a433d1"
   },
   "experiments": [
     {
@@ -4143,6 +4213,28 @@
           "alternative": "Evaluate a block-aligned goal readout of frozen forecasts against the same-information geometry control.",
           "rationale": "The frozen checkpoint distinguished outcomes and action order, while its latent goal score remained weak with physically realized outcomes.",
           "pivot_trigger": "A goal objective using only declared runtime inputs clears a fresh exact physical placement comparison over geometry at a matched resource budget.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-LEWM-GOAL-OBJECTIVE",
+        "findings": [
+          "F-158",
+          "F-159",
+          "F-160"
+        ],
+        "sources": [
+          "V-X30-GOAL-READOUT",
+          "V-X30-GOAL-READOUT-PINS"
+        ],
+        "decision": {
+          "id": "V-D-LEWM-POSE-READOUT",
+          "topic": "Retain pixel geometry after trying a block-aligned forecast readout",
+          "preferred": "Retain pixel geometry for placement and preserve the frozen LeWM decoder as a pose research measurement.",
+          "alternative": "Evaluate a low-capacity scorer trained on physical action differences with a fresh paired cohort.",
+          "rationale": "Frozen forecast features improved mean pose estimates and lost to the geometry control on the placement endpoint. Opposite-order ranking remains a distinct bottleneck.",
+          "pivot_trigger": "A deployable forecast score fitted to a physical decision endpoint clears the independently checked geometry and matched nonforecast alternatives.",
           "status": "active"
         }
       }

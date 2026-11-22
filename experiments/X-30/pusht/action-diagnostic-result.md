@@ -55,6 +55,11 @@ workload. A new LeWM route would need a block-aligned objective
 read directly from forecasts and an independently scored fresh
 cohort. [Original placement comparison](results.md)
 
+The follow-up froze a block-pose readout and tested it on a fresh
+physical cohort. It improved mean terminal pose estimates against a
+matched readout. Pixel geometry still achieved higher placement
+overlap. [Fresh goal-readout test](goal-readout-result.md)
+
 ## Replay and provenance
 
 The independent replay matched 384 history frames and all 128
