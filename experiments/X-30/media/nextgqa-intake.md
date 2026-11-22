@@ -215,6 +215,14 @@ It also measured how explicit frame-panel timing could
 change the evidence the same images can express.
 [Directed observation result](nextgqa-directed-result.md)
 
+A subsequent native video run held the frames fixed and reversed their
+interior order. Under independent review, only two of six timing-eligible
+quarters visibly supported their keyed choice. Same-frame order changed
+all 48 paired logit vectors. Each arm produced zero correct localized
+answers, and an oracle selecting the geometry-qualified quarter could
+recover one answer in each visual arm.
+[Native motion comparison](motion-observer/result.md)
+
 Independent annotation join SHA-256
 `a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153`.
 Independent span controls SHA-256

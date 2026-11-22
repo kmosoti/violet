@@ -271,10 +271,13 @@
       "experiments/X-30/media/nextgqa-temporal-result.json",
       "experiments/X-30/media/nextgqa-directed-protocol.md",
       "experiments/X-30/media/nextgqa-directed-result.md",
-      "experiments/X-30/media/nextgqa-directed-result.json"
+      "experiments/X-30/media/nextgqa-directed-result.json",
+      "experiments/X-30/media/motion-observer/protocol.md",
+      "experiments/X-30/media/motion-observer/result.md",
+      "experiments/X-30/media/motion-observer/result.json"
     ],
-    "next_action": "Close the four-still directed-caption branch at its development gate. Use explicit source-bound segment citations and audit geometric and semantic headroom before enrolling a disjoint motion-preserving comparison. Match video inputs across the signed pixel-motion control, a candidate observer with broader action coverage, and the no-motion comparison. Require independent semantic and citation checks.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. The first NExT-GQA adaptation yielded zero grounded answers, and the GPU reproduced all 17 CPU report texts. On two different validation clips, generic and directed reports each had zero correct choices and zero sufficient reports across six questions. Direct stills yielded one correct choice with insufficient cited content. A panel-resolution geometric replay raised possible temporal coverage from 0/6 to 6/6 using the same frames."
+    "next_action": "End the fixed-quarter SmolVLM2 branch at its development gate. Qualify source-bound observations of concrete events on paired sequences with independently visible and reversible distinctions. Match a supported specialist, a simple measurement where its cue applies, and a text-only control before asking a model to compose grounded answers on disjoint videos.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. The first NExT-GQA adaptation yielded zero grounded answers, and the GPU reproduced all 17 CPU report texts. Directed stills yielded no sufficient reports on six development questions. The next native video comparison had six geometry-qualified questions on three different videos and two with sufficient sampled evidence. Chronological and interior-reversed video each yielded zero correct answers and one localized citation. All 48 paired logit vectors changed."
   },
   {
     "study": "X-15",

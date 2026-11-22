@@ -1109,6 +1109,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-NEXTGQA-MOTION",
+      "title": "Same-frame native video answers and independent citation sufficiency",
+      "url": "experiments/X-30/media/motion-observer/result.md",
+      "kind": "study result",
+      "scope": "Independent headroom, answer, citation and order-intervention comparisons on three native NExT-GQA development videos.",
+      "caveat": "Six geometry-qualified temporal questions with one pinned video-language checkpoint, one next-token readout and no training-disjoint claim.",
+      "year": 2026
+    },
+    {
       "id": "V-X31-PROTOCOL",
       "title": "Violet X-31 grounded video learning protocol",
       "url": "experiments/X-31/README.md",
@@ -2487,6 +2496,24 @@
       "subjects": ["X-29", "X-30"],
       "statement": "An untrained grayscale block matcher got 11 of 12 ordered directions and retained two original directions after endpoint-fixed interior reversal, versus 12 and two for the learned head. Candidate time was 1.07 seconds on one physical CPU core for the pixel control and 421.68 seconds on four for the learned head across 36 clip views.",
       "limitation": "Exact reversal swaps pixel votes by construction. The pixel method estimates overall vertical motion and can count camera motion. Its output scope and work differ from the 174-way head."
+    },
+    {
+      "id": "F-97",
+      "as_of": "2026-11-22",
+      "basis": "pinned native video inference, same-frame intervention and independent choice and citation replay",
+      "sources": ["V-X30-NEXTGQA-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Reversing the interior of otherwise identical eight-frame clips changed all 48 paired SmolVLM2 answer and locator logit vectors, two of six submitted choices and one of six citations. Ordered and reversed video each produced zero correct answers, one localized citation and zero independently supported cited views. The question-only control also answered zero of six correctly.",
+      "limitation": "One checkpoint and one next-token readout on three selected development videos. The order intervention supplies no new official answer key."
+    },
+    {
+      "id": "F-98",
+      "as_of": "2026-11-22",
+      "basis": "blinded review of eight-frame evidence before inference and geometry-oracle replay of frozen outputs",
+      "sources": ["V-X30-NEXTGQA-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Each of six questions had a quarter meeting both timing thresholds. The sampled frames of those quarters visibly supported the official answer on two questions from separate videos. With the geometry-qualified quarter supplied after inference, the frozen predictions could answer one of six in each visual arm. Searching all four quarters left that number unchanged.",
+      "limitation": "Blinded semantic review measures the observed support under this sampling grid. The oracle reads private annotation timing and is a diagnostic, not a scored candidate."
     }
   ],
   "pinned_receipts": {
@@ -2995,7 +3022,7 @@
         "dependencies": "X-29",
         "priority": "Local research program",
         "phase": "sealed simulator, creator films and matched native video grounding diagnostics",
-        "status": "Partial evidence verified. Two disjoint development clips reproduced insufficient report contents under directed prompts. Panel addresses restored theoretical temporal coverage in the geometry replay. Held-source grounding remains open."
+        "status": "Partial evidence verified. Directed still-image reports and native video order comparisons missed their development gates. In the native video experiment, all six questions had geometric headroom and two had independently visible keyed evidence in the eligible windows. Held-source grounding remains open."
       },
       "origin": "experiments/X-30/README.md",
       "sources": [
@@ -3009,6 +3036,7 @@
         "V-X30-FILM-WITHDRAWAL",
         "V-X30-NEXTGQA-INTAKE",
         "V-X30-NEXTGQA-DIRECTED",
+        "V-X30-NEXTGQA-MOTION",
         "V-X29-SSV2-DIRECTION"
       ]
     },
