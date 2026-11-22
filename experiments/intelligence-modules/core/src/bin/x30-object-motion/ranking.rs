@@ -251,26 +251,28 @@ pub(super) fn choose(manifest: &[u8], detector: &[u8], ranker: &[u8]) -> Result<
     Ok(json!({"schema":"violet-referring-rank-choices-v1","cases":output}))
 }
 
-pub(super) fn choose_davis_frames(manifest: &[u8], detector: &[u8]) -> Result<Value> {
+pub(super) fn choose_video_frames(manifest: &[u8], detector: &[u8]) -> Result<Value> {
     let manifest: FramePanel = serde_json::from_slice(manifest)?;
     let mut detections = index(read_lines::<Detector>(detector)?, |row| &row.id)?;
     let count = manifest.cases.len();
-    check(
-        manifest.schema == "violet-davis-frame-queries-input-v1"
-            && (48..=72).contains(&count)
-            && count.is_multiple_of(4)
-            && detections.len() == count,
-        "invalid DAVIS detector extent",
-    )?;
+    let (valid_count, max_size, output_schema) = match manifest.schema.as_str() {
+        "violet-davis-frame-queries-input-v1" => (
+            (48..=72).contains(&count) && count.is_multiple_of(4), 1152,
+            "violet-davis-frame-choices-v1",
+        ),
+        "violet-creator-frame-queries-input-v1" => (count == 8, 1280, "violet-creator-frame-choices-v1"),
+        _ => return Err("unknown video detector input type".into()),
+    };
+    check(valid_count && detections.len() == count, "invalid video detector extent")?;
     let mut output = Vec::with_capacity(count);
     for frame in manifest.cases {
         let detector = detections.remove(&frame.id).ok_or("unexpected frame ID")?;
         check(
             is_digest(&frame.image_sha256)
                 && frame.image_sha256 == detector.image_sha256
-                && (96..=1152).contains(&frame.width)
-                && (96..=1152).contains(&frame.height),
-            "unbound DAVIS frame identity or dimensions",
+                && (96..=max_size).contains(&frame.width)
+                && (96..=max_size).contains(&frame.height),
+            "unbound video frame identity or dimensions",
         )?;
         check(
             frame.prompts.iter().map(|prompt| &prompt.id).collect::<BTreeSet<_>>().len() == 3
@@ -288,7 +290,7 @@ pub(super) fn choose_davis_frames(manifest: &[u8], detector: &[u8]) -> Result<Va
                         valid_box(hypothesis.box_ppm) && (0..=1_000_000).contains(&hypothesis.score_ppm)
                     })
                     && boxes.windows(2).all(|pair| pair[0].score_ppm >= pair[1].score_ppm),
-                "invalid DAVIS detector proposal or score order",
+                "invalid video detector proposal or score order",
             )?;
         }
         let category: Vec<_> = detector.predictions[0].detections.iter().map(|d| d.box_ppm).collect();
@@ -305,7 +307,7 @@ pub(super) fn choose_davis_frames(manifest: &[u8], detector: &[u8]) -> Result<Va
         output.push(json!({"id":frame.id,"image_sha256":frame.image_sha256,
                           "category_shortlist":category,"descriptions":choices}));
     }
-    Ok(json!({"schema":"violet-davis-frame-choices-v1","cases":output}))
+    Ok(json!({"schema":output_schema,"cases":output}))
 }
 
 #[cfg(test)]

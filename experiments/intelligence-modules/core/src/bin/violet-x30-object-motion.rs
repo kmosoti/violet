@@ -484,8 +484,8 @@ fn main() -> Result<()> {
                 &read_pinned(detector, detector_sha)?, &read_pinned(ranks, rank_sha)?)?;
             save(out, &choices)
         }
-        [action, input, input_sha, detector, detector_sha, out] if action == "davis-map" => {
-            let mut choices = ranking::choose_davis_frames(&read_pinned(input, input_sha)?, &read_pinned(detector, detector_sha)?)?;
+        [action, input, input_sha, detector, detector_sha, out] if matches!(action.as_str(), "video-map" | "davis-map") => {
+            let mut choices = ranking::choose_video_frames(&read_pinned(input, input_sha)?, &read_pinned(detector, detector_sha)?)?;
             choices["manifest_sha256"] = json!(input_sha);
             choices["predictions_sha256"] = json!(detector_sha);
             save(out, &choices)

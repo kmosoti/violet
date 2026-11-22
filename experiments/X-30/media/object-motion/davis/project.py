@@ -79,7 +79,7 @@ def project_detector(root, key_sha):
                 "image_count": len(queries)}).decode(), end="")
 
 
-def choices_by_clip(root, key_sha, choice_sha):
+def choices_by_clip(root, key_sha, choice_sha, schema="violet-davis-frame-choices-v1"):
     path = root / "choices.json"
     verify(path, choice_sha)
     choices = read_json(path)
@@ -87,7 +87,7 @@ def choices_by_clip(root, key_sha, choice_sha):
     manifest = root / "detector-input/manifest.json"
     verify(manifest, binding["manifest_sha256"])
     inputs = read_json(manifest)["cases"]
-    require(choices["schema"] == "violet-davis-frame-choices-v1"
+    require(choices["schema"] == schema
             and choices["manifest_sha256"] == binding["manifest_sha256"]
             and binding["key_sha256"] == key_sha, "unbound frame choices")
     by_clip = {}

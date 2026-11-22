@@ -19,7 +19,7 @@ import zlib
 EPISODES = {
     "DxL2HoqLbyA": "Veritasium · The Most Misunderstood Concept in Physics",
     "pP44EPBMb8A": "Kurzgesagt · How to Build a Dyson Sphere",
-    "kYB8IZa5aUE": "3Blue1Brown · Linear Transformations and Matrices",
+    "kYB8IZa5AuE": "3Blue1Brown · Linear Transformations and Matrices",
 }
 WINDOW_MS = 30_000
 AUDIO_MS = 10_000

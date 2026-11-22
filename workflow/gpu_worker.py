@@ -33,6 +33,7 @@ NAMED_MOTION_ROOT = Path("/data/violet/x30-named-object-motion-v1")
 REFERRING_ROOT = Path("/data/violet/x30-referring-expression-v1")
 RANKING_ROOT = Path("/data/violet/x30-referring-rank-v1")
 DAVIS_ROOT = Path("/data/violet/x30-davis-handoff-v1")
+CREATOR_ROOT = Path("/data/violet/x30-creator-transfer-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -270,11 +271,11 @@ def admit_candidate(record):
         admit_named_motion(record, manifest)
         return
     if manifest in (referring_manifest(), ranking_manifest("proposals"), ranking_manifest("rank"),
-                    davis_manifest("detector")):
+                    video_handoff_manifest("davis", "detector"), video_handoff_manifest("creator", "detector")):
         admit_referring(record, manifest)
         return
-    if manifest == davis_manifest("tracker"):
-        admit_davis_tracker(record, manifest)
+    if manifest in (video_handoff_manifest("davis", "tracker"), video_handoff_manifest("creator", "tracker")):
+        admit_handoff_tracker(record, manifest)
         return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
@@ -334,19 +335,20 @@ def ranking_manifest(stage):
     return ROOT / "experiments/X-30/media/object-motion/ranking" / f"{stage}-gpu.json"
 
 
-def davis_manifest(stage):
-    return ROOT / "experiments/X-30/media/object-motion/davis" / f"{stage}-gpu.json"
+def video_handoff_manifest(study, stage):
+    return ROOT / "experiments/X-30/media/object-motion" / study / f"{stage}-gpu.json"
 
 
 def admit_referring(record, manifest):
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
     rank = manifest == ranking_manifest("rank")
-    davis = manifest == davis_manifest("detector")
+    video_study = next((name for name in ("davis", "creator")
+                        if manifest == video_handoff_manifest(name, "detector")), None)
     model_key = "clip_release_sha256" if rank else "detector_release_sha256"
-    schema = ("violet-x30-davis-detector-gpu-v1" if davis else
+    schema = (f"violet-x30-{video_study}-detector-gpu-v1" if video_study else
               "violet-x30-referring-rank-gpu-v1" if rank else "violet-x30-referring-gpu-v1")
-    counts = range(48, 73, 4) if davis else (16, 18, 20, 22, 24)
+    counts = {"davis": range(48, 73, 4), "creator": (8,)}.get(video_study, (16, 18, 20, 22, 24))
     if (not isinstance(profile, dict)
             or set(profile) != {"schema", model_key, "manifest_sha256", "image_count"}
             or profile["schema"] != schema
@@ -361,8 +363,9 @@ def admit_referring(record, manifest):
     launcher = manifest.with_name("invoke.py") if rank else detector
     if rank:
         projection, output = RANKING_ROOT / "rank-input", RANKING_ROOT / "rank-gpu"
-    elif davis:
-        projection, output = DAVIS_ROOT / "detector-input", DAVIS_ROOT / "detector-gpu"
+    elif video_study:
+        base = {"davis": DAVIS_ROOT, "creator": CREATOR_ROOT}[video_study]
+        projection, output = base / "detector-input", base / "detector-gpu"
     elif manifest == ranking_manifest("proposals"):
         projection, output = RANKING_ROOT / "detector-input", RANKING_ROOT / "detector-gpu"
     else:
@@ -377,7 +380,7 @@ def admit_referring(record, manifest):
     if digest(release) != pin or len(input_raw) > 64 * 1024 or sha256(input_raw).hexdigest() != binding:
         raise ValueError("referring expression inputs differ from the committed registration")
     inputs = json.loads(input_raw)
-    input_schema = ("violet-davis-frame-queries-input-v1" if davis else
+    input_schema = (f"violet-{video_study}-frame-queries-input-v1" if video_study else
                     "violet-referring-rank-input-v1" if rank else "violet-referring-expression-input-v1")
     if (not isinstance(inputs, dict) or inputs.get("schema") != input_schema
             or not isinstance(inputs.get("cases"), list) or len(inputs["cases"]) != profile["image_count"]):
@@ -391,7 +394,7 @@ def admit_referring(record, manifest):
     if rank:
         sources.extend((detector, detector.with_name("predict.py")))
     fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
-    lane = ("x30-davis-detector" if davis else
+    lane = (f"x30-{video_study}-detector" if video_study else
             "x30-referring-ranking" if rank else "x30-referring-expression")
     record["gpu"].update(profile=lane, vision_output=str(output),
                          source_sha256=fingerprints, vision_host_python_sha256=digest(python),
@@ -399,31 +402,33 @@ def admit_referring(record, manifest):
                          referring_image_count=profile["image_count"])
 
 
-def admit_davis_tracker(record, manifest):
+def admit_handoff_tracker(record, manifest):
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
+    study = manifest.parent.name
+    base = {"davis": DAVIS_ROOT, "creator": CREATOR_ROOT}[study]
     if (not isinstance(profile, dict)
             or set(profile) != {"schema", "checkpoint_sha256", "binding_sha256"}
-            or profile["schema"] != "violet-x30-davis-tracker-gpu-v1"
+            or profile["schema"] != f"violet-x30-{study}-tracker-gpu-v1"
             or any(not isinstance(profile[key], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[key])
                    for key in ("checkpoint_sha256", "binding_sha256"))):
-        raise ValueError("invalid DAVIS tracker registration")
+        raise ValueError("invalid video handoff tracker registration")
     python = Path(sys.executable).resolve(strict=True)
     launcher = object_motion_manifest().with_name("invoke.py")
     release = OBJECT_MOTION_ROOT / "checkpoint.release.json"
-    projection, output = DAVIS_ROOT / "tracker-input", DAVIS_ROOT / "tracker-gpu"
+    projection, output = base / "tracker-input", base / "tracker-gpu"
     pin, binding = profile["checkpoint_sha256"], profile["binding_sha256"]
     expected = [str(python), "-I", "-B", str(launcher), str(projection), binding, str(release), pin, str(output)]
     if record["command"] != expected or record.get("physical_cores") != 4:
-        raise ValueError("DAVIS tracking requires its exact reviewed invocation on four physical CPU cores")
+        raise ValueError("video handoff tracking requires its exact reviewed invocation on four physical CPU cores")
     if digest(release) != pin or digest(projection / "binding.json") != binding:
-        raise ValueError("DAVIS tracking inputs differ from the committed registration")
+        raise ValueError("video handoff tracking inputs differ from the committed registration")
     sources = [launcher, launcher.with_name("predict.py"), launcher.with_name("README.md"),
                ROOT / "experiments/X-31/gpu/pilot.py", vision_manifest("pilot"),
                ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
                ROOT / "experiments/local-benchmarks/run.py"]
     fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
-    record["gpu"].update(profile="x30-davis-tracker", motion_slot="davis", vision_output=str(output),
+    record["gpu"].update(profile=f"x30-{study}-tracker", motion_slot=study, vision_output=str(output),
                          source_sha256=fingerprints, vision_host_python_sha256=digest(python),
                          vision_registration_sha256=sha256(raw).hexdigest(), vision_projection_sha256=binding)
 
@@ -605,7 +610,7 @@ def execute(record, leaf, receipt, cancel, run_command):
             gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
         if result == (0, None) and ("motion_slot" in gpu
                                    or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking",
-                                                             "x30-davis-detector")):
+                                                             "x30-davis-detector", "x30-creator-detector")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:

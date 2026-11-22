@@ -20,6 +20,7 @@ from predict import CASE_ID, CHECKPOINTS, VERSIONS, digest, exact_fields, hex_di
 INPUT = Path("/input")
 SCHEMA = "violet-referring-expression-input-v1"
 DAVIS_SCHEMA = "violet-davis-frame-queries-input-v1"
+CREATOR_SCHEMA = "violet-creator-frame-queries-input-v1"
 MANIFEST_LIMIT = 64 * 1024
 IMAGE_LIMIT = 3 * 1024**2
 MIN_DIMENSION, MAX_DIMENSION = 96, 1024
@@ -27,6 +28,7 @@ DAVIS_MAX_DIMENSION = 1152
 MICROBATCH = 3
 MAX_CASES = 24
 DAVIS_MAX_CASES = 18 * len(CHECKPOINTS)
+CREATOR_CASES = 2 * len(CHECKPOINTS)
 JPEG_MODES = ("L", "RGB", "CMYK")
 PROMPT_ID = re.compile(r"[a-f0-9]{16}")
 PROMPT_TEXT = re.compile(r"[a-z0-9]+(?: [a-z0-9]+){0,23}")
@@ -34,13 +36,15 @@ PROMPT_TEXT = re.compile(r"[a-z0-9]+(?: [a-z0-9]+){0,23}")
 
 def read_manifest(raw):
     manifest = parse_json(raw)
-    need(exact_fields(manifest, "schema cases") and manifest["schema"] in (SCHEMA, DAVIS_SCHEMA),
+    need(exact_fields(manifest, "schema cases") and manifest["schema"] in (SCHEMA, DAVIS_SCHEMA, CREATOR_SCHEMA),
          "unexpected referring-expression input schema")
-    davis = manifest["schema"] == DAVIS_SCHEMA
-    limit = DAVIS_MAX_CASES if davis else MAX_CASES
-    max_dimension = DAVIS_MAX_DIMENSION if davis else MAX_DIMENSION
+    schema = manifest["schema"]
+    limits = {SCHEMA: (range(1, MAX_CASES + 1), MAX_DIMENSION),
+              DAVIS_SCHEMA: (range(1, DAVIS_MAX_CASES + 1), DAVIS_MAX_DIMENSION),
+              CREATOR_SCHEMA: ((CREATOR_CASES,), 1280)}
+    counts, max_dimension = limits[schema]
     rows = manifest["cases"]
-    need(isinstance(rows, list) and 1 <= len(rows) <= limit, f"expected 1 to {limit} still images")
+    need(isinstance(rows, list) and len(rows) in counts, f"unexpected number of images for {schema}")
     cases = set()
     for row in rows:
         need(exact_fields(row, "id image_sha256 width height prompts"), "unexpected image fields")

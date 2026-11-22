@@ -26,8 +26,10 @@ import pilot
 
 OFFLINE = pilot.inference.OFFLINE
 ORIENTATIONS = ("forward", "reverse")
-DAVIS_BINDING_SCHEMA = "violet-davis-tracking-binding-v1"
-DAVIS_LANES = ("mapped", "free", "reference")
+HANDOFF_LANES = {
+    "violet-davis-tracking-binding-v1": ("mapped", "free", "reference"),
+    "violet-creator-tracking-binding-v1": ("mapped", "reference"),
+}
 MODEL = "facebook/sam2.1-hiera-tiny"
 REVISION = "de431c4043854a71d8101e17995dfe596bf101a5"
 LICENSE = "Apache-2.0"
@@ -172,18 +174,19 @@ def projection_mounts(directory, manifest_sha):
 
 def binding_manifests(binding):
     schema, manifests = binding["schema"], binding["manifests"]
-    if schema == DAVIS_BINDING_SCHEMA:
+    if schema in HANDOFF_LANES:
+        lanes = HANDOFF_LANES[schema]
         predict.need(predict.exact_fields(binding, "schema manifests") and isinstance(manifests, dict)
-                     and {"reference"} <= manifests.keys() <= set(DAVIS_LANES)
+                     and {"reference"} <= manifests.keys() <= set(lanes)
                      and all(predict.hex_digest(sha) for sha in manifests.values()),
-                     "invalid DAVIS tracking bindings")
-        return {mode: manifests[mode] for mode in DAVIS_LANES if mode in manifests}
+                     "invalid seed-comparison tracking bindings")
+        return {mode: manifests[mode] for mode in lanes if mode in manifests}
     predict.need(schema == "violet-object-motion-binding-v1"
                  and set(manifests) == set(ORIENTATIONS), "invalid projection bindings")
     return {mode: manifests[mode] for mode in ORIENTATIONS}
 
 
-def verify_davis_chronology(projections):
+def verify_handoff_chronology(projections):
     _, reference_rows, _ = projections["reference"]
     reference_rgb = {row["id"]: row["rgb_sha256"] for row in reference_rows}
     for mode, (_, rows, _) in projections.items():
@@ -305,10 +308,10 @@ def main():
         binding = predict.parse_json(verified_bytes(projection / "binding.json", args.binding_sha256, OUTPUT_LIMIT))
         manifests = binding_manifests(binding)
         projections = {mode: projection_mounts(projection / mode, sha) for mode, sha in manifests.items()}
-        if binding["schema"] == DAVIS_BINDING_SCHEMA:
-            verify_davis_chronology(projections)
-            receipt.update(binding_schema=DAVIS_BINDING_SCHEMA,
-                           absent_lanes=[mode for mode in DAVIS_LANES if mode not in manifests])
+        if binding["schema"] in HANDOFF_LANES:
+            verify_handoff_chronology(projections)
+            receipt.update(binding_schema=binding["schema"],
+                           absent_lanes=[mode for mode in HANDOFF_LANES[binding["schema"]] if mode not in manifests])
         weights, receipt["checkpoint"] = checkpoint_mounts(
             args.checkpoint_release.absolute(), args.checkpoint_release_sha256)
         runtime, environment, receipt["runtime_pins"] = runtime_mounts()
