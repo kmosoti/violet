@@ -49,3 +49,24 @@ matches and ambiguity before and after each intervention. This is a
 closed vocabulary supplied by the benchmark author. It tests resolving
 known aliases with supplied spans. Generalization to new phrasing and
 automatic extraction of spans from raw instructions remain open.
+
+## Whole-instruction follow-up
+
+Remove the span indices from the candidate inputs while keeping the
+original 976 sentences and the pinned action and item catalog.
+Evaluate two search policies over the original token sequences. The
+first returns every contiguous interval with an exact catalog match.
+The second selects the earliest available match, then the longest
+matching interval at that start, and resumes after that interval.
+Both return all atom candidates for each selected interval. They
+neither see nor predict the author's proposition role numbers.
+
+Score exact half-open token intervals against the publisher marks,
+count repeated mentions separately, and measure reference binding
+coverage on the matched intervals. Include extra proposals, missed
+intervals, complete-sentence span matches, ambiguous bindings and
+deduplicated instruction groups. Use an independent implementation
+for the complete interval sets and the greedy policy. Separate this
+follow-up from the marked-span results. Both use a catalog supplied
+by the same dataset generator, so the comparison measures recovery
+on this released vocabulary and sentence construction.

@@ -11,6 +11,7 @@ const MAX_ROWS: usize = 32_768;
 const MAX_FIELD_BYTES: usize = 256;
 const MAX_SPANS: usize = 64;
 const MAX_SURFACES: usize = 500_000;
+const MAX_RAW_WORDS: usize = 128;
 
 type Index = BTreeMap<String, BTreeSet<String>>;
 type Candidates<'a> = BTreeSet<&'a str>;
@@ -20,6 +21,8 @@ enum Mode {
     Canonical,
     Aliases,
     Joint,
+    ScanAll,
+    ScanLongest,
 }
 
 struct Action {
@@ -230,15 +233,7 @@ fn supported(atom: &str, other_roles: &[&Candidates<'_>]) -> bool {
     }
 }
 
-fn write_case(
-    index: &Index,
-    mode: Mode,
-    row: &str,
-    seen: &mut BTreeSet<String>,
-    output: &mut impl Write,
-) -> io::Result<()> {
-    let mut fields = row.split('\t');
-    let id = fields.next().unwrap_or_default();
+fn register_id(id: &str, seen: &mut BTreeSet<String>) -> io::Result<()> {
     if id.len() != 24
         || !id
             .bytes()
@@ -249,6 +244,19 @@ fn write_case(
     if !seen.insert(id.to_owned()) {
         return Err(invalid(format!("duplicate ID {id}")));
     }
+    Ok(())
+}
+
+fn write_case(
+    index: &Index,
+    mode: Mode,
+    row: &str,
+    seen: &mut BTreeSet<String>,
+    output: &mut impl Write,
+) -> io::Result<()> {
+    let mut fields = row.split('\t');
+    let id = fields.next().unwrap_or_default();
+    register_id(id, seen)?;
     let mut roles = Vec::new();
     for field in fields {
         let (role, spans) = field
@@ -281,6 +289,74 @@ fn write_case(
             atoms.join("|")
         };
         writeln!(output, "{id}\t{role}\t{value}")?;
+    }
+    Ok(())
+}
+
+fn write_match(
+    output: &mut impl Write,
+    id: &str,
+    start: usize,
+    end: usize,
+    candidates: &BTreeSet<String>,
+) -> io::Result<()> {
+    let candidates: Vec<_> = candidates.iter().map(String::as_str).collect();
+    writeln!(output, "{id}\t{start}\t{end}\t{}", candidates.join("|"))
+}
+
+fn write_scan(
+    index: &Index,
+    max_surface_bytes: usize,
+    longest: bool,
+    row: &str,
+    seen: &mut BTreeSet<String>,
+    output: &mut impl Write,
+) -> io::Result<()> {
+    let (id, sentence) = row
+        .split_once('\t')
+        .ok_or_else(|| invalid("expected ID and sentence"))?;
+    register_id(id, seen)?;
+    if sentence.contains('\t') {
+        return Err(invalid("expected exactly two columns for a raw sentence"));
+    }
+    let words: Vec<_> = sentence
+        .split_ascii_whitespace()
+        .take(MAX_RAW_WORDS + 1)
+        .map(normalize)
+        .collect();
+    if words.is_empty() || words.len() > MAX_RAW_WORDS || words.iter().any(String::is_empty) {
+        return Err(invalid(
+            "expected 1 through 128 raw tokens with nonempty normalized forms",
+        ));
+    }
+
+    let mut start = 0;
+    while start < words.len() {
+        let mut surface = String::new();
+        let mut longest_match = None;
+        for (offset, word) in words[start..].iter().enumerate() {
+            if offset != 0 {
+                surface.push(' ');
+            }
+            surface.push_str(word);
+            if surface.len() > max_surface_bytes {
+                break;
+            }
+            if let Some(candidates) = index.get(&surface) {
+                let end = start + offset + 1;
+                if longest {
+                    longest_match = Some((end, candidates));
+                } else {
+                    write_match(output, id, start, end, candidates)?;
+                }
+            }
+        }
+        if let Some((end, candidates)) = longest_match {
+            write_match(output, id, start, end, candidates)?;
+            start = end;
+        } else {
+            start += 1;
+        }
     }
     Ok(())
 }
@@ -323,6 +399,8 @@ fn run() -> io::Result<()> {
         Some("canonical") => Mode::Canonical,
         Some("aliases") => Mode::Aliases,
         Some("joint") => Mode::Joint,
+        Some("scan-all") => Mode::ScanAll,
+        Some("scan-longest") => Mode::ScanLongest,
         _ => return Err(invalid("unknown binding mode")),
     };
     let mut lexicon = Lexicon::default();
@@ -332,15 +410,26 @@ fn run() -> io::Result<()> {
     let index = lexicon.index()?;
     let mut output = BufWriter::new(io::stdout().lock());
     let mut seen = BTreeSet::new();
-    rows(io::stdin().lock(), |row| {
-        write_case(&index, mode, row, &mut seen, &mut output)
+    let max_surface_bytes = index.keys().map(String::len).max().unwrap_or(0);
+    rows(io::stdin().lock(), |row| match mode {
+        Mode::ScanAll | Mode::ScanLongest => write_scan(
+            &index,
+            max_surface_bytes,
+            matches!(mode, Mode::ScanLongest),
+            row,
+            &mut seen,
+            &mut output,
+        ),
+        _ => write_case(&index, mode, row, &mut seen, &mut output),
     })?;
     output.flush()
 }
 
 fn main() -> ExitCode {
     if let Err(error) = run() {
-        eprintln!("{error}\nUsage: warehouse_bind canonical|aliases|joint lexicon.tsv < spans.tsv");
+        eprintln!(
+            "{error}\nUsage: warehouse_bind canonical|aliases|joint lexicon.tsv < spans.tsv\n       warehouse_bind scan-all|scan-longest lexicon.tsv < sentences.tsv"
+        );
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
@@ -403,5 +492,41 @@ mod tests {
         );
         let only_a = BTreeSet::from(["a"]);
         assert!(!supported("b", &[&only_a, &only_a]));
+    }
+
+    #[test]
+    fn raw_scans_preserve_token_boundaries_and_overlapping_matches() {
+        let index = BTreeMap::from([
+            (
+                "pick up".to_owned(),
+                BTreeSet::from(["b".to_owned(), "a".to_owned()]),
+            ),
+            (
+                "pick up the crate".to_owned(),
+                BTreeSet::from(["pickup(box)".to_owned()]),
+            ),
+            (
+                "the crate".to_owned(),
+                BTreeSet::from(["nested".to_owned()]),
+            ),
+            ("idle".to_owned(), BTreeSet::from(["idle".to_owned()])),
+        ]);
+        let id = "0123456789abcdef01234567";
+        let row = format!("{id}\tThen PICK-up, the Crate! and idle.");
+        let max = index.keys().map(String::len).max().unwrap();
+        let mut output = Vec::new();
+        write_scan(&index, max, false, &row, &mut BTreeSet::new(), &mut output).unwrap();
+        assert_eq!(
+            String::from_utf8(output).unwrap(),
+            format!(
+                "{id}\t1\t2\ta|b\n{id}\t1\t4\tpickup(box)\n{id}\t2\t4\tnested\n{id}\t5\t6\tidle\n"
+            )
+        );
+        let mut output = Vec::new();
+        write_scan(&index, max, true, &row, &mut BTreeSet::new(), &mut output).unwrap();
+        assert_eq!(
+            String::from_utf8(output).unwrap(),
+            format!("{id}\t1\t4\tpickup(box)\n{id}\t5\t6\tidle\n")
+        );
     }
 }

@@ -115,6 +115,17 @@ def prepare(args):
     write_lines(args.output / "spans.tsv", lines)
 
 
+def prepare_raw(args):
+    lines = []
+    for ident, row in sorted(rows_from(args.warehouse).items()):
+        tokens = row["sentence"]
+        if (not 0 < len(tokens) <= 128 or any(not token.isascii() or not any(c.isalnum() for c in token)
+                                             or any(c.isspace() for c in token) for token in tokens)):
+            raise ValueError("raw tokenization does not meet the scan wire contract")
+        lines.append(f"{ident}\t{' '.join(tokens)}")
+    write_lines(args.output, lines)
+
+
 def trace_jobs(args):
     source = rows_from(args.warehouse)
     sets = {ident: {} for ident in source}
@@ -149,6 +160,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="phase", required=True)
     for run, fields in ((prepare, ("warehouse", "assets", "output")),
+                        (prepare_raw, ("warehouse", "output")),
                         (trace_jobs, ("warehouse", "bindings", "output"))):
         mode = modes.add_parser(run.__name__)
         mode.set_defaults(run=run)
