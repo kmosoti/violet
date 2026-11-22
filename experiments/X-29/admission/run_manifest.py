@@ -104,7 +104,7 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                 raise RuntimeError("VLTL projection contains an unexpected input")
             prompt = row["prompt"]
             image_path = None
-        elif kind in {"x31_transfer", "x32_transfer"}:
+        elif kind in {"x31_transfer", "x32_transfer", "x32_claim_sources"}:
             if (set(row) != {"id", "source_id", "prompt"}
                     or not isinstance(row.get("source_id"), str)
                     or not isinstance(row.get("prompt"), str)
@@ -191,6 +191,17 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                 "X-32", "video", common.MODEL, common.EFFORT
         ) or Counter(row["source_id"] for row in rows) != expected:
             raise RuntimeError("X-32 requires the 24 registered Luna low video transfer requests")
+    if kind == "x32_claim_sources":
+        expected = {"094y1Z2wpJg": 12, "v3y8AIEX_dU": 16, "spUNpyF58BY": 32}
+        if (
+            manifest.get("study"), manifest.get("lane"), len(calls), manifest["model"],
+            manifest["reasoning_effort"], manifest.get("request_byte_limit"),
+            manifest.get("response_byte_limit"), manifest.get("call_deadline_seconds"),
+        ) != ("X-32", "claim-sources", 60, common.MODEL, common.EFFORT, 8192, 4096, 90) or (
+            Counter(row["source_id"] for row in rows) != expected
+            or any(call.get("image_sha256") is not None for call in calls)
+        ):
+            raise RuntimeError("X-32 claim-source replay requires its 60 registered text prompts")
     if manifest.get("input_kind") == "verbatim_prompt":
         counts = {dataset: sum(row.get("dataset") == dataset for row in rows)
                   for dataset in ("conceptarc", "cogs", "cogent_raw_image")}
@@ -229,8 +240,9 @@ def load_addendum(path: Path, manifest: dict, manifest_hash: str) -> tuple[dict,
             and (spec.get("input_sha256") != manifest.get("projection_sha256")
                  or spec.get("scope") != "16 public development rows; not confirmation")):
         raise RuntimeError("H1 score contract does not bind the frozen 16-row public panel")
-    if manifest.get("input_kind") == "x32_transfer" and spec.get("input_sha256") != manifest.get("projection_sha256"):
-        raise RuntimeError("X-32 score contract does not bind the frozen transfer projection")
+    if (manifest.get("input_kind") in {"x32_transfer", "x32_claim_sources"}
+            and spec.get("input_sha256") != manifest.get("projection_sha256")):
+        raise RuntimeError("X-32 score contract does not bind the frozen projection")
     if (manifest.get("input_kind") in {"vltl_lifted", "vltl_composite", "vltl_composite_v2", "cleanup_transfer",
                                       "cleanup_arbitration_propose", "cleanup_arbitration_review", "cleanup_compiled"}
             and spec.get("input_sha256") != manifest.get("projection_sha256")):
@@ -417,7 +429,7 @@ def run(args: argparse.Namespace) -> None:
     if manifest.get("lane") == "H1" and addendum is None:
         raise RuntimeError("H1 hosted calls require the separately frozen scorer addendum")
     if addendum is None and manifest.get("input_kind") in {
-        "x32_transfer", "vltl_lifted", "vltl_composite", "vltl_composite_v2", "cleanup_transfer",
+        "x32_transfer", "x32_claim_sources", "vltl_lifted", "vltl_composite", "vltl_composite_v2", "cleanup_transfer",
         "cleanup_arbitration_propose", "cleanup_arbitration_review", "cleanup_compiled",
     }:
         raise RuntimeError("the hosted calls require the separately frozen scorer addendum")
