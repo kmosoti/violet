@@ -73,3 +73,8 @@ and request counts. The native gate and trace worker took 2.43 seconds
 and independent replay took 0.27 seconds. FabricO11y records 2278–2285
 bind the fixtures, model calls, native outputs and wording control.
 [Machine-readable evidence](lifted-result.json)
+
+The binding follow-up replaces supplied proposition names with a
+closed catalog over the original instructions, then measures the
+span boundaries and referent sets separately.
+[Warehouse catalog binding](binding-result.md)

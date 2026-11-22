@@ -48,6 +48,15 @@ evidence for an executable draft and for its intended meaning.
 [Matched Taxi decision evidence](../reasoning-expedition/constraint-grounding/temporal/taxi-review-result.md)
 · [Warehouse rule translation](../reasoning-expedition/constraint-grounding/temporal/lifted-result.md)
 
+Where the environment publishes an authoritative action catalog, route
+recognized phrases to a deterministic scan and keep every compatible
+action and object binding. On the closed warehouse release the scanner
+recovered all 1,608 marked occurrences in whole instructions. Seventeen
+bindings remained ambiguous. The original trace pairs resolved 15 of
+them with the reference temporal formula supplied. A set of candidates
+can travel through the core until a later check supplies scoped evidence
+for one binding. [Warehouse catalog binding](../reasoning-expedition/constraint-grounding/temporal/binding-result.md)
+
 The candidate space remains open. NCM can propose summaries for a source-support checker. In the eight-article audit both readers found 0/8 NCM summaries fully supported and 8/8 lead sentences supported. An evidence-grounded summarization route therefore has an extractive baseline. CODI and Coconut can be tested as reasoning proposers, GPT-2 and Mamba as sequence models, and Edit Flow as an editor. They have different native objectives. The checkpoint map links each measured effect to a tensor, an intervention where available and a limitation. Hosted Luna Low stays a separately measured autoregressive comparison. [Grounding audit](../capability-atlas/grounding/result.md) · [Capability and weight map](../capability-atlas/README.md) · [Hosted baseline](../capability-atlas/provider/result.md)
 
 ## Run the sketch

@@ -46,9 +46,9 @@ The Rust worker emits all candidates. The independent grader rebuilds
 the complete sets and recomputes trace evaluation from pinned inputs.
 Report singleton precision, missing roles, collisions, full-row exact
 matches and ambiguity before and after each intervention. This is a
-closed vocabulary supplied by the benchmark author. It tests resolving
-known aliases with supplied spans. Generalization to new phrasing and
-automatic extraction of spans from raw instructions remain open.
+closed vocabulary supplied by the benchmark author. The first arm
+tests known aliases with supplied spans. The follow-up removes those
+span annotations from the candidate inputs.
 
 ## Whole-instruction follow-up
 

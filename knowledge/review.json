@@ -1467,6 +1467,15 @@
       "scope": "One published instruction for each of 25 warehouse formula patterns, 25 local Qwen proposals and eight matched Codex Luna Low proposals, native syntax checks and independent bounded replay.",
       "caveat": "Public development cases with named propositions supplied, one output per model and terminal-self-loop histories through four states. A separate wording check identifies a difference between benchmark semantics and conditional precedence.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-BINDING",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/binding-result.md",
+      "title": "Warehouse action-phrase scanning and set-valued catalog bindings",
+      "kind": "controlled observation",
+      "scope": "All 976 released warehouse rows, 701 distinct observations, 1,588 annotated roles and 1,608 raw phrase occurrences. Matched exact catalog arms, trace adjudication and independent replay.",
+      "caveat": "The same closed lexicon generated the benchmark language. Trace adjudication uses the published formula and labels. New vocabulary, mention-to-role grouping and rule translation need separate evidence.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2964,6 +2973,33 @@
       "subjects": ["X-13"],
       "statement": "The released precedence pair agreed with the publisher's eventuality requirement, both conditional precedence readings and Qwen's draft. Separate traces distinguished those readings and exposed a Qwen error shared across them. Luna's rejected past-time formula matched the inclusive conditional reading on all 340 checked traces under inclusive once semantics.",
       "limitation": "One row and a post-grade analysis. The registered grammar excludes the past-time operator and the published paired scores retain the original meanings."
+    },
+    {
+      "id": "F-132",
+      "as_of": "2026-11-22",
+      "basis": "sealed native candidate sets and independent publisher-span replay with canonical names versus complete published aliases",
+      "sources": ["V-X13-VLTL-BINDING"],
+      "subjects": ["X-13"],
+      "statement": "On the author-marked warehouse phrases, canonical names resolved 173 of 1,588 roles. The published aliases covered all reference atoms, with 1,571 unique correct bindings and 17 ambiguous roles. Requiring distinct atoms across roles changed zero outcomes.",
+      "limitation": "Closed aliases from the warehouse generator, with publisher spans supplied. The 976 rows represent 701 different marked observations."
+    },
+    {
+      "id": "F-133",
+      "as_of": "2026-11-22",
+      "basis": "independent evaluation of all 1,986 native trace judgments over 993 binding assignments",
+      "sources": ["V-X13-VLTL-BINDING"],
+      "subjects": ["X-13"],
+      "statement": "With the publisher's temporal formula fixed, its two example traces resolved 15 of 17 ambiguous warehouse bindings. The filter retained every reference and yielded 974 unique correct instructions, two unresolved and zero wrong admissions.",
+      "limitation": "These labeled traces were generated with the benchmark reference. They quantify the evidence those two examples supply for binding, with real reachability and source authority outside this test."
+    },
+    {
+      "id": "F-134",
+      "as_of": "2026-11-22",
+      "basis": "whole-sentence native controls and independent reconstruction of exact token intervals and canonical candidate sets",
+      "sources": ["V-X13-VLTL-BINDING"],
+      "subjects": ["X-13"],
+      "statement": "Removing the marked spans, the catalog found all 1,608 warehouse phrase occurrences plus 15 shorter overlaps. The leftmost-longest rule removed all extras and reproduced the exact span set on all 976 released rows and every distinct observation. Seventeen intervals still had ambiguous bindings.",
+      "limitation": "One closed grammar and its generator catalog, with original token boundaries. Exact span recovery leaves assignment to temporal roles and user intent open."
     }
   ],
   "pinned_receipts": {
