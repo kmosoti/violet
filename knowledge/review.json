@@ -1134,6 +1134,15 @@
       "scope": "Held slopes and single-input operator changes with native reference outputs, matched flat quantizers, exact guard interventions and lossless typed encoding.",
       "caveat": "Two trained additive levels on bounded typed arithmetic. No released NCM, neural tokenizer or generation endpoint was run.",
       "year": 2026
+    },
+    {
+      "id": "V-X20-FEEDBACK",
+      "title": "X-20 matched state feedback on weighted paths",
+      "url": "experiments/X-20/feedback/result.md",
+      "kind": "study result",
+      "scope": "Tied graph updates and verified path decisions across a shift from one or three training edges to five held edges.",
+      "caveat": "A scalar min-plus recurrence with three fitted coefficients and fixed integer costs. The test measures precision and retained state with common arithmetic, rather than a packed state kernel or a released latent reasoning checkpoint.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2019,6 +2028,15 @@
       "subjects": ["X-19"],
       "statement": "Lossless typed packing recovered all 720 held programs at 26 bits. Exact guards plus a learned body at 30 bits recovered all behaviors in two of three seeds for either hierarchy or flat joint assignment. In the third seed, the two routes recovered 630 and 693. The remaining errors all involved two body coefficients.",
       "limitation": "The paired 30-bit body coefficient substitution was post hoc. The codec screen did not admit learned generation or evaluate general Rust."
+    },
+    {
+      "id": "F-64",
+      "as_of": "2026-11-22",
+      "basis": "matched fits and independent shortest-path and witness verification",
+      "sources": ["V-X20-FEEDBACK", "V-COCONUT", "V-HUGINN"],
+      "subjects": ["X-20"],
+      "statement": "On 96 five-edge held graph pairs, retained float state and a uniform six-bit state each solved every pair in each of three fits. Integer reference also solved 96. With the same five passes and a state reset, no pair passed. Two- and four-bit grids lost most pairs under these weight and threshold conditions.",
+      "limitation": "The learner already has the structural bias of a shortest-path recurrence. Verified gains over repeated computation without state do not establish a gain over discretized recurrence or general latent language-model reasoning."
     }
   ],
   "pinned_receipts": {
@@ -2254,14 +2272,15 @@
         "device": "Offline CPU. Any GPU measurement requires independent qualification for its resource profile.",
         "dependencies": "X-21",
         "priority": "Local benchmark program",
-        "phase": "local benchmark",
-        "status": "protocol proposed"
+        "phase": "independently verified numeric state transport comparison",
+        "status": "completed without learned continuous-state promotion"
       },
       "origin": "research/local-benchmarks/README.md",
       "sources": [
         "V-LOCAL-BENCH",
         "V-COCONUT",
-        "V-HUGINN"
+        "V-HUGINN",
+        "V-X20-FEEDBACK"
       ]
     },
     {

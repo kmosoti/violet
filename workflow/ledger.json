@@ -375,14 +375,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "not_promoted",
     "work_window": "Shared CPU first",
     "acceptance": "Improve a preregistered validated decision endpoint over the strongest matched control without violating safety or resource bounds.",
     "evidence": [
       "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json"
+      "experiments/public-models/catalog.json",
+      "experiments/X-20/feedback/protocol.md",
+      "experiments/X-20/feedback/result.md",
+      "experiments/X-20/feedback/result.json"
     ],
-    "next_action": "Choose a task with a discriminating shift and freeze the inference accounting and execution validator."
+    "next_action": "Keep the exact integer recurrence as the weighted-path reference. A new continuous-state claim requires a task with useful state that lacks a similarly cheap exact discrete representation and a fresh matched comparison.",
+    "outcome": "Floating-point state, six-bit state and the exact integer reference each solved all 96 held five-edge pairs at five passes. The state reset solved zero and all modes solved zero with three passes. The matched precision gate found zero continuous gain over six bits in every seed."
   },
   {
     "study": "X-22",
