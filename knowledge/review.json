@@ -1377,6 +1377,15 @@
       "scope": "Shared masked and grammar proposals, matched table and latent ranking, independently verified proposal ceilings, CPU component timing and exact replay.",
       "caveat": "Reuses 123 already-scored structured repairs at five fit seeds. The original standalone qualification gates remain unmet.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-DAVIS-HANDOFF",
+      "title": "Detector-to-tracker localization from Ref-DAVIS17 first-frame descriptions",
+      "url": "experiments/X-30/media/object-motion/davis/result.md",
+      "kind": "controlled observation",
+      "scope": "18 distinct DAVIS validation sequences, two published descriptions and released segmentation masks, paired GPU comparisons and independent rational scoring.",
+      "caveat": "Four chronological checkpoint boxes per sequence. Strict truth contains two quiet cases and zero directional events. Checkpoint training overlap is unknown.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2711,7 +2720,25 @@
       "sources": ["V-X30-FIXED-BOX-RANKING"],
       "subjects": ["X-30"],
       "statement": "The CLIP crop-only rule selected both targets on 11 images, compared with seven for the blurred-context view and seven for their average. Permuting image and prompt rows reproduced byte-identical choices. Changing the shortlist geometry order without changing its proposal binding failed validation.",
-      "limitation": "The observed ordering is specific to the two fixed visual views, the one released encoder and supplied language. Performance after a tracking handoff remains unmeasured."
+      "limitation": "The observed ordering is specific to the two fixed visual views, the one released encoder and supplied language. The CLIP-to-tracker handoff was unmeasured."
+    },
+    {
+      "id": "F-114",
+      "as_of": "2026-11-22",
+      "basis": "matched disjoint video clips with reference-box control and independent frozen prediction scoring",
+      "sources": ["V-X30-DAVIS-HANDOFF", "V-X30-FIXED-BOX-RANKING"],
+      "subjects": ["X-30"],
+      "statement": "Grounding DINO free and mapped descriptions each selected 17 of 18 first-frame targets. With either start SAM 2 localized all four checkpoints on 16 of 18 clips, versus 15 for the matching repeated detector and 17 for reference-seeded SAM 2. Both automatic tracker starts cleared the localization transfer gate, and the single net gain per arm missed the tracker promotion criterion.",
+      "limitation": "Repeated mapped detection had the highest later mean box IoU. The source category was supplied. The result covers short published clips and unknown model-training overlap."
+    },
+    {
+      "id": "F-115",
+      "as_of": "2026-11-22",
+      "basis": "published first-frame descriptions, exact box scoring, and motion labels derived from the release masks",
+      "sources": ["V-X30-DAVIS-HANDOFF", "V-X30-FIXED-BOX-RANKING"],
+      "subjects": ["X-30"],
+      "statement": "The category shortlist covered 18 of 18 first frames and 71 of 72 checkpoints. A second released wording yielded 17 mapped starts and 15 free starts. Under the strict motion rule, all arms recovered both quiet cases. The panel supplied no strict directional event.",
+      "limitation": "The dominant label rule gave one upward event. This is insufficient for estimating directional or general video-understanding performance."
     }
   ],
   "pinned_receipts": {

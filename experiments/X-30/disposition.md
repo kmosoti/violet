@@ -26,6 +26,18 @@ Preserve the observational boundary before changing formats. On the 35-second fi
 
 The rendered episode arm uses a research adapter for draft claims. The Rust `violet-project` entry point serves bounded verified inputs and does not admit facts from the draft arm. The simulator experiments use their own projection from visible pixels to control the information available to each policy.
 
+### Localizing a named object over time
+
+On 18 Ref-DAVIS17 videos, Grounding DINO with a published first-frame
+description located the initial object in 17 clips. SAM 2 retained
+half-IoU support at all four checkpoints in 16 clips with either
+automatic starting box. Independent redetection did so in 15 clips
+and gave higher mean overlap. Keep repeated mapped detection as the
+control for a bounded external-footage localization trial. The
+tracker remains a comparison arm. The same panel had only two
+quiet cases and zero directional events under the strict motion
+rule. [Independent localization and motion results](media/object-motion/davis/result.md)
+
 ### Full creator films
 
 X-31 independently scored four answer arms over complete copies of the three

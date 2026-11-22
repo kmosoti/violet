@@ -295,10 +295,13 @@
       "experiments/X-30/media/object-motion/referring/result.json",
       "experiments/X-30/media/object-motion/ranking/protocol.md",
       "experiments/X-30/media/object-motion/ranking/result.md",
-      "experiments/X-30/media/object-motion/ranking/result.json"
+      "experiments/X-30/media/object-motion/ranking/result.json",
+      "experiments/X-30/media/object-motion/davis/protocol.md",
+      "experiments/X-30/media/object-motion/davis/result.md",
+      "experiments/X-30/media/object-motion/davis/result.json"
     ],
-    "next_action": "Retain the mapped detector shortlist as the strongest measured object-selection control. Freeze a source-disjoint moving panel to compare a description-selected start, independent detections, and reference-seeded SAM 2 with strict and dominant interval readouts. Qualify independent target selection and tracking before a creator-footage test.",
-    "outcome": "Independent scoring found 32/32 correction parity with scan. Held PushT SVG and creator grounding fell short of promotion. Detector-seeded SAM 2 and independent detections grounded the same 2 of 12 sources. On 30 reference-seeded tracks, dominant interval grounded 19 pairs and nearest feasible 20 versus 13 for strict, with two and three wrong answered orientations versus one. On the first 24 RefCOCOg images, the category shortlist covered 47 of 48 targets. The disjoint second shortlist covered 48. Mapped detector proposals selected 34 targets and both on 12 images, versus 32 and 10 for free detector descriptions and 28 and 7 for CLIP's crop-plus-context score. The CLIP advancement gate was false."
+    "next_action": "Use repeated mapped detection as the control for a bounded creator-footage localization trial. Compare directly with detector-seeded SAM 2. Keep vertical-event claims gated on an independent benchmark with positive directional events and geometric evidence.",
+    "outcome": "Independent scoring found 32/32 correction parity with scan. Held PushT SVG and creator grounding fell short of promotion. Detector-seeded SAM 2 and independent detections grounded the same 2 of 12 sources. On 30 reference-seeded tracks, dominant interval grounded 19 pairs and nearest feasible 20 versus 13 for strict, with two and three wrong answered orientations versus one. On the first 24 RefCOCOg images, the category shortlist covered 47 of 48 targets. The disjoint second shortlist covered 48. Mapped detector proposals selected 34 targets and both on 12 images, versus 32 and 10 for free detector descriptions and 28 and 7 for CLIP's crop-plus-context score. The CLIP advancement gate was false. Ref-DAVIS17 localization transferred across 18 new videos. Free and mapped first-frame descriptions each located 17 targets. Either SAM 2 seed gave 16 all-four successes versus 15 for the matched redetection controls and 17 from the reference box. Repeated mapped detection had the highest later mean overlap. Localization passed its external-trial gate. Tracking missed its promotion criterion. Only two quiet cases had defined strict motion truth."
   },
   {
     "study": "X-15",
