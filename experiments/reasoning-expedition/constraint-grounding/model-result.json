@@ -478,5 +478,40 @@
     "exact": true
   },
   "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
-  "authority_data_sha256": "b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31"
+  "authority_data_sha256": "b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31",
+  "ranked_witness_coverage": {
+    "summary": {
+      "correct_drafts": 5,
+      "correct_rule_false_differences": 0,
+      "native_cases": 14,
+      "valid_drafts": 14,
+      "wrong_detectable": 8,
+      "wrong_drafts": 9,
+      "wrong_undetectable": 1
+    },
+    "original_fixed_point_ceiling": {
+      "detectable_difference": 7,
+      "sha256": "9c310521a849c85f99adb44b90281bfdb1855c1924133c415c7f7b88bfa87ba1",
+      "wrong_detectable": 1,
+      "wrong_undetectable": 8
+    },
+    "fully_separated_rule_groups": 7,
+    "model_rerun": false,
+    "selection_sha256": "60e3466ed0eb6e24a84617284776e881ffa127351e069cd93218413eb13c5f32",
+    "score_sha256": "5dd3c8e070a98998a23d23f7f103b5dd41d4af210202b59cbfab42f5278f4b75",
+    "receipts": {
+      "rank": {
+        "canonical_id": "2257",
+        "elapsed_seconds": 1.668837,
+        "receipt_sha256": "30fccba2a8cf063994a9a21ea0d8c316b1704c43b6fdde222529297b93f2bd19",
+        "source_revision": "fd469ea7b81f571864ab5c7e37f2cdae76b9fbae"
+      },
+      "rank-score": {
+        "canonical_id": "2258",
+        "elapsed_seconds": 0.064034,
+        "receipt_sha256": "0cccc76b008589ecb4f060a4b61b7c52a8f36b96acf081f9dc6a2aaaebfc1e64",
+        "source_revision": "fd469ea7b81f571864ab5c7e37f2cdae76b9fbae"
+      }
+    }
+  }
 }

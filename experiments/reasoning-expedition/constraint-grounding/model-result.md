@@ -26,3 +26,71 @@ labels on all 1,351 interior offsets. The six-core FP32 workers took
 227.87 seconds for the first translations and 551.10 seconds for
 review. These are end-to-end worker measurements for the frozen
 request and output budgets.
+
+## Typed selection and review
+
+The typed interface produced an executable choice for every rule.
+Five agreed with the authority at all 1,351 interior offsets. The
+other nine differed somewhere on that domain. There were four
+distinct executable options per rule, including one consistent
+with the authority. This measures selection among known rules.
+
+| Decision route | Correct rules committed | Wrong rules committed | Correct rules held | Wrong rules with supported model witnesses |
+| --- | ---: | ---: | ---: | ---: |
+| Single typed choice | 5 | 9 | 0 | — |
+| Self-review | 2 | 3 | 3 | 1 |
+| Independent review | 4 | 4 | 1 | 1 |
+| Direct native check | 5 | 0 | 0 | — |
+
+A supported witness requires a submitted bit that agrees with the
+native label and differs from the draft at the same point. Other
+holds include unsupported labels and uncertainty. Independent
+review retained two additional correct rules, allowed one additional
+wrong rule and tied on supported catches. The advancement gate
+failed. Both reviewers caught the stale control when shown two
+targeted points. Both falsely held the equivalent rule and committed
+despite the unresolved profile. The direct native route handled these
+controls using executable equivalence and explicit profile scope.
+
+The typed choice worker took 77.38 seconds including the failed
+handoff to review. A path correction resumed from the same sealed
+14 choices. The 68 fixed-point label requests then took 248.95
+seconds in the bounded worker. Each isolated native replacement
+check covered 1,351 offsets in a median of 4.68 ms, including
+sandbox launch. The native route has the encoded authoritative rules.
+The model routes infer behavior from the source and their inputs.
+
+## Change the experiment's point selection
+
+The two fixed points could expose only **one of nine** wrong rules,
+even with perfect labeling. The preregistered requirement of two
+additional supported catches was therefore unreachable. Both model
+routes caught that same reachable error.
+
+A separate exact Rust audit ranked points using only disagreement
+among the four offered patterns. It chose the pair separating the
+most pattern pairs. Seven rule groups separated all six possible
+pairs and seven separated five. The independent grader then checked
+the originally selected model drafts at these newly chosen points.
+
+| Two-point policy | Wrong drafts with a distinguishing point |
+| --- | ---: |
+| Initial fixed shortlist | 1/9 |
+| Ranked by exact pattern disagreement | 8/9 |
+
+All five correct drafts remained consistent at the ranked points.
+Selecting the new points took 1.67 seconds in the one-core worker,
+including two Rust builds and 56 exact option projections. The
+coverage audit made zero model calls. Measuring whether either
+reviewer can label the newly selected points remains open.
+
+For an executable source use its native semantics directly. Where
+interpretation is needed, let a learned module propose constrained
+candidates and let the native evaluator select boundaries that can
+separate them. Authority still determines the expected label. Keep
+an unresolved profile explicit in the handoff.
+
+The independent score and exact replay cover both model screens.
+Recompiling and replaying all 34 model and control plans preserved
+the predictions or syntax rejections. The build artifact was retired.
+[Machine-readable results](model-result.json)

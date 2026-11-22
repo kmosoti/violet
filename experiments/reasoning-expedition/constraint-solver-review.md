@@ -37,8 +37,13 @@ Two copies of the stale Indic rule agree on the complete finite test
 domain, yet the published break markers contradict ten of their
 predictions. The direct current Rust rule agrees on all 3,053 offsets.
 Use independent point evidence when validating a new interpretation.
-Separately test whether that evidence improves model review.
+The local model review exposed a probe coverage limit. Both reviewers
+caught the one wrong draft visible at their fixed two points. Ranking
+points by disagreement among the compiled candidates made eight of
+nine wrong drafts detectable with the same budget. The native source
+check correctly held all nine on the full finite domain.
 [Unicode grounding result](constraint-grounding/result.md)
+· [Model review and witness selection](constraint-grounding/model-result.md)
 
 The existing Violet lifecycle binds exact proposal and verifier effects
 to content hashes and distinguishes pass, failure, and unknown. In one

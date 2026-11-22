@@ -2829,6 +2829,24 @@
       "subjects": ["X-13"],
       "statement": "Qwen2.5-1.5B-Instruct returned zero executable rule expressions in 14 open-response requests. One of 34 review responses met the schema. Neither review route caught the seeded stale rule with a supported witness.",
       "limitation": "The 64-token free-response interface failed before the comparison could distinguish review strategies on natural executable drafts."
+    },
+    {
+      "id": "F-122",
+      "as_of": "2026-11-22",
+      "basis": "sealed single-token choices, matched review inputs and independent scoring over the full finite Unicode domain",
+      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
+      "subjects": ["X-13"],
+      "statement": "Typed selection made all 14 drafts executable and five correct. Self-review and independent review each caught one wrong rule with a supported witness. The direct native check accepted all five correct rules and held all nine wrong rules.",
+      "limitation": "The menu contained the source-consistent option. The fixed points could expose only one of the nine wrong drafts, so this screen could not establish the required two-catch advantage."
+    },
+    {
+      "id": "F-123",
+      "as_of": "2026-11-22",
+      "basis": "oracle-blind exact disagreement ranking and independent coverage scoring on sealed typed choices",
+      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
+      "subjects": ["X-13"],
+      "statement": "Selecting two points by exact disagreement among four candidate rules made eight of nine wrong drafts detectable, compared with one of nine at the original fixed points. All five correct drafts remained consistent at the ranked points.",
+      "limitation": "A retrospective coverage audit on the same published domain with zero new model calls. Model accuracy at the ranked points remains open."
     }
   ],
   "pinned_receipts": {
