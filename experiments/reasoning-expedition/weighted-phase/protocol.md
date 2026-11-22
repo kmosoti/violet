@@ -50,6 +50,12 @@ readback and exact rescoring from the original edge list. Use the same
 for audit, with no hit credit. Use the published optimum for scoring
 after sealing the output.
 
+Replay the recorded effort for all four arms on the first and last
+evaluation graph at the first evaluation seed. The replay uses a
+larger wall allowance and must reproduce the assignment, score and
+completed steps exactly. Wall-time restarts themselves are subject
+to runtime scheduling.
+
 As a separate reference, use a one-second cold Z3 MaxSAT run per
 held graph with the Boolean preferences encoded as equal-weight
 soft constraints. Global label symmetry permits fixing the first

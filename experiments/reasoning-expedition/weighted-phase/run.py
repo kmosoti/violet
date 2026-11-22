@@ -33,7 +33,8 @@ def pin(path, sha, limit):
 def source_identity():
     repo = HERE.parents[2]
     revision = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
-    paths = [HERE / name for name in ("run.py", "protocol.json", "src/main.rs", "src/solvers.rs", "Cargo.lock")]
+    paths = [HERE / name for name in ("run.py", "protocol.json", "src/main.rs", "src/solvers.rs",
+                                    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml")]
     paths.append(Path(spec.origin))
     files = {}
     for path in paths:

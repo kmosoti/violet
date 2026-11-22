@@ -25,7 +25,9 @@ impl Graph {
             let u = parse(&mut fields)?;
             let v = parse(&mut fields)?;
             let weight: i32 = fields.next().ok_or("missing edge weight")?.parse()?;
-            if !(1..=n).contains(&u) || !(1..=n).contains(&v) || u == v
+            if !(1..=n).contains(&u)
+                || !(1..=n).contains(&v)
+                || u == v
                 || !(-1..=1).contains(&weight)
             {
                 return Err("invalid RUDY edge".into());
@@ -43,7 +45,11 @@ impl Graph {
         if fields.next().is_some() {
             return Err("unexpected trailing RUDY fields".into());
         }
-        Ok(Self { n, edges, neighbors })
+        Ok(Self {
+            n,
+            edges,
+            neighbors,
+        })
     }
 
     pub fn score(&self, bits: &[u8]) -> i32 {
@@ -72,12 +78,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     let variant: usize = variant.parse()?;
     let budget: u64 = budget.parse()?;
     let cap: u64 = cap.parse()?;
-    if variant >= 3 || !(1..=1_000_000_000).contains(&budget) || cap == 0 {
+    if variant >= 3 || !(1..=4_000_000_000).contains(&budget) || cap == 0 {
         return Err("invalid configuration or budget".into());
     }
     let graph = Graph::read(&fs::read_to_string(path)?)?;
     let outcome = solvers::solve(
-        &graph, method, variant, seed.parse()?, start + Duration::from_nanos(budget), cap,
+        &graph,
+        method,
+        variant,
+        seed.parse()?,
+        start + Duration::from_nanos(budget),
+        cap,
     );
     if outcome.assignment.len() != graph.n
         || !outcome.assignment.iter().all(|bit| *bit <= 1)
@@ -88,7 +99,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     println!(
         "{{\"assignment\":{:?},\"score\":{},\"steps\":{},\"elapsed_ns\":{}}}",
-        outcome.assignment, outcome.score, outcome.steps, start.elapsed().as_nanos(),
+        outcome.assignment,
+        outcome.score,
+        outcome.steps,
+        start.elapsed().as_nanos(),
     );
     Ok(())
 }
