@@ -24,6 +24,8 @@ KEY = f"nvidia/{BDF}/vidmem"
 MIB = 1 << 20
 DESKTOP_RESERVE = 2048 * MIB
 GPU_OVERHEAD_MARGIN = 16 * MIB
+TEMPORAL_SLOT = "nextgqa-temporal"
+TEMPORAL_OUTPUT = Path("/data/violet/x30-nextgqa-intake/temporal-v1/gpu")
 
 
 def digest(path):
@@ -208,7 +210,7 @@ def admit_vision(record, manifest):
     launcher = directory / ("pilot.py" if pilot else "film.py")
     python = Path(sys.executable).resolve(strict=True)
     args = record["command"]
-    accepted = {"cuda"} if pilot else {"mit", "kurzgesagt", "3blue1brown", "veritasium"}
+    accepted = {"cuda"} if pilot else {"mit", "kurzgesagt", "3blue1brown", "veritasium", TEMPORAL_SLOT}
     if (args[:-1] != [str(python), "-I", "-B", str(launcher)] or args[-1] not in accepted
             or record.get("physical_cores") != 4):
         raise ValueError("X-31 vision requires its exact reviewed invocation on four physical CPU cores")
@@ -224,6 +226,8 @@ def admit_vision(record, manifest):
                          source_sha256=fingerprints, vision_host_python_sha256=digest(python))
     if not pilot:
         record["gpu"]["film_slot"] = args[-1]
+    if args[-1] == TEMPORAL_SLOT:
+        record["gpu"].update(experiment="x30-nextgqa-temporal-v1", vision_output=str(TEMPORAL_OUTPUT))
 
 
 def admit_candidate(record):
@@ -316,7 +320,10 @@ def execute(record, leaf, receipt, cancel, run_command):
                 finally:
                     stream.flush()
                     gpu["probe_sha256"] = digest(trace)
-        return run_command(record["command"], cancel, env=env, sample=sample)
+        result = run_command(record["command"], cancel, env=env, sample=sample)
+        if result == (0, None) and gpu.get("film_slot") == TEMPORAL_SLOT:
+            gpu["vision_receipt_sha256"] = digest(TEMPORAL_OUTPUT / "receipt.json")
+        return result
     finally:
         for _ in range(60):
             gpu["final_bytes"] = sample()

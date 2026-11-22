@@ -14,6 +14,11 @@ from time import monotonic
 
 HERE = Path(__file__).resolve().parent
 SLOTS = {"mit": "publisher", "kurzgesagt": "creator", "3blue1brown": "creator", "veritasium": "creator"}
+TEMPORAL_SLOT = "nextgqa-temporal"
+TEMPORAL_ROOT = Path("/data/violet/x30-nextgqa-intake/temporal-v1")
+TEMPORAL_SOURCE_ID = "nextgqa-6413546609"
+TEMPORAL_SOURCE_SHA256 = "04a8a40fca7b7aee55b84324e3c4bcfbf84ce2dc7a154b87e95e1412cfb72a6b"
+TEMPORAL_CLOCK_MS = 47000
 GROUP_SIZE = 4
 TRIAL_METHOD = "split"
 METHOD = "split_vision"
@@ -22,6 +27,7 @@ PILOT_CANDIDATE_SHA256 = "29d2ffd52f7a31b494d0c225483b7f27db0f65d47f0888bb82ed89
 HEX = re.compile(r"[0-9a-f]{64}")
 ROW_ID = re.compile(r"w[0-9]{4}")
 MAX_PREDICTION_BYTES = 1024 * 1024
+CONTACT_HEADER = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x02\x00\x00\x00\x02\x00"
 
 
 def need(valid, message):
@@ -127,7 +133,7 @@ def read_project(attempt, slot, source, wire, window_ms, prompt):
         need((sealed["sha256"], sealed["bytes"]) == (contact["sha256"], contact["bytes"]),
              f"contact differs between projection and terminal: {name}")
         raw = listed(project_file, 2 * 1024 * 1024)
-        need(raw[:24] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x02\x00\x00\x00\x02\x00",
+        need(raw.startswith(CONTACT_HEADER),
              f"film contact must be a 512-by-512 PNG: {name}")
         mount = f"/inputs/{name}.png"
         rows.append({"id": name, "file": relative, "sha256": contact["sha256"]})
@@ -142,6 +148,50 @@ def read_project(attempt, slot, source, wire, window_ms, prompt):
     provenance.update(request_sha256=sha256(raw_request).hexdigest(),
                       projection_terminal_sha256=sha256(terminal_raw).hexdigest(),
                       ordered_ids=[row["id"] for row in rows])
+    return inputs, visuals, provenance
+
+
+def read_temporal_project(wire, prompt):
+    directory = TEMPORAL_ROOT / "projection"
+    raw_projection = real_file(directory / "manifest.json", 128 * 1024)
+    projection = json.loads(raw_projection)
+    need(projection["schema"] == "violet-nextgqa-temporal-contact-v1"
+         and projection["source_id"] == TEMPORAL_SOURCE_ID
+         and projection["source_media_sha256"] == TEMPORAL_SOURCE_SHA256
+         and type(projection["source_clock_ms"]) is int and projection["source_clock_ms"] == TEMPORAL_CLOCK_MS
+         and projection["prompt"] == prompt, "temporal projection differs from the registered development input")
+    multiscale = sorted({(lo, min(lo + width, TEMPORAL_CLOCK_MS))
+                         for width in (4000, 16000) for lo in range(0, TEMPORAL_CLOCK_MS, width)})
+    periods = [("coarse", 0, 30000), ("coarse", 30000, TEMPORAL_CLOCK_MS)]
+    periods.extend(("multiscale", lo, hi) for lo, hi in multiscale)
+    rows = projection["rows"]
+    need(isinstance(rows, list) and len(rows) == len(periods), "temporal contact roster is incomplete")
+
+    inputs, visuals = [], []
+    for index, (row, (arm, lo, hi)) in enumerate(zip(rows, periods)):
+        name = f"w{index:04d}"
+        filename = f"{name}.png"
+        need((row["id"], row["arm"], row["start_ms"], row["end_ms"], row["file"])
+             == (name, arm, lo, hi, filename)
+             and type(row["start_ms"]) is int and type(row["end_ms"]) is int,
+             f"unexpected temporal contact identity: {name}")
+        samples = row["sample_ms"]
+        need(isinstance(samples, list) and len(samples) == 4
+             and all(type(sample) is int and lo <= sample < hi for sample in samples),
+             f"temporal contact samples must be within the interval: {name}")
+        path = directory / filename
+        raw = approved_file(path, row["sha256"], 2 * 1024 * 1024)
+        need(type(row["bytes"]) is int and len(raw) == row["bytes"] and raw.startswith(CONTACT_HEADER),
+             f"temporal contact must be a sealed 512-by-512 PNG: {name}")
+        mount = f"/inputs/{filename}"
+        inputs.append({"id": name, "file": mount, "sha256": row["sha256"], "prompt": prompt})
+        visuals.append((path, mount))
+
+    provenance = {"experiment": "x30-nextgqa-temporal-v1", "source_id": TEMPORAL_SOURCE_ID,
+                  "source_sha256": TEMPORAL_SOURCE_SHA256, "source_clock_ms": TEMPORAL_CLOCK_MS,
+                  "projection_path": str(directory), "output_path": str(TEMPORAL_ROOT / "gpu"),
+                  "projection_sha256": sha256(raw_projection).hexdigest(),
+                  "request_sha256": sha256(wire(inputs)).hexdigest(), "ordered_ids": [row["id"] for row in inputs]}
     return inputs, visuals, provenance
 
 
@@ -187,15 +237,24 @@ def run_slot(slot):
     uuid = check_worker_env()
     vision_path = HERE / "vision.py"
     sources, mounts, environment, reviewed = verify_review(pilot, wire, vision_path)
-    attempts = pilot.ARCHIVE.parent / "attempts"
-    prefix = f"x31-{SLOTS[slot]}-{slot}"
-    project = attempts / f"{prefix}-project-01"
-    inputs, visuals, projected = read_project(project, slot, sources[slot], wire, WINDOW_MS, inference.VISION_PROMPT)
-    evidence = attempts / f"{prefix}-vision-01" / "evidence"
-    need(evidence.resolve(strict=True) == evidence and evidence.is_dir(),
-         "the film lifecycle must reserve its vision attempt before launch")
-    output = evidence / "vision"
-    output.mkdir(mode=0o700)
+    if slot == TEMPORAL_SLOT:
+        inputs, visuals, projected = read_temporal_project(wire, inference.VISION_PROMPT)
+        output = TEMPORAL_ROOT / "gpu"
+        need(output.resolve() == output, "temporal vision output must use the fixed directory")
+        output.mkdir(mode=0o700, exist_ok=True)
+        need(not any(output.iterdir()), "temporal vision output must be empty")
+        receipt_schema = "x30-nextgqa-temporal-vision-receipt-v1"
+    else:
+        attempts = pilot.ARCHIVE.parent / "attempts"
+        prefix = f"x31-{SLOTS[slot]}-{slot}"
+        project = attempts / f"{prefix}-project-01"
+        inputs, visuals, projected = read_project(project, slot, sources[slot], wire, WINDOW_MS, inference.VISION_PROMPT)
+        evidence = attempts / f"{prefix}-vision-01" / "evidence"
+        need(evidence.resolve(strict=True) == evidence and evidence.is_dir(),
+             "the film lifecycle must reserve its vision attempt before launch")
+        output = evidence / "vision"
+        output.mkdir(mode=0o700)
+        receipt_schema = "x31-publisher-vision-receipt-v1"
 
     environment["CUDA_VISIBLE_DEVICES"] = uuid
     files = [(source, target) for target, source in mounts.items()
@@ -231,7 +290,7 @@ def run_slot(slot):
     payload = b"".join(map(wire, all_rows))
     need(len(payload) <= 8 * MAX_PREDICTION_BYTES, "film predictions exceed the archive bound")
     seal(output / "predictions.jsonl", payload)
-    receipt = {"schema": "x31-publisher-vision-receipt-v1", **reviewed, **projected,
+    receipt = {"schema": receipt_schema, **reviewed, **projected,
                "requested": len(inputs), "admitted": len(all_rows), "batches": timings,
                "evaluation_passes_per_group": ["cold", "warm"],
                "film_program_sha256": digest(Path(__file__).resolve()), "predictions_sha256": sha256(payload).hexdigest()}
@@ -246,7 +305,7 @@ def main():
         sandbox_main()
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("slot", choices=SLOTS)
+    parser.add_argument("slot", choices=(*SLOTS, TEMPORAL_SLOT))
     run_slot(parser.parse_args().slot)
 
 

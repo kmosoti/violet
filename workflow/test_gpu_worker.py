@@ -126,6 +126,19 @@ class AdmissionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
                     gpu.admit_candidate(film | dict(command=[*film_command[:-1], "held"]))
 
+                temporal_command = [*film_command[:-1], "nextgqa-temporal"]
+                temporal = film | dict(command=temporal_command, gpu={})
+                gpu.admit_candidate(temporal)
+                self.assertEqual(temporal["gpu"]["profile"], "x31-smolvlm-film")
+                self.assertEqual(temporal["gpu"]["film_slot"], "nextgqa-temporal")
+                self.assertEqual(temporal["gpu"]["experiment"], "x30-nextgqa-temporal-v1")
+                self.assertEqual(temporal["gpu"]["vision_output"],
+                                 "/data/violet/x30-nextgqa-intake/temporal-v1/gpu")
+                for change in (dict(physical_cores=3), dict(command=[*temporal_command, "/tmp/input"]),
+                               dict(build_receipt=manifest, command=[*command[:-1], "nextgqa-temporal"])):
+                    with self.subTest(change=change), self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                        gpu.admit_candidate(temporal | change)
+
 
 if __name__ == "__main__":
     unittest.main()
