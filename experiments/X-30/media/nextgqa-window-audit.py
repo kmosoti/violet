@@ -21,6 +21,16 @@ SCHEDULES = {f"{width // 1000}s_grid": ((width, width),) for width in GRID_MS}
 SCHEDULES.update({"8s_half_stride": ((8000, 4000),),
                   "16s_half_stride": ((16000, 8000),),
                   "4s_16s_grids": ((4000, 4000), (16000, 16000))})
+FOUR_WINDOWS = {
+    "quarters": ((0, 20), (20, 40), (40, 60), (60, 80)),
+    "overlapping_fifths": ((0, 32), (16, 48), (32, 64), (48, 80)),
+    "centered_eighths": ((5, 15), (25, 35), (45, 55), (65, 75)),
+    "centered_seven_fortieths": ((3, 17), (23, 37), (43, 57), (63, 77)),
+    "halves_and_quarters": ((0, 40), (10, 30), (40, 80), (50, 70)),
+    "halves_and_eighths": ((0, 40), (15, 25), (40, 80), (55, 65)),
+}
+FOUR_DOMAIN = b"violet-nextgqa-four-contact-validation-v1\0"
+EXISTING_CLIPS = {"6413546609", "11871253306", "3562017845"}
 
 
 def milliseconds(seconds):
@@ -76,11 +86,14 @@ def roster(questions, locations):
     return cases, rejected
 
 
-def evaluate(cases, schedule):
+def evaluate(cases, schedule, *, relative=False):
     counts = Counter()
     expected = {"iop": Fraction(), "iou": Fraction()}
     for duration, questions in cases.values():
-        windows = pairs(duration, schedule) if schedule else [(0, duration)]
+        if relative:
+            windows = [(lo * duration // 80, hi * duration // 80) for lo, hi in schedule]
+        else:
+            windows = pairs(duration, schedule) if schedule else [(0, duration)]
         count = len(windows)
         counts["windows"] += count
         for reference in questions:
@@ -93,11 +106,34 @@ def evaluate(cases, schedule):
             {name: [value.numerator, value.denominator] for name, value in expected.items()}}
 
 
+def four_contact(cases):
+    groups = {"calibration": {}, "audit": {}}
+    for video, (duration, questions) in cases.items():
+        if video not in EXISTING_CLIPS and 32000 <= duration <= 58000:
+            bucket = "calibration" if sha256(FOUR_DOMAIN + video.encode()).digest()[0] < 192 else "audit"
+            groups[bucket][video] = duration, questions
+    report = {}
+    for bucket, videos in groups.items():
+        report[bucket] = {"videos": len(videos), "eligible": sum(len(rows) for _, rows in videos.values()),
+                          "schedules": {name: evaluate(videos, windows, relative=True)
+                                        for name, windows in FOUR_WINDOWS.items()}}
+    calibration = report["calibration"]["schedules"]
+    selected = min(calibration, key=lambda name:
+                   (-calibration[name]["any_iou"], -calibration[name]["any_iop"], name))
+    return {"schema": "violet-nextgqa-four-contact-window-audit-v1", "input_sha256": INPUTS,
+            "study_clip_exclusions": sorted(EXISTING_CLIPS), "eligible_clock_range_ms": [32000, 58000],
+            "hash_split": "SHA-256 of domain, NUL, and ASCII video id. First byte <192 calibrates.",
+            "relative_intervals_in_eightieths": FOUR_WINDOWS,
+            "calibration_choice": selected, "selection": "max any_iou, then any_iop, then name",
+            "partitions": report}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("questions", type=Path)
     parser.add_argument("locations", type=Path)
     parser.add_argument("result", type=Path)
+    parser.add_argument("--four-contact", action="store_true")
     args = parser.parse_args()
     questions = trusted(args.questions, "questions")
     locations = json.loads(trusted(args.locations, "locations"), parse_float=Decimal)
@@ -112,10 +148,15 @@ def main():
     if (result["schedules"]["full_video"]["any_iop"],
             result["schedules"]["full_video"]["any_iou"]) != (356, 356):
         raise ValueError("Whole-video check differs from independent native overlap audit")
+    if args.four_contact:
+        result = four_contact(cases)
     with args.result.open("x") as stream:
         json.dump(result, stream, indent=2, sort_keys=True)
         stream.write("\n")
-    print(f"Audited {result['eligible']} validation questions on {len(schedules)} schedules.")
+    if args.four_contact:
+        print(f"Calibrated {len(FOUR_WINDOWS)} four-contact schedules. Selected {result['calibration_choice']}.")
+    else:
+        print(f"Audited {result['eligible']} validation questions on {len(schedules)} schedules.")
 
 
 if __name__ == "__main__":
