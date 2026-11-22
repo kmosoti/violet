@@ -20,7 +20,10 @@ Independent examples are evidence for particular inputs. Give the
 examples their own source spans and native observations. If there are
 two independently compiled predicates on a shared domain, ask an exact
 solver for a witness in either direction of disagreement. Project away
-private helper variables before the comparison. A minimal witness
+private helper variables before the comparison and restrict the query
+to reachable inputs. An example-only channel supports checks at its
+labeled points. With relational specifications, one accepted outcome
+can coexist with other allowed outcomes. A minimal witness
 requires a registered cost and deterministic tie order, with evidence
 that no smaller witness exists. For example, the interpretations
 `distance < 10` and `distance <= 10` differ at distance 10. Check the
@@ -48,8 +51,14 @@ weighted sine of the phase difference is zero, and so is the locking
 force. Increasing the edge weight cannot move those phases. The
 rounded assignment remains invalid as tension grows. A finite ceiling
 for the tension makes it possible for the complete state to stop there.
-Perturbations and restarts can help empirical convergence. Use verified
-progress stalls and bounded escape budgets as a testable mechanism.
+An uncapped tension increases over any interval with positive integrated
+violation, so repeated phases alone cannot establish that the complete
+state is cycling. A useful trigger is repetition in the rounded conflict
+set while independently checked progress stalls. Compare a localized
+kick to an equal-cost random kick or restart. The relaxed equation
+`x + y = 1` also permits `(0.5, 0.5)`, which can round to two identical
+bits under a common tie rule. Track the projection to discrete variables
+even when the continuous residual is zero.
 [Tesseract run](../../../metron/reliability/tesseract-constraints/REPORT.md) · [Continuous SAT dynamics](https://arxiv.org/abs/1208.0526) · [Oscillator injection locking](https://arxiv.org/abs/1903.07163)
 
 Report continuous residual and discrete hard violations separately.
@@ -80,7 +89,10 @@ formula `H` is inconsistent under `a` and `b` together, the reusable
 consequence is the clause `¬a ∨ ¬b` under `H`. Keep the clause's
 scope, source revision and mapping to the original variables. A checked
 clause may constrain the exact solver. A finite continuous penalty
-offers search guidance and can still be crossed. Partitioning across a
+offers search guidance and can still be crossed. Under three assumptions,
+a checked clause `¬a ∨ ¬b ∨ ¬c` excludes `111` and can permit `110`.
+Blind conversion to pairwise repulsion can penalize that allowed state.
+Partitioning across a
 separator requires preserving every shared constraint and objective
 term. Start with a whole residual problem and exact checks. Density,
 approximate width and spectral features may help predict cost. They are
@@ -124,6 +136,34 @@ first independently valid solution, objective at a common deadline,
 open proof cases, end-to-end cold and warm times, and measured memory.
 Failure to improve a frozen quality–time frontier leaves the existing
 discrete path in place.
+
+### Dense weighted-objective test
+
+The proposed dense soft-constraint benefit calls for a weighted objective.
+Biq Mac publishes dense signed `pm1d` Max-Cut families and reference
+optima. Use its ten 80-vertex graphs for tuning and its ten 100-vertex
+graphs for a frozen development comparison. Run eight paired restarts
+per graph on one physical CPU core with one second per restart from
+parsing through independent rescoring. Compare fixed phase, adaptive
+phase, tuned incremental annealing or tabu, and discrete adaptive
+constraint weighting. Use the same post-repair allowance if one is
+included. A timed exact optimizer supplies a separate cost comparison.
+Discrete adaptive weighting controls for the possibility that changing
+penalties accounts for a gain attributed to phase. Its SAT precedent
+motivates the control. The weighted task still scores the original
+integer weights on every complete assignment.
+[Biq Mac release and reference values](https://biqmac.aau.at/biqmaclib.html) ·
+[Discrete dynamic local search](https://cs.uwaterloo.ca/~dtompkin/papers/cp02-saps.pdf)
+
+Measure benchmark-optimum hits at the deadline with the graph as the
+unit and report objective gap as a secondary measure. A prospective
+advance requires at least ten percentage points of gain over each
+frozen heuristic control and consistent gains across graphs. Keep the
+ten-graph result scoped to this generator even if it passes. Control
+saturation or a tie ends this screen without a GPU port. A positive
+result would justify a separately frozen family and a cold/warm GPU
+cost comparison. This is a proposed experiment and has no measured
+outcomes.
 
 ## A candidate for the original pairwise integration study
 

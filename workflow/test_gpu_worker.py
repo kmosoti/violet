@@ -216,6 +216,35 @@ class AdmissionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "supplementary libraries differ"):
                     gpu.admit_candidate(record)
 
+    def test_object_motion_admission_binds_release_input_and_output(self):
+        with TemporaryDirectory() as temp, patch.object(gpu, "ROOT", Path(temp)):
+            manifest = gpu.object_motion_manifest()
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+            release = gpu.OBJECT_MOTION_ROOT / "checkpoint.release.json"
+            folder = gpu.OBJECT_MOTION_ROOT / "main"
+            binding = folder / "input/binding.json"
+            profile = {"schema": "violet-x30-sam2-gpu-registration-v1", "checkpoint_sha256": "a" * 64,
+                       "slots": {"probe": "b" * 64, "main": "c" * 64}}
+            python = Path(sys.executable).resolve()
+            command = [str(python), "-I", "-B", str(manifest.with_name("invoke.py")),
+                       str(binding.parent), "c" * 64, str(release), "a" * 64, str(folder / "gpu-v1")]
+            record = dict(build_receipt=manifest, command=command, physical_cores=4, gpu={})
+            hashes = {release: "a" * 64, binding: "c" * 64, python: "d" * 64}
+            with (patch.object(gpu, "reviewed_bytes", return_value=json.dumps(profile).encode()),
+                  patch.object(gpu, "digest", side_effect=hashes.__getitem__)):
+                gpu.admit_candidate(record)
+                self.assertEqual(record["gpu"]["motion_slot"], "main")
+                self.assertEqual(record["gpu"]["vision_projection_sha256"], "c" * 64)
+                with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                    gpu.admit_candidate(record | {"command": [*command[:-1], "/tmp/wrong-output"]})
+                hashes[binding] = "e" * 64
+                with self.assertRaisesRegex(ValueError, "projection binding differs"):
+                    gpu.admit_candidate(record)
+                hashes[release] = "e" * 64
+                with self.assertRaisesRegex(ValueError, "checkpoint release differs"):
+                    gpu.admit_candidate(record)
+
 
 class DirectedFilmTest(unittest.TestCase):
     @classmethod
