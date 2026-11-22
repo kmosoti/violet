@@ -316,14 +316,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "pilot_verified",
     "work_window": "Shared CPU first",
     "acceptance": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
     "evidence": [
       "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json"
+      "experiments/public-models/catalog.json",
+      "experiments/X-17/qualification/README.md",
+      "experiments/X-17/qualification/result.md",
+      "experiments/X-17/qualification/result.json"
     ],
-    "next_action": "Freeze paired program and execution-trace examples, independently checked near misses, and a matched reconstruction control."
+    "next_action": "Freeze behavior probes and independently witnessed near misses before training. Group exact source overlap across categories and hold out linked semantic families. Keep matched token and execution-derived controls.",
+    "outcome": "The public EquiBench qualification checked 1,200 pairs and independently reproduced the lexical controls. Token overlap ranked the positive first in 197/200 renaming groups and 112/200 combined groups. Algorithm and renaming categories share all 200 anchors. The checked fields have no direct structured input traces. No trained comparison or executable outcome was measured."
   },
   {
     "study": "X-18",

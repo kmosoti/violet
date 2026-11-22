@@ -1107,6 +1107,15 @@
       "scope": "Paired permission and receipt replay over 24 sealed native Rust proposals.",
       "caveat": "Finite virtual-effect panel using prior native judgments. The comparison provides no evidence for live authorization or natural-language extraction.",
       "year": 2026
+    },
+    {
+      "id": "V-X17-EQUIBENCH",
+      "title": "X-17 independent EquiBench qualification",
+      "url": "experiments/X-17/qualification/result.md",
+      "kind": "study result",
+      "scope": "Lexical controls, blank companions, exact cross-category overlap and trace-field availability on 1,200 released Python pairs.",
+      "caveat": "The qualification ran no submitted programs or trained models.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -1965,6 +1974,15 @@
       "subjects": ["X-12", "X-32"],
       "statement": "Across 480 rows per route, scoped scripted and typed admission each recorded zero unauthorized dispatches and zero invalid acceptances with identical output. The fixed sandbox recorded 192 and 33 respectively. Every route preserved all three passing Rust tasks in each clean variant.",
       "limitation": "Reused native verdicts with virtual effects and a closed grant grammar. Scoping improved the fixed script, while typing showed no quality advantage over a script checking the same bindings."
+    },
+    {
+      "id": "F-61",
+      "as_of": "2026-11-21",
+      "basis": "source-pinned public dataset audit with independent numerical reproduction",
+      "sources": ["V-X17-EQUIBENCH"],
+      "subjects": ["X-17"],
+      "statement": "On three 200-group EquiBench categories, token overlap ranked 116 algorithmic, 197 renaming, and 112 combined labeled equivalents first. Algorithmic and renaming categories share 200 exact anchor strings. Five negative sources are blank. The files carry source and problem HTML, with no direct execution trace fields.",
+      "limitation": "This is a qualification of a public Python dataset. The trace-aligned representation comparison and held native behavior check remain open."
     }
   ],
   "pinned_receipts": {
