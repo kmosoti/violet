@@ -1334,6 +1334,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-NAMED-OBJECT-MOTION",
+      "title": "Independent localization, tracking and motion readout on named targets",
+      "url": "experiments/X-30/media/object-motion/named/result.md",
+      "kind": "controlled observation",
+      "scope": "Five methods on 12 disjoint Perception Test clips in both playback directions, with an independent first-frame visual review and two graders.",
+      "caveat": "One small balanced panel, released names, unknown checkpoint-training overlap, and a three-source visibly unique subset.",
+      "year": 2026
+    },
+    {
       "id": "V-X07-HANDOFF",
       "title": "Repair proposals and goal ranking on the matched public workload",
       "url": "experiments/model-comparisons/repair-handoff-result.md",
@@ -2595,6 +2604,33 @@
       "subjects": ["X-06", "X-13"],
       "statement": "Incremental annealing reached the published optimum on 80 of 80 runs, fixed phase on 66, adaptive discrete on 57, and adaptive phase on two. The phase arms used the same tuned schedule. Adaptive phase lost to fixed phase on all ten graphs and scored lower at equal completed sweeps on both prespecified replay graphs.",
       "limitation": "The equal-work diagnostic covers two graph-seed pairs. The CPU screen bounds conclusions about this penalty rule to the frozen dense signed workload and budget."
+    },
+    {
+      "id": "F-105",
+      "as_of": "2026-11-22",
+      "basis": "decision equivalence under an identical deterministic transcript and review of scoped and witness-guided baselines",
+      "sources": ["V-CONSTRAINT-SOLVER-REVIEW", "V-X13-COUNTEREXAMPLE-HEADROOM"],
+      "subjects": ["X-13"],
+      "statement": "A same-information standalone can reproduce the proposed assurance pair's decisions when it shares the cache, query, tie and admission policies. Equal replies preserve their common transcript at each step. Scope-fault replays can still test conformance, and isolation benefits require a distinct fault model.",
+      "limitation": "The argument assumes identical deterministic responses and policies. This review adds no held integration comparison."
+    },
+    {
+      "id": "F-106",
+      "as_of": "2026-11-22",
+      "basis": "held named-target panel, blind review of first-frame queries, and independent agreement on 120 world decisions",
+      "sources": ["V-X30-NAMED-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Detector-seeded SAM 2 and independent Grounding DINO detections grounded the same 2 of 12 pairs. Detector starts were present in both views on five sources and overlapped the target by at least half in both views on three. Twelve manifested sources remained in the primary denominator after a single blinded reviewer found three sources with visibly unique queries in both views.",
+      "limitation": "Both successes were no-event clips on this balanced task-derived cohort. The visual review provides one reviewer's assessment, and no creator-footage transfer was measured."
+    },
+    {
+      "id": "F-107",
+      "as_of": "2026-11-22",
+      "basis": "separate reference-seeded calibration with exact direction, interval and target overlap readbacks",
+      "sources": ["V-X30-NAMED-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Reference-seeded SAM 2 paired sufficient overlap at true support checkpoints on 10 of 12 sources and paired exact motion on 4. On the three visually unique sources, it attained sufficient overlap on all three and exact motion on zero.",
+      "limitation": "The true-checkpoint overlap score uses annotations retrospectively. It holds frozen boxes fixed and does not establish that a revised motion readout could reach the overlap ceiling."
     }
   ],
   "pinned_receipts": {

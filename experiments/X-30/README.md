@@ -2,6 +2,8 @@
 
 The [architecture decisions](disposition.md) record the verified correction, PushT, and media outcomes. The [episode lane](media/README.md) accepts complete local sources. The [full-film evidence](disposition.md#full-creator-films) identifies the creator films and the remaining matched comparison.
 
+The [named-object experiment](media/object-motion/named/result.md) tests whether released object names can replace annotated starting boxes. Its staged checks separate identifying the object, tracking it, and reading when it moved.
+
 X-30 measures three separate outcomes. The episode lane follows how observations turn into timestamped claims and what survives into later answers. The PushT lane checks whether a rendered view changes which action achieves an independent spatial goal. The correction lane tests whether a verified revision changes a later answer or action and survives replay.
 
 The Rust module coordinator owns the meaning of observations, proposals, checks, and corrections. Each model adapter exports its own view of the relevant state. The host carries out media decoding, inference, journaling and reporting. A picture or predicted future retains its source and hypothesis identity. An independent result can verify an action or a claim after the candidate output is frozen. [Composite interface](../intelligence-modules/composite-architecture.md) · [X-29 design evidence](../X-29/research-pivots.md)

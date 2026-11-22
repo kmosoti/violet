@@ -282,10 +282,14 @@
       "experiments/X-30/media/object-motion/learned/protocol.md",
       "experiments/X-30/media/object-motion/learned/README.md",
       "experiments/X-30/media/object-motion/learned/result.md",
-      "experiments/X-30/media/object-motion/learned/result.json"
+      "experiments/X-30/media/object-motion/learned/result.json",
+      "experiments/X-30/media/object-motion/named/README.md",
+      "experiments/X-30/media/object-motion/named/protocol.md",
+      "experiments/X-30/media/object-motion/named/result.md",
+      "experiments/X-30/media/object-motion/named/result.json"
     ],
-    "next_action": "Retain SAM 2 as a development comparison. Before testing creator answer composition, qualify independently selected targets and separate start-box sensitivity, target reidentification and motion classification on new sources under a fixed citation gate.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. Directed stills and matched native video returned no grounded answers. Sequential template tracking yielded two grounded pairs on the first object-motion panel. On a disjoint 18-source panel SAM 2 raised grounded pairs to nine, compared with three for a static seed and two for the sequential template. It missed the 12-pair and per-class gates with zero upward-source pairs. Independent scoring and both world routes matched on 144 decisions and admitted only 36 benchmark-supported orientation outcomes."
+    "next_action": "Keep independent detections and reference-seeded SAM 2 as development controls. Qualify the motion readout on released tracks and target selection on separately judged, unambiguous initial images before a new combined or creator-footage test.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. Directed stills and matched native video returned no grounded answers. Reference-seeded SAM 2 reached 9 of 18 on the previous panel. On 12 fresh sources, detector-seeded SAM 2 and independent detections grounded the same 2 sources, both no-event. Reference-seeded SAM 2 retained adequate overlap at true checkpoints on 10 sources and got both motion answers exact on 4. Independent scoring and Rust agreed on all 120 decisions and 480 overlaps, with 27 verified orientation outcomes admitted by both world routes."
   },
   {
     "study": "X-15",
@@ -799,7 +803,7 @@
       "experiments/X-13/witness-headroom/result.md",
       "experiments/X-13/witness-headroom/result.json"
     ],
-    "next_action": "Close the finite Rust witness-ordering route at its saturated development control. Any new X-13 route must identify a material advantage over strong standalones and qualify its constituent edges or record pair-specific waivers before execution.",
+    "next_action": "Keep the assurance pair waiting for a qualified mechanism or an independently measurable fault model. Crossing repairs with scope faults and adding exact certificate reuse can test conformance. A same-information standalone applying the same cache, query and admission policies has decision parity under deterministic responses.",
     "outcome": "An independent two-call development screen verified 100 of 100 correct selections and 75 proofs with each witness ordering at 176 calls. Verdict-only feedback selected 68 and certified 48 at the same calls. The two witness policies tied on every root. A separate dense signed cut solver screen closed its adaptive phase schedule at 2 of 80 published optimum hits, versus 66 for fixed phase and 80 for annealing. The original held integration has yet to qualify."
   }
 ]
