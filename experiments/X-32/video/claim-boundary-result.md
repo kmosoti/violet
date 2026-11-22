@@ -51,4 +51,5 @@ six overlapping reports matched both their archived audio hashes and
 decoded text exactly. The four-core worker took 179.03 seconds
 and peaked at 10.24 GB. The signed observation is Fabric011y row
 2373. Waveforms and intermediate embeddings were temporary.
-[Paired extraction protocol](claim-sources-protocol.md)
+[Paired extraction protocol](claim-sources-protocol.md) ·
+[Held extraction result](claim-sources-result.md)

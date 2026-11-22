@@ -1782,6 +1782,24 @@
       "scope": "Matched native speech and publisher captions crossed with free and literal-cited Qwen typed proposals.",
       "caveat": "Source-literal binding checks provenance and a separate semantic review judges full support.",
       "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-SOURCES-RESULT",
+      "title": "Better speech evidence still yielded zero grounded typed claims",
+      "url": "experiments/X-32/video/claim-sources-result.md",
+      "kind": "independently scored paired source comparison",
+      "scope": "Two evidence sources crossed with two response packages on eight fresh premises and seven removal controls across three films.",
+      "caveat": "One pinned checkpoint, three source-selected films and a small paired feasibility cohort.",
+      "year": 2026
+    },
+    {
+      "id": "V-X32-CLAIM-SOURCES-PINS",
+      "title": "Paired typed claim comparison aggregate and artifact pins",
+      "url": "experiments/X-32/video/claim-sources-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Pre-generation source review, independently scored sealed outputs, per-arm counts and worker receipt pins.",
+      "caveat": "No cited output reached the literal binder on the held cohort.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3731,6 +3749,51 @@
         "V-X32-CLAIM-BOUNDARY",
         "V-X32-CLAIM-BOUNDARY-RESULT"
       ]
+    },
+    {
+      "id": "F-170",
+      "basis": "prospective paired source support adjudication and held model comparison",
+      "statement": "The three-film cohort contained eight fresh premise groups. Independent review found complete text evidence in 8/8 creator-caption inputs and 6/8 native speech inputs. All four routes recovered zero grounded claims.",
+      "limitation": "This comparison measures one pinned local extractor on a small, source-selected speech cohort.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-SOURCES-RESULT",
+        "V-X32-CLAIM-SOURCES-PINS"
+      ]
+    },
+    {
+      "id": "F-171",
+      "basis": "blind independent semantic adjudication of sealed model responses",
+      "statement": "The free response lanes produced 20 upstream parsed proposals across original cases and controls. Only two met the strict typed structure, and none of the 20 was supported by its presented evidence.",
+      "limitation": "Generic parsing, strict typed conformance, and semantic support are measured as distinct outputs.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-SOURCES-RESULT",
+        "V-X32-CLAIM-SOURCES-PINS"
+      ]
+    },
+    {
+      "id": "F-172",
+      "basis": "sealed structural audit and independent removal-control scoring",
+      "statement": "The combined typed-claim and verbatim-quotation request yielded 18 abstentions and 12 malformed outputs in 30 calls. No claim reached binding. After evidence removal, free lanes produced non-abstentions in 10/14 outcomes and cited lanes in 1/14.",
+      "limitation": "Non-abstention includes malformed outputs. The held comparison leaves the semantic precision of successful literal binding unmeasured.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-31",
+        "X-32"
+      ],
+      "sources": [
+        "V-X32-CLAIM-SOURCES-RESULT",
+        "V-X32-CLAIM-SOURCES-PINS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3784,7 +3847,8 @@
     "experiments/X-30/pusht/goal-readout-result.json": "84e6656572c61efc9ee217b7d901629a0c8713e9c677f5a40665457920a433d1",
     "experiments/X-30/pusht/pair-readout-result.json": "933b160fa030272258a11f9e1e74335d2c00ce530f0ce684161226df54c96271",
     "experiments/X-30/pusht/geometry-replication-result.json": "814d021adadbad795d3fbe0645514e837a4c97c6d1e7a385fa59c418df101c62",
-    "experiments/X-32/video/claim-boundary-result.json": "6db544d7557209c815ce181de1b67cacefef9486057b95505f280bc6ab15e534"
+    "experiments/X-32/video/claim-boundary-result.json": "6db544d7557209c815ce181de1b67cacefef9486057b95505f280bc6ab15e534",
+    "experiments/X-32/video/claim-sources-result.json": "f535c656e262a1d82d32de8ba62dc9f705b8c53e362e928478a7786b2d95f007"
   },
   "experiments": [
     {
@@ -4511,6 +4575,30 @@
           "alternative": "Reuse typed equality and temporal overlap as the only admission checks.",
           "rationale": "The same typed claim passed with contradictory same-time report text, and retrospective review found both incomplete observations and material extraction errors.",
           "pivot_trigger": "Consider empirically tested changes to automated admission after a frozen source-paired study detects independently grounded wins with zero falsely supported controls.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-X32-CLAIM-SUPPORT",
+        "findings": [
+          "F-169",
+          "F-170",
+          "F-171",
+          "F-172"
+        ],
+        "sources": [
+          "V-X32-CLAIM-SOURCES-RESULT",
+          "V-X32-CLAIM-SOURCES-PINS",
+          "V-X32-CLAIM-BOUNDARY"
+        ],
+        "decision": {
+          "id": "V-D-X32-CLAIM-EXTRACTION-CLOSED",
+          "topic": "Close the combined local claim-and-quotation response route",
+          "preferred": "Keep exact typed comparison, literal identity and independent semantic support separate. Retain timed creator captions as complementary source evidence and hold fresh local claims from the tested extractor out of automatic admission.",
+          "alternative": "Issue a single open-format request for a complete normalized typed claim and copied supporting text to the same small model.",
+          "rationale": "Caption availability improved while grounded extraction remained zero. The citation condition recovered no structured proposal; the registered gate failed in each evidence lane.",
+          "pivot_trigger": "Reopen only after a better-qualified extraction interface or checkpoint demonstrates strict typed and semantic validity on public development evidence. A same-prompt stronger autoregressive diagnostic can distinguish the pinned checkpoint from interface-level limits.",
           "status": "active"
         }
       }
