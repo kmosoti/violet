@@ -666,14 +666,19 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Qualified GPU",
+    "state": "pilot_verified",
+    "work_window": "Shared CPU first",
     "acceptance": "A learned energy ranker improves on the cheap ranker both with infeasible candidates and under held-out environment shift.",
-    "evidence": [],
-    "next_action": "Freeze the shared candidate trajectories and matched ranking budget.",
+    "evidence": [
+      "experiments/X-06/trajectory-ranking/protocol.md",
+      "experiments/X-06/trajectory-ranking/result.md",
+      "experiments/X-06/trajectory-ranking/result.json"
+    ],
+    "next_action": "Use the exact known-law ranker as the control. A learned comparison needs unknown transitions or an expanded state whose exact ranking cost leaves material room for approximation.",
     "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    }
+      "device": "Bounded single-core CPU with isolated ranker and independent transition replay"
+    },
+    "outcome": "At most six exact initial hypotheses gave 4,024 verified realizations out of 7,776, versus 1,645 with independent edges. The evaluator matched all 127,017 proposal scores. Exact ranking maximizes expected success for the published rule mixture. The scoped pilot did not fit an energy ranker or test genuinely unknown dynamics."
   },
   {
     "study": "X-08",

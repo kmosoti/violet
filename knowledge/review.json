@@ -1161,6 +1161,24 @@
       "scope": "One-call fill, independent absorbing-mask release, and matched-confidence release on the original structured action edits with five paired fits.",
       "caveat": "A previously scored 123-case regression panel with two blanks per edit. CPU timings exclude model fit, transport and process startup.",
       "year": 2026
+    },
+    {
+      "id": "V-X06-TRAJECTORIES",
+      "title": "Exact hidden-state consistency for complete trajectories",
+      "url": "experiments/X-06/trajectory-ranking/result.md",
+      "kind": "study result",
+      "scope": "Same-pool enumeration of at most six initial hypotheses per history and independent transition replay under regular and changed rules.",
+      "caveat": "Both rules and prior weights are known. No learned ranker or generalization to unseen transition laws was tested.",
+      "year": 2026
+    },
+    {
+      "id": "V-CONSTRAINT-SOLVER-REVIEW",
+      "title": "A checked handoff for experimental constraint solvers",
+      "url": "experiments/reasoning-expedition/constraint-solver-review.md",
+      "kind": "research review",
+      "scope": "Separates source interpretation, discrete reduction, phase proposal generation and independently checked certification.",
+      "caveat": "Analytic conditions and counterexamples plus historical results. The proposed phase dynamics and routing experiment are untested.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2073,6 +2091,24 @@
       "subjects": ["X-05"],
       "statement": "On 123 original executable edits, one-call fill lowered CPU p95 and averaged 31.43% success against 31.56% for one-at-a-time masked decoding. Under changed dynamics those scores were 17.89% and 21.05%. Three-round absorbing release with categorical readout reached 33.19% overall and 38.95% under shift but was slower and lost overall and under shift in one of five seeds. The original grammar averaged 44.00% overall.",
       "limitation": "The finite grid has exactly two blanks per edit, the scope is a previously scored panel, and the independent-clock comparison includes empty rounds while the model state stays fixed. The study does not evaluate a dedicated flow-trained checkpoint, joint token prediction or a qualified GPU path."
+    },
+    {
+      "id": "F-67",
+      "as_of": "2026-11-22",
+      "basis": "finite conditional optimum and exhaustively replayed trajectory choices",
+      "sources": ["V-X06-TRAJECTORIES"],
+      "subjects": ["X-06"],
+      "statement": "Retaining one consistent hidden state along each trajectory yielded 4,024 verified realizations of 7,776 versus 1,645 using independent visible edges, with identical proposal sets. Independent replay matched all 127,017 proposal counts. At most six initial hypotheses were compatible with each observed history.",
+      "limitation": "The ranking bound applies to both explicitly modeled rules at the registered prior. The comparison has no learned arm or unknown transition law."
+    },
+    {
+      "id": "F-68",
+      "as_of": "2026-11-22",
+      "basis": "source readback and analytic counterexample to primal movement",
+      "sources": ["V-CONSTRAINT-SOLVER-REVIEW", "V-X06-TRAJECTORIES"],
+      "subjects": ["X-06", "X-32"],
+      "statement": "Positive uncapped dual accrual rules out a finite full-state equilibrium with positive measured violation. Two equal zero phases on a two-color edge have zero phase gradient and continue to decode to a conflict even as its weight grows. Metron's typed solver checks and Violet's event bindings provide partial integration surfaces.",
+      "limitation": "A different phase update, bounded escapes or verified solver handoff may help empirically. No new phase implementation or wall-time dominance is established."
     }
   ],
   "pinned_receipts": {

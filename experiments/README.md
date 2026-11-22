@@ -14,6 +14,10 @@
 
 [X-05 · Filling executable edits in parallel](model-comparisons/release-schedules-result.md) measures six ways of releasing blanks from one shared masked model and checks the original grammar baseline.
 
+[X-06 · Ranking complete trajectories](X-06/trajectory-ranking/result.md) compares full hidden-state consistency with locally plausible steps under both rules of the finite simulator.
+
+[Checked handoffs for constraint solvers](reasoning-expedition/constraint-solver-review.md) reviews differential grounding, discrete reduction and phase-based search against the current implementations and evidence.
+
 [X-29 · Testing the components of composite intelligence](X-29/README.md) records native runs, control comparisons, independent grades and revisions to the knowledge store.
 
 [X-28 · General reasoning, memory and symbols](reasoning-expedition/README.md) maps seven architectural layers onto transfer evidence and preregisters three comparisons for grounded rules, causal inference, and long-horizon revision.
