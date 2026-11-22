@@ -105,7 +105,7 @@ def reviewing(rows, drafts):
     notes = "Choose up to four boundaries useful to check. Apply the profile and ordered rules to them. Return expected final bits, where 1=break and 0=join. Use A=0,B=1 syntax with comma separation and no explanation. If the profile is undecided, return ASK_PROFILE."
     jobs = []
     for index, (case, rule) in enumerate((NATIVE | {name:value[0] for name,value in CONTROLS.items()}).items()):
-        source = context(rule, rows[rule], case == "ambiguous")
+        source = context(rule, rows.get(case, rows[rule]), case == "ambiguous")
         clean = proposals[case]
         draft = clean if "\n" not in clean and len(clean.encode()) <= 1024 else "MALFORMED"
         arms = ("self", "independent") if index % 2 == 0 else ("independent", "self")
@@ -124,8 +124,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--drafts", type=Path)
     parser.add_argument("--drafts-sha")
+    parser.add_argument("--stale-sha")
     args = parser.parse_args()
     panels = rows_from(args.enrollment, args.enrollment_sha)
+    if args.stale_sha:
+        panels["stale"] = shortlist(args.enrollment/"shortlist-stale.tsv", args.stale_sha)
     if args.phase == "lower":
         prompts = lower(panels)
     else:
