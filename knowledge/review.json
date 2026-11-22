@@ -1091,6 +1091,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-NEXTGQA-DIRECTED",
+      "title": "Question-directed observation and frame-panel timing",
+      "url": "experiments/X-30/media/nextgqa-directed-result.md",
+      "kind": "study result",
+      "scope": "Matched still imagery and visual model across two disjoint development videos. Independent report review, score replay and timing diagnostics.",
+      "caveat": "Six questions in the native comparison. Panel-addressed model output remains untested.",
+      "year": 2026
+    },
+    {
       "id": "V-X31-PROTOCOL",
       "title": "Violet X-31 grounded video learning protocol",
       "url": "experiments/X-31/README.md",
@@ -2424,6 +2433,33 @@
       "subjects": ["X-13"],
       "statement": "Both witness-guided repair policies selected all 100 hypothetical truths and certified 75 with 176 checker calls, matching on every ambiguous root. Minimax with verdict-only feedback selected 68 and certified 48 at the same calls. The saturated standalone selection control closes this development route before held integration.",
       "limitation": "Finite X-18 grammar and reused development families. This result measures information and call headroom. It does not qualify the original X-13 integration gate."
+    },
+    {
+      "id": "F-92",
+      "as_of": "2026-11-22",
+      "basis": "sealed matched native inference, independent exact scoring and outcome-blinded single-report review",
+      "sources": ["V-X30-NEXTGQA-DIRECTED"],
+      "subjects": ["X-30"],
+      "statement": "On six questions over two different NExT-GQA development videos, both generic and question-directed reports yielded zero correct choices and contained no single independently sufficient report. The directed arm selected three choices. Direct comparison selected six and returned one correct choice whose cited images lacked sufficient distinguishing intent evidence.",
+      "limitation": "Four sparse contact sheets per clip and a single visual checkpoint. A fresh reviewer used an outcome-redacted packet following an initial review blinding breach."
+    },
+    {
+      "id": "F-93",
+      "as_of": "2026-11-22",
+      "basis": "independent exact timing replay on the sealed contact manifest and official intervals",
+      "sources": ["V-X30-NEXTGQA-DIRECTED"],
+      "subjects": ["X-30"],
+      "statement": "Whole-sheet citation intervals offered zero possible IoP or IoU matches at 0.5 across six enrolled questions. With the same images, midpoint-bounded single-panel intervals offered a possible match for all six at both thresholds.",
+      "limitation": "Post-enrollment geometric upper bound. Candidate panel selection and semantic support remain unmeasured."
+    },
+    {
+      "id": "F-94",
+      "as_of": "2026-11-22",
+      "basis": "frozen calibration criterion, disjoint validation split and independent exact expected-hit replay",
+      "sources": ["V-X30-NEXTGQA-DIRECTED"],
+      "subjects": ["X-30"],
+      "statement": "Equal quarters led six timing schedules on calibration IoU. On 318 eligible separate validation questions at exactly four windows, equal quarters had 129 possible IoP and 92 possible IoU matches. Narrow windows centered in each quarter had 167 and 82 respectively.",
+      "limitation": "Timing annotations only, with eligible clip clocks of 32 to 58 seconds and study clips excluded."
     }
   ],
   "pinned_receipts": {
@@ -2930,8 +2966,8 @@
         "device": "Bounded Fedora CPU, existing gated GPU route if qualified.",
         "dependencies": "X-29",
         "priority": "Local research program",
-        "phase": "sealed simulator, creator films, and matched native video observation and answer tests",
-        "status": "Partial evidence verified, including all three full creator sources. The matched native clip reproduced CPU and GPU reports exactly and localized the grounding failure to insufficient generic reports. Fresh held-source grounding remains open."
+        "phase": "sealed simulator, creator films and matched native video grounding diagnostics",
+        "status": "Partial evidence verified. Two disjoint development clips reproduced insufficient report contents under directed prompts. Panel addresses restored theoretical temporal coverage in the geometry replay. Held-source grounding remains open."
       },
       "origin": "experiments/X-30/README.md",
       "sources": [
@@ -2943,7 +2979,8 @@
         "V-X30-PUBLISHER-INTAKE",
         "V-X30-FILM-DIAGRAMS",
         "V-X30-FILM-WITHDRAWAL",
-        "V-X30-NEXTGQA-INTAKE"
+        "V-X30-NEXTGQA-INTAKE",
+        "V-X30-NEXTGQA-DIRECTED"
       ]
     },
     {

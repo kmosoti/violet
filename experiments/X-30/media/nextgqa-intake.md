@@ -209,6 +209,12 @@ Entries 2112–2114 bind runtime recovery, the successful GPU retry,
 and the parity comparison.
 [Machine-readable temporal result](nextgqa-temporal-result.json)
 
+The follow-up compared generic reports, directed reports,
+and direct pixel choices on two different validation clips.
+It also measured how explicit frame-panel timing could
+change the evidence the same images can express.
+[Directed observation result](nextgqa-directed-result.md)
+
 Independent annotation join SHA-256
 `a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153`.
 Independent span controls SHA-256

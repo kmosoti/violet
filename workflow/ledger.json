@@ -264,10 +264,13 @@
       "experiments/X-30/media/nextgqa-pilot-result.json",
       "experiments/X-30/media/nextgqa-window-result.json",
       "experiments/X-30/media/nextgqa-temporal-protocol.md",
-      "experiments/X-30/media/nextgqa-temporal-result.json"
+      "experiments/X-30/media/nextgqa-temporal-result.json",
+      "experiments/X-30/media/nextgqa-directed-protocol.md",
+      "experiments/X-30/media/nextgqa-directed-result.md",
+      "experiments/X-30/media/nextgqa-directed-result.json"
     ],
-    "next_action": "On disjoint development clips, qualify question-directed observation against generic reports and direct native pixels at a common observation budget. Require actionable report evidence before committing to a held grounding comparison.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. Earlier creator-film and NExT-GQA grounding pilots produced zero grounded transfers. On the matched NExT-GQA development clip all 12 answer replies decoded, all three arms produced zero grounded answers, and both report packets had zero single-report semantic headroom. A recovered GPU route reproduced all 17 CPU report texts in 107.71 seconds versus 499.90 on CPU."
+    "next_action": "Close the four-still directed-caption branch at its development gate. A disjoint motion-preserving observation trial can isolate the missing action evidence from timing by using explicit panel or segment citations and auditing geometric and semantic headroom before held enrollment.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. The first NExT-GQA adaptation yielded zero grounded answers, and the GPU reproduced all 17 CPU report texts. On two different validation clips, generic and directed reports each had zero correct choices and zero sufficient reports across six questions. Direct stills yielded one correct choice with insufficient cited content. A panel-resolution geometric replay raised possible temporal coverage from 0/6 to 6/6 using the same frames."
   },
   {
     "study": "X-15",
