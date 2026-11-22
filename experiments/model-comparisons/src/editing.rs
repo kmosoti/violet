@@ -7,6 +7,8 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
+mod schedules;
+
 const FEATURES: usize = 4 + 2 * OBSERVATIONS + 2 * MAX_HORIZON * (ACTIONS + 1) + MAX_HORIZON;
 const WIDTH: usize = 24;
 const MASK: usize = ACTIONS;
@@ -292,8 +294,16 @@ fn examples(train: &[Example], arm: Arm, weights: &mut Weights) -> Vec<(Vec<f32>
     rows
 }
 
-pub fn evaluate(workload: &Workload, config: &Config, device: &Device) -> Result<Value> {
+pub fn evaluate(
+    workload: &Workload,
+    config: &Config,
+    device: &Device,
+    compare_release_schedules: bool,
+) -> Result<Value> {
     validate(workload)?;
+    if compare_release_schedules && workload.arm != Arm::Masked {
+        return Err("release schedules require a masked editing configuration".into());
+    }
     let start = Instant::now();
     let mut parameter_count = 0;
     let mut training_updates = 0;
@@ -333,6 +343,21 @@ pub fn evaluate(workload: &Workload, config: &Config, device: &Device) -> Result
     };
     device.synchronize()?;
     let training_ns = start.elapsed().as_nanos() as u64;
+    if compare_release_schedules {
+        let editor = editor.as_ref().unwrap();
+        let tensors = [&editor.hidden, &editor.output]
+            .into_iter()
+            .flat_map(|layer| [Some(layer.weight()), layer.bias()])
+            .flatten()
+            .map(|tensor| tensor.flatten_all()?.to_vec1::<f32>())
+            .collect::<candle_core::Result<Vec<_>>>()?;
+        let arms = schedules::compare(editor, &workload.queries, config, device)?;
+        return Ok(json!({
+            "study": "editing", "arm": "release_schedules", "parameter_count": parameter_count,
+            "training_updates": training_updates, "training_ns": training_ns,
+            "checkpoint": tensors, "arms": arms,
+        }));
+    }
     let mut predictions = Vec::with_capacity(workload.queries.len());
     for query in &workload.queries {
         let start = Instant::now();

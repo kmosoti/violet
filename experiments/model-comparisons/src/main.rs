@@ -100,10 +100,12 @@ fn main() -> Result<()> {
     let mut arguments = std::env::args_os().skip(1);
     let path = arguments
         .next()
-        .ok_or("usage: violet-model-study CONFIG.json")?;
-    if arguments.next().is_some() {
-        return Err("expected a single immutable study configuration".into());
-    }
+        .ok_or("usage: violet-model-study CONFIG.json [--compare-release-schedules]")?;
+    let compare_release_schedules = match arguments.next() {
+        None => false,
+        Some(flag) if flag == "--compare-release-schedules" && arguments.next().is_none() => true,
+        _ => return Err("expected one study configuration and at most one study flag".into()),
+    };
     let mut data = Vec::new();
     std::fs::File::open(path)?
         .take(MAX_INPUT_BYTES + 1)
@@ -126,8 +128,13 @@ fn main() -> Result<()> {
     let device = select_device()?;
     let start = Instant::now();
     let results = match &config.workload {
+        Workload::Planning(_) if compare_release_schedules => {
+            return Err("release schedules require a masked editing configuration".into());
+        }
         Workload::Planning(workload) => planning::evaluate(workload, &config, &device)?,
-        Workload::Editing(workload) => editing::evaluate(workload, &config, &device)?,
+        Workload::Editing(workload) => {
+            editing::evaluate(workload, &config, &device, compare_release_schedules)?
+        }
     };
     device.synchronize()?;
     let result = json!({
