@@ -85,8 +85,8 @@ def tracker_project(root, windows_sha, key_sha, choices_sha):
         frames = subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-filter_threads", "1",
              "-protocol_whitelist", "file,pipe", "-f", "rawvideo", "-pix_fmt", "rgb24",
-             "-video_size", f"{WIDTH}x{HEIGHT}", "-i", "-", "-vf", "scale=256:144:flags=area",
-             "-pix_fmt", "rgb24", "-threads", "1", "-frames:v", str(FRAMES), "-f", "rawvideo", "-"],
+             "-video_size", f"{WIDTH}x{HEIGHT}", "-i", "pipe:0", "-vf", "scale=256:144:flags=area",
+             "-pix_fmt", "rgb24", "-threads", "1", "-frames:v", str(FRAMES), "-f", "rawvideo", "pipe:1"],
             input=raw, check=True, stdout=subprocess.PIPE, timeout=25).stdout
         require(len(frames) == 256 * 144 * 3 * FRAMES, "unexpected tracker RGB extent")
         seeds = {"reference": truth[ident]["boxes_ppm"][0], "mapped": choices[ident][0]["descriptions"][0]["mapped"]}
