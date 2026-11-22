@@ -73,12 +73,17 @@ fn score_features(p: Params, probes: Probes, slots: Slots) -> [f64; FEATURES] {
     for (out, value) in features[..9].iter_mut().zip(p) {
         *out = f64::from(value) / 6.0;
     }
-    for (out, [x, y, answer]) in features[9..27].chunks_exact_mut(3).zip(probes) {
+    for (out, [x, y, answer]) in features[9..27]
+        .as_chunks_mut::<3>()
+        .0
+        .iter_mut()
+        .zip(probes)
+    {
         out[0] = f64::from(x) / 4.0;
         out[1] = f64::from(y) / 4.0;
         out[2] = f64::from(answer) / 128.0;
     }
-    for (out, slot) in features[27..].chunks_exact_mut(5).zip(slots) {
+    for (out, slot) in features[27..].as_chunks_mut::<5>().0.iter_mut().zip(slots) {
         out[slot] = 1.0;
     }
     features
