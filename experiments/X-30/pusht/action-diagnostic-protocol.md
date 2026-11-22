@@ -21,8 +21,8 @@ contact counts against the archive. Require archived goal IoU and
 movement agreement within (10^{-12}).
 
 Render real native endpoints immediately after the final step. For
-the controlled rendering, move only the pusher offscreen after
-execution, render again and verify unchanged block geometry. Check
+the controlled rendering, omit only the pusher's circle through the
+renderer after execution and verify unchanged block geometry. Check
 both renders against an independently rasterized block polygon.
 Require visible and isolated mask IoU at least 0.85 and native
 visible block retention at least 0.995. An unverified branch keeps
@@ -44,6 +44,16 @@ independently of the pixel color classifier. Require exact RGB
 agreement outside that footprint and check that the offscreen
 render omits the pusher. The retention and geometry floors stay
 fixed. No forecast or endpoint encodings had run.
+
+The third replay found 151 changed pixels outside the pusher
+footprint on the first branch after moving and reindexing the
+pusher. The isolated and visible polygon IoUs met their floors.
+Hold physical state fixed and suppress the matching pusher circle
+in the native drawing callback instead. Require all unchanged
+checks, including exact RGB agreement away from the pusher.
+The controlled view retains the renderer's other debug drawing,
+which can include local contact cues. Forecast and endpoint
+encodings remained unopened at this amendment.
 
 One offline model process receives the historical start pixels,
 action bank and declared goal. It emits four endpoint vectors,
