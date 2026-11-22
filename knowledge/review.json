@@ -1728,6 +1728,33 @@
       "scope": "Independent 256-polygon grade, verified input disjointness, control deltas and resource usage.",
       "caveat": "Raw model features, images and physical keys stay in local custody.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-GEOMETRY-REPLICATION-PROTOCOL",
+      "title": "Frozen geometry replication protocol",
+      "url": "experiments/X-30/pusht/geometry-replication-protocol.md",
+      "kind": "registered local protocol",
+      "scope": "Separate archived parity and prospective 128-root calibrated-versus-fixed physical comparison.",
+      "caveat": "Promote only under the registered pooled and within-stratum requirements.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-GEOMETRY-REPLICATION",
+      "title": "Frozen geometry calibration gained overlap and missed the advancement gate",
+      "url": "experiments/X-30/pusht/geometry-replication-result.md",
+      "kind": "independently graded comparison",
+      "scope": "Four fresh shifted strata, exact physical outcomes and standalone frozen coefficients.",
+      "caveat": "One calibrated score and fixed four-branch menu. The stratified paired interval includes zero.",
+      "year": 2026
+    },
+    {
+      "id": "V-X30-GEOMETRY-REPLICATION-PINS",
+      "title": "Geometry calibration replication aggregate and run pins",
+      "url": "experiments/X-30/pusht/geometry-replication-result.json",
+      "kind": "signed experiment evidence",
+      "scope": "Independently recomputed 512 polygon scores, archive parity and CPU stage costs.",
+      "caveat": "Raw physical keys and images remain local.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3593,6 +3620,48 @@
         "V-X30-PAIR-READOUT",
         "V-X30-PAIR-READOUT-PINS"
       ]
+    },
+    {
+      "id": "F-164",
+      "basis": "prospectively registered frozen-score replication on four fresh strata",
+      "statement": "The unchanged geometry calibration achieved mean terminal IoU 0.2736 on 128 fresh starts, against 0.2679 for fixed pixel geometry. Its mean gain was 0.0057 with stratified paired 95% interval [−0.0015,+0.0148], so it missed the full advancement gate.",
+      "limitation": "The point gain and four positive stratum means allow a modest benefit, with uncertainty on this prescribed simulator menu.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-GEOMETRY-REPLICATION",
+        "V-X30-GEOMETRY-REPLICATION-PINS"
+      ]
+    },
+    {
+      "id": "F-165",
+      "basis": "independent comparisons of matched decisions and physical outcomes",
+      "statement": "Frozen calibration improved 17 starts, worsened 21 and tied 90. It correctly ordered 121 of 128 opposite-order curved pairs versus 115 for fixed pixel geometry.",
+      "limitation": "The pair metric measures the relative order of two branches, while the physical endpoint uses the best scored branch among four.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-GEOMETRY-REPLICATION",
+        "V-X30-GEOMETRY-REPLICATION-PINS"
+      ]
+    },
+    {
+      "id": "F-166",
+      "basis": "offline archive parity and bounded standalone inference",
+      "statement": "The geometry-only Rust scorer reproduced all 64 archived scores byte for byte using a 249-byte coefficient file. Fresh inference for 128 roots took 4.32 seconds at 73.7 MB peak with no forecast or checkpoint input.",
+      "limitation": "The measured worker includes compilation and image feature projection, with pixel heuristic preparation timed separately.",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-GEOMETRY-REPLICATION",
+        "V-X30-GEOMETRY-REPLICATION-PINS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -3644,7 +3713,8 @@
     "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json": "e64fcbe66f00f2e6ba6e702c5270fadaf929aae5338bd1064b10f5f6706bb658",
     "experiments/X-30/pusht/action-diagnostic-result.json": "fa512a9fc8007b179140a80562272f3c88ca889655915697e800e1c407e20ed8",
     "experiments/X-30/pusht/goal-readout-result.json": "84e6656572c61efc9ee217b7d901629a0c8713e9c677f5a40665457920a433d1",
-    "experiments/X-30/pusht/pair-readout-result.json": "933b160fa030272258a11f9e1e74335d2c00ce530f0ce684161226df54c96271"
+    "experiments/X-30/pusht/pair-readout-result.json": "933b160fa030272258a11f9e1e74335d2c00ce530f0ce684161226df54c96271",
+    "experiments/X-30/pusht/geometry-replication-result.json": "814d021adadbad795d3fbe0645514e837a4c97c6d1e7a385fa59c418df101c62"
   },
   "experiments": [
     {
@@ -4327,6 +4397,28 @@
           "alternative": "Replicate the simpler geometry calibration with a fresh geometry-specific decision gate.",
           "rationale": "Forecast features lacked a measured advantage against calibrated geometry and the matched current arm even under direct physical pairwise supervision.",
           "pivot_trigger": "Reopen use of a forecast for placement only with an independently motivated different task, menu or score mechanism and a fresh physical endpoint.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "supersedes": "V-D-LEWM-PAIR-READOUT",
+        "findings": [
+          "F-164",
+          "F-165",
+          "F-166"
+        ],
+        "sources": [
+          "V-X30-GEOMETRY-REPLICATION",
+          "V-X30-GEOMETRY-REPLICATION-PINS"
+        ],
+        "decision": {
+          "id": "V-D-PUSHT-FIXED-GEOMETRY",
+          "topic": "Keep fixed pixel geometry after the prospective calibration replication",
+          "preferred": "Keep fixed geometry as the placement reference for this menu and preserve the already scoped LeWM forecast and pose evidence.",
+          "alternative": "Keep the frozen geometry calibration as a reproducible candidate on a materially different fixed action workload.",
+          "rationale": "The 128-start replication achieved a positive effect estimate across all four strata, and its lower paired confidence bound missed the registered threshold.",
+          "pivot_trigger": "Reopen placement only with a different decision-relevant task or improved evidence protocol and a prospectively independent physical endpoint.",
           "status": "active"
         }
       }

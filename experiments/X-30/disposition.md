@@ -112,3 +112,10 @@ geometry and 0.286 for the forecast correction. The forecast
 correction missed its paired advancement gate. Preserve the
 existing forecast and pose evidence and close the tested LeWM
 placement-ranking line on this menu. [Physical preference comparison](pusht/pair-readout-result.md)
+
+The standalone geometry calibration reproduced the archived
+scores exactly. Its prospective 128-start replication gained
+0.0057 mean terminal IoU over fixed pixel geometry, with a
+stratified interval of [−0.0015, +0.0148]. Retain fixed geometry
+under the registered threshold and keep the calibrated score
+as research evidence. [Geometry calibration replication](pusht/geometry-replication-result.md)

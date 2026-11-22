@@ -42,6 +42,10 @@ In a descriptive comparison, the geometry-only calibration gained
 This contrast was examined after the primary result and supports
 a fresh geometry-calibration trial.
 
+That trial used the unchanged 12 coefficients on 128 new starts.
+It gained 0.0057 mean physical IoU, with a paired interval
+crossing zero. [Prospective replication](geometry-replication-result.md)
+
 ## Scope and disposition
 
 The same forecast checkpoint has already shown action
