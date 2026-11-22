@@ -219,8 +219,12 @@ mod tests {
     #[test]
     fn equally_close_quiet_and_strong_trajectories_abstain() {
         assert_eq!(
-            nearest([0, 100_000, 100_000, 100_000]),
+            nearest([500_000, 600_000, 600_000, 600_000]),
             (None, Some(25_000))
+        );
+        assert_eq!(
+            nearest([0, 100_000, 100_000, 100_000]),
+            (Some(NO_EVENT), Some(25_000))
         );
         assert_eq!(
             nearest([500_000, 500_000, 2_000_000, 500_000]),
