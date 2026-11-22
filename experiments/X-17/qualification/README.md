@@ -14,3 +14,7 @@ Use every row from the three small official Python JSONL files in release `62024
 The comparison tests only rank order within the two alternatives. It does not apply a selected threshold or fit on the labels. Report exact source strings occurring under multiple roots or categories and shared anchors across category pairs. Such collisions require linked groups if used across a held-out family boundary. The inventory also counts whether the row fields supply any expected direct execution input or trace field. No submitted programs are executed during qualification.
 
 This comparison is diagnostic for benchmark design. It leaves the latent objective, reconstruction control, behavioral oracle, training, and model-run gates open.
+
+## Handling blank companions
+
+The first run stopped on an assumed nonempty-source requirement. The upstream data includes blank negative companions. Retain every group in the primary descriptive counts, report empty and whitespace-only sources by label side, and add a matched nonblank-row sensitivity analysis. Both lexical similarities are defined for empty strings. The amendment changes input handling and adds diagnostics while preserving both original ranking rules and the full denominator.

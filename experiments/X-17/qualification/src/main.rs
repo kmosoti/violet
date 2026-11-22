@@ -97,6 +97,10 @@ fn dice(a: &[u8], b: &[u8]) -> (usize, usize) {
     }
 }
 
+fn blank(source: &[u8]) -> bool {
+    source.iter().all(|b| matches!(b, b' ' | b'\t'..=b'\r'))
+}
+
 fn read(path: &Path, category: &str) -> Vec<Pair> {
     let input = fs::read_to_string(path).unwrap();
     assert!(input.len() <= 4_000_000);
@@ -112,9 +116,7 @@ fn read(path: &Path, category: &str) -> Vec<Pair> {
             .len(),
         rows.len()
     );
-    assert!(rows.iter().all(|row| row.category == category
-        && !row.program_1_code.is_empty()
-        && !row.program_2_code.is_empty()));
+    assert!(rows.iter().all(|row| row.category == category));
     rows
 }
 
@@ -146,10 +148,17 @@ fn main() {
         assert_eq!(roots.len(), 200);
         let mut tri = Tally::default();
         let mut token = Tally::default();
+        let mut nonblank_tri = Tally::default();
+        let mut nonblank_token = Tally::default();
+        let mut empty_sources = [0; 3];
+        let mut blank_sources = [0; 3];
         let mut anchors = BTreeSet::new();
         for moves in roots.values() {
             assert_eq!(moves.len(), 2);
-            assert_eq!(moves[0].program_1_code, moves[1].program_1_code);
+            assert!(
+                moves[0].program_1_code == moves[1].program_1_code,
+                "anchor mismatch"
+            );
             assert_ne!(moves[0].truth_label, moves[1].truth_label);
             let (positive, negative) = if moves[0].truth_label {
                 (moves[0], moves[1])
@@ -160,8 +169,19 @@ fn main() {
             let a = positive.program_1_code.as_bytes();
             let p = positive.program_2_code.as_bytes();
             let n = negative.program_2_code.as_bytes();
-            tri.add(compare(trigram(a, p), trigram(a, n)));
-            token.add(compare(dice(a, p), dice(a, n)));
+            let tri_order = compare(trigram(a, p), trigram(a, n));
+            let token_order = compare(dice(a, p), dice(a, n));
+            tri.add(tri_order);
+            token.add(token_order);
+            let sources = [a, p, n];
+            for (i, source) in sources.into_iter().enumerate() {
+                empty_sources[i] += usize::from(source.is_empty());
+                blank_sources[i] += usize::from(blank(source));
+            }
+            if !sources.into_iter().any(blank) {
+                nonblank_tri.add(tri_order);
+                nonblank_token.add(token_order);
+            }
         }
         let exact_source_count = source_roots
             .values()
@@ -184,6 +204,10 @@ fn main() {
             "pairs": pairs.len(), "root_groups": roots.len(),
             "exact_distinct_anchors": anchors.len(), "exact_distinct_sources": exact_source_count,
             "trigram_jaccard": tri.report(), "token_dice": token.report(),
+            "empty_sources_in_anchor_positive_negative_order": empty_sources,
+            "blank_sources_in_anchor_positive_negative_order": blank_sources,
+            "nonblank_group_trigram_jaccard": nonblank_tri.report(),
+            "nonblank_group_token_dice": nonblank_token.report(),
             "upstream_fields_outside_source_and_labels": metadata, "execution_input_or_trace_fields": found,
         }));
         anchor_sets.push((category, anchors));
