@@ -81,6 +81,15 @@ rule proposal. An independent checker evaluates behavior and the
 coordinator retains unresolved bindings.
 [Fresh comparison](../reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.md)
 
+The independent CleanUp World transfer screen found 11/24 exact
+matches for unmarked Luna Low, 13/24 for marked Luna Low, and 13/24
+for native retrieval. The marked model and retrieval each solved
+eight cases the other missed. Accepting every agreement between the
+two model prompts would have committed three wrong rules among 12
+accepted. The coordinator should treat proposer agreement as
+evidence to inspect and require a separate verification route.
+[CleanUp World transfer](../reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.md)
+
 The candidate space remains open. NCM can propose summaries for a source-support checker. In the eight-article audit both readers found 0/8 NCM summaries fully supported and 8/8 lead sentences supported. An evidence-grounded summarization route therefore has an extractive baseline. CODI and Coconut can be tested as reasoning proposers, GPT-2 and Mamba as sequence models, and Edit Flow as an editor. They have different native objectives. The checkpoint map links each measured effect to a tensor, an intervention where available and a limitation. Hosted Luna Low stays a separately measured autoregressive comparison. [Grounding audit](../capability-atlas/grounding/result.md) · [Capability and weight map](../capability-atlas/README.md) · [Hosted baseline](../capability-atlas/provider/result.md)
 
 ## Run the sketch

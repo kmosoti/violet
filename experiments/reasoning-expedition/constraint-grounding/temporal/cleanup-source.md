@@ -31,3 +31,7 @@ before choosing a held-out split and compare with a native-only
 translation control and the same standalone model. Keep exact
 temporal translation and simulator execution as separate endpoints.
 FabricO11y record 2311 binds this intake. No model calls were used.
+
+The held transfer comparison is complete. It scores the two Luna
+conditions and native-only retrieval against the four-room
+navigation subset. [Transfer results](cleanup-transfer-result.md)

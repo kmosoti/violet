@@ -1521,6 +1521,24 @@
       "scope": "Original published hard-labelled utterance and target files, exact alignment and duplicate profile.",
       "caveat": "Source intake only. Target semantics, case enrollment and transfer performance have separate evidence requirements.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-TRANSFER",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.md",
+      "title": "Independent CleanUp World transfer and proposer agreement",
+      "kind": "controlled observation",
+      "scope": "Twenty-four held four-room navigation instructions, two matched Luna Low conditions and a native retrieval arm, independently scored by exact temporal equivalence.",
+      "caveat": "A stratified 24-case development screen for annotation fidelity. Manipulation, human intent and movement reachability have separate evidence requirements.",
+      "year": 2026
+    },
+    {
+      "id": "V-X13-CLEANUP-TRANSFER-RECEIPTS",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.json",
+      "title": "CleanUp World exact score, receipt and diagnostic pins",
+      "kind": "controlled observation",
+      "scope": "Frozen held split, shared prompt and independent grading pins, provider and native timings, paired discordance, consensus and room-occupancy sensitivity.",
+      "caveat": "The consensus and room-occupancy checks reuse the registered test results as post-grade diagnostics.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -3108,9 +3126,37 @@
       "subjects": ["X-13"],
       "statement": "The original hard-labelled CleanUp World files aligned across 857 paired rows and yielded 592 distinct utterances and 15 target spellings. One case-normalized and whitespace-normalized utterance appeared with two target spellings.",
       "limitation": "Counts are literal. Distinct spellings can be logically equivalent. No transfer performance has been measured."
+    },
+    {
+      "id": "F-142",
+      "as_of": "2026-11-22",
+      "basis": "independent split and exact temporal comparison of three frozen arms on the CleanUp World four-room panel",
+      "sources": ["V-X13-CLEANUP-TRANSFER", "V-X13-CLEANUP-TRANSFER-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "On 24 navigation cases, Luna Low matched 11 source rules, marked Luna Low matched 13, and native retrieval matched 13. The marked arm had four wins and two losses against unmarked Luna and eight wins and eight losses against retrieval. Both comparisons fell short of the registered transfer gate.",
+      "limitation": "One public source and six cases in each of four navigation families. Native retrieval used 424 disjoint labelled examples while the two model arms shared a task prompt with balanced dispatch."
+    },
+    {
+      "id": "F-143",
+      "as_of": "2026-11-22",
+      "basis": "full infinite-word temporal equivalence with independently evaluated lasso witnesses and a post-grade occupancy restriction",
+      "sources": ["V-X13-CLEANUP-TRANSFER"],
+      "subjects": ["X-13"],
+      "statement": "All 24 admitted CleanUp mismatches had a verified distinguishing history. Allowing zero or one occupied room per time step instead of all Boolean room valuations left the score of every admitted draft unchanged.",
+      "limitation": "Occupancy restriction alone leaves physical adjacency, movement and user intent unresolved. This endpoint measures logical agreement with the source labels."
+    },
+    {
+      "id": "F-144",
+      "as_of": "2026-11-22",
+      "basis": "post-grade label-blind formula-equivalence policies evaluated against the sealed held source targets",
+      "sources": ["V-X13-CLEANUP-TRANSFER", "V-X13-CLEANUP-TRANSFER-RECEIPTS"],
+      "subjects": ["X-13"],
+      "statement": "Marked Luna and native retrieval jointly covered 21 of 24 cases under reference-aware selection. Accepting only exact agreement between them selected five correct cases and held 19. Accepting agreement between any two of the three systems selected 11 correct and four wrong rules.",
+      "limitation": "All operating points are diagnostic on the original 24 cases. Reference-aware coverage is an upper bound for that proposal pair, and real routing or witness acquisition was not measured."
     }
   ],
   "pinned_receipts": {
+    "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.json": "0f78cde48c400645589cb74e722eb37b3e585b6fedfeba5afd759fd607e6a8f6",
     "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.json": "8a7aefbb65063fe3d42b07555c483e625b6ba0f849cb5f7e437d8f42fb910b75",
     "experiments/reasoning-expedition/constraint-grounding/temporal/composition-result.json": "aee53a7590faf4172f68dd31b46add02930629f708f57fe3acddebc315284f71",
     "knowledge/workstation.json": "aff0cb0a66090e17a089a62201250e8abc8fe0bac9e8ca838830f52a0770095e",
