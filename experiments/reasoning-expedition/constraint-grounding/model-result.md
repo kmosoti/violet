@@ -81,14 +81,42 @@ the originally selected model drafts at these newly chosen points.
 All five correct drafts remained consistent at the ranked points.
 Selecting the new points took 1.67 seconds in the one-core worker,
 including two Rust builds and 56 exact option projections. The
-coverage audit made zero model calls. Measuring whether either
-reviewer can label the newly selected points remains open.
+coverage audit used the sealed draft behavior to measure what
+the two points exposed.
+
+## Observed review on ranked points
+
+Both reviews reran on the original drafts and the new point passages.
+Independent scoring verified that 56 native requests changed only
+their point passages. The 12 seeded requests retained the same bytes
+and produced identical labels and logits.
+
+| Reviewer | Supported catches at fixed points | Supported catches at ranked points | Correct drafts held at ranked points | Wrong drafts committed at ranked points |
+| --- | ---: | ---: | ---: | ---: |
+| Self-review | 1 | 2 | 4 of 5 | 4 of 9 |
+| Independent review | 1 | 6 | 5 of 5 | 0 of 9 |
+
+Ranking made eight of the nine wrong drafts detectable. The
+independent reviewer caught six of those eight, including four
+that self-review missed. It held every native draft. The same two
+seeded controls still failed. Both model routes falsely held the
+equivalent rule and committed on the unresolved profile. Each
+continued to catch the seeded stale rule. The advancement gate
+remains false. Validate each proposed counterexample with the
+authority before it can veto a commitment. A witness-seeking
+check alone is poorly calibrated as the commitment policy in this
+configuration.
+
+The rerun used the same six-core CPU and the same FP32 Qwen snapshot.
+The 68 typed requests and decision sealing took 244.15 seconds.
+This is development evidence on the same public cohort. Ranking was
+introduced after observing the original point coverage limit.
 
 For an executable source use its native semantics directly. Where
 interpretation is needed, let a learned module propose constrained
 candidates and let the native evaluator select boundaries that can
-separate them. Authority still determines the expected label. Keep
-an unresolved profile explicit in the handoff.
+separate them. Authority determines the expected label and the
+profile. Keep unresolved scope explicit in the handoff.
 
 The independent score and exact replay cover both model screens.
 Recompiling and replaying all 34 model and control plans preserved

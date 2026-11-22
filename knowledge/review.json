@@ -1422,6 +1422,15 @@
       "scope": "Matched checkpoint and source information within each review screen, 14 rule targets, 1,351 native offsets and three seeded controls.",
       "caveat": "Development evidence on one public standard. The typed screen supplies a complete option menu and changes which review points can be used.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-VLTL-WAREHOUSE",
+      "url": "experiments/reasoning-expedition/constraint-grounding/temporal/result.md",
+      "title": "Native evaluation and operator witnesses on the VLTL-Bench warehouse release",
+      "kind": "controlled observation",
+      "scope": "976 published grounded formulas with positive and negative traces, two native modes and an independently checked eight-valuation structural probe.",
+      "caveat": "Frozen generator and evaluator code differ on one operator. The one-state probe concerns logical valuations. Physical reachability and natural-language grounding remain open.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2846,7 +2855,25 @@
       "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
       "subjects": ["X-13"],
       "statement": "Selecting two points by exact disagreement among four candidate rules made eight of nine wrong drafts detectable, compared with one of nine at the original fixed points. All five correct drafts remained consistent at the ranked points.",
-      "limitation": "A retrospective coverage audit on the same published domain with zero new model calls. Model accuracy at the ranked points remains open."
+      "limitation": "A retrospective coverage audit on the same published domain with zero new model calls. F-124 records the separately executed ranked-point model comparison."
+    },
+    {
+      "id": "F-124",
+      "as_of": "2026-11-22",
+      "basis": "sealed matched typed reviewer rerun and independent native point and prompt parity scoring",
+      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
+      "subjects": ["X-13"],
+      "statement": "On the ranked Unicode points, independent review caught six wrong drafts and self-review caught two. Independent review held all five correct drafts. Both reviewers falsely held the equivalent rule and committed on the unresolved profile, so the promotion gate remained false.",
+      "limitation": "A paired development rerun on the same 14 typed proposals and three unchanged controls. It measures the value of point selection and a separate review stance within one pinned checkpoint and finite domain."
+    },
+    {
+      "id": "F-125",
+      "as_of": "2026-11-22",
+      "basis": "pinned publisher trace pairs, independent projection and scoring, and exact Boolean replay of the native operator modes",
+      "sources": ["V-X13-VLTL-WAREHOUSE"],
+      "subjects": ["X-13"],
+      "statement": "Equivalence and one-way-implication modes both reproduced all 1,952 published warehouse trace judgments. Exhaustive enumeration of the equivalence template found two distinguishing one-state valuations among eight, one in each acceptance direction.",
+      "limitation": "One warehouse release, three records with the operator, and an isolated meaning change. The synthetic valuations establish logical differences before any physical reachability check."
     }
   ],
   "pinned_receipts": {

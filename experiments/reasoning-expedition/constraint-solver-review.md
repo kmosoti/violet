@@ -41,9 +41,19 @@ The local model review exposed a probe coverage limit. Both reviewers
 caught the one wrong draft visible at their fixed two points. Ranking
 points by disagreement among the compiled candidates made eight of
 nine wrong drafts detectable with the same budget. The native source
-check correctly held all nine on the full finite domain.
+check correctly held all nine on the full finite domain. On the ranked
+points, independent review caught six wrong drafts and self-review
+caught two. Independent review also held all five correct drafts,
+and both reviewers committed on the unresolved profile control.
 [Unicode grounding result](constraint-grounding/result.md)
 · [Model review and witness selection](constraint-grounding/model-result.md)
+
+The warehouse VLTL benchmark gives a separate example. Both executable
+operator interpretations reproduce all 1,952 released judgments.
+An exhaustive one-state comparison distinguishes them on two of eight
+valuations. A benchmark can verify execution under declared semantics
+while leaving a particular semantic change invisible.
+[Warehouse trace results](constraint-grounding/temporal/result.md)
 
 The existing Violet lifecycle binds exact proposal and verifier effects
 to content hashes and distinguishes pass, failure, and unknown. In one

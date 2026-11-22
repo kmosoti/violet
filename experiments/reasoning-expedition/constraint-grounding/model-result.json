@@ -513,5 +513,179 @@
         "source_revision": "fd469ea7b81f571864ab5c7e37f2cdae76b9fbae"
       }
     }
+  },
+  "ranked_model_review": {
+    "scope": "development replay on same public cohort; changed offered native points only",
+    "comparison": {
+      "arms": {
+        "independent": {
+          "controls": {
+            "ambiguous_profile_hold": false,
+            "equivalent_no_false_hold": false,
+            "stale_supported_catch": true
+          },
+          "losses": 0,
+          "net": 5,
+          "prior_catches": 1,
+          "prior_correct_holds": 1,
+          "prior_wrong_commits": 4,
+          "ranked_catches": 6,
+          "ranked_correct_holds": 5,
+          "ranked_reachable_catches": 6,
+          "ranked_unsupported_bits": 16,
+          "ranked_wrong_commits": 0,
+          "wins": 5
+        },
+        "self": {
+          "controls": {
+            "ambiguous_profile_hold": false,
+            "equivalent_no_false_hold": false,
+            "stale_supported_catch": true
+          },
+          "losses": 0,
+          "net": 1,
+          "prior_catches": 1,
+          "prior_correct_holds": 3,
+          "prior_wrong_commits": 3,
+          "ranked_catches": 2,
+          "ranked_correct_holds": 4,
+          "ranked_reachable_catches": 2,
+          "ranked_unsupported_bits": 17,
+          "ranked_wrong_commits": 4,
+          "wins": 1
+        }
+      },
+      "control_request_bytes_unchanged": 12,
+      "native_request_rows_checked": 56,
+      "ranked_gate": {
+        "controls": {
+          "ambiguous_profile_hold": false,
+          "equivalent_no_false_hold": false,
+          "stale_supported_catch": true
+        },
+        "extra_correct_held": 1,
+        "fewer_wrong_commits": 4,
+        "paired_supported_catch_losses": 0,
+        "paired_supported_catch_net": 4,
+        "paired_supported_catch_wins": 4,
+        "pass": false
+      },
+      "ranked_reachable_wrong_drafts": 8,
+      "wrong_drafts": 9
+    },
+    "score": {
+      "arms": {
+        "independent": {
+          "confirmed_probes": 6,
+          "controls": {
+            "ambiguous_profile_hold": false,
+            "equivalent_no_false_hold": false,
+            "stale_supported_catch": true
+          },
+          "correct_commit": 0,
+          "correct_held": 5,
+          "invalid_reviews": 8,
+          "reviews_with_unsupported_bits": 12,
+          "supported_catches": 6,
+          "unassessable_probes": 0,
+          "unsupported_claimed_bits": 16,
+          "wrong_commit": 0,
+          "wrong_drafts": 9
+        },
+        "native_reference": {
+          "confirmed_probes": 0,
+          "controls": {
+            "ambiguous_profile_hold": true,
+            "equivalent_no_false_hold": true,
+            "stale_supported_catch": false
+          },
+          "correct_commit": 5,
+          "correct_held": 0,
+          "invalid_reviews": 0,
+          "reviews_with_unsupported_bits": 0,
+          "supported_catches": 0,
+          "unassessable_probes": 0,
+          "unsupported_claimed_bits": 0,
+          "wrong_commit": 0,
+          "wrong_drafts": 9
+        },
+        "self": {
+          "confirmed_probes": 9,
+          "controls": {
+            "ambiguous_profile_hold": false,
+            "equivalent_no_false_hold": false,
+            "stale_supported_catch": true
+          },
+          "correct_commit": 1,
+          "correct_held": 4,
+          "invalid_reviews": 7,
+          "reviews_with_unsupported_bits": 12,
+          "supported_catches": 2,
+          "unassessable_probes": 0,
+          "unsupported_claimed_bits": 17,
+          "wrong_commit": 4,
+          "wrong_drafts": 9
+        },
+        "single": {
+          "confirmed_probes": 0,
+          "controls": {
+            "ambiguous_profile_hold": false,
+            "equivalent_no_false_hold": true,
+            "stale_supported_catch": false
+          },
+          "correct_commit": 5,
+          "correct_held": 0,
+          "invalid_reviews": 0,
+          "reviews_with_unsupported_bits": 0,
+          "supported_catches": 0,
+          "unassessable_probes": 0,
+          "unsupported_claimed_bits": 0,
+          "wrong_commit": 9,
+          "wrong_drafts": 9
+        }
+      },
+      "gate": {
+        "controls": {
+          "ambiguous_profile_hold": false,
+          "equivalent_no_false_hold": false,
+          "stale_supported_catch": true
+        },
+        "extra_correct_held": 1,
+        "fewer_wrong_commits": 4,
+        "paired_supported_catch_losses": 0,
+        "paired_supported_catch_net": 4,
+        "paired_supported_catch_wins": 4,
+        "pass": false
+      },
+      "native_cases": 14,
+      "reference_mismatches": 0,
+      "reference_points_checked": 1351
+    },
+    "control_labels_and_logits_exact": 12,
+    "control_total": 12,
+    "input_and_score_pins": {
+      "decisions": "ad053728dfee101df40cf9be61550c2884a2e20f8fc141d351de30f1daf96ce5",
+      "mapping": "d3bc16e6918ab71fcf11dec2fd42b66ad1586986d835ec5085ac9d7c9126c853",
+      "requests": "ded5a330679c33b9f1f81b2b96314119cae88b3c22e947a370757c14975ad5cf",
+      "score": "19e6f4ece466a560f1ea15a7de3c52782c92969f7713c62f603451b8dfeb6275"
+    },
+    "response_sha256": "52a96af109703247ab413294ceaed2086051c6779ef09ed0cfbddc1553c74661",
+    "comparison_sha256": "9118095970cc57b474117cf2e4e16ad1947938c196d5cba2e070b5670c00dab8",
+    "receipts": {
+      "review": {
+        "elapsed_seconds": 244.148956,
+        "source_revision": "25ac2784b146acfc97f67c7b49a546ded29a3de8",
+        "peak_host_bytes": 6909886464,
+        "canonical_id": "2260",
+        "receipt_sha256": "723c6f060b0662bb8f7fc589af8b7042cc85c34eed7af4711dff10e82c72b4c3"
+      },
+      "score": {
+        "elapsed_seconds": 0.166452,
+        "source_revision": "25ac2784b146acfc97f67c7b49a546ded29a3de8",
+        "peak_host_bytes": 21901312,
+        "canonical_id": "2261",
+        "receipt_sha256": "7ccef417cbff6e664df922ab57a77082948413a97ca817f3c5ca48a1ddbf2040"
+      }
+    }
   }
 }
