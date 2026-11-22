@@ -95,6 +95,13 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                 raise RuntimeError("CLadder visible fields must be strings")
             prompt = manifest["instruction"] + "\n\n" + "\n\n".join(fields)
             image_path = None
+        elif kind == "vltl_lifted":
+            if (set(row) != {"id", "prompt"} or not isinstance(row["prompt"], str)
+                    or len(input_id) != 24 or any(c not in "0123456789abcdef" for c in input_id)
+                    or call_id != f"vltl-lifted-{input_id}" or call.get("image_sha256") is not None):
+                raise RuntimeError("lifted VLTL projection contains an unexpected input")
+            prompt = row["prompt"]
+            image_path = None
         elif kind in {"x31_transfer", "x32_transfer"}:
             if (set(row) != {"id", "source_id", "prompt"}
                     or not isinstance(row.get("source_id"), str)
@@ -133,6 +140,12 @@ def load_material(manifest_path: Path) -> tuple[dict, list[dict]]:
                              "projection_row_sha256": common.digest(common.canonical(row))})
     if input_ids != set(rows_by_id):
         raise RuntimeError("manifest omits projection rows")
+    if manifest.get("input_kind") == "vltl_lifted" and (
+            manifest.get("study"), manifest.get("lane"), len(calls), manifest["model"],
+            manifest["reasoning_effort"], manifest.get("request_byte_limit"),
+            manifest.get("response_byte_limit"), manifest.get("call_deadline_seconds")) != (
+                "X-13", "warehouse-lifted", 8, common.MODEL, common.EFFORT, 4_096, 4_096, 90):
+        raise RuntimeError("lifted VLTL requires its eight registered Luna Low calls and fixed budget")
     if manifest.get("input_kind") == "x31_transfer":
         counts = Counter(row["source_id"] for row in rows)
         if manifest.get("study") != "X-31" or sorted(counts.values()) != [8, 8, 8]:
@@ -183,6 +196,8 @@ def load_addendum(path: Path, manifest: dict, manifest_hash: str) -> tuple[dict,
         raise RuntimeError("H1 score contract does not bind the frozen 16-row public panel")
     if manifest.get("input_kind") == "x32_transfer" and spec.get("input_sha256") != manifest.get("projection_sha256"):
         raise RuntimeError("X-32 score contract does not bind the frozen transfer projection")
+    if manifest.get("input_kind") == "vltl_lifted" and spec.get("input_sha256") != manifest.get("projection_sha256"):
+        raise RuntimeError("lifted VLTL score contract does not bind the common projection")
     return addendum, common.digest(raw)
 
 
@@ -364,8 +379,8 @@ def run(args: argparse.Namespace) -> None:
         addendum, addendum_hash = load_addendum(args.protocol_addendum, manifest, manifest_hash)
     if manifest.get("lane") == "H1" and addendum is None:
         raise RuntimeError("H1 hosted calls require the separately frozen scorer addendum")
-    if manifest.get("input_kind") == "x32_transfer" and addendum is None:
-        raise RuntimeError("X-32 hosted calls require the separately frozen scorer addendum")
+    if manifest.get("input_kind") in {"x32_transfer", "vltl_lifted"} and addendum is None:
+        raise RuntimeError("the hosted calls require the separately frozen scorer addendum")
     lock_fd = common.acquire_dispatch_lock()
     runner_revision = common.source_revision()
     if subprocess.run(["jj", "diff", "--summary"], cwd=common.REPO,
