@@ -1404,6 +1404,15 @@
       "scope": "12 disjoint Perception Test validation tracks, exact common starting box, equal crop geometry and model input size, independently scored motion classes.",
       "caveat": "One static crop rule and one SAM 2 checkpoint. The contained subset is retrospective.",
       "year": 2026
+    },
+    {
+      "id": "V-X13-UNICODE-GROUNDING",
+      "url": "experiments/reasoning-expedition/constraint-grounding/result.md",
+      "title": "Unicode 18 reference boundaries and correlated grounding errors",
+      "kind": "controlled observation",
+      "scope": "All 851 distinct strings and 3,053 unique offsets in the Unicode 18 grapheme conformance suite, two explicit alternate interpretations, isolated Rust and independent marker scoring.",
+      "caveat": "One formally specified source and a deliberately stale rule. This qualifies the native oracle and controls for a later model comparison.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2793,6 +2802,15 @@
       "subjects": ["X-30"],
       "statement": "The full frame supported four of 12 exact motion decisions with center evidence and three with box overlap. The native-detail crop supported three and two, respectively. Neither crop supported an upward event, and every arm had unsupported motion assertions.",
       "limitation": "Four examples per class and four sampled checkpoints per clip. These results support distinct position and extent contracts under the evaluated gates."
+    },
+    {
+      "id": "F-120",
+      "as_of": "2026-11-22",
+      "basis": "frozen isolated Rust reference output and independently scored published Unicode break markers",
+      "sources": ["V-X13-UNICODE-GROUNDING"],
+      "subjects": ["X-13"],
+      "statement": "The Unicode 18 extended reference matched all 3,053 unique conformance offsets. A shared stale Indic rule produced ten incorrect breaks exclusively in the changed rule group. The legitimate legacy profile differed from the extended oracle at 83 offsets. Agreement alone missed the injected correlated error and profile choice changed observable behavior.",
+      "limitation": "The shared error was deliberately injected. This qualifies a finite test oracle and seeded mechanism controls. Natural lowering and matched reviewer outcomes remain unmeasured."
     }
   ],
   "pinned_receipts": {

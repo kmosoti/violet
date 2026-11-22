@@ -32,6 +32,14 @@ authority, ask a targeted question and preserve the ambiguity. Shared
 omissions need independent spec-derived tests or source validation.
 [Bounded translation validation in Alive2](https://users.cs.utah.edu/~regehr/alive2-pldi21.pdf)
 
+The Unicode 18 boundary screen qualified a real shared-omission control.
+Two copies of the stale Indic rule agree on the complete finite test
+domain, yet the published break markers contradict ten of their
+predictions. The direct current Rust rule agrees on all 3,053 offsets.
+Use independent point evidence when validating a new interpretation.
+Separately test whether that evidence improves model review.
+[Unicode grounding result](constraint-grounding/result.md)
+
 The existing Violet lifecycle binds exact proposal and verifier effects
 to content hashes and distinguishes pass, failure, and unknown. In one
 reuse of native Rust checks it reproduced 24 verdicts and 12 selections
