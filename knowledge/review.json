@@ -1343,6 +1343,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-MOTION-READOUT",
+      "title": "Matched strict, dominant interval and nearest feasible motion decisions",
+      "url": "experiments/X-30/media/object-motion/readout/result.md",
+      "kind": "controlled observation",
+      "scope": "Thirty existing reference-seeded SAM 2 clips in both playback directions, identical tracking boxes, and independent preserved release-annotation scoring.",
+      "caveat": "Reused development cohorts for a derived camera-frame task. Corrected trajectories affect the decision only, and citation geometry always comes from the original observations.",
+      "year": 2026
+    },
+    {
       "id": "V-X07-HANDOFF",
       "title": "Repair proposals and goal ranking on the matched public workload",
       "url": "experiments/model-comparisons/repair-handoff-result.md",
@@ -2631,6 +2640,24 @@
       "subjects": ["X-30"],
       "statement": "Reference-seeded SAM 2 paired sufficient overlap at true support checkpoints on 10 of 12 sources and paired exact motion on 4. On the three visually unique sources, it attained sufficient overlap on all three and exact motion on zero.",
       "limitation": "The true-checkpoint overlap score uses annotations retrospectively. It holds frozen boxes fixed and does not establish that a revised motion readout could reach the overlap ceiling."
+    },
+    {
+      "id": "F-108",
+      "as_of": "2026-11-22",
+      "basis": "three fixed motion rules on the same sealed tracks with independent scoring in both playback directions",
+      "sources": ["V-X30-MOTION-READOUT", "V-X30-NAMED-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Across 30 sources, strict grounded 13 pairs, dominant interval 19 and nearest feasible trajectory 20. They gave one, two and three wrong answered orientations respectively. Nearest gained seven and lost zero versus strict, but gained three and lost two against dominant, missing the latter net-gain requirement and the wrong-answer requirement.",
+      "limitation": "Two reused development panels with released starting boxes. The comparison advances dominant interval as a development baseline, and fresh task transfer remains unmeasured."
+    },
+    {
+      "id": "F-109",
+      "as_of": "2026-11-22",
+      "basis": "true-checkpoint overlap readback, released-center integrity control, and an independently checked center-correction budget",
+      "sources": ["V-X30-MOTION-READOUT"],
+      "subjects": ["X-30"],
+      "statement": "Frozen tracker boxes allowed sufficient citation overlap in both views on 22 of 30 sources. Across the three tested methods, at least one grounded each of these 22. On 50 of 58 complete tracker views, a trajectory for the true label was feasible within a 1.25-percentage-point maximum center correction.",
+      "limitation": "The overlap and routing ceilings use labels retrospectively. Feasibility of a trajectory for the true label does not identify it from the observed boxes."
     }
   ],
   "pinned_receipts": {

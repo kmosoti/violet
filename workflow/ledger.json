@@ -286,10 +286,13 @@
       "experiments/X-30/media/object-motion/named/README.md",
       "experiments/X-30/media/object-motion/named/protocol.md",
       "experiments/X-30/media/object-motion/named/result.md",
-      "experiments/X-30/media/object-motion/named/result.json"
+      "experiments/X-30/media/object-motion/named/result.json",
+      "experiments/X-30/media/object-motion/readout/protocol.md",
+      "experiments/X-30/media/object-motion/readout/result.md",
+      "experiments/X-30/media/object-motion/readout/result.json"
     ],
-    "next_action": "Keep independent detections and reference-seeded SAM 2 as development controls. Qualify the motion readout on released tracks and target selection on separately judged, unambiguous initial images before a new combined or creator-footage test.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. Directed stills and matched native video returned no grounded answers. Reference-seeded SAM 2 reached 9 of 18 on the previous panel. On 12 fresh sources, detector-seeded SAM 2 and independent detections grounded the same 2 sources, both no-event. Reference-seeded SAM 2 retained adequate overlap at true checkpoints on 10 sources and got both motion answers exact on 4. Independent scoring and Rust agreed on all 120 decisions and 480 overlaps, with 27 verified orientation outcomes admitted by both world routes."
+    "next_action": "Retain strict, dominant interval, and reference-seeded SAM 2 as controls. The nearest-feasible motion rule missed two advancement requirements on reused tracks. Qualify target selection on separately judged unambiguous initial images and compare motion rules on new sources before a combined creator-footage test.",
+    "outcome": "Independent scoring found 32/32 correction parity with scan. Held PushT SVG and creator grounding fell short of promotion. Detector-seeded SAM 2 and independent detections grounded the same 2 of 12 sources. Reference-seeded SAM 2 grounded 9 of 18 and 4 of 12 in the two prior panels. On those same 30 tracks, dominant interval grounded 19 pairs and nearest feasible 20 versus 13 for strict, with two and three wrong answered orientations versus one. Nearest missed its error and net-gain gates. The retained boxes had adequate citation overlap on 22 pairs when supplied the true support frames."
   },
   {
     "study": "X-15",
