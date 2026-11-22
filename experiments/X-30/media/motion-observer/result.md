@@ -76,3 +76,8 @@ FabricO11y entries **2127–2137** bind the preparation, inference,
 score, diagnostic and reproducibility stages. The aggregate retains
 the binding hashes for the source media custody and sealed reviews.
 [Machine-readable result](result.json)
+
+The next development trial used released Perception Test object tracks to
+evaluate one visible event, with a marked object and an explicit interval.
+Sequential tracking yielded two grounded source pairs out of 18 and
+missed its advancement threshold. [Object motion and citation result](../object-motion/result.md)

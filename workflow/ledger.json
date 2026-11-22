@@ -274,10 +274,14 @@
       "experiments/X-30/media/nextgqa-directed-result.json",
       "experiments/X-30/media/motion-observer/protocol.md",
       "experiments/X-30/media/motion-observer/result.md",
-      "experiments/X-30/media/motion-observer/result.json"
+      "experiments/X-30/media/motion-observer/result.json",
+      "experiments/X-30/media/object-motion/protocol.md",
+      "experiments/X-30/media/object-motion/tracker/README.md",
+      "experiments/X-30/media/object-motion/result.md",
+      "experiments/X-30/media/object-motion/result.json"
     ],
-    "next_action": "End the fixed-quarter SmolVLM2 branch at its development gate. Qualify source-bound observations of concrete events on paired sequences with independently visible and reversible distinctions. Match a supported specialist, a simple measurement where its cue applies, and a text-only control before asking a model to compose grounded answers on disjoint videos.",
-    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. The first NExT-GQA adaptation yielded zero grounded answers, and the GPU reproduced all 17 CPU report texts. Directed stills yielded no sufficient reports on six development questions. The next native video comparison had six geometry-qualified questions on three different videos and two with sufficient sampled evidence. Chronological and interior-reversed video each yielded zero correct answers and one localized citation. All 48 paired logit vectors changed."
+    "next_action": "End the fixed-quarter SmolVLM2 and seeded template tracker branches at their development gates. Qualify target identity at event checkpoints on disjoint released tracks before revisiting answer composition. Compare a materially different tracking specialist with the frozen static and anchor controls, using exact event support and a common seed contract.",
+    "outcome": "Independent scoring found 32/32 correction parity with the matched scan. Held PushT SVG and creator grounding routes fell short of promotion. Directed stills and matched native video returned no grounded answers. The subsequent 18-source target-tracking panel yielded two grounded pairs with sequential tracking and one with independent anchor matching. The world replay preserved all six independently supported single-orientation outcomes and kept 64 rejected proposals and 38 abstentions unknown."
   },
   {
     "study": "X-15",

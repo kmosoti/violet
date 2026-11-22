@@ -1118,6 +1118,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-OBJECT-MOTION",
+      "title": "Target identity and source-bound motion from Perception Test",
+      "url": "experiments/X-30/media/object-motion/result.md",
+      "kind": "controlled observation",
+      "scope": "The same 18 source windows in two orientations, three seeded tracking methods, independent checkpoint-box and citation evaluation, and world-state admission replay.",
+      "caveat": "Camera-plane motion on a balanced static-camera development subset. Reverse playback uses the released box at its new first frame.",
+      "year": 2026
+    },
+    {
       "id": "V-X31-PROTOCOL",
       "title": "Violet X-31 grounded video learning protocol",
       "url": "experiments/X-31/README.md",
@@ -2514,6 +2523,24 @@
       "subjects": ["X-30"],
       "statement": "Each of six questions had a quarter meeting both timing thresholds. The sampled frames of those quarters visibly supported the official answer on two questions from separate videos. With the geometry-qualified quarter supplied after inference, the frozen predictions could answer one of six in each visual arm. Searching all four quarters left that number unchanged.",
       "limitation": "Blinded semantic review measures the observed support under this sampling grid. The oracle reads private annotation timing and is a diagnostic, not a scored candidate."
+    },
+    {
+      "id": "F-99",
+      "as_of": "2026-11-22",
+      "basis": "pinned public object tracks and independent replay of 108 sealed motion and citation outcomes",
+      "sources": ["V-X30-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Sequential tracking grounded both playback directions on two of 18 source videos, versus one for independent matching to the starting appearance and zero for a static starting box. The sequential arm got the exact direction and interval in both views on four sources. Supplying the reference interval to its frozen boxes left only two source pairs with adequate target overlap.",
+      "limitation": "A balanced static-camera subset and a task derived from released checkpoint boxes. The observer is seeded once per playback direction."
+    },
+    {
+      "id": "F-100",
+      "as_of": "2026-11-22",
+      "basis": "indexed world and guarded history scan over the same source observations, proposals and independent benchmark verdicts",
+      "sources": ["V-X30-OBJECT-MOTION"],
+      "subjects": ["X-30"],
+      "statement": "Both world-state routes kept all unreviewed motion proposals unknown, admitted the same six independently supported outcomes with the exact source-frame references, and left 64 rejected proposals and 38 abstentions unknown.",
+      "limitation": "Annotation review is available offline. A production verifier's ability to recover target identity is unmeasured."
     }
   ],
   "pinned_receipts": {
@@ -3022,7 +3049,7 @@
         "dependencies": "X-29",
         "priority": "Local research program",
         "phase": "sealed simulator, creator films and matched native video grounding diagnostics",
-        "status": "Partial evidence verified. Directed still-image reports and native video order comparisons missed their development gates. In the native video experiment, all six questions had geometric headroom and two had independently visible keyed evidence in the eligible windows. Held-source grounding remains open."
+        "status": "Partial evidence verified. Directed stills, native video order and seeded object-motion tracking missed their development gates. The target-grounding trial verified six of 108 independently scored outcomes through the world-state interface. Held-source grounding remains open."
       },
       "origin": "experiments/X-30/README.md",
       "sources": [
@@ -3037,6 +3064,7 @@
         "V-X30-NEXTGQA-INTAKE",
         "V-X30-NEXTGQA-DIRECTED",
         "V-X30-NEXTGQA-MOTION",
+        "V-X30-OBJECT-MOTION",
         "V-X29-SSV2-DIRECTION"
       ]
     },
