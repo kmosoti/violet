@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the frozen Grounding DINO detector on one isolated still-image projection."""
+"""Run the frozen Grounding DINO detector on one isolated JPEG projection."""
 
 from argparse import ArgumentParser
 from importlib.util import module_from_spec, spec_from_file_location

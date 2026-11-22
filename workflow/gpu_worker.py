@@ -32,6 +32,7 @@ OBJECT_MOTION_ROOT = Path("/data/violet/x30-learned-object-motion-v1")
 NAMED_MOTION_ROOT = Path("/data/violet/x30-named-object-motion-v1")
 REFERRING_ROOT = Path("/data/violet/x30-referring-expression-v1")
 RANKING_ROOT = Path("/data/violet/x30-referring-rank-v1")
+DAVIS_ROOT = Path("/data/violet/x30-davis-handoff-v1")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -268,8 +269,12 @@ def admit_candidate(record):
     if manifest == named_motion_manifest():
         admit_named_motion(record, manifest)
         return
-    if manifest in (referring_manifest(), ranking_manifest("proposals"), ranking_manifest("rank")):
+    if manifest in (referring_manifest(), ranking_manifest("proposals"), ranking_manifest("rank"),
+                    davis_manifest("detector")):
         admit_referring(record, manifest)
+        return
+    if manifest == davis_manifest("tracker"):
+        admit_davis_tracker(record, manifest)
         return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
@@ -329,19 +334,26 @@ def ranking_manifest(stage):
     return ROOT / "experiments/X-30/media/object-motion/ranking" / f"{stage}-gpu.json"
 
 
+def davis_manifest(stage):
+    return ROOT / "experiments/X-30/media/object-motion/davis" / f"{stage}-gpu.json"
+
+
 def admit_referring(record, manifest):
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
     rank = manifest == ranking_manifest("rank")
+    davis = manifest == davis_manifest("detector")
     model_key = "clip_release_sha256" if rank else "detector_release_sha256"
-    schema = "violet-x30-referring-rank-gpu-v1" if rank else "violet-x30-referring-gpu-v1"
+    schema = ("violet-x30-davis-detector-gpu-v1" if davis else
+              "violet-x30-referring-rank-gpu-v1" if rank else "violet-x30-referring-gpu-v1")
+    counts = range(48, 73, 4) if davis else (16, 18, 20, 22, 24)
     if (not isinstance(profile, dict)
             or set(profile) != {"schema", model_key, "manifest_sha256", "image_count"}
             or profile["schema"] != schema
             or any(not isinstance(profile[key], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[key])
                    for key in (model_key, "manifest_sha256"))
             or type(profile["image_count"]) is not int
-            or profile["image_count"] not in (16, 18, 20, 22, 24)):
+            or profile["image_count"] not in counts):
         raise ValueError("invalid referring expression registration")
     python = Path(sys.executable).resolve(strict=True)
     release = RANKING_ROOT / "release.json" if rank else NAMED_MOTION_ROOT / "checkpoint.release.json"
@@ -349,6 +361,8 @@ def admit_referring(record, manifest):
     launcher = manifest.with_name("invoke.py") if rank else detector
     if rank:
         projection, output = RANKING_ROOT / "rank-input", RANKING_ROOT / "rank-gpu"
+    elif davis:
+        projection, output = DAVIS_ROOT / "detector-input", DAVIS_ROOT / "detector-gpu"
     elif manifest == ranking_manifest("proposals"):
         projection, output = RANKING_ROOT / "detector-input", RANKING_ROOT / "detector-gpu"
     else:
@@ -363,7 +377,8 @@ def admit_referring(record, manifest):
     if digest(release) != pin or len(input_raw) > 64 * 1024 or sha256(input_raw).hexdigest() != binding:
         raise ValueError("referring expression inputs differ from the committed registration")
     inputs = json.loads(input_raw)
-    input_schema = "violet-referring-rank-input-v1" if rank else "violet-referring-expression-input-v1"
+    input_schema = ("violet-davis-frame-queries-input-v1" if davis else
+                    "violet-referring-rank-input-v1" if rank else "violet-referring-expression-input-v1")
     if (not isinstance(inputs, dict) or inputs.get("schema") != input_schema
             or not isinstance(inputs.get("cases"), list) or len(inputs["cases"]) != profile["image_count"]):
         raise ValueError("referring expression input count differs from the committed registration")
@@ -376,11 +391,41 @@ def admit_referring(record, manifest):
     if rank:
         sources.extend((detector, detector.with_name("predict.py")))
     fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
-    lane = "x30-referring-ranking" if rank else "x30-referring-expression"
+    lane = ("x30-davis-detector" if davis else
+            "x30-referring-ranking" if rank else "x30-referring-expression")
     record["gpu"].update(profile=lane, vision_output=str(output),
                          source_sha256=fingerprints, vision_host_python_sha256=digest(python),
                          vision_registration_sha256=sha256(raw).hexdigest(), vision_projection_sha256=binding,
                          referring_image_count=profile["image_count"])
+
+
+def admit_davis_tracker(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    if (not isinstance(profile, dict)
+            or set(profile) != {"schema", "checkpoint_sha256", "binding_sha256"}
+            or profile["schema"] != "violet-x30-davis-tracker-gpu-v1"
+            or any(not isinstance(profile[key], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[key])
+                   for key in ("checkpoint_sha256", "binding_sha256"))):
+        raise ValueError("invalid DAVIS tracker registration")
+    python = Path(sys.executable).resolve(strict=True)
+    launcher = object_motion_manifest().with_name("invoke.py")
+    release = OBJECT_MOTION_ROOT / "checkpoint.release.json"
+    projection, output = DAVIS_ROOT / "tracker-input", DAVIS_ROOT / "tracker-gpu"
+    pin, binding = profile["checkpoint_sha256"], profile["binding_sha256"]
+    expected = [str(python), "-I", "-B", str(launcher), str(projection), binding, str(release), pin, str(output)]
+    if record["command"] != expected or record.get("physical_cores") != 4:
+        raise ValueError("DAVIS tracking requires its exact reviewed invocation on four physical CPU cores")
+    if digest(release) != pin or digest(projection / "binding.json") != binding:
+        raise ValueError("DAVIS tracking inputs differ from the committed registration")
+    sources = [launcher, launcher.with_name("predict.py"), launcher.with_name("README.md"),
+               ROOT / "experiments/X-31/gpu/pilot.py", vision_manifest("pilot"),
+               ROOT / "experiments/X-30/media/media.py", ROOT / "experiments/X-30/media/inference.py",
+               ROOT / "experiments/local-benchmarks/run.py"]
+    fingerprints = {str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest() for path in sources}
+    record["gpu"].update(profile="x30-davis-tracker", motion_slot="davis", vision_output=str(output),
+                         source_sha256=fingerprints, vision_host_python_sha256=digest(python),
+                         vision_registration_sha256=sha256(raw).hexdigest(), vision_projection_sha256=binding)
 
 
 def admit_named_motion(record, manifest):
@@ -559,7 +604,8 @@ def execute(record, leaf, receipt, cancel, run_command):
         if result == (0, None) and gpu.get("film_slot") == DIRECTED_SLOT:
             gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
         if result == (0, None) and ("motion_slot" in gpu
-                                   or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking")):
+                                   or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking",
+                                                             "x30-davis-detector")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:

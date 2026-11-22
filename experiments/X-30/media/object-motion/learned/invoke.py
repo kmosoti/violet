@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the frozen seeded SAM 2.1 adapter in two independent GPU sandboxes."""
+"""Run each seeded tracking lane in an independent SAM 2.1 GPU sandbox."""
 
 from argparse import ArgumentParser
 from hashlib import file_digest
@@ -26,6 +26,8 @@ import pilot
 
 OFFLINE = pilot.inference.OFFLINE
 ORIENTATIONS = ("forward", "reverse")
+DAVIS_BINDING_SCHEMA = "violet-davis-tracking-binding-v1"
+DAVIS_LANES = ("mapped", "free", "reference")
 MODEL = "facebook/sam2.1-hiera-tiny"
 REVISION = "de431c4043854a71d8101e17995dfe596bf101a5"
 LICENSE = "Apache-2.0"
@@ -168,6 +170,27 @@ def projection_mounts(directory, manifest_sha):
     return mounts, rows, evidence
 
 
+def binding_manifests(binding):
+    schema, manifests = binding["schema"], binding["manifests"]
+    if schema == DAVIS_BINDING_SCHEMA:
+        predict.need(predict.exact_fields(binding, "schema manifests") and isinstance(manifests, dict)
+                     and {"reference"} <= manifests.keys() <= set(DAVIS_LANES)
+                     and all(predict.hex_digest(sha) for sha in manifests.values()),
+                     "invalid DAVIS tracking bindings")
+        return {mode: manifests[mode] for mode in DAVIS_LANES if mode in manifests}
+    predict.need(schema == "violet-object-motion-binding-v1"
+                 and set(manifests) == set(ORIENTATIONS), "invalid projection bindings")
+    return {mode: manifests[mode] for mode in ORIENTATIONS}
+
+
+def verify_davis_chronology(projections):
+    _, reference_rows, _ = projections["reference"]
+    reference_rgb = {row["id"]: row["rgb_sha256"] for row in reference_rows}
+    for mode, (_, rows, _) in projections.items():
+        predict.need(all(reference_rgb.get(row["id"]) == row["rgb_sha256"] for row in rows),
+                     f"{mode} lane differs from the reference RGB chronology")
+
+
 def remaining(started):
     seconds = (TIMEOUT_NS - (monotonic_ns() - started)) / 10**9
     predict.need(seconds > 0, "exhausted the 600 second inference deadline")
@@ -280,8 +303,12 @@ def main():
                        sandbox_sha256=fingerprints[(OFFLINE.HERE / "run.py").relative_to(checkout).as_posix()])
         projection = args.projection.absolute()
         binding = predict.parse_json(verified_bytes(projection / "binding.json", args.binding_sha256, OUTPUT_LIMIT))
-        predict.need(binding["schema"] == "violet-object-motion-binding-v1"
-                     and set(binding["manifests"]) == set(ORIENTATIONS), "invalid projection bindings")
+        manifests = binding_manifests(binding)
+        projections = {mode: projection_mounts(projection / mode, sha) for mode, sha in manifests.items()}
+        if binding["schema"] == DAVIS_BINDING_SCHEMA:
+            verify_davis_chronology(projections)
+            receipt.update(binding_schema=DAVIS_BINDING_SCHEMA,
+                           absent_lanes=[mode for mode in DAVIS_LANES if mode not in manifests])
         weights, receipt["checkpoint"] = checkpoint_mounts(
             args.checkpoint_release.absolute(), args.checkpoint_release_sha256)
         runtime, environment, receipt["runtime_pins"] = runtime_mounts()
@@ -289,9 +316,8 @@ def main():
         candidate = [(HERE / "predict.py", "/candidate/predict.py")]
         command = ["/runtime/python/bin/python3.12", "-B", "-s", "/candidate/predict.py"]
         predictions = {}
-        for mode in ORIENTATIONS:
-            manifest_sha = binding["manifests"][mode]
-            mounts, rows, frames = projection_mounts(projection / mode, manifest_sha)
+        for mode, (mounts, rows, frames) in projections.items():
+            manifest_sha = manifests[mode]
             lane = {"manifest_sha256": manifest_sha, "count": len(rows)}
             orientations[mode] = lane
             remaining(started)

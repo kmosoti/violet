@@ -31,6 +31,23 @@ struct Prompt {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct FramePanel {
+    schema: String,
+    cases: Vec<FrameQuery>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FrameQuery {
+    id: String,
+    image_sha256: String,
+    width: u16,
+    height: u16,
+    prompts: [Prompt; 3],
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Detector {
     id: String,
     image_sha256: String,
@@ -232,6 +249,63 @@ pub(super) fn choose(manifest: &[u8], detector: &[u8], ranker: &[u8]) -> Result<
         output.push(json!({"id":case.id,"image_sha256":case.image_sha256,"targets":targets}));
     }
     Ok(json!({"schema":"violet-referring-rank-choices-v1","cases":output}))
+}
+
+pub(super) fn choose_davis_frames(manifest: &[u8], detector: &[u8]) -> Result<Value> {
+    let manifest: FramePanel = serde_json::from_slice(manifest)?;
+    let mut detections = index(read_lines::<Detector>(detector)?, |row| &row.id)?;
+    let count = manifest.cases.len();
+    check(
+        manifest.schema == "violet-davis-frame-queries-input-v1"
+            && (48..=72).contains(&count)
+            && count.is_multiple_of(4)
+            && detections.len() == count,
+        "invalid DAVIS detector extent",
+    )?;
+    let mut output = Vec::with_capacity(count);
+    for frame in manifest.cases {
+        let detector = detections.remove(&frame.id).ok_or("unexpected frame ID")?;
+        check(
+            is_digest(&frame.image_sha256)
+                && frame.image_sha256 == detector.image_sha256
+                && (96..=1024).contains(&frame.width)
+                && (96..=1024).contains(&frame.height),
+            "unbound DAVIS frame identity or dimensions",
+        )?;
+        check(
+            frame.prompts.iter().map(|prompt| &prompt.id).collect::<BTreeSet<_>>().len() == 3
+                && frame.prompts.iter().map(|prompt| &prompt.text).collect::<BTreeSet<_>>().len() == 3
+                && detector.predictions.len() == 3,
+            "expected three distinct ordered prompts",
+        )?;
+        for (prompt, proposal) in frame.prompts.iter().zip(&detector.predictions) {
+            let boxes = &proposal.detections;
+            check(
+                prompt.id == proposal.id
+                    && boxes.len() <= 5
+                    && boxes.iter().map(|hypothesis| hypothesis.box_ppm).collect::<BTreeSet<_>>().len() == boxes.len()
+                    && boxes.iter().all(|hypothesis| {
+                        valid_box(hypothesis.box_ppm) && (0..=1_000_000).contains(&hypothesis.score_ppm)
+                    })
+                    && boxes.windows(2).all(|pair| pair[0].score_ppm >= pair[1].score_ppm),
+                "invalid DAVIS detector proposal or score order",
+            )?;
+        }
+        let category: Vec<_> = detector.predictions[0].detections.iter().map(|d| d.box_ppm).collect();
+        let choices: Vec<_> = detector.predictions[1..]
+            .iter()
+            .map(|proposal| {
+                json!({
+                    "id": proposal.id,
+                    "free": proposal.detections.first().map(|d| d.box_ppm),
+                    "mapped": mapped(&category, &proposal.detections).map(|i| category[i]),
+                })
+            })
+            .collect();
+        output.push(json!({"id":frame.id,"image_sha256":frame.image_sha256,
+                          "category_shortlist":category,"descriptions":choices}));
+    }
+    Ok(json!({"schema":"violet-davis-frame-choices-v1","cases":output}))
 }
 
 #[cfg(test)]

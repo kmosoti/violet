@@ -484,7 +484,13 @@ fn main() -> Result<()> {
                 &read_pinned(detector, detector_sha)?, &read_pinned(ranks, rank_sha)?)?;
             save(out, &choices)
         }
-        _ => Err("use propose BINDING SHA FORWARD SHA REVERSE SHA OUT, grade PROPOSALS SHA KEY SHA OUT, readout INPUTS SHA OUT, or rank INPUT SHA DETECTOR SHA RANKING SHA OUT".into()),
+        [action, input, input_sha, detector, detector_sha, out] if action == "davis-map" => {
+            let mut choices = ranking::choose_davis_frames(&read_pinned(input, input_sha)?, &read_pinned(detector, detector_sha)?)?;
+            choices["manifest_sha256"] = json!(input_sha);
+            choices["predictions_sha256"] = json!(detector_sha);
+            save(out, &choices)
+        }
+        _ => Err("use propose BINDING SHA FORWARD SHA REVERSE SHA OUT, grade PROPOSALS SHA KEY SHA OUT, readout INPUTS SHA OUT, rank INPUT SHA DETECTOR SHA RANKING SHA OUT, or davis-map INPUT SHA DETECTOR SHA OUT".into()),
     }
 }
 

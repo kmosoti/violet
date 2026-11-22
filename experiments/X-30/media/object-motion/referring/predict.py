@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one answer-free referring-expression lane with frozen Grounding DINO."""
+"""Run one answer-free JPEG projection with frozen Grounding DINO."""
 
 from hashlib import file_digest
 from io import BytesIO
@@ -14,16 +14,18 @@ from detect import (
     CHECKPOINT, MAX_TEXT_TOKENS, MODEL_QUERIES, PARAMETERS, SIZE, WEIGHTS_SHA256,
     canonical_detections, diagnostic, load_model, tensor_bytes,
 )
-from predict import CASE_ID, GPU_HARD_MIB, VERSIONS, digest, exact_fields, hex_digest, need, parse_json, wire
+from predict import CASE_ID, CHECKPOINTS, VERSIONS, digest, exact_fields, hex_digest, need, parse_json, wire
 
 
 INPUT = Path("/input")
 SCHEMA = "violet-referring-expression-input-v1"
+DAVIS_SCHEMA = "violet-davis-frame-queries-input-v1"
 MANIFEST_LIMIT = 64 * 1024
 IMAGE_LIMIT = 3 * 1024**2
 MIN_DIMENSION, MAX_DIMENSION = 96, 1024
 MICROBATCH = 3
 MAX_CASES = 24
+DAVIS_MAX_CASES = 18 * len(CHECKPOINTS)
 JPEG_MODES = ("L", "RGB", "CMYK")
 PROMPT_ID = re.compile(r"[a-f0-9]{16}")
 PROMPT_TEXT = re.compile(r"[a-z0-9]+(?: [a-z0-9]+){0,23}")
@@ -31,10 +33,11 @@ PROMPT_TEXT = re.compile(r"[a-z0-9]+(?: [a-z0-9]+){0,23}")
 
 def read_manifest(raw):
     manifest = parse_json(raw)
-    need(exact_fields(manifest, "schema cases") and manifest["schema"] == SCHEMA,
+    need(exact_fields(manifest, "schema cases") and manifest["schema"] in (SCHEMA, DAVIS_SCHEMA),
          "unexpected referring-expression input schema")
+    limit = DAVIS_MAX_CASES if manifest["schema"] == DAVIS_SCHEMA else MAX_CASES
     rows = manifest["cases"]
-    need(isinstance(rows, list) and 1 <= len(rows) <= MAX_CASES, "expected 1 to 24 still images")
+    need(isinstance(rows, list) and 1 <= len(rows) <= limit, f"expected 1 to {limit} still images")
     cases = set()
     for row in rows:
         need(exact_fields(row, "id image_sha256 width height prompts"), "unexpected image fields")
