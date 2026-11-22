@@ -6,7 +6,7 @@ completions. The planner still lost to the grammar editor and to a table-based
 selector using the same two candidates. Retain the grammar editor for this
 workload. [Frozen protocol](repair-handoff-protocol.md) · [Result data](repair-handoff-result.json)
 
-| Route | Verified success | Estimated component p95 |
+| Route | Verified success | Mean of five component p95 estimates |
 | --- | ---: | ---: |
 | Grammar editor | 44.00% | 13.49 µs |
 | Masked editor | 31.56% | 39.30 µs |
@@ -37,9 +37,10 @@ The panel reuses 123 structured action-program repairs and five fit seeds from
 the original model comparison. For each case, one fixed repair earns the
 fraction of compatible hidden starts on which it reaches the goal. The table
 reports the same equal-weight partition and horizon aggregate for every arm.
-Score and coverage under the original one-millisecond deadline matched the
-untimed score in every measured arm. Component clocks include one checker call
-and both proposal costs for a hybrid. Model fitting, process startup, transport
+All 615 cases per measured route stayed within the one-millisecond component
+deadline. The latency column averages each seed's 95th percentile. Component
+clocks include one checker call and both proposal costs for a hybrid.
+Model fitting, process startup, transport
 and shortlist assembly outside the ranker are outside the timed interval.
 Measurements use one bounded physical core on an Intel Core i7-10750H CPU.
 
