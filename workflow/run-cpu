@@ -274,7 +274,7 @@ def main():
         if gpu_mode:
             args.toolkit = gpu.toolkit_path(args.toolkit)
             if (args.build_receipt and args.build_receipt.resolve()
-                    in (gpu.vision_manifest("pilot"), gpu.vision_manifest("film"))):
+                    in (gpu.vision_manifest("pilot"), gpu.vision_manifest("film"), gpu.motion_manifest())):
                 args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():
