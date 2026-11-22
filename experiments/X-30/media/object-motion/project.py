@@ -50,7 +50,7 @@ def validate_row(row):
                          "timestamps_us", "boxes_ppm", "direction", "interval"}, "unexpected key shape")
     require(CASE.fullmatch(row["id"]) and VIDEO.fullmatch(row["source_id"])
             and HEX.fullmatch(row["source_sha256"]) and type(row["track_id"]) is int
-            and row["media_file"] == row["source_id"] + ".mp4", "invalid source identity")
+            and row["media_file"] == f"scorer/media/{row['source_id']}.mp4", "invalid source identity")
     f, t, box = row["frames"], row["timestamps_us"], row["boxes_ppm"]
     require(len(f) == len(t) == len(box) == 4 and all(type(i) is int for i in f+t)
             and f[0] >= 0 and all(b-a == 30 for a,b in zip(f, f[1:]))
@@ -72,7 +72,7 @@ def project(key, expected, output):
     bindings = []
     for row in rows:
         ident = row["id"]
-        source = input_path(key.parent / "media", row["media_file"])
+        source = input_path(key.parent / "media", Path(row["media_file"]).name)
         verify(source, row["source_sha256"])
         if source.stat().st_size > 24 * 1024 * 1024:
             raise ValueError("source data exceeds the frozen member limit")
