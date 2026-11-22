@@ -276,7 +276,8 @@ def main():
             if (args.build_receipt and args.build_receipt.resolve()
                     in (gpu.vision_manifest("pilot"), gpu.vision_manifest("film"),
                         gpu.motion_manifest(), gpu.object_motion_manifest(), gpu.named_motion_manifest(),
-                        gpu.referring_manifest(), gpu.ranking_manifest("proposals"), gpu.ranking_manifest("rank"))):
+                        gpu.referring_manifest(), gpu.ranking_manifest("proposals"), gpu.ranking_manifest("rank"),
+                        gpu.davis_manifest("detector"), gpu.davis_manifest("tracker"))):
                 args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():
