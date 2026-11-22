@@ -82,11 +82,11 @@ def choices(root, out):
     new(out/"choice.requests.jsonl",b"".join(map(wire,jobs)))
 
 
-def review_requests(root, out, enrollment_sha, stale_sha, option_sha, drafts_sha):
+def review_requests(root, out, enrollment_sha, stale_sha, option_sha, draft_labels, drafts_sha):
     panels = rows_from(root/"scorer",enrollment_sha)
     panels["stale"] = shortlist(root/"scorer/shortlist-stale.tsv",stale_sha)
     menu = json.loads(verify(out/"options.json",option_sha))
-    responses = list(map(json.loads,verify(out/"lower.outputs.jsonl",drafts_sha).splitlines()))
+    responses = list(map(json.loads,verify(draft_labels,drafts_sha).splitlines()))
     if [x["id"] for x in responses] != list(RULES):
         raise ValueError("wrong typed pass roster")
     selected = {}
@@ -150,13 +150,14 @@ def collect(out, mapping_sha, outputs, outputs_sha):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("phase",choices=("choices","review","collect"))
     parser.add_argument("root",type=Path)
     parser.add_argument("out",type=Path)
     parser.add_argument("--enrollment-sha")
     parser.add_argument("--stale-sha")
     parser.add_argument("--options-sha")
+    parser.add_argument("--drafts",type=Path)
     parser.add_argument("--drafts-sha")
     parser.add_argument("--mapping-sha")
     parser.add_argument("--outputs",type=Path)
@@ -165,6 +166,7 @@ if __name__ == "__main__":
     if args.phase == "choices":
         choices(args.root,args.out)
     elif args.phase == "review":
-        review_requests(args.root,args.out,args.enrollment_sha,args.stale_sha,args.options_sha,args.drafts_sha)
+        review_requests(args.root,args.out,args.enrollment_sha,args.stale_sha,args.options_sha,
+                        args.drafts,args.drafts_sha)
     else:
         collect(args.out,args.mapping_sha,args.outputs,args.outputs_sha)
