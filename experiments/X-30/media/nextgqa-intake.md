@@ -125,6 +125,26 @@ intervals. Reports, actual selections, runtime of media inference,
 answer correctness, and source entailment require separate checks.
 [Complete timing schedule measurements](nextgqa-window-result.json)
 
+## Matched observation preparation
+
+One bounded decode produced 376 source frames and 17 four-panel
+contacts covering the 47-second validation clip. The two coarse
+contacts matched the original coarse projection byte for byte. The
+other 15 contacts use the 4- and 16-second schedule. The projection
+took 1.47 seconds and emitted 3,668,057 bytes of image data.
+
+Independent interval replay found a possible native timing match
+for one of four questions using the multiscale visual contacts and
+zero using the coarse visual contacts. The question with a matching
+multiscale visual interval also has a matching interval from the
+shared speech reports. Each combined packet can therefore cover the
+same single question on timing alone. This source can still
+distinguish visual evidence recovery and response transport from a
+change in the combined packet's timing coverage.
+
+The preparation manifest and source are bound to Fabric011y entry
+2105. [Matched observation and scoring protocol](nextgqa-temporal-protocol.md)
+
 Independent annotation join SHA-256
 `a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153`.
 Independent span controls SHA-256
