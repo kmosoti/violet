@@ -55,7 +55,10 @@ def arm(choice, values=None):
 
 
 def review(text, panel, prediction):
-    decision, values = probes(text, panel)
+    return decide_review(*probes(text, panel), prediction)
+
+
+def decide_review(decision, values, prediction):
     if prediction is None:
         return arm("hold_invalid", values)
     if decision:

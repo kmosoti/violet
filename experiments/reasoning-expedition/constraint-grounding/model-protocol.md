@@ -127,3 +127,25 @@ exactly in Rust. This policy sees neither the selected model draft nor
 the authoritative labels. Freeze the chosen points and use the independent
 grader to measure what an oracle could catch at them. The audit measures
 potential coverage with the original drafts and makes no new model calls.
+
+## Ranked-point model review
+
+Keep the 14 typed draft selections, single-choice decisions and all
+1,351-point draft projections from the earlier screen. Replace only the
+native point passages in the two review requests per arm and target.
+Both arms receive the same two ranked points. The 12 seeded control
+requests retain their original bytes. Rerun all 68 requests with the
+same typed adapter, checkpoint, CPU precision, offered tokens, request
+order and inference batch boundaries. Preserve full draft predictions
+and the direct native decision by digest. Seal responses before the
+independent comparison reads them.
+
+Compare supported catches, false holds, unsupported labels and wrong
+commitments by draft and arm with both point policies. Use the same
+advancement rule for independent review on the ranked points. Require
+two additional net supported catches and two fewer wrong commitments
+than self-review, at most one additional hold of a correct rule, and
+successful seeded controls. Report reviewer effects separately from
+point selection. The preregistered ranked policy was developed on
+the same Unicode dataset after observing the earlier coverage limit.
+Treat this follow-up as development evidence on the sealed drafts.
