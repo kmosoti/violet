@@ -88,3 +88,13 @@ answers and no conditional coverage. [X-31 methods and findings](../X-31/README.
 Keep rendered latent forecasts experimental on the held PushT workload. LeWM selected moves with mean terminal goal overlap of 0.262 from the default SVG view and 0.257 from native pixels. The geometry policy, given the same visible input and action options, reached 0.321. Default SVG minus geometry was −0.059, with a paired 95% interval of [−0.103, −0.019] across 32 held starts. The gap also persisted after the palette and layer-order change and under spatial reflection. Default SVG LeWM chose the retreat option on all 32 starts, and exact geometry ranked that option first on 17.
 
 Changing palette and layer order preserved the silhouette at pixel IoU 1.0 and changed eight of 32 latent-policy choices. The pixel geometry policy changed none. A rendered contract should name the task geometry and retain presentation as a controlled intervention. When PushT's true state and simulator are available, exact search of the same four action sequences reached 0.336 mean goal overlap at a measured p95 of 76 ms for four cold simulations. Warm native latent inference was 155 ms p95. Those timings apply to this four-action comparison on the bounded CPU worker. [PushT protocol](pusht/protocol.md)
+
+Replaying the 128 executed endpoints separated action forecasting
+from branch selection. LeWM matched 119 of 128 forecasts to the
+correct observed endpoint in its own encoder space. The goal score
+still chose branches with mean IoU 0.256 when given executed native
+endpoints, almost the 0.257 measured with forecasts. Omitting the
+pusher circle on executed endpoints increased the oracle diagnostic
+to 0.313, below the deployable geometry baseline's 0.321. Retain
+LeWM's action-conditioned vectors as a candidate input to a
+block-aligned objective on a fresh evaluation. [Action-consequence diagnostic](pusht/action-diagnostic-result.md)

@@ -1647,6 +1647,33 @@
       "scope": "Corrected enrollment, exact equivalence grades, paired comparisons and artifact pins.",
       "caveat": "The case-level target labels, candidates and evaluator remain in local evidence custody.",
       "year": 2026
+    },
+    {
+      "id": "V-X30-ACTION-DIAGNOSTIC",
+      "title": "LeWM distinguished action outcomes that its goal score undervalued",
+      "url": "experiments/X-30/pusht/action-diagnostic-result.md",
+      "kind": "retrospective simulator diagnostic",
+      "year": 2026,
+      "scope": "Archived 32 original PushT starts, 128 exact physics replays, matched embedding swaps and executed-future goal score.",
+      "caveat": "A fixed two-dimensional simulator grid, one checkpoint, and the original fixed action bank."
+    },
+    {
+      "id": "V-X30-ACTION-DIAGNOSTIC-PINS",
+      "title": "LeWM action-consequence aggregate and replay pins",
+      "url": "experiments/X-30/pusht/action-diagnostic-result.json",
+      "kind": "signed experiment evidence",
+      "year": 2026,
+      "scope": "Sealed forecast and encoder streams, physical replay, negative controls, measured resources and two scoring paths.",
+      "caveat": "The raw matrices and frames remain local evidence."
+    },
+    {
+      "id": "V-X30-ACTION-DIAGNOSTIC-PROTOCOL",
+      "title": "Archived action-consequence diagnostic protocol",
+      "url": "experiments/X-30/pusht/action-diagnostic-protocol.md",
+      "kind": "local retrospective protocol",
+      "year": 2026,
+      "scope": "Retrospective model-specific correspondence, same-action wrong-start control and actual-endpoint goal scoring.",
+      "caveat": "Replay validation was amended before inference; qualification of a physical policy requires a fresh study."
     }
   ],
   "findings": [
@@ -3386,6 +3413,48 @@
       "basis": "source cohort audit, matched readouts and independently witnessed order pairs",
       "statement": "Every held reference was present in the training deck. The pretrained and reset-context arms both solved two of four full order-reversal pairs, while native retrieval and lexical each solved one. The reset retains pretrained input embeddings.",
       "limitation": "Conservative template groups can leave related paraphrases. Four matched pairs do not establish broad temporal generalization."
+    },
+    {
+      "id": "F-155",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-ACTION-DIAGNOSTIC",
+        "V-X30-ACTION-DIAGNOSTIC-PINS"
+      ],
+      "basis": "exact simulator replay, separated model encodes and swapped-pair margins",
+      "statement": "LeWM matched 119 of 128 executed endpoints in the frozen native encoder space and 88 with the pusher circle omitted. Own-start margins exceeded seven same-action alternatives on all 32 starts in both views.",
+      "limitation": "One fixed contact-rich four-branch roster and frozen checkpoint. Circle omission preserves other debug drawing, including possible local contact cues."
+    },
+    {
+      "id": "F-156",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-ACTION-DIAGNOSTIC",
+        "V-X30-ACTION-DIAGNOSTIC-PINS"
+      ],
+      "basis": "opposite-order match of physically distinct terminal block polygons",
+      "statement": "The equal-action-count, opposite-half-order pair matched 32 of 32 native starts and 31 with the pusher circle omitted. All branch pairs had terminal block polygon IoU at most 0.95.",
+      "limitation": "Positive correspondence in learned coordinates is evidence for sensitivity to these action-order interventions."
+    },
+    {
+      "id": "F-157",
+      "as_of": "2026-11-22",
+      "subjects": [
+        "X-30"
+      ],
+      "sources": [
+        "V-X30-ACTION-DIAGNOSTIC",
+        "V-X30-ACTION-DIAGNOSTIC-PINS"
+      ],
+      "basis": "goal score intervention using independently executed futures",
+      "statement": "LeWM's goal score achieved mean terminal IoU 0.257 on forecasts and 0.256 on native actual endpoints. Pusher-omitted actual endpoints raised the diagnostic to 0.313. Matched pixel geometry reached 0.321 and exact search reached 0.336.",
+      "limitation": "Executed endpoint encodes are privileged research controls. Their score does not establish performance of a deployable goal adapter."
     }
   ],
   "pinned_receipts": {
@@ -3434,7 +3503,8 @@
     "experiments/public-models/wsp-rust/intervention-01.json": "31acce7548803f8199877740fd75f84919b10a9b6edce1027b7137e892233076",
     "experiments/public-models/wsp-rust/result-01.json": "48d98d21df9d9a6cb3998301d5bf96e5f6fda2734b4413d6b4ad9aefdb17ee3f",
     "experiments/public-models/weight-space-reuse-smoke.json": "b92cca70e47a69f8e4201916ee68897b831881ed57752be923056f9d705ed8b1",
-    "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json": "e64fcbe66f00f2e6ba6e702c5270fadaf929aae5338bd1064b10f5f6706bb658"
+    "experiments/reasoning-expedition/constraint-grounding/temporal/frozen-rule-head-result.json": "e64fcbe66f00f2e6ba6e702c5270fadaf929aae5338bd1064b10f5f6706bb658",
+    "experiments/X-30/pusht/action-diagnostic-result.json": "fa512a9fc8007b179140a80562272f3c88ca889655915697e800e1c407e20ed8"
   },
   "experiments": [
     {
@@ -4052,6 +4122,27 @@
           "alternative": "Replicate a new, capability-matched donor intervention with a separate exact endpoint.",
           "rationale": "Native retrieval and reset context both exceeded the pretrained head on held source annotations. The original prompted diagnostic is weaker than the registered controls.",
           "pivot_trigger": "An intervention tailored to a specific missing task capability clears independently registered controls with acceptable cost and coverage.",
+          "status": "active"
+        }
+      },
+      {
+        "as_of": "2026-11-22",
+        "findings": [
+          "F-155",
+          "F-156",
+          "F-157"
+        ],
+        "sources": [
+          "V-X30-ACTION-DIAGNOSTIC",
+          "V-X30-ACTION-DIAGNOSTIC-PINS"
+        ],
+        "decision": {
+          "id": "V-D-LEWM-GOAL-OBJECTIVE",
+          "topic": "Separate action-conditioned visual forecasts from placement scoring",
+          "preferred": "Retain LeWM as an experimental action-conditioned forecast module and pixel geometry as the placement reference.",
+          "alternative": "Evaluate a block-aligned goal readout of frozen forecasts against the same-information geometry control.",
+          "rationale": "The frozen checkpoint distinguished outcomes and action order, while its latent goal score remained weak with physically realized outcomes.",
+          "pivot_trigger": "A goal objective using only declared runtime inputs clears a fresh exact physical placement comparison over geometry at a matched resource budget.",
           "status": "active"
         }
       }
