@@ -1082,6 +1082,15 @@
       "year": 2026
     },
     {
+      "id": "V-X30-NEXTGQA-INTAKE",
+      "title": "NExT-GQA annotation join, blind overlap controls and source clock",
+      "url": "experiments/X-30/media/nextgqa-intake.md",
+      "kind": "study result",
+      "scope": "Joined author validation and test annotations with video-blind temporal controls and a single development clip.",
+      "caveat": "No answer model or held-source accuracy is measured by the overlap controls.",
+      "year": 2026
+    },
+    {
       "id": "V-X31-PROTOCOL",
       "title": "Violet X-31 grounded video learning protocol",
       "url": "experiments/X-31/README.md",
@@ -1223,6 +1232,15 @@
       "kind": "study result",
       "scope": "Exact reset observation multisets for four public reservoir laws and future option rankings under observed prefixes.",
       "caveat": "Public finite development fixture. No learned ranker, unseen law, or performance beyond this reset prior was evaluated.",
+      "year": 2026
+    },
+    {
+      "id": "V-X06-FITTED-CONTROLS",
+      "title": "Fitted controls and exact references for reservoir trajectory ranking",
+      "url": "experiments/X-06/trajectory-ranking/fitted-result.md",
+      "kind": "study result",
+      "scope": "Complete finite census on four public reservoir laws using one-edge, variable-history and hidden Markov fits.",
+      "caveat": "The combined rule was excluded from fitting. The analytical references know the public mechanism library or the realized rule.",
       "year": 2026
     },
     {
@@ -2316,6 +2334,24 @@
       "subjects": ["X-30"],
       "statement": "A separate question-only lexical citation selector grounded 13/120 archived primary responses. Including the fixed answer grounded 14/120, one paired gain with zero losses. Both selectors grounded 0/18 controls.",
       "limitation": "Retrospective on the same three films and frozen answers. Generalization and false-support calibration on fresh sources remain open."
+    },
+    {
+      "id": "F-84",
+      "as_of": "2026-11-22",
+      "basis": "sealed fitted forecasts and independent complete deterministic replay",
+      "sources": ["V-X06-FITTED-CONTROLS"],
+      "subjects": ["X-06"],
+      "statement": "An action-conditioned HMM led the fitted controls with 6558/7567 verified ordinary matched-impossible selections and 5097/23328 on the public combined-rule census. The public-library and short-probe reference reached 7133 and 5875, respectively. Both reference gaps cleared the prespecified three-point development screen.",
+      "limitation": "Public finite development workload. The reference has mechanism-library information absent from the fitted controls. No learned energy model or unseen-law result has been measured."
+    },
+    {
+      "id": "F-85",
+      "as_of": "2026-11-22",
+      "basis": "independent author-annotation join and exact fixed-window metric replay",
+      "sources": ["V-X30-NEXTGQA-INTAKE"],
+      "subjects": ["X-30"],
+      "statement": "The NExT-GQA join matched all 8911 question records to temporal labels. On the 5516 test rows eligible under the strict local interval and choice policy, a duration midpoint window of half a second reached IoP 0.5 on 1324 questions and IoU 0.5 on one. The window was identical for all questions in each video.",
+      "limitation": "Video-blind temporal control only. It does not measure answer accuracy or semantic entailment."
     }
   ],
   "pinned_receipts": {
@@ -2834,7 +2870,8 @@
         "V-X30-DISPOSITION",
         "V-X30-PUBLISHER-INTAKE",
         "V-X30-FILM-DIAGRAMS",
-        "V-X30-FILM-WITHDRAWAL"
+        "V-X30-FILM-WITHDRAWAL",
+        "V-X30-NEXTGQA-INTAKE"
       ]
     },
     {

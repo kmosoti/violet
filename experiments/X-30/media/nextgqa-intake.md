@@ -1,0 +1,71 @@
+# NExT-GQA temporal evidence intake
+
+The published benchmark pairs visual multiple-choice questions with one
+or more original supporting time intervals. Its native grounded score
+requires a correct answer and temporal intersection over the submitted
+window of at least 0.5. The release scorer takes the maximum separately
+for intersection-over-prediction and intersection-over-union across
+annotated segments. It can skip unanswered or missing submissions in
+its grounding averages. Violet records full-denominator coverage and
+separately checks whether each cited report actually entails the answer.
+[CVPR paper](https://openaccess.thecvf.com/content/CVPR2024/papers/Xiao_Can_I_Trust_Your_Answer_Visually_Grounded_Video_Question_Answering_CVPR_2024_paper.pdf) · [Pinned official annotations and evaluator](https://github.com/doc-doc/NExT-GQA/tree/63772e0256ad9e34b83d6a108f1ba2041b924607)
+
+An independent intake joined all 3,358 validation and 5,553 test questions
+by video and question identifiers. The 567 validation videos and 990
+test videos are disjoint. The diagnostic excludes a question with any
+nonpositive or out-of-duration interval or a nonunique correct choice.
+Three validation questions have overlong intervals. Thirty-six test
+questions have negative starts, and one has duplicate correct option
+strings. This strict diagnostic keeps the other 3,355 validation and
+5,516 test questions. It reports those exclusions rather than repairing
+author labels.
+
+| Video-blind window | Validation IoP / IoU ≥ 0.5 | Test IoP / IoU ≥ 0.5 |
+| --- | ---: | ---: |
+| Whole video | 356 / 356 | 473 / 473 |
+| Middle half-second | 886 / 1 | 1,324 / 1 |
+
+The same midpoint window applied to every question in each video. It
+met the native overlap rule on 24.0% of eligible test questions and met
+the union-normalized rule on one. This is evidence about the temporal
+scorer and its blind-control floor. It establishes no answer correctness,
+report sufficiency, or video comprehension.
+[Exact blind control counts](nextgqa-span-controls.json)
+
+A label-blind validation nomination selected VidOR item
+`1160/6413546609`. The local audiovisual file matched the pinned mirror
+object digest and reported 29.97 video frames per second. Its container
+duration was 47.253 seconds. The independently joined benchmark declares
+a 47-second clock. The intake projected two complete half-open windows
+at 0–30 and 30–47 seconds without rewriting the source. Two separate
+private projections bind the four eligible questions and scorer entries.
+The fifth question is excluded by the interval policy. This single clip
+qualifies a development path and provides no held-source score. The
+mirror digest identifies the tested bytes. Original-source byte parity
+and individual attribution are separate provenance fields.
+[Original VidOR source description](https://xdshang.github.io/docs/vidor.html)
+
+The bounded observation worker returned five speech reports and two
+vision reports. On the four admitted questions, the independent timing
+audit found one case with any report meeting the 0.5 IoP threshold and
+one meeting the 0.5 IoU threshold. Both came from the speech interval
+set. The vision report intervals reached zero on both measures.
+A geometry-only five-second tiling also reached one question at each
+threshold. These are upper bounds for the measured packet times, before
+semantic report review.
+
+The one-clip answer adapter requests one original option letter or null.
+It permits at most one citation from the exact delivered reports. It
+compares full reports with question-only inputs for all four frozen cases
+at the same 1,500-token input and 48-token output ceilings. Native
+localization and answer correctness use the original exact choice index
+and half-open interval overlaps. Missing, invalid and abstained
+predictions remain in the denominator. This development check does not
+evaluate held-film transfer or source entailment.
+
+Independent annotation join SHA-256
+`a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153`.
+Independent span controls SHA-256
+`9d77eec9e2950011eb0e71047f4d31e2b743d19a321a5aa58dcc4cce3548c44c`.
+Independent temporal headroom SHA-256
+`51419d53c90a7187bd4e78bb9698308f7880320d49e9be6cba6d62a77b6483c5`.

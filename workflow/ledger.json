@@ -258,9 +258,11 @@
       "experiments/X-30/media/film-diagram-result.json",
       "experiments/X-30/media/FILM-WITHDRAWAL-PROTOCOL.md",
       "experiments/X-30/media/FILM-WITHDRAWAL-RESULT.md",
-      "experiments/X-30/media/film-withdrawal-result.json"
+      "experiments/X-30/media/film-withdrawal-result.json",
+      "experiments/X-30/media/nextgqa-intake.md",
+      "experiments/X-30/media/nextgqa-span-controls.json"
     ],
-    "next_action": "Test citation selection on fresh frozen film sources, including false support and abstention. Advance a new conditional withdrawal comparison only after reliable full-evidence grounding.",
+    "next_action": "Qualify the fresh NExT-GQA clip's report timing and answer adapter before a disjoint film comparison. Use report entailment as well as native temporal overlap.",
     "outcome": "Independent scoring found 32/32 correction parity with the matched scan. The held PushT SVG route failed promotion against matched pixel geometry. The signed creator-film comparison yielded 0/24 grounded transfers for fresh typed and diagram arms, and all 138 raw responses omitted citations. The independently enrolled 11-question withdrawal pilot had zero grounded full-evidence answers and did not meet conditional coverage."
   },
   {
@@ -688,13 +690,19 @@
       "experiments/X-06/trajectory-ranking/probe-development-spec.md",
       "experiments/X-06/trajectory-ranking/probe-identifiability.md",
       "experiments/X-06/trajectory-ranking/probe-identifiability.json",
-      "experiments/X-06/trajectory-ranking/probe-future-options.json"
+      "experiments/X-06/trajectory-ranking/probe-future-options.json",
+      "experiments/X-06/trajectory-ranking/fitted-control-protocol.md",
+      "experiments/X-06/trajectory-ranking/fitted-interface.md",
+      "experiments/X-06/trajectory-ranking/fitted-result.md",
+      "experiments/X-06/trajectory-ranking/fitted-inputs.json",
+      "experiments/X-06/trajectory-ranking/fitted-candidate-receipt.json",
+      "experiments/X-06/trajectory-ranking/fitted-result.json"
     ],
-    "next_action": "Verify that a public-probe and history-conditioned reference leaves useful headroom over strong fitted controls on the development rule change before fitting an energy ranker. Keep the known-law result as the exact control.",
+    "next_action": "Compare globally normalized trajectory energy against a parameter-matched autoregressive ranker on the public development panel. A competitive result is required before any independent held-law comparison.",
     "active_card": {
       "device": "Bounded single-core CPU with isolated ranker and independent transition replay"
     },
-    "outcome": "At most six exact initial hypotheses gave 4,024 verified realizations out of 7,776, versus 1,645 with independent edges. The evaluator matched all 127,017 proposal scores. Exact ranking maximizes expected success for the published rule mixture. The scoped pilot did not fit an energy ranker or test genuinely unknown dynamics."
+    "outcome": "The original exact ranker yielded 4,024 verified realizations of 7,776, versus 1,645 with independent edges. In a later public-rule development census the HMM was the best fitted control, and the library-and-probe reference led it by 7.60 and 3.34 points on the two prespecified panels. Independent replay matched every count, admitting a matched learned development comparison."
   },
   {
     "study": "X-08",
