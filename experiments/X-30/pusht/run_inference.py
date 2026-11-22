@@ -12,6 +12,11 @@ from run_offline import LEWM, REGISTRY, mount_extra, sandbox, weights
 
 
 def run_model(diagnostic=None):
+    if diagnostic == "geometry":
+        norm = REGISTRY / "capability-atlas-01/latent/inputs.json"
+        mounts = [(HERE / "readout_geometry.py", "/adapter/readout_geometry.py"),
+                  (norm, "/normalization.json")]
+        return sandbox(["/adapter/readout_geometry.py"], mounts + mount_extra("PIL") + mount_extra("pillow"))
     model = weights("lewm-pusht")
     upstream = REGISTRY / "implementations" / LEWM
     mounts = [(HERE / "predict.py", "/adapter/predict.py"),
@@ -31,7 +36,7 @@ def run_model(diagnostic=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stream", nargs=3, type=Path, metavar=("INPUT", "OUTPUT", "DIAGNOSTICS"))
-    parser.add_argument("--action-diagnostic", choices=("forecast", "endpoints"))
+    parser.add_argument("--action-diagnostic", choices=("forecast", "endpoints", "geometry"))
     args = parser.parse_args()
     if args.stream is None:
         return run_model(args.action_diagnostic)
