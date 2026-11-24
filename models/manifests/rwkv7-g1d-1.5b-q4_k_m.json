@@ -35,10 +35,17 @@
     "constrained_backend": "llama.cpp json_schema/GBNF + llguidance-1.9.1 RWKV-World toktrie parity"
   },
   "measured_footprint": {
-    "status": "pending_gpu_metering",
-    "peak_vram_bytes": null,
-    "peak_ram_bytes": null,
-    "cold_load_ms": null,
-    "gpu_receipt": null
+    "status": "metered_under_3584_mib_gpu_gate",
+    "peak_vram_bytes": 1185619680,
+    "peak_vram_mib": 1130.7,
+    "worker_sampled_vram_peak_bytes": 1185619680,
+    "worker_final_vram_bytes": 0,
+    "peak_ram_bytes": 1383112704,
+    "worker_cgroup_ram_peak_bytes": 1506607104,
+    "cold_load_ms": 784.89,
+    "gpu_slot_receipt": "/data/violet/x35-runs/dev-rwkv7-15b/receipt.json",
+    "gpu_slot_receipt_sha256": "20102935044ef82b78f9ca713b0938da4707db735be3077a9915f21858fd51bc",
+    "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-rwkv7-15b.json",
+    "gpu_worker_receipt_sha256": "32ab410130eee6c898e609ef26dd3fd497334b841a8821b25ba9e1a4f9714e45"
   }
 }

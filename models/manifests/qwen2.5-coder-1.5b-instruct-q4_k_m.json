@@ -40,10 +40,17 @@
     "constrained_backend": "llguidance-1.4.0 (native mistral.rs) + llguidance-1.9.1 parity"
   },
   "measured_footprint": {
-    "status": "pending_gpu_metering",
-    "peak_vram_bytes": null,
-    "peak_ram_bytes": null,
-    "cold_load_ms": null,
-    "gpu_receipt": null
+    "status": "metered_under_3584_mib_gpu_gate",
+    "peak_vram_bytes": 1470467552,
+    "peak_vram_mib": 1402.35,
+    "worker_sampled_vram_peak_bytes": 1470467552,
+    "worker_final_vram_bytes": 0,
+    "peak_ram_bytes": 3079065600,
+    "worker_cgroup_ram_peak_bytes": 2153041920,
+    "cold_load_ms": 2411.29,
+    "gpu_slot_receipt": "/data/violet/x35-runs/dev-qwen15b/receipt.json",
+    "gpu_slot_receipt_sha256": "79aa0a03afee88a770adab6d85fbe3ad56f57853a42448732a40d06cdf56d4e6",
+    "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-qwen15b.json",
+    "gpu_worker_receipt_sha256": "ce71b973e4d7eef0e6ac3afb20baff475b16783c093fcdf4dbcecc1a6e843972"
   }
 }
