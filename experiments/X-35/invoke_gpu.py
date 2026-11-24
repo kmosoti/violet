@@ -4,6 +4,7 @@ from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
@@ -156,6 +157,7 @@ def run_single_model(
     env["HF_HUB_OFFLINE"] = "1"
     env["TRANSFORMERS_OFFLINE"] = "1"
     tmp_toml = None
+    tmp_gguf_dir = None
 
     if is_llama:
         engine_dir = str(engine_bin.parent)
@@ -175,6 +177,11 @@ def run_single_model(
         health_url = f"http://127.0.0.1:{port}/health"
     else:
         is_gguf = weight_path.suffix == ".gguf"
+        serve_dir = local_dir
+        if is_gguf:
+            tmp_gguf_dir = Path(tempfile.mkdtemp(prefix="x35-gguf-"))
+            (tmp_gguf_dir / weight_path.name).symlink_to(weight_path)
+            serve_dir = tmp_gguf_dir
         toml_lines = [
             'command = "serve"',
             "[server]",
@@ -188,10 +195,10 @@ def run_single_model(
             'mode = "auto"',
             'kv_cache = "2048tokens"',
             "[[models]]",
-            f'model_id = "{local_dir}"',
-            "max_model_len = 2048",
+            f'model_id = "{serve_dir}"',
         ]
         if is_gguf:
+            toml_lines.append("max_model_len = 2048")
             toml_lines.append("[models.format]")
             toml_lines.append(f'quantized_file = "{weight_path.name}"')
         tmp_f = tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False)
@@ -382,6 +389,8 @@ def run_single_model(
                     tmp_toml.unlink()
                 except OSError:
                     pass
+            if tmp_gguf_dir is not None and tmp_gguf_dir.exists():
+                shutil.rmtree(tmp_gguf_dir, ignore_errors=True)
 
 
 def main() -> int:
