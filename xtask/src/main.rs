@@ -1,0 +1,108 @@
+//! Workspace boundary verifier, host hardware probe, KB/storage pass-throughs, and Study X-34 runner.
+
+mod boundaries;
+mod probe;
+mod x34_arms;
+mod x34_eval;
+mod x34_gen;
+mod x34_learn;
+mod x34_report;
+
+use std::path::PathBuf;
+use std::process::{Command, ExitCode};
+
+use clap::{Parser, Subcommand, ValueEnum};
+
+#[derive(Parser)]
+#[command(name = "xtask", about = "Leonardo & Violet workspace automation")]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum HostTarget {
+    All,
+    Blade,
+    G15,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Verify leonardo-core tree purity, <=350 LOC/file limits, and offline historical Cargo.tomls.
+    VerifyBoundaries,
+    /// Run non-blocking (<2s) dual-host hardware probe on blade and/or olo-g15.
+    #[command(alias = "hardware-probe")]
+    Probe {
+        #[arg(long, value_enum, default_value_t = HostTarget::All)]
+        host: HostTarget,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Pass through commands to ./workflow/kb.
+    Kb {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    /// Pass through commands to ./workflow/storage.
+    Storage {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    /// Run Study X-34 CPU Oracle Search-Headroom Screen.
+    X34 {
+        #[arg(long, default_value = "experiments/X-34")]
+        out_dir: PathBuf,
+        #[arg(long, default_value = "/data/violet/x34-runs")]
+        runs_dir: PathBuf,
+        #[arg(long)]
+        smoke: bool,
+    },
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let res = match cli.cmd {
+        Cmd::VerifyBoundaries => boundaries::run(),
+        Cmd::Probe { host, json } => {
+            let target = match host {
+                HostTarget::All => "all",
+                HostTarget::Blade => "blade",
+                HostTarget::G15 => "g15",
+            };
+            probe::run(target, json)
+        }
+        Cmd::Kb { args } => passthrough("workflow/kb", &args),
+        Cmd::Storage { args } => passthrough("workflow/storage", &args),
+        Cmd::X34 {
+            out_dir,
+            runs_dir,
+            smoke,
+        } => x34_eval::run(&out_dir, &runs_dir, smoke),
+    };
+    match res {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(msg) => {
+            eprintln!("xtask error: {msg}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn passthrough(rel: &str, args: &[String]) -> Result<(), String> {
+    let script = boundaries::repo_root()?.join(rel);
+    if !script.is_file() {
+        return Err(format!(
+            "workflow helper '{}' does not exist yet on disk",
+            script.display()
+        ));
+    }
+    let status = Command::new(&script)
+        .args(args)
+        .status()
+        .map_err(|e| format!("failed to execute {}: {e}", script.display()))?;
+    if !status.success() {
+        return Err(format!("{} exited with {status}", script.display()));
+    }
+    Ok(())
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "primary_host": "blade",
+  "hosts": {
+    "blade": {
+      "host_id": "fedora-blade",
+      "role": "primary",
+      "transport": "local",
+      "os": "Fedora Linux 44 (Workstation Edition)",
+      "cpu": "Intel Core i7-10750H (6C/12T)",
+      "physical_cores": 6,
+      "logical_cpus": 12,
+      "host_ram_gib": 32.0,
+      "worker_ram_bytes": 16000000000,
+      "swap_bytes": 0,
+      "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "gpu_vram_limit_mib": 3584,
+      "data_mount": "/data",
+      "data_fstype": "ext4",
+      "policy_revision": "fedora-shared-v3"
+    },
+    "g15": {
+      "host_id": "olo-g15",
+      "role": "opportunistic-unprivileged-replication",
+      "transport": "tailscale-ssh",
+      "tailscale_ip": "100.118.189.41",
+      "ssh_port": 22,
+      "ssh_config": "/home/kmosoti/Projects/olo-g15/access/ssh_config",
+      "ssh_alias": "olo-g15-fedora",
+      "ssh_user": "olo",
+      "os": "Fedora Server 45",
+      "cpu": "AMD Ryzen Zen3 (8C/16T)",
+      "physical_cores": 8,
+      "logical_cpus": 16,
+      "host_ram_gib": 7.1,
+      "worker_slice_gib": 5.0,
+      "worker_ram_bytes": 5368709120,
+      "swap_bytes": 0,
+      "gpu": "NVIDIA GeForce RTX 3050 Ti",
+      "gpu_vram_mib": 4096,
+      "isolation_spec": "experiments/X-34/g15-isolation-spec.md",
+      "requires_unprivileged_slice": true,
+      "requires_current_boot_gate": true
+    }
+  }
+}
