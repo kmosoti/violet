@@ -21,7 +21,7 @@
     },
     {
       "id": "V-H2",
-      "title": "Harness²: Recursive Agent Harnessing for an Open World",
+      "title": "Harness\u00b2: Recursive Agent Harnessing for an Open World",
       "url": "https://arxiv.org/abs/2610.14224v1",
       "kind": "primary_paper",
       "scope": "Task-level refinement and cross-task experience with a frozen model.",
@@ -30,7 +30,7 @@
     },
     {
       "id": "V-H2-CODE",
-      "title": "Google Research Harness² implementation",
+      "title": "Google Research Harness\u00b2 implementation",
       "url": "https://github.com/google-research/harness2",
       "kind": "project_repo",
       "scope": "Reference implementation for the two recursion levels.",
@@ -394,7 +394,7 @@
       "url": "https://rikiyat.github.io/blog/weight-space-programming/",
       "kind": "research_report",
       "scope": "Experiment 8 edits an existing Qwen3.5-0.8B checkpoint after limited practice forward passes. A change to two MLP output projections reduced repeated generation.",
-      "caveat": "Reported benchmark gains depend on the thinking and decoding configuration and the original model’s high rate of hitting the token limit.",
+      "caveat": "Reported benchmark gains depend on the thinking and decoding configuration and the original model\u2019s high rate of hitting the token limit.",
       "year": 2026
     },
     {
@@ -403,7 +403,7 @@
       "url": "https://arxiv.org/html/2611.09382v1",
       "kind": "preprint",
       "scope": "Section 8 describes a one-column intervention in a final MLP projection constructed from token readout contrasts.",
-      "caveat": "The paper evaluates Qwen3.5 models. Search outcomes varied, and the small model’s strongest math result did not transfer to SciCode.",
+      "caveat": "The paper evaluates Qwen3.5 models. Search outcomes varied, and the small model\u2019s strongest math result did not transfer to SciCode.",
       "year": 2026
     },
     {
@@ -1572,7 +1572,7 @@
       "title": "Room-history study receipts",
       "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.json",
       "kind": "signed research evidence",
-      "scope": "Paired endpoint, minimum basis, diagnostic probes, pinned score and FabricO11y records 2331–2337.",
+      "scope": "Paired endpoint, minimum basis, diagnostic probes, pinned score and FabricO11y records 2331\u20132337.",
       "caveat": "Full independent referee and its source inputs retain restricted custody.",
       "year": 2026
     },
@@ -1854,6 +1854,60 @@
       "scope": "Selector, benchmark archive, independent grades and source projection identities.",
       "caveat": "The selected excerpts and rationale keys are held in private custody.",
       "year": 2026
+    },
+    {
+      "id": "V-X33-README",
+      "title": "Study X-33 specification: KB maturation and zero-loss 3-tier storage",
+      "url": "experiments/X-33/README.md",
+      "kind": "study specification and artifact manifest",
+      "scope": "SQLite 3.51.2 STRICT KB v2 schema, backfill manifest, CLI/Atlas, and zero-loss rclone/Drive storage lifecycle.",
+      "caveat": "Formal Lean 4.24.0 proof portfolio lives separately under experiments/X-33/formal/.",
+      "year": 2026
+    },
+    {
+      "id": "V-X33-RESULT",
+      "title": "Study X-33 results: KB v2 verification and fail-closed Drive invalid_grant status",
+      "url": "experiments/X-33/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Bounded worker check receipts, 819-record backfill, 9/9 unit tests, /data/violet inode inventory, and fail-closed 0 B Drive eviction check.",
+      "caveat": "Google Drive remote eviction stays strictly blocked at 0 B pending operator rclone config reconnect moiric-google-drive:.",
+      "year": 2026
+    },
+    {
+      "id": "V-X33-FORMAL",
+      "title": "X-33 Formal Proof Portfolio (LeonardoFormal)",
+      "url": "experiments/X-33/formal/README.md",
+      "kind": "mechanized Lean 4.24.0 proof artifact",
+      "scope": "Five zero-dependency Lean 4.24.0 theorems (authority preservation, DAG revision soundness, withdrawal fixed-point closure, diff lattice 256-pair check, circuit/Tseitin CNF lowering).",
+      "caveat": "Isolated axiom auditor permits only Lean kernel axioms [propext, Classical.choice, Quot.sound].",
+      "year": 2026
+    },
+    {
+      "id": "V-X34-PROTOCOL",
+      "title": "Study X-34 protocol: CPU oracle search-headroom screen",
+      "url": "experiments/X-34/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "64-cluster dev and 64-cluster disjoint confirm dependency/resource-cap benchmark comparing B0-cdcl, B0-reduced, H-cheap, and Oracle-menu at 2,000 ms primary.",
+      "caveat": "Learnability arms S-linear and S-sham and Study X-36 GPU training trigger only if dev oracle headroom clears >= +0.05 at 2,000 ms.",
+      "year": 2026
+    },
+    {
+      "id": "V-X34-RESULT",
+      "title": "Study X-34 results: CLOSE INTERFACE (+0.0000 headroom at 2,000 ms primary)",
+      "url": "experiments/X-34/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Bounded 4-core measurements across dev (N=64) and confirm (N=64) cohorts over 250 ms, 500 ms, 2,000 ms, and 10,000 ms deadlines.",
+      "caveat": "All baseline and oracle arms saturate at 1.0000 by 2,000 ms; subsecond headroom (+10.94 to +12.50 pp at 250-500 ms) is descriptive only.",
+      "year": 2026
+    },
+    {
+      "id": "V-X34-G15-SPEC",
+      "title": "Unprivileged olo-g15 opportunistic replication and isolation specification",
+      "url": "experiments/X-34/g15-isolation-spec.md",
+      "kind": "infrastructure isolation specification",
+      "scope": "Tailscale SSH access, systemd 5.0 GiB user slice limits, and strict data-custody boundaries for secondary workstation olo-g15.",
+      "caveat": "G15 was offline during Wave 1 probe (non-blocking 1216.5 ms < 2s budget); all primary X-34 decisions were measured on fedora-blade.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2038,7 +2092,7 @@
         "X-14",
         "P-MET"
       ],
-      "statement": "Harness² proposes and probes harness edits with a frozen model and retains lessons across tasks.",
+      "statement": "Harness\u00b2 proposes and probes harness edits with a frozen model and retains lessons across tasks.",
       "limitation": "The evaluation must count probe cost and isolate held-out grading and persistent memory.",
       "as_of": "2026-11-17"
     },
@@ -2212,7 +2266,7 @@
         "X-14"
       ],
       "statement": "Across ten fresh structured queries in eight subject families, typed traversal gave 8/10 correct conclusions with sufficient cited evidence and BM25 gave 4/10. Both used the same frozen records and eight-record cap.",
-      "limitation": "One small correlated set, an explicit structured query, and zero model calls. The earlier question set overlapped worked examples. The new result establishes neither a general ranking nor a Harness² effect."
+      "limitation": "One small correlated set, an explicit structured query, and zero model calls. The earlier question set overlapped worked examples. The new result establishes neither a general ranking nor a Harness\u00b2 effect."
     },
     {
       "id": "F-25",
@@ -2451,7 +2505,7 @@
       "subjects": [
         "X-26"
       ],
-      "statement": "NCM exactly reproduced its native XSum outputs on all 16 public articles. ROUGE-L F1×100 was 23.77 for NCM, 10.90 for the first sentence, and 27.01 for hosted Luna Low. A strict source-prefix audit found 1, 16, and 10 fully supported outputs respectively. NCM missed the frozen factuality gate.",
+      "statement": "NCM exactly reproduced its native XSum outputs on all 16 public articles. ROUGE-L F1\u00d7100 was 23.77 for NCM, 10.90 for the first sentence, and 27.01 for hosted Luna Low. A strict source-prefix audit found 1, 16, and 10 fully supported outputs respectively. NCM missed the frozen factuality gate.",
       "limitation": "One unblinded auditor and a small fixed sample. Four Luna outputs expand plausible names from outside the visible text. Extracted fragments can be supported and still offer poor summaries."
     },
     {
@@ -2477,7 +2531,7 @@
       "subjects": [
         "X-26"
       ],
-      "statement": "On four public XSum articles and three fixed prefix lengths, two width-four Mamba repeats gained 24–27% in forward throughput and 18–19% end to end. GPT-2 width-four forward throughput fell about 4%. Both adapters met the declared numerical tolerance.",
+      "statement": "On four public XSum articles and three fixed prefix lengths, two width-four Mamba repeats gained 24\u201327% in forward throughput and 18\u201319% end to end. GPT-2 width-four forward throughput fell about 4%. Both adapters met the declared numerical tolerance.",
       "limitation": "One CPU and two paired repeats per checkpoint. Mamba worker peak memory increased from roughly 0.54 to 0.98 GB."
     },
     {
@@ -2701,15 +2755,21 @@
       "subjects": [
         "X-30"
       ],
-      "statement": "On 32 held PushT starts, LeWM SVG selected actions with mean terminal overlap 0.262 versus 0.321 for the matched pixel policy. The paired gap was −0.059 with 95% interval [−0.103, −0.019]. Privileged exact search reached 0.336 at 76 ms p95 for four cold branches.",
+      "statement": "On 32 held PushT starts, LeWM SVG selected actions with mean terminal overlap 0.262 versus 0.321 for the matched pixel policy. The paired gap was \u22120.059 with 95% interval [\u22120.103, \u22120.019]. Privileged exact search reached 0.336 at 76 ms p95 for four cold branches.",
       "limitation": "Applies to the frozen checkpoint, candidate bank, pinned simulator, wall-time boundaries and CPU worker."
     },
     {
       "id": "F-60",
       "as_of": "2026-11-21",
       "basis": "matched simulation on sealed native receipts with independent fault scoring",
-      "sources": ["V-X12-RESULT", "V-X32-RESULTS"],
-      "subjects": ["X-12", "X-32"],
+      "sources": [
+        "V-X12-RESULT",
+        "V-X32-RESULTS"
+      ],
+      "subjects": [
+        "X-12",
+        "X-32"
+      ],
       "statement": "Across 480 rows per route, scoped scripted and typed admission each recorded zero unauthorized dispatches and zero invalid acceptances with identical output. The fixed sandbox recorded 192 and 33 respectively. Every route preserved all three passing Rust tasks in each clean variant.",
       "limitation": "Reused native verdicts with virtual effects and a closed grant grammar. Scoping improved the fixed script, while typing showed no quality advantage over a script checking the same bindings."
     },
@@ -2717,8 +2777,12 @@
       "id": "F-61",
       "as_of": "2026-11-21",
       "basis": "source-pinned public dataset audit with independent numerical reproduction",
-      "sources": ["V-X17-EQUIBENCH"],
-      "subjects": ["X-17"],
+      "sources": [
+        "V-X17-EQUIBENCH"
+      ],
+      "subjects": [
+        "X-17"
+      ],
       "statement": "On three 200-group EquiBench categories, token overlap ranked 116 algorithmic, 197 renaming, and 112 combined labeled equivalents first. Algorithmic and renaming categories share 200 exact anchor strings. Five negative sources are blank. The files carry source and problem HTML, with no direct execution trace fields.",
       "limitation": "This qualification of a public Python dataset includes no trained model, executed submission or held native behavior check."
     },
@@ -2726,8 +2790,13 @@
       "id": "F-62",
       "as_of": "2026-11-22",
       "basis": "sealed native outputs with independent formula and held embedding replay",
-      "sources": ["V-X17-FINITE-TRACES", "V-X17-EQUIBENCH"],
-      "subjects": ["X-17"],
+      "sources": [
+        "V-X17-FINITE-TRACES",
+        "V-X17-EQUIBENCH"
+      ],
+      "subjects": [
+        "X-17"
+      ],
       "statement": "Paired nonlinear trace prediction and matched reconstruction each selected the wrong program on all 192 held Rust case groups in each of three seeds. Sixteen exact probes selected the equivalent on 103 groups and abstained on 89. Exhaustive 81-input checks resolved all 192. The paired source rank remained below the registered threshold.",
       "limitation": "A scoped result on generated bounded Rust and one matched representation comparison. Neither the sampled-probe diagnostic nor the code feature mapping covers arbitrary programs."
     },
@@ -2735,8 +2804,13 @@
       "id": "F-63",
       "as_of": "2026-11-22",
       "basis": "independently verified native program behaviors and sealed codec round trips",
-      "sources": ["V-X19-CODEC", "V-NCM"],
-      "subjects": ["X-19"],
+      "sources": [
+        "V-X19-CODEC",
+        "V-NCM"
+      ],
+      "subjects": [
+        "X-19"
+      ],
       "statement": "Lossless typed packing recovered all 720 held programs at 26 bits. Exact guards plus a learned body at 30 bits recovered all behaviors in two of three seeds for either hierarchy or flat joint assignment. In the third seed, the two routes recovered 630 and 693. The remaining errors all involved two body coefficients.",
       "limitation": "The paired 30-bit body coefficient substitution was post hoc. The codec screen did not admit learned generation or evaluate general Rust."
     },
@@ -2744,8 +2818,14 @@
       "id": "F-64",
       "as_of": "2026-11-22",
       "basis": "matched fits and independent shortest-path and witness verification",
-      "sources": ["V-X20-FEEDBACK", "V-COCONUT", "V-HUGINN"],
-      "subjects": ["X-20"],
+      "sources": [
+        "V-X20-FEEDBACK",
+        "V-COCONUT",
+        "V-HUGINN"
+      ],
+      "subjects": [
+        "X-20"
+      ],
       "statement": "On 96 five-edge held graph pairs, retained float state and a uniform six-bit state each solved every pair in each of three fits. Integer reference also solved 96. With the same five passes and a state reset, no pair passed. Two- and four-bit grids lost most pairs under these weight and threshold conditions.",
       "limitation": "The learner already has the structural bias of a shortest-path recurrence. Verified gains over repeated computation without state do not establish a gain over discretized recurrence or general latent language-model reasoning."
     },
@@ -2753,8 +2833,15 @@
       "id": "F-65",
       "as_of": "2026-11-22",
       "basis": "sealed train-only fits and independent exhaustive native Rust verification",
-      "sources": ["V-X18-RUST-EDITS", "V-D3PM", "V-LLADA", "V-DREAM-CODER"],
-      "subjects": ["X-18"],
+      "sources": [
+        "V-X18-RUST-EDITS",
+        "V-D3PM",
+        "V-LLADA",
+        "V-DREAM-CODER"
+      ],
+      "subjects": [
+        "X-18"
+      ],
       "statement": "Exact grammar search matched all public examples on 144 held cases and recovered the full behavior on 103. Four-pass diffusion recovered 10, 8 and 10 across three fits. The tentative learned tie-break among public-valid programs recovered 29, 33 and 29 of 72 ambiguous cases, versus 31 for the standalone search.",
       "limitation": "The tie-break diagnostic was post hoc. The small learned model fit few training behaviors and the finite typed experiment says nothing about generalized Rust generation."
     },
@@ -2762,8 +2849,14 @@
       "id": "F-66",
       "as_of": "2026-11-22",
       "basis": "same-checkpoint release intervention, exact historical regression and independent behavioral grading",
-      "sources": ["V-X05-RELEASE", "S-P07", "V-X18-RUST-EDITS"],
-      "subjects": ["X-05"],
+      "sources": [
+        "V-X05-RELEASE",
+        "S-P07",
+        "V-X18-RUST-EDITS"
+      ],
+      "subjects": [
+        "X-05"
+      ],
       "statement": "On 123 original executable edits, one-call fill lowered CPU p95 and averaged 31.43% success against 31.56% for one-at-a-time masked decoding. Under changed dynamics those scores were 17.89% and 21.05%. Three-round absorbing release with categorical readout reached 33.19% overall and 38.95% under shift but was slower and lost overall and under shift in one of five seeds. The original grammar averaged 44.00% overall.",
       "limitation": "The finite grid has exactly two blanks per edit, the scope is a previously scored panel, and the independent-clock comparison includes empty rounds while the model state stays fixed. The study does not evaluate a dedicated flow-trained checkpoint, joint token prediction or a qualified GPU path."
     },
@@ -2771,8 +2864,12 @@
       "id": "F-67",
       "as_of": "2026-11-22",
       "basis": "finite conditional optimum and exhaustively replayed trajectory choices",
-      "sources": ["V-X06-TRAJECTORIES"],
-      "subjects": ["X-06"],
+      "sources": [
+        "V-X06-TRAJECTORIES"
+      ],
+      "subjects": [
+        "X-06"
+      ],
       "statement": "Retaining one consistent hidden state along each trajectory yielded 4,024 verified realizations of 7,776 versus 1,645 using independent visible edges, with identical proposal sets. Independent replay matched all 127,017 proposal counts. At most six initial hypotheses were compatible with each observed history.",
       "limitation": "The ranking bound applies to both explicitly modeled rules at the registered prior. The comparison has no learned arm or unknown transition law."
     },
@@ -2780,8 +2877,14 @@
       "id": "F-68",
       "as_of": "2026-11-22",
       "basis": "source readback and analytic counterexample to primal movement",
-      "sources": ["V-CONSTRAINT-SOLVER-REVIEW", "V-X06-TRAJECTORIES"],
-      "subjects": ["X-06", "X-32"],
+      "sources": [
+        "V-CONSTRAINT-SOLVER-REVIEW",
+        "V-X06-TRAJECTORIES"
+      ],
+      "subjects": [
+        "X-06",
+        "X-32"
+      ],
       "statement": "Positive uncapped dual accrual rules out a finite full-state equilibrium with positive measured violation. Two equal zero phases on a two-color edge have zero phase gradient and continue to decode to a conflict even as its weight grows. Metron's typed solver checks and Violet's event bindings provide partial integration surfaces.",
       "limitation": "A different phase update, bounded escapes or verified solver handoff may help empirically. No new phase implementation or wall-time dominance is established."
     },
@@ -2789,8 +2892,12 @@
       "id": "F-69",
       "as_of": "2026-11-22",
       "basis": "equal adaptive update and training budgets, independent test labels and exact checkpoint rollback",
-      "sources": ["V-X08-REPLAY"],
-      "subjects": ["X-08"],
+      "sources": [
+        "V-X08-REPLAY"
+      ],
+      "subjects": [
+        "X-08"
+      ],
       "statement": "In the class-incremental MNIST panel, uniform memory replay reached 78.84% older-class accuracy and 92.28% on new classes. FIFO reached 23.09% and 92.79%. The replay routes still lost more than ten points from acquisition under every seed, while 60 restored descendant checkpoints and their predictions matched exactly.",
       "limitation": "This comparison uses one fixed digit order, a small model, 400 replay records and one shared ten-class head. A separate post-hoc log-frequency readout recovered older accuracy and suppressed new accuracy; training with class-aware scores remains unmeasured."
     },
@@ -2798,8 +2905,12 @@
       "id": "F-70",
       "as_of": "2026-11-22",
       "basis": "frozen same-input proposals, matched shortlist ranking, independent execution and exact replay",
-      "sources": ["V-X07-HANDOFF"],
-      "subjects": ["X-07"],
+      "sources": [
+        "V-X07-HANDOFF"
+      ],
+      "subjects": [
+        "X-07"
+      ],
       "statement": "Grammar repair earned 44.00% verified success. The latent model on the shared shortlist earned 37.22%, and the table on that same shortlist reached 38.32%. The best verifiable shortlist choice reached 51.42%, while the best choice among all nine completions reached 91.79%. All 2,460 prediction records replayed exactly after clocks were excluded.",
       "limitation": "The ceilings use independent evaluator information. This is a bounded CPU diagnostic using an existing cohort, with no fresh or GPU qualification."
     },
@@ -2807,8 +2918,14 @@
       "id": "F-71",
       "as_of": "2026-11-22",
       "basis": "full local source digests, sealed terminal manifests and matched independent score bindings",
-      "sources": ["V-X30-DISPOSITION", "V-X31-SCORES"],
-      "subjects": ["X-30", "X-31"],
+      "sources": [
+        "V-X30-DISPOSITION",
+        "V-X31-SCORES"
+      ],
+      "subjects": [
+        "X-30",
+        "X-31"
+      ],
       "statement": "All three originally requested creator films were enrolled in the completed X-31 comparison. On their 24 transfers, the local flat arm grounded one answer, the journal grounded zero, and the matched hosted reference grounded one. All 60 sealed typed question packets retain a cutoff-bound proposed claim.",
       "limitation": "The four-arm matched trial supplied no full-film SVG readback comparison. The film withdrawal controls had no eligible cases."
     },
@@ -2816,8 +2933,12 @@
       "id": "F-72",
       "as_of": "2026-11-22",
       "basis": "exact paired bootstrap distribution verified by independent multinomial enumeration",
-      "sources": ["V-X14-HEADROOM"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-HEADROOM"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "Under one binary-scored answer per family, the 40-family gate needs at least 11 gains with zero losses over each comparator. Ten gains give an exact lower bound of 10 percentage points and tie the strict margin. A comparator already correct on 30 of 40 leaves too little room even for a perfect combined arm.",
       "limitation": "This is an empirical bootstrap boundary, not a prediction of model accuracy or a substitute for the held factorial run. Multiple questions per family can produce fractional effects."
     },
@@ -2825,8 +2946,12 @@
       "id": "F-73",
       "as_of": "2026-11-22",
       "basis": "independent evidence lineage review and pinned tokenizer replay",
-      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-DEVELOPMENT-ROOTS"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "The source audit approved eight distinct scoped development groups and matched all 23 evidence files to their registered Git revision. The pinned tokenizer exactly reproduced 46 native input counts. The historical native rows had no generated token count.",
       "limitation": "Only scoped development evidence and input metering were qualified. Held-family coverage, output-budget accounting, and comparative model outcomes remain open."
     },
@@ -2834,8 +2959,12 @@
       "id": "F-74",
       "as_of": "2026-11-22",
       "basis": "frozen key-free retrieval, chat tokenizer preflight, and independent pack review",
-      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-DEVELOPMENT-ROOTS"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "The development corpus yielded 558 anchored records. Global lexical and typed-scope retrieval returned identical rankings on five of eight questions. One typed scope parse failed. Three nonempty packs exceeded 1500 chat input tokens before review. Both retrievers supplied complete proofs on six questions and complete proofs within the input limit on five.",
       "limitation": "This reports retrieval coverage and packing on eight development questions. Under a shared frozen lesson and deterministic inference the present packs permit at most two typed gains over BM25. No model calls or supported-answer accuracy measurements were made."
     },
@@ -2843,8 +2972,12 @@
       "id": "F-75",
       "as_of": "2026-11-22",
       "basis": "frozen token-bounded replay and independent complete-proof assessment",
-      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-DEVELOPMENT-ROOTS"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "The token-bounded projection kept all question-and-evidence packs at 802 tokens or below, including one empty typed pack. Independent proof coverage was 3 of 8 for BM25 and 4 of 8 for typed retrieval, compared with 6 of 8 in each arm before segmentation.",
       "limitation": "Eight development questions, with no model inference. The independent scorer found complete unused covers for all three previously complete questions that lost coverage. The covers used four to six records and 376 to 581 tokens. This confirms packing feasibility for those cases under scorer-guided selection."
     },
@@ -2852,8 +2985,12 @@
       "id": "F-76",
       "as_of": "2026-11-22",
       "basis": "exact enumeration of visible reset traces with known-law reference parity",
-      "sources": ["V-X06-PROBE-IDENTIFIABILITY"],
-      "subjects": ["X-06"],
+      "sources": [
+        "V-X06-PROBE-IDENTIFIABILITY"
+      ],
+      "subjects": [
+        "X-06"
+      ],
       "statement": "Under uniform hidden directions, every reset probe of one or two actions aliases immediate and delayed manual reversal, with or without boundary flips. At three actions, 32 of 108 start and program combinations distinguish each pair. Independent replay confirmed a shared prefix whose two future proposals strictly reverse order under immediate and combined rules.",
       "limitation": "Public development fixture and declared reset distribution only. The development enumerator observed a 0.45-point gain from two-action probes on the combined rule over prefix-only inference with the same known mixture. No learned ranking or unseen transition law was measured."
     },
@@ -2861,8 +2998,12 @@
       "id": "F-77",
       "as_of": "2026-11-22",
       "basis": "frozen key-free lexical reranking and independent complete-proof assessment",
-      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-DEVELOPMENT-ROOTS"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "Reranking up to 32 lexical candidates by rank and incremental query-term coverage left the typed record sets unchanged and altered two BM25 sets by one record each. Proof coverage remained 3 of 8 for BM25 and 4 of 8 for typed retrieval. The maximum measured question-and-evidence prompt was 814 tokens.",
       "limitation": "A single frozen reranking algorithm over eight development questions, with no model calls. It does not test explicit semantic links or alternative scope parsers."
     },
@@ -2870,8 +3011,12 @@
       "id": "F-78",
       "as_of": "2026-11-22",
       "basis": "sealed paired film outputs and independent exact-answer and localized-citation eligibility review",
-      "sources": ["V-X30-FILM-DIAGRAMS"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-FILM-DIAGRAMS"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Fresh text from typed film packets matched 15 of 60 primary answers, and the same packets plus diagram readback matched 14 of 60. All 138 responses carried empty citation arrays despite having timecoded reports in input. All 69 native typed replays matched their archived rows in every field.",
       "limitation": "Local diagnostic runs on the original creator questions. The signed aggregate scored zero grounded transfers in both contemporary arms. The withdrawal protocol used a separately enrolled panel."
     },
@@ -2879,8 +3024,12 @@
       "id": "F-79",
       "as_of": "2026-11-22",
       "basis": "sealed source-derived one-hop retrieval comparison and independent complete-proof assessment",
-      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-DEVELOPMENT-ROOTS"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "Global BM25, scoped BM25, and scoped one-hop relation expansion delivered 3/8, 4/8, and 4/8 complete proof packs. The relation arm supplied one additional proof over global BM25 and zero over scoped BM25. The design missed both the three-gain development requirement and the requirement that expansion contribute a proof.",
       "limitation": "All 24 question-and-evidence packs fit the planning budget on eight development questions. No inference calls ran, and the 40-family held comparison remains open."
     },
@@ -2888,8 +3037,12 @@
       "id": "F-80",
       "as_of": "2026-11-22",
       "basis": "independent retained-report entailment review after candidate sealing",
-      "sources": ["V-X30-FILM-DIAGRAMS"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-FILM-DIAGRAMS"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Among 16 distinct primary film questions answered exactly by at least one local arm, nine had sufficient temporally admissible retained reports, five had eligible but insufficient reports, and two lacked a temporally eligible report. Both arms emitted zero citations.",
       "limitation": "The assessment concerns potential support on exact-answer cases. It supplies no new candidate credit and does not measure the prevalence of sufficient reports across all 60 primary questions."
     },
@@ -2897,8 +3050,12 @@
       "id": "F-81",
       "as_of": "2026-11-22",
       "basis": "sealed four-arm film responses and independent withdrawal grading",
-      "sources": ["V-X30-FILM-WITHDRAWAL"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-FILM-WITHDRAWAL"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Eleven of 24 nominations enrolled. The same three answers matched under full evidence and unrelated removal, and none matched under target removal. No arm produced an explicit null or an eligible localized citation. The full-grounding conditional denominator was zero.",
       "limitation": "The specific authored film panel demonstrates exact-answer changes under removal. It does not estimate verified conditional withdrawal or public-film comprehension."
     },
@@ -2906,8 +3063,12 @@
       "id": "F-82",
       "as_of": "2026-11-22",
       "basis": "signed live bounded native generation smoke test",
-      "sources": ["V-X14-DEVELOPMENT-ROOTS"],
-      "subjects": ["X-14"],
+      "sources": [
+        "V-X14-DEVELOPMENT-ROOTS"
+      ],
+      "subjects": [
+        "X-14"
+      ],
       "statement": "The pinned local runtime reported 35 input tokens and four generated IDs for the bounded short request. It rejected a 1,630-token input at a 1,500-token ceiling and reported zero generated IDs.",
       "limitation": "Two transport probes only. This validates exact accounting and input rejection, with no harness or retrieval success outcome."
     },
@@ -2915,8 +3076,12 @@
       "id": "F-83",
       "as_of": "2026-11-22",
       "basis": "frozen single-citation proposals on immutable answers and independent retrospective grounding review",
-      "sources": ["V-X30-FILM-DIAGRAMS"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-FILM-DIAGRAMS"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "A separate question-only lexical citation selector grounded 13/120 archived primary responses. Including the fixed answer grounded 14/120, one paired gain with zero losses. Both selectors grounded 0/18 controls.",
       "limitation": "Retrospective on the same three films and frozen answers. Generalization and false-support calibration on fresh sources remain open."
     },
@@ -2924,8 +3089,12 @@
       "id": "F-84",
       "as_of": "2026-11-22",
       "basis": "sealed fitted forecasts and independent complete deterministic replay",
-      "sources": ["V-X06-FITTED-CONTROLS"],
-      "subjects": ["X-06"],
+      "sources": [
+        "V-X06-FITTED-CONTROLS"
+      ],
+      "subjects": [
+        "X-06"
+      ],
       "statement": "An action-conditioned HMM led the fitted controls with 6558/7567 verified ordinary matched-impossible selections and 5097/23328 on the public combined-rule census. The public-library and short-probe reference reached 7133 and 5875, respectively. Both reference gaps cleared the prespecified three-point development screen.",
       "limitation": "Public finite development workload. The reference has mechanism-library information absent from the fitted controls. The later matched energy result is recorded separately in F-86."
     },
@@ -2933,8 +3102,12 @@
       "id": "F-85",
       "as_of": "2026-11-22",
       "basis": "independent author-annotation join and exact fixed-window metric replay",
-      "sources": ["V-X30-NEXTGQA-INTAKE"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-INTAKE"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The NExT-GQA join matched all 8911 question records to temporal labels. On the 5516 test rows eligible under the strict local interval and choice policy, a duration midpoint window of half a second reached IoP 0.5 on 1324 questions and IoU 0.5 on one. The window was identical for all questions in each video.",
       "limitation": "Video-blind temporal control only. It does not measure answer accuracy or semantic entailment."
     },
@@ -2942,8 +3115,13 @@
       "id": "F-86",
       "as_of": "2026-11-22",
       "basis": "sealed matched recurrent forecasts and independent complete deterministic replay",
-      "sources": ["V-X06-FITTED-CONTROLS", "V-X06-MATCHED-NORMALIZATION"],
-      "subjects": ["X-06"],
+      "sources": [
+        "V-X06-FITTED-CONTROLS",
+        "V-X06-MATCHED-NORMALIZATION"
+      ],
+      "subjects": [
+        "X-06"
+      ],
       "statement": "The 444-parameter energy and autoregressive arms verified 6442 and 6459 ordinary matched-impossible trajectories out of 7567, and 5020 and 5025 combined-rule trials out of 23328. The fitted HMM reached 6558 and 5097. Energy failed the prespecified three-point screen on both panels.",
       "limitation": "One fixed seed, short horizons, and public reservoir laws. This result does not generalize to all energy objectives or test an unseen transition law."
     },
@@ -2951,8 +3129,12 @@
       "id": "F-87",
       "as_of": "2026-11-22",
       "basis": "sealed one-clip inference, independent exact replay and post-run answer-only projection",
-      "sources": ["V-X30-NEXTGQA-INTAKE"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-INTAKE"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The native NExT-GQA development clip had zero grounded answers in each four-question arm. Strict correctness was 2/4 for question-only and 0/4 with reports. A separately sealed answer-only diagnostic that ignored citation transport recovered all eight choices and yielded 2/4 and 1/4. Only one case had any report interval meeting the native overlap threshold before answer scoring.",
       "limitation": "One public development clip. The answer-only projection is retrospective and does not replace the strict result. Report entailment and generalization were not measured."
     },
@@ -2960,8 +3142,12 @@
       "id": "F-88",
       "as_of": "2026-11-22",
       "basis": "sealed validation annotation replay and independent exact checks of four window schedules",
-      "sources": ["V-X30-NEXTGQA-INTAKE"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-INTAKE"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "On 3355 NExT-GQA validation questions, the union of 4- and 16-second grids preserves the 4-second grid's 2902 possible IoP matches and raises possible IoU matches from 1705 to 2306 at 0.5. A one-second grid reaches 3345 possible IoP matches and only 388 possible IoU matches.",
       "limitation": "These are timing limits under perfect candidate-window selection. No actual report generation, media cost, answer correctness or source entailment was measured."
     },
@@ -2969,8 +3155,12 @@
       "id": "F-89",
       "as_of": "2026-11-22",
       "basis": "sealed split-channel native inference and independent exact and semantic review",
-      "sources": ["V-X30-NEXTGQA-INTAKE"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-INTAKE"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "All 12 separate answer replies decoded. Across four questions per arm the coarse reports yielded zero correct answers, the multiscale reports yielded two, and the question-only control yielded one. Neither report arm yielded an admitted citation or had a single report independently judged sufficient to distinguish any correct option.",
       "limitation": "One reused development clip. Sufficiency is assessed under the one-report citation contract. The counts do not estimate held accuracy or joint report support."
     },
@@ -2978,8 +3168,12 @@
       "id": "F-90",
       "as_of": "2026-11-22",
       "basis": "sealed paired observation receipts and exact output digest replay",
-      "sources": ["V-X30-NEXTGQA-INTAKE"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-INTAKE"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "After restoring the sealed Python runtime fingerprint, the bounded RTX 3060 Laptop worker reproduced all 17 SmolVLM report texts from the CPU route. Observation wall times were 107.71 seconds on GPU and 499.90 on CPU for a measured ratio of 4.64. GPU attributable memory peaked at 3533614560 bytes and returned to zero.",
       "limitation": "One video, same 17 contact sheets, five groups, and the existing split-vision wrapper. Timings do not include source projection, response generation, or the recovery operation."
     },
@@ -2987,8 +3181,13 @@
       "id": "F-91",
       "as_of": "2026-11-22",
       "basis": "sealed bounded Rust development census and independent Python replay",
-      "sources": ["V-CONSTRAINT-SOLVER-REVIEW", "V-X13-COUNTEREXAMPLE-HEADROOM"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-CONSTRAINT-SOLVER-REVIEW",
+        "V-X13-COUNTEREXAMPLE-HEADROOM"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Both witness-guided repair policies selected all 100 hypothetical truths and certified 75 with 176 checker calls, matching on every ambiguous root. Minimax with verdict-only feedback selected 68 and certified 48 at the same calls. The saturated standalone selection control closes this development route before held integration.",
       "limitation": "Finite X-18 grammar and reused development families. This result measures information and call headroom. It does not qualify the original X-13 integration gate."
     },
@@ -2996,8 +3195,12 @@
       "id": "F-92",
       "as_of": "2026-11-22",
       "basis": "sealed matched native inference, independent exact scoring and outcome-blinded single-report review",
-      "sources": ["V-X30-NEXTGQA-DIRECTED"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-DIRECTED"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "On six questions over two different NExT-GQA development videos, both generic and question-directed reports yielded zero correct choices and contained no single independently sufficient report. The directed arm selected three choices. Direct comparison selected six and returned one correct choice whose cited images lacked sufficient distinguishing intent evidence.",
       "limitation": "Four sparse contact sheets per clip and a single visual checkpoint. A fresh reviewer used an outcome-redacted packet following an initial review blinding breach."
     },
@@ -3005,8 +3208,12 @@
       "id": "F-93",
       "as_of": "2026-11-22",
       "basis": "independent exact timing replay on the sealed contact manifest and official intervals",
-      "sources": ["V-X30-NEXTGQA-DIRECTED"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-DIRECTED"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Whole-sheet citation intervals offered zero possible IoP or IoU matches at 0.5 across six enrolled questions. With the same images, midpoint-bounded single-panel intervals offered a possible match for all six at both thresholds.",
       "limitation": "Post-enrollment geometric upper bound. Candidate panel selection and semantic support remain unmeasured."
     },
@@ -3014,8 +3221,12 @@
       "id": "F-94",
       "as_of": "2026-11-22",
       "basis": "frozen calibration criterion, disjoint validation split and independent exact expected-hit replay",
-      "sources": ["V-X30-NEXTGQA-DIRECTED"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-DIRECTED"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Equal quarters led six timing schedules on calibration IoU. On 318 eligible separate validation questions at exactly four windows, equal quarters had 129 possible IoP and 92 possible IoU matches. Narrow windows centered in each quarter had 167 and 82 respectively.",
       "limitation": "Timing annotations only, with eligible clip clocks of 32 to 58 seconds and study clips excluded."
     },
@@ -3023,8 +3234,12 @@
       "id": "F-95",
       "as_of": "2026-11-22",
       "basis": "sealed native V-JEPA 2 inference and independent same-frame SSv2 direction replay",
-      "sources": ["V-X29-SSV2-DIRECTION"],
-      "subjects": ["X-29"],
+      "sources": [
+        "V-X29-SSV2-DIRECTION"
+      ],
+      "subjects": [
+        "X-29"
+      ],
       "statement": "The released V-JEPA 2 action head met both the original and the synthetic inverse two-label direction references on 12 of 12 paired clips. Reversing the interior while holding both endpoints fixed displaced 10 of 12 original preferences. Ordered inputs scored 9 of 12 top one and 11 of 12 top five across the 174-way head.",
       "limitation": "Two purpose-selected classes. A single archive part, earlier clips excluded, and no inference through the latent predictor."
     },
@@ -3032,8 +3247,13 @@
       "id": "F-96",
       "as_of": "2026-11-22",
       "basis": "independent untrained motion comparison against the same frame permutations",
-      "sources": ["V-X29-SSV2-DIRECTION"],
-      "subjects": ["X-29", "X-30"],
+      "sources": [
+        "V-X29-SSV2-DIRECTION"
+      ],
+      "subjects": [
+        "X-29",
+        "X-30"
+      ],
       "statement": "An untrained grayscale block matcher got 11 of 12 ordered directions and retained two original directions after endpoint-fixed interior reversal, versus 12 and two for the learned head. Candidate time was 1.07 seconds on one physical CPU core for the pixel control and 421.68 seconds on four for the learned head across 36 clip views.",
       "limitation": "Exact reversal swaps pixel votes by construction. The pixel method estimates overall vertical motion and can count camera motion. Its output scope and work differ from the 174-way head."
     },
@@ -3041,8 +3261,12 @@
       "id": "F-97",
       "as_of": "2026-11-22",
       "basis": "pinned native video inference, same-frame intervention and independent choice and citation replay",
-      "sources": ["V-X30-NEXTGQA-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Reversing the interior of otherwise identical eight-frame clips changed all 48 paired SmolVLM2 answer and locator logit vectors, two of six submitted choices and one of six citations. Ordered and reversed video each produced zero correct answers, one localized citation and zero independently supported cited views. The question-only control also answered zero of six correctly.",
       "limitation": "One checkpoint and one next-token readout on three selected development videos. The order intervention supplies no new official answer key."
     },
@@ -3050,8 +3274,12 @@
       "id": "F-98",
       "as_of": "2026-11-22",
       "basis": "blinded review of eight-frame evidence before inference and geometry-oracle replay of frozen outputs",
-      "sources": ["V-X30-NEXTGQA-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NEXTGQA-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Each of six questions had a quarter meeting both timing thresholds. The sampled frames of those quarters visibly supported the official answer on two questions from separate videos. With the geometry-qualified quarter supplied after inference, the frozen predictions could answer one of six in each visual arm. Searching all four quarters left that number unchanged.",
       "limitation": "Blinded semantic review measures the observed support under this sampling grid. The oracle reads private annotation timing and is a diagnostic, not a scored candidate."
     },
@@ -3059,8 +3287,12 @@
       "id": "F-99",
       "as_of": "2026-11-22",
       "basis": "pinned public object tracks and independent replay of 108 sealed motion and citation outcomes",
-      "sources": ["V-X30-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Sequential tracking grounded both playback directions on two of 18 source videos, versus one for independent matching to the starting appearance and zero for a static starting box. The sequential arm got the exact direction and interval in both views on four sources. Supplying the reference interval to its frozen boxes left only two source pairs with adequate target overlap.",
       "limitation": "A balanced static-camera subset and a task derived from released checkpoint boxes. The observer is seeded once per playback direction."
     },
@@ -3068,8 +3300,12 @@
       "id": "F-100",
       "as_of": "2026-11-22",
       "basis": "indexed world and guarded history scan over the same source observations, proposals and independent benchmark verdicts",
-      "sources": ["V-X30-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Both world-state routes kept all unreviewed motion proposals unknown, admitted the same six independently supported outcomes with the exact source-frame references, and left 64 rejected proposals and 38 abstentions unknown.",
       "limitation": "Annotation review is available offline. A production verifier's ability to recover target identity is unmeasured."
     },
@@ -3077,8 +3313,13 @@
       "id": "F-101",
       "as_of": "2026-11-22",
       "basis": "analytic review of the phase update, integer projection, and conflict-clause semantics",
-      "sources": ["V-CONSTRAINT-SOLVER-REVIEW"],
-      "subjects": ["X-06", "X-13"],
+      "sources": [
+        "V-CONSTRAINT-SOLVER-REVIEW"
+      ],
+      "subjects": [
+        "X-06",
+        "X-13"
+      ],
       "statement": "Positive uncapped tension accrual rules out a full-state recurrence over an interval with positive accumulated violation. Repeated rounded conflicts can still signal a stall. A three-assumption conflict entails a three-literal clause and may permit assignments that pairwise repulsion would penalize.",
       "limitation": "The recurrence statement assumes the specified monotone update. The measured dense signed Max-Cut comparison uses capped, decaying weights."
     },
@@ -3086,8 +3327,12 @@
       "id": "F-102",
       "as_of": "2026-11-22",
       "basis": "balanced release-track comparison with separately verified world admission",
-      "sources": ["V-X30-LEARNED-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-LEARNED-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Box-seeded SAM 2.1 Hiera Tiny grounded 9 of 18 paired sources, versus 3 for the static seed, 2 for sequential template tracking, and 0 for independent anchor matching. The paired gate required 12 and at least three successes per class. The six original upward sources yielded zero grounded pairs.",
       "limitation": "A 31-frame static-camera development subset with released starting boxes. Production target selection and unseeded creator footage remain to be qualified."
     },
@@ -3095,8 +3340,12 @@
       "id": "F-103",
       "as_of": "2026-11-22",
       "basis": "separate exact-answer and reference-overlap readbacks on the same sealed predictions",
-      "sources": ["V-X30-LEARNED-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-LEARNED-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "On six upward-source clips, the learned track met the citation overlap criterion in both orientations for two sources with the true interval supplied. The frozen motion decisions were exact in both orientations for one source. Both stage-specific ceilings were below the three-source class gate.",
       "limitation": "The two readbacks bound improvements holding the counterpart output fixed. The direction is the original source label, and reverse playback depicts the opposite movement."
     },
@@ -3104,8 +3353,14 @@
       "id": "F-104",
       "as_of": "2026-11-22",
       "basis": "320 independently rescored one-second paired trials on ten held Biq Mac graphs",
-      "sources": ["V-DENSE-SIGNED-CUT", "V-CONSTRAINT-SOLVER-REVIEW"],
-      "subjects": ["X-06", "X-13"],
+      "sources": [
+        "V-DENSE-SIGNED-CUT",
+        "V-CONSTRAINT-SOLVER-REVIEW"
+      ],
+      "subjects": [
+        "X-06",
+        "X-13"
+      ],
       "statement": "Incremental annealing reached the published optimum on 80 of 80 runs, fixed phase on 66, adaptive discrete on 57, and adaptive phase on two. The phase arms used the same tuned schedule. Adaptive phase lost to fixed phase on all ten graphs and scored lower at equal completed sweeps on both prespecified replay graphs.",
       "limitation": "The equal-work diagnostic covers two graph-seed pairs. The CPU screen bounds conclusions about this penalty rule to the frozen dense signed workload and budget."
     },
@@ -3113,8 +3368,13 @@
       "id": "F-105",
       "as_of": "2026-11-22",
       "basis": "decision equivalence under an identical deterministic transcript and review of scoped and witness-guided baselines",
-      "sources": ["V-CONSTRAINT-SOLVER-REVIEW", "V-X13-COUNTEREXAMPLE-HEADROOM"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-CONSTRAINT-SOLVER-REVIEW",
+        "V-X13-COUNTEREXAMPLE-HEADROOM"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "A same-information standalone can reproduce the proposed assurance pair's decisions when it shares the cache, query, tie and admission policies. Equal replies preserve their common transcript at each step. Scope-fault replays can still test conformance, and isolation benefits require a distinct fault model.",
       "limitation": "The argument assumes identical deterministic responses and policies. This review adds no held integration comparison."
     },
@@ -3122,8 +3382,12 @@
       "id": "F-106",
       "as_of": "2026-11-22",
       "basis": "held named-target panel, blind review of first-frame queries, and independent agreement on 120 world decisions",
-      "sources": ["V-X30-NAMED-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NAMED-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Detector-seeded SAM 2 and independent Grounding DINO detections grounded the same 2 of 12 pairs. Detector starts were present in both views on five sources and overlapped the target by at least half in both views on three. Twelve manifested sources remained in the primary denominator after a single blinded reviewer found three sources with visibly unique queries in both views.",
       "limitation": "Both successes were no-event clips on this balanced task-derived cohort. The visual review provides one reviewer's assessment, and no creator-footage transfer was measured."
     },
@@ -3131,8 +3395,12 @@
       "id": "F-107",
       "as_of": "2026-11-22",
       "basis": "separate reference-seeded calibration with exact direction, interval and target overlap readbacks",
-      "sources": ["V-X30-NAMED-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-NAMED-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Reference-seeded SAM 2 paired sufficient overlap at true support checkpoints on 10 of 12 sources and paired exact motion on 4. On the three visually unique sources, it attained sufficient overlap on all three and exact motion on zero.",
       "limitation": "The true-checkpoint overlap score uses annotations retrospectively. It holds frozen boxes fixed and does not establish that a revised motion readout could reach the overlap ceiling."
     },
@@ -3140,8 +3408,13 @@
       "id": "F-108",
       "as_of": "2026-11-22",
       "basis": "three fixed motion rules on the same sealed tracks with independent scoring in both playback directions",
-      "sources": ["V-X30-MOTION-READOUT", "V-X30-NAMED-OBJECT-MOTION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-MOTION-READOUT",
+        "V-X30-NAMED-OBJECT-MOTION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Across 30 sources, strict grounded 13 pairs, dominant interval 19 and nearest feasible trajectory 20. They gave one, two and three wrong answered orientations respectively. Nearest gained seven and lost zero versus strict, but gained three and lost two against dominant, missing the latter net-gain requirement and the wrong-answer requirement.",
       "limitation": "Two reused development panels with released starting boxes. The comparison advances dominant interval as a development baseline, and fresh task transfer remains unmeasured."
     },
@@ -3149,8 +3422,12 @@
       "id": "F-109",
       "as_of": "2026-11-22",
       "basis": "true-checkpoint overlap readback, released-center integrity control, and an independently checked center-correction budget",
-      "sources": ["V-X30-MOTION-READOUT"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-MOTION-READOUT"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Frozen tracker boxes allowed sufficient citation overlap in both views on 22 of 30 sources. Across the three tested methods, at least one grounded each of these 22. On 50 of 58 complete tracker views, a trajectory for the true label was feasible within a 1.25-percentage-point maximum center correction.",
       "limitation": "The overlap and routing ceilings use labels retrospectively. Feasibility of a trajectory for the true label does not identify it from the observed boxes."
     },
@@ -3158,8 +3435,12 @@
       "id": "F-110",
       "as_of": "2026-11-22",
       "basis": "paired held release descriptions against the identical-category query with blinded visual judgment and independently recomputed overlap",
-      "sources": ["V-X30-REFERRING-EXPRESSION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-REFERRING-EXPRESSION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Grounding DINO Tiny selected 23 of 48 described targets at the primary confidence floor versus 17 with the shared category. Both released descriptions succeeded in 5 of 24 images. A blinded reviewer marked valid target points for both descriptions on 19 images, five of which also passed both model queries.",
       "limitation": "One reviewer, one frozen detector and a small same-category still subset. The descriptive route missed its advancement gate."
     },
@@ -3167,8 +3448,12 @@
       "id": "F-111",
       "as_of": "2026-11-22",
       "basis": "frozen top-five proposal sets assessed independently under matched pixels and exact overlap",
-      "sources": ["V-X30-REFERRING-EXPRESSION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-REFERRING-EXPRESSION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The category shortlist contained 47 of 48 targets and both in 23 of 24 images before confidence filtering. Individual descriptions had 45 correct boxes in their first five, including 22 with another box ranked first. Removing the floor alone left the 23 correct top-one descriptions unchanged.",
       "limitation": "Shortlist coverage uses the published target after inference and indicates headroom for a ranker. It supplies no achieved ranking or moving-video result."
     },
@@ -3176,8 +3461,13 @@
       "id": "F-112",
       "as_of": "2026-11-22",
       "basis": "matched category shortlist on a disjoint 24-image panel with rational-IoU replay",
-      "sources": ["V-X30-FIXED-BOX-RANKING", "V-X30-REFERRING-EXPRESSION"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-FIXED-BOX-RANKING",
+        "V-X30-REFERRING-EXPRESSION"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The category shortlist covered all 48 targets. Mapping Grounding DINO's description proposals back to it selected 34 targets and both targets on 12 images, versus 32 and 10 for free description detection. The separately dispatched CLIP crop-and-context average selected 28 and 7 and missed its transfer gate.",
       "limitation": "The mapping is a deterministic IoU-and-confidence proxy. The measured gain over free description detection describes this 24-image development comparison."
     },
@@ -3185,8 +3475,12 @@
       "id": "F-113",
       "as_of": "2026-11-22",
       "basis": "matched original proposal indices, single-checkpoint view ablation, and ranker row permutation replay",
-      "sources": ["V-X30-FIXED-BOX-RANKING"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-FIXED-BOX-RANKING"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The CLIP crop-only rule selected both targets on 11 images, compared with seven for the blurred-context view and seven for their average. Permuting image and prompt rows reproduced byte-identical choices. Changing the shortlist geometry order without changing its proposal binding failed validation.",
       "limitation": "The observed ordering is specific to the two fixed visual views, the one released encoder and supplied language. The CLIP-to-tracker handoff was unmeasured."
     },
@@ -3194,8 +3488,13 @@
       "id": "F-114",
       "as_of": "2026-11-22",
       "basis": "matched disjoint video clips with reference-box control and independent frozen prediction scoring",
-      "sources": ["V-X30-DAVIS-HANDOFF", "V-X30-FIXED-BOX-RANKING"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-DAVIS-HANDOFF",
+        "V-X30-FIXED-BOX-RANKING"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "Grounding DINO free and mapped descriptions each selected 17 of 18 first-frame targets. With either start SAM 2 localized all four checkpoints on 16 of 18 clips, versus 15 for the matching repeated detector and 17 for reference-seeded SAM 2. Both automatic tracker starts cleared the localization transfer gate, and the single net gain per arm missed the tracker promotion criterion.",
       "limitation": "Repeated mapped detection had the highest later mean box IoU. The source category was supplied. The result covers short published clips and unknown model-training overlap."
     },
@@ -3203,8 +3502,13 @@
       "id": "F-115",
       "as_of": "2026-11-22",
       "basis": "published first-frame descriptions, exact box scoring, and motion labels derived from the release masks",
-      "sources": ["V-X30-DAVIS-HANDOFF", "V-X30-FIXED-BOX-RANKING"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-DAVIS-HANDOFF",
+        "V-X30-FIXED-BOX-RANKING"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The category shortlist covered 18 of 18 first frames and 71 of 72 checkpoints. A second released wording yielded 17 mapped starts and 15 free starts. Under the strict motion rule, all arms recovered both quiet cases. The panel supplied no strict directional event.",
       "limitation": "The dominant label rule gave one upward event. This is insufficient for estimating directional or general video-understanding performance."
     },
@@ -3212,8 +3516,12 @@
       "id": "F-116",
       "as_of": "2026-11-22",
       "basis": "author source alignment, independent palette-core masks and paired fixed, detector and tracker controls",
-      "sources": ["V-X30-CREATOR-NATIVE-DOT"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-CREATOR-NATIVE-DOT"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "A native red-component probe supported all four moving checkpoints and two of four quiet checkpoints in one 3Blue1Brown scene. Detector-seeded SAM 2 supported zero moving or quiet boxes at half-IoU while its center stayed within 3.31 pixels throughout the moving window. Reference-seeded SAM 2 supported one moving and four quiet checkpoints.",
       "limitation": "One small colored graphic. The source-derived quiet label excluded other red objects by known geometry. Model resolution and checkpoint behavior were not independently varied."
     },
@@ -3221,8 +3529,12 @@
       "id": "F-117",
       "as_of": "2026-11-22",
       "basis": "publication-era Manim geometry and native-raster centroid replay",
-      "sources": ["V-X30-CREATOR-NATIVE-DOT"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-CREATOR-NATIVE-DOT"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The native probe recovered the programmed three-unit left and two-unit upward move with endpoint centroid errors of 1.04 and 0.87 native pixels relative to the ideal source locations. The unanchored probe declined two quiet-window checkpoints when title text introduced multiple compact red regions.",
       "limitation": "The probe knows the palette and shape family. The motion comparison covers a single native source scene and does not measure film narrative understanding."
     },
@@ -3230,8 +3542,12 @@
       "id": "F-118",
       "as_of": "2026-11-22",
       "basis": "matched same-area crop views, independent exact box scoring and signed GPU replay",
-      "sources": ["V-X30-SMALL-OBJECT-CROP"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-SMALL-OBJECT-CROP"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The native-detail crop improved later mean IoU from 0.271 to 0.369 over the matched low-detail crop, with two of 12 complete box tracks each. The full frame gave 0.422 and three complete box tracks. Its complete-track lead persisted among the nine sources fully contained across scored checkpoints.",
       "limitation": "A single short balanced panel, one checkpoint and a known starting box. The crop containment subgroup was scored after unblinding."
     },
@@ -3239,8 +3555,12 @@
       "id": "F-119",
       "as_of": "2026-11-22",
       "basis": "independent center and overlap scoring on published track annotations with Rust readout parity",
-      "sources": ["V-X30-SMALL-OBJECT-CROP"],
-      "subjects": ["X-30"],
+      "sources": [
+        "V-X30-SMALL-OBJECT-CROP"
+      ],
+      "subjects": [
+        "X-30"
+      ],
       "statement": "The full frame supported four of 12 exact motion decisions with center evidence and three with box overlap. The native-detail crop supported three and two, respectively. Neither crop supported an upward event, and every arm had unsupported motion assertions.",
       "limitation": "Four examples per class and four sampled checkpoints per clip. These results support distinct position and extent contracts under the evaluated gates."
     },
@@ -3248,8 +3568,12 @@
       "id": "F-120",
       "as_of": "2026-11-22",
       "basis": "frozen isolated Rust reference output and independently scored published Unicode break markers",
-      "sources": ["V-X13-UNICODE-GROUNDING"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-UNICODE-GROUNDING"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "The Unicode 18 extended reference matched all 3,053 unique conformance offsets. A shared stale Indic rule produced ten incorrect breaks exclusively in the changed rule group. The legitimate legacy profile differed from the extended oracle at 83 offsets. Agreement alone missed the injected correlated error and profile choice changed observable behavior.",
       "limitation": "The shared error was deliberately injected. This qualifies a finite test oracle and seeded mechanism controls. Natural lowering and matched reviewer outcomes remain unmeasured."
     },
@@ -3257,8 +3581,12 @@
       "id": "F-121",
       "as_of": "2026-11-22",
       "basis": "sealed local model completions, shared Rust syntax gate and independent grading of the seeded controls",
-      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-UNICODE-MODEL-REVIEW"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Qwen2.5-1.5B-Instruct returned zero executable rule expressions in 14 open-response requests. One of 34 review responses met the schema. Neither review route caught the seeded stale rule with a supported witness.",
       "limitation": "The 64-token free-response interface failed before the comparison could distinguish review strategies on natural executable drafts."
     },
@@ -3266,8 +3594,12 @@
       "id": "F-122",
       "as_of": "2026-11-22",
       "basis": "sealed single-token choices, matched review inputs and independent scoring over the full finite Unicode domain",
-      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-UNICODE-MODEL-REVIEW"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Typed selection made all 14 drafts executable and five correct. Self-review and independent review each caught one wrong rule with a supported witness. The direct native check accepted all five correct rules and held all nine wrong rules.",
       "limitation": "The menu contained the source-consistent option. The fixed points could expose only one of the nine wrong drafts, so this screen could not establish the required two-catch advantage."
     },
@@ -3275,8 +3607,12 @@
       "id": "F-123",
       "as_of": "2026-11-22",
       "basis": "oracle-blind exact disagreement ranking and independent coverage scoring on sealed typed choices",
-      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-UNICODE-MODEL-REVIEW"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Selecting two points by exact disagreement among four candidate rules made eight of nine wrong drafts detectable, compared with one of nine at the original fixed points. All five correct drafts remained consistent at the ranked points.",
       "limitation": "A retrospective coverage audit on the same published domain with zero new model calls. F-124 records the separately executed ranked-point model comparison."
     },
@@ -3284,8 +3620,12 @@
       "id": "F-124",
       "as_of": "2026-11-22",
       "basis": "sealed matched typed reviewer rerun and independent native point and prompt parity scoring",
-      "sources": ["V-X13-UNICODE-MODEL-REVIEW"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-UNICODE-MODEL-REVIEW"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "On the ranked Unicode points, independent review caught six wrong drafts and self-review caught two. Independent review held all five correct drafts. Both reviewers falsely held the equivalent rule and committed on the unresolved profile, so the promotion gate remained false.",
       "limitation": "A paired development rerun on the same 14 typed proposals and three unchanged controls. It measures the value of point selection and a separate review stance within one pinned checkpoint and finite domain."
     },
@@ -3293,8 +3633,12 @@
       "id": "F-125",
       "as_of": "2026-11-22",
       "basis": "pinned publisher trace pairs, independent projection and scoring, and exact Boolean replay of the native operator modes",
-      "sources": ["V-X13-VLTL-WAREHOUSE"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-WAREHOUSE"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Equivalence and one-way-implication modes both reproduced all 1,952 published warehouse trace judgments. Exhaustive enumeration of the equivalence template found two distinguishing one-state valuations among eight, one in each acceptance direction.",
       "limitation": "One warehouse release, three records with the operator, and an isolated meaning change. The synthetic valuations establish logical differences before any physical reachability check."
     },
@@ -3302,8 +3646,12 @@
       "id": "F-126",
       "as_of": "2026-11-22",
       "basis": "frozen published warehouse inputs and exact native and independent bounded trace comparison",
-      "sources": ["V-X13-VLTL-CENSUS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-CENSUS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Of 19,082 warehouse rule changes, 18,651 disagreed with their reference on a history of at most four states. The released positive and negative histories missed 4,318 of those changes, affecting 838 of 976 records.",
       "limitation": "Four constructed mutation families with related cases and fixed canonical action bindings. A missing counterexample establishes agreement only within the tested trace domain."
     },
@@ -3311,8 +3659,12 @@
       "id": "F-127",
       "as_of": "2026-11-22",
       "basis": "independently reproduced shortest witnesses on graphs built from each publisher trace pair",
-      "sources": ["V-X13-VLTL-CENSUS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-CENSUS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Recombining observed transitions exposed 716 of 4,318 changes missed by the published pairs, covering 507 records. None of the 117 missed action-role swaps acquired a witness in its example graph.",
       "limitation": "Starts, ends and transitions came from the same released examples. A recombined path is evidence about the declared graph and still needs executable validation for real action decisions."
     },
@@ -3320,8 +3672,12 @@
       "id": "F-128",
       "as_of": "2026-11-22",
       "basis": "sealed Rust shortest-witness search and independent exact action replay against the pinned Gymnasium implementation",
-      "sources": ["V-X13-TAXI-REACHABILITY"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-TAXI-REACHABILITY"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Four weakened Taxi completion rules had a reachable disagreement at all 300 legal reset states. Both correct controls agreed through 30 commands. The independent scorer matched all 1,800 shortest-witness decisions and replayed all 1,200 witnesses.",
       "limitation": "A deterministic release and prewritten monitor variants. The corrected scorer compared with actual termination after a retained first scoring error. The result qualifies reachability evidence and leaves model reviewer separation unmeasured."
     },
@@ -3329,8 +3685,12 @@
       "id": "F-129",
       "as_of": "2026-11-22",
       "basis": "paired witness substitution with sealed model choices and independent same-evidence endpoint scoring",
-      "sources": ["V-X13-TAXI-RULE-REVIEW"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-TAXI-RULE-REVIEW"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "The native checker found 20 of 20 altered rules distinguishable with a reachable counterexample, versus zero with routine examples. Qwen2.5-1.5B-Instruct chose both rules on all 48 prompts. On the witness condition the checker with scope certificates admitted 24 decisions; requiring model agreement admitted only the four equivalence controls.",
       "limitation": "A small cohort with constructed alternatives that share rule templates. It tests one learned review format against already executable options and leaves language-to-predicate compilation open."
     },
@@ -3338,8 +3698,12 @@
       "id": "F-130",
       "as_of": "2026-11-22",
       "basis": "pinned publisher sentences, identical matched prompts, sealed model outputs and independent exact bounded trace comparison",
-      "sources": ["V-X13-VLTL-LIFTED"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-LIFTED"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Both models compiled seven of eight shared instructions, with seven bounded publisher-reference matches for Luna Low and one for Qwen. In Qwen's full 25-instruction screen, 20 compiled, six matched both published labels and two agreed on all tested histories. Four passed both labels and still had a distinguishing history.",
       "limitation": "A public development comparison with a small shared subset, named propositions and different model runtimes. Reference agreement is bounded and leaves human intent and physical warehouse reachability separate."
     },
@@ -3347,8 +3711,12 @@
       "id": "F-131",
       "as_of": "2026-11-22",
       "basis": "post-grade native evaluation and independent first-event comparisons for a publisher precedence rule",
-      "sources": ["V-X13-VLTL-LIFTED"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-LIFTED"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "The released precedence pair agreed with the publisher's eventuality requirement, both conditional precedence readings and Qwen's draft. Separate traces distinguished those readings and exposed a Qwen error shared across them. Luna's rejected past-time formula matched the inclusive conditional reading on all 340 checked traces under inclusive once semantics.",
       "limitation": "One row and a post-grade analysis. The registered grammar excludes the past-time operator and the published paired scores retain the original meanings."
     },
@@ -3356,8 +3724,12 @@
       "id": "F-132",
       "as_of": "2026-11-22",
       "basis": "sealed native candidate sets and independent publisher-span replay with canonical names versus complete published aliases",
-      "sources": ["V-X13-VLTL-BINDING"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-BINDING"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "On the author-marked warehouse phrases, canonical names resolved 173 of 1,588 roles. The published aliases covered all reference atoms, with 1,571 unique correct bindings and 17 ambiguous roles. Requiring distinct atoms across roles changed zero outcomes.",
       "limitation": "Closed aliases from the warehouse generator, with publisher spans supplied. The 976 rows represent 701 different marked observations."
     },
@@ -3365,8 +3737,12 @@
       "id": "F-133",
       "as_of": "2026-11-22",
       "basis": "independent evaluation of all 1,986 native trace judgments over 993 binding assignments",
-      "sources": ["V-X13-VLTL-BINDING"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-BINDING"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "With the publisher's temporal formula fixed, its two example traces resolved 15 of 17 ambiguous warehouse bindings. The filter retained every reference and yielded 974 unique correct instructions, two unresolved and zero wrong admissions.",
       "limitation": "These labeled traces were generated with the benchmark reference. They quantify the evidence those two examples supply for binding, with real reachability and source authority outside this test."
     },
@@ -3374,8 +3750,12 @@
       "id": "F-134",
       "as_of": "2026-11-22",
       "basis": "whole-sentence native controls and independent reconstruction of exact token intervals and canonical candidate sets",
-      "sources": ["V-X13-VLTL-BINDING"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-BINDING"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Removing the marked spans, the catalog found all 1,608 warehouse phrase occurrences plus 15 shorter overlaps. The leftmost-longest rule removed all extras and reproduced the exact span set on all 976 released rows and every distinct observation. Seventeen intervals still had ambiguous bindings.",
       "limitation": "One closed grammar and its generator catalog, with original token boundaries. Exact span recovery leaves assignment to temporal roles and user intent open."
     },
@@ -3383,8 +3763,12 @@
       "id": "F-135",
       "as_of": "2026-11-22",
       "basis": "same-model paired comparison, exact released alias catalog and independent sealed bounded-history evaluation",
-      "sources": ["V-X13-VLTL-COMPOSITION"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-COMPOSITION"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "On eight original warehouse instructions, the standalone Luna Low model produced zero strict bounded agreements. Supplying Violet's role-marked action phrases and candidate bindings produced two agreements, with one qualifying under the common ambiguity rule. The composition missed its predeclared development gate by choosing an ambiguous binding once.",
       "limitation": "Eight public development instructions, one call per arm per instruction, and extra derived prompt content in the composed condition."
     },
@@ -3392,8 +3776,12 @@
       "id": "F-136",
       "as_of": "2026-11-22",
       "basis": "post-grade exact canonical spelling normalization and independent evaluation on unchanged hosted responses",
-      "sources": ["V-X13-VLTL-COMPOSITION"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-COMPOSITION"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Substituting the declared roles for exact canonical action names repaired all 11 formula rejections without another model call. Across eight instructions, bounded agreement rose to four for standalone and six for composed. Requiring unambiguous bindings yielded three and five respectively. Three admitted drafts passed both original trace labels and still differed on an exact distinguishing history.",
       "limitation": "Post hoc on the same public cohort. Exhausted histories contain zero or one tracked action per state and at most four explicit states with a repeating final state."
     },
@@ -3401,8 +3789,13 @@
       "id": "F-137",
       "as_of": "2026-11-22",
       "basis": "native and independent replay of all canonical action subsets at each state for the 13 admitted diagnostic drafts",
-      "sources": ["V-X13-VLTL-COMPOSITION", "V-X13-VLTL-COMPOSITION-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-COMPOSITION",
+        "V-X13-VLTL-COMPOSITION-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Allowing simultaneous actions expanded the comparison to 20,540 bounded histories and left all agreement outcomes unchanged. The rule preventing two actions from occurring together matched all 340 histories in its expanded domain. One earlier temporal-scope disagreement acquired a shorter distinguishing history.",
       "limitation": "Sensitivity check on the normalized drafts and same public cases. Histories have at most four explicit states with a repeating final state. Permitted action subsets do not establish physical reachability."
     },
@@ -3410,8 +3803,12 @@
       "id": "F-138",
       "as_of": "2026-11-22",
       "basis": "fresh preregistered paired comparison on 24 closed-catalog instructions with independent enrollment and scoring",
-      "sources": ["V-X13-VLTL-FRESH"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-FRESH"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "On 20 unambiguous instructions, complete binding and bounded semantic matches rose from seven standalone to thirteen with native markings, with six paired wins and no losses. The shared ambiguity policy held all four ambiguous cases in each arm. The common exact spelling adapter recovered three standalone drafts.",
       "limitation": "One output per condition per public case, extra derived context in the marked arm, and the same release generator and catalog. The result clears the registered assistance screen."
     },
@@ -3419,8 +3816,13 @@
       "id": "F-139",
       "as_of": "2026-11-22",
       "basis": "independent action-binding and bounded-history grading of the six improved pairs",
-      "sources": ["V-X13-VLTL-FRESH", "V-X13-VLTL-FRESH-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-FRESH",
+        "V-X13-VLTL-FRESH-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Two improved pairs already had complete action bindings in both arms and differed in temporal logic. Three standalone drafts misbound an action and one failed the formula gate. Six admitted drafts in each arm matched both publisher examples but failed a distinguishing history.",
       "limitation": "Post-grade attribution on the fresh cases. The publisher's reference and recurrent action valuations do not settle human intent or environmental feasibility."
     },
@@ -3428,8 +3830,13 @@
       "id": "F-140",
       "as_of": "2026-11-22",
       "basis": "canonical formula-tree comparison, pinned Spot symmetric-difference checks and independently replayed concrete separating cycles",
-      "sources": ["V-X13-VLTL-FRESH", "V-X13-VLTL-FRESH-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-VLTL-FRESH",
+        "V-X13-VLTL-FRESH-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Of 43 admitted drafts, 19 had identical grounded formula trees, two were equivalent after automata translation, and 22 had a verified distinguishing cycle. Exact agreement reproduced the bounded counts. A positive control was separated only by a nonconstant cycle.",
       "limitation": "Auxiliary exact language check, with Spot translation as a dependency. Logical equivalence on infinite action valuations is separate from source authority and physical reachability."
     },
@@ -3437,8 +3844,12 @@
       "id": "F-141",
       "as_of": "2026-11-22",
       "basis": "bounded source intake of the original CleanUp World corpus, pinned by publisher revision and file digests",
-      "sources": ["V-X13-CLEANUP-INTAKE"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-INTAKE"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "The original hard-labelled CleanUp World files aligned across 857 paired rows and yielded 592 distinct utterances and 15 target spellings. One case-normalized and whitespace-normalized utterance appeared with two target spellings.",
       "limitation": "Counts are literal. Distinct spellings can be logically equivalent. No transfer performance has been measured."
     },
@@ -3446,8 +3857,13 @@
       "id": "F-142",
       "as_of": "2026-11-22",
       "basis": "independent split and exact temporal comparison of three frozen arms on the CleanUp World four-room panel",
-      "sources": ["V-X13-CLEANUP-TRANSFER", "V-X13-CLEANUP-TRANSFER-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-TRANSFER",
+        "V-X13-CLEANUP-TRANSFER-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "On 24 navigation cases, Luna Low matched 11 source rules, marked Luna Low matched 13, and native retrieval matched 13. The marked arm had four wins and two losses against unmarked Luna and eight wins and eight losses against retrieval. Both comparisons fell short of the registered transfer gate.",
       "limitation": "One public source and six cases in each of four navigation families. Native retrieval used 424 disjoint labelled examples while the two model arms shared a task prompt with balanced dispatch."
     },
@@ -3455,8 +3871,12 @@
       "id": "F-143",
       "as_of": "2026-11-22",
       "basis": "full infinite-word temporal equivalence with independently evaluated lasso witnesses and a post-grade occupancy restriction",
-      "sources": ["V-X13-CLEANUP-TRANSFER"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-TRANSFER"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "All 24 admitted CleanUp mismatches had a verified distinguishing history. Allowing zero or one occupied room per time step instead of all Boolean room valuations left the score of every admitted draft unchanged.",
       "limitation": "Occupancy restriction alone leaves physical adjacency, movement and user intent unresolved. This endpoint measures logical agreement with the source labels."
     },
@@ -3464,8 +3884,13 @@
       "id": "F-144",
       "as_of": "2026-11-22",
       "basis": "post-grade label-blind formula-equivalence policies evaluated against the sealed held source targets",
-      "sources": ["V-X13-CLEANUP-TRANSFER", "V-X13-CLEANUP-TRANSFER-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-TRANSFER",
+        "V-X13-CLEANUP-TRANSFER-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Marked Luna and native retrieval jointly covered 21 of 24 cases under reference-aware selection. Accepting only exact agreement between them selected five correct cases and held 19. Accepting agreement between any two of the three systems selected 11 correct and four wrong rules.",
       "limitation": "All operating points are diagnostic on the original 24 cases. Reference-aware coverage is an upper bound for that proposal pair, and real routing or witness acquisition was not measured."
     },
@@ -3473,8 +3898,13 @@
       "id": "F-145",
       "as_of": "2026-11-22",
       "basis": "fresh blinded arbitration on a frozen 24-case transfer split with independently replayed distinguishing histories",
-      "sources": ["V-X13-CLEANUP-ARBITRATION", "V-X13-CLEANUP-ARBITRATION-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-ARBITRATION",
+        "V-X13-CLEANUP-ARBITRATION-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Formula and trace-only review each produced 18 correct, five wrong and one held decision among 24. Native retrieval matched 17 and marked Luna matched nine. Trace-only review won three and lost two against native and split one win and one loss with formula review. The candidate-selection gate was missed.",
       "limitation": "Seven of 24 cases had eligible disagreements. The other cases used shared admission policies. The comparison measures published logic and does not exercise physical authority."
     },
@@ -3482,8 +3912,12 @@
       "id": "F-146",
       "as_of": "2026-11-22",
       "basis": "independent verification of crossed history construction and one literal mention-order control",
-      "sources": ["V-X13-CLEANUP-ARBITRATION"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-ARBITRATION"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "Four disagreements supported histories with equal room counts, starting and ending states and loop entry, with opposite acceptance under the candidate formulas. Trace-only review matched all four source labels, formula review matched three, and the first-mentioned-room heuristic matched two.",
       "limitation": "Four cases and one lexical control. Other shortcuts and broader temporal competence require additional evidence."
     },
@@ -3491,8 +3925,13 @@
       "id": "F-147",
       "as_of": "2026-11-22",
       "basis": "reference-aware coverage bound and exact post-grade Boolean-notation diagnostic on sealed drafts",
-      "sources": ["V-X13-CLEANUP-ARBITRATION", "V-X13-CLEANUP-ARBITRATION-RECEIPTS"],
-      "subjects": ["X-13"],
+      "sources": [
+        "V-X13-CLEANUP-ARBITRATION",
+        "V-X13-CLEANUP-ARBITRATION-RECEIPTS"
+      ],
+      "subjects": [
+        "X-13"
+      ],
       "statement": "The admitted proposal pair covered 20 of 24 source rules at best, below the 21 required to gain four over native retrieval. Lowering an unambiguous top-level infix operator recovered three reference-equivalent rules from four syntax rejects. Native retrieval already matched all three, leaving the ceiling unchanged.",
       "limitation": "The ceiling applies to choosing from these frozen proposals. A new proposer, reference evidence or narrower decision scope changes the bound."
     },
@@ -3723,7 +4162,7 @@
     {
       "id": "F-164",
       "basis": "prospectively registered frozen-score replication on four fresh strata",
-      "statement": "The unchanged geometry calibration achieved mean terminal IoU 0.2736 on 128 fresh starts, against 0.2679 for fixed pixel geometry. Its mean gain was 0.0057 with stratified paired 95% interval [−0.0015,+0.0148], so it missed the full advancement gate.",
+      "statement": "The unchanged geometry calibration achieved mean terminal IoU 0.2736 on 128 fresh starts, against 0.2679 for fixed pixel geometry. Its mean gain was 0.0057 with stratified paired 95% interval [\u22120.0015,+0.0148], so it missed the full advancement gate.",
       "limitation": "The point gain and four positive stratum means allow a modest benefit, with uncertainty on this prescribed simulator menu.",
       "as_of": "2026-11-22",
       "subjects": [
@@ -3896,8 +4335,8 @@
     },
     {
       "id": "F-176",
-      "basis": "frozen SciFact selector trial on 209 held pairs in 164 claim–paper components",
-      "statement": "At three sentences BM25 retrieved a complete annotated rationale in 166/209 pairs, distinct term coverage in 165/209 and the best contiguous window in 142/209. Coverage missed its gate with a −0.48-point paired difference and 95% interval [−2.56,+1.51].",
+      "basis": "frozen SciFact selector trial on 209 held pairs in 164 claim\u2013paper components",
+      "statement": "At three sentences BM25 retrieved a complete annotated rationale in 166/209 pairs, distinct term coverage in 165/209 and the best contiguous window in 142/209. Coverage missed its gate with a \u22120.48-point paired difference and 95% interval [\u22122.56,+1.51].",
       "limitation": "Fixed known abstract. The endpoint is published rationale recovery.",
       "as_of": "2026-11-22",
       "subjects": [
@@ -4290,7 +4729,7 @@
       "experiment": {
         "id": "X-25",
         "family": "Mechanistic interpretability",
-        "question": "Does programming one output column in Qwen’s last MLP help it complete Rust operators on a separate collection of exercises?",
+        "question": "Does programming one output column in Qwen\u2019s last MLP help it complete Rust operators on a separate collection of exercises?",
         "baseline": "Pinned public Qwen2.5-Coder-0.5B-Instruct with its original BF16 parameters.",
         "treatment": "Choose one of 58,368 realized BF16 single-column edits using 73 HumanEvalPack calibration functions. Save and reload the winning checkpoint.",
         "controls": "Parent and same-column equal-norm orthogonal direction. Freeze all predictions before a separate evaluator runs published Exercism native tests.",
@@ -4319,7 +4758,7 @@
         "treatment": "Use frozen pretrained checkpoints through typed model-specific adapters and compare on original public task contracts.",
         "controls": "Blind independent public test projection, same task-specific inputs, immutable results, matched prompts or disclosure, separate synthetic controls for quantifiers and interface failures.",
         "metrics": "Native task endpoints, XSum ROUGE-1/2/L and grounded factuality, adapter parity, resources, case counts, independent replay and feasibility.",
-        "decision_gate": "Require native validity and adapter conformance; apply the frozen XSum follow-up rule and retain each other module’s task-specific scope.",
+        "decision_gate": "Require native validity and adapter conformance; apply the frozen XSum follow-up rule and retain each other module\u2019s task-specific scope.",
         "falsifier": "Typed and direct results disagree under matched parameters, the grader lacks source identity, or behavior fails the declared role and comparator.",
         "device": "One shared CPU worker; qualified GPU only if measured. Hosted provider accounted separately.",
         "dependencies": "X-21",
@@ -4340,7 +4779,7 @@
       "experiment": {
         "id": "X-27",
         "family": "Capability mapping across checkpoint designs",
-        "question": "Which components influence a checkpoint’s native output, which changes affect its task score, and when does combining distinct concerns beat the best constituent?",
+        "question": "Which components influence a checkpoint\u2019s native output, which changes affect its task score, and when does combining distinct concerns beat the best constituent?",
         "baseline": "Pinned released checkpoints, native isolated inference and public task-specific controls; hosted Luna Low on the same visible XSum inputs.",
         "treatment": "Pair candidate edits, signal ablations, restoration and structurally matched controls across all 14 released bundles; audit trained task instances separately.",
         "controls": "Exact source IDs, held-aside references, matched shams and restorations where supported, public benchmark lineage, independent paired readback, stronger standalone and deterministic baselines.",
@@ -4543,279 +4982,350 @@
         "V-X32-METHODS",
         "V-X32-RESULTS"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-33",
+        "family": "Foundational verification, KB maturation, and storage retention",
+        "question": "Can Lean 4.24.0 formal invariants, SQLite STRICT v2 epistemic closure, and fail-closed 3-tier rclone/Drive storage eliminate silent provenance corruption and unverified eviction?",
+        "baseline": "Epoch 1 SQLite KB (CROSS JOIN study_plan bug, nullable keys, no support hypergraph) and unverified ad-hoc local cleanup.",
+        "treatment": "Zero-dependency Lean 4.24.0 proof suite (LeonardoFormal), STRICT v2 KB schema with recursive Live_R(v) closure and bidirectional FTS5 parity, plus seal->offload->restore-verify->evict storage CLI.",
+        "controls": "Clean-copy sorry/statement-mutation negative controls in audit_axioms.py, diamond partial-vs-total support withdrawal, XSS HTML escape tests, local rclone restore corruption, and Drive invalid_grant eviction refusal.",
+        "metrics": "Kernel axiom purity, builder EXCEPT parity, 9/9 KB/storage tests, preserved retention hash parity, and 0 B evicted under unhealthy remote.",
+        "decision_gate": "Zero non-kernel axioms across all 5 theorems, builder check pass, 9/9 test pass, and 0 B local eviction while Drive returns invalid_grant.",
+        "falsifier": "Any sorry/custom axiom passes audit, any builder EXCEPT mismatch occurs, or eviction deletes >0 B without live restore verification.",
+        "device": "Bounded fedora-blade 4-core CPU worker, 16 GB RAM, 0 GB swap.",
+        "dependencies": "X-32",
+        "priority": "Wave 1 foundation",
+        "phase": "complete (commit 57bc0034 on study/leonardo-v0)",
+        "status": "complete"
+      },
+      "origin": "experiments/X-33/README.md",
+      "sources": [
+        "V-X33-README",
+        "V-X33-RESULT",
+        "V-X33-FORMAL"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-34",
+        "family": "CPU oracle search-headroom screen",
+        "question": "Does oracle ordering over 6 post-reduction dependency/resource-cap choices improve timely verified completion rate by >= +0.05 over deterministic reduction and cheap myopic heuristics at 2,000 ms?",
+        "baseline": "Unreduced CDCL (B0-cdcl), frozen deterministic pre-reducer + CDCL (B0-reduced), and cheap root-cost two-stage heuristic (H-cheap).",
+        "treatment": "Oracle-menu selector maximizing certified completion over 6 top-level choices minus measured feature-extraction overhead.",
+        "controls": "Counterbalanced forward/reversed warm blocks (block_flips check), conditional S-linear/S-sham learnability arms, and disjoint 64-cluster confirm split.",
+        "metrics": "2,000 ms primary certified completion rate, oracle headroom delta, 250/500/2,000/10,000 ms curve, cold start ms, block flips, and peak RAM.",
+        "decision_gate": "Oracle-menu clears >= +0.05 over max(B0-cdcl, B0-reduced, H-cheap) at 2,000 ms primary on 64 dev clusters before fitting S-linear or unlocking X-36 GPU training.",
+        "falsifier": "Dev Oracle-menu delta < +0.05 at 2,000 ms primary deadline -> CLOSE INTERFACE.",
+        "device": "Bounded fedora-blade 4 physical cores, 16 GB RAM, 0 GB swap (CPU-only).",
+        "dependencies": "X-33",
+        "priority": "Wave 1 headroom gate",
+        "phase": "not_promoted (CLOSE INTERFACE at commit 954c4470)",
+        "status": "not_promoted"
+      },
+      "origin": "experiments/X-34/protocol.md",
+      "sources": [
+        "V-X34-PROTOCOL",
+        "V-X34-RESULT",
+        "V-X34-G15-SPEC"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-36",
+        "family": "Conditional neural SAT/search guidance (Leonardo-R)",
+        "question": "If Study X-34 clears >= +0.05 oracle headroom at 2,000 ms and Study X-35 + S-linear establish learnable signal, does a 2-8M parameter GNN policy outperform S-linear under matched latency budgets?",
+        "baseline": "Study X-34 deterministic reduction (B0-reduced), cheap myopic heuristic (H-cheap), and conditional linear policy (S-linear).",
+        "treatment": "2-8M parameter Leonardo-R GNN ordering policy trained on separate training clusters.",
+        "controls": "S-linear, S-sham, B0-reduced, H-cheap, and verified UNSAT/lifted SAT checks.",
+        "metrics": "Verified completion rate vs S-linear/H-cheap at matched deadline, VRAM/RAM footprint, and wall-clock training budget.",
+        "decision_gate": "Triggered ONLY if Study X-34 dev Oracle-menu headroom >= +0.05 at 2,000 ms and S-linear clears S-sham.",
+        "falsifier": "Study X-34 primary oracle headroom < +0.05 -> CLOSE PRIOR TO GPU ALLOCATION.",
+        "device": "RTX 3060 4 GiB VRAM (gated off before any GPU run).",
+        "dependencies": "X-34",
+        "priority": "Conditional Wave 3 GPU branch (closed by X-34 gate)",
+        "phase": "not_promoted (closed pre-GPU by X-34 +0.0000 gate)",
+        "status": "not_promoted"
+      },
+      "origin": "experiments/X-34/result.md",
+      "sources": [
+        "V-X34-PROTOCOL",
+        "V-X34-RESULT"
+      ]
     }
   ],
-    "decisions": [
-      {
-        "as_of": "2026-11-22",
-        "findings": [
-          "F-148",
-          "F-149",
-          "F-150"
-        ],
-        "sources": [
-          "V-X13-CLEANUP-COMPILED",
-          "V-X13-CLEANUP-COMPILED-RECEIPTS"
-        ],
-        "decision": {
-          "id": "V-D-CLEANUP-COMPILE",
-          "topic": "Room histories as exact audit evidence",
-          "preferred": "Use the exact compiler to generate distinguishing histories and audit typed rules.",
-          "alternative": "Use every history bit as the primary model proposal channel.",
-          "rationale": "Both paired utility gates fell short even when the deck contained the reference.",
-          "pivot_trigger": "A fresh independent evaluation against native and direct selection clears the paired utility and wrong-admission gates.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "findings": [
-          "F-151"
-        ],
-        "sources": [
-          "V-X25-WSP-INTERVENTION",
-          "V-X25-WSP-RESULT"
-        ],
-        "decision": {
-          "id": "V-D-WEIGHTS-PARENT",
-          "topic": "Retain the Qwen parent after the column intervention",
-          "preferred": "Retain the pinned parent and keep the X-25 edited copy experimental.",
-          "alternative": "Promote a new frozen, functionally verified weight intervention.",
-          "rationale": "The edit changed the intended logit margins and did not improve fresh native pass counts against parent or sham.",
-          "pivot_trigger": "A fresh, sealed Rust comparison shows material functional gain against parent and matched sham with no unacceptable collateral changes.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "findings": [
-          "F-149",
-          "F-151",
-          "F-152"
-        ],
-        "sources": [
-          "V-WEIGHTS-REUSE",
-          "V-X13-CLEANUP-COMPILED",
-          "V-X25-WSP-RESULT",
-          "V-WEIGHTS-SMOKE"
-        ],
-        "decision": {
-          "id": "V-D-WEIGHTS-READOUT",
-          "topic": "Pretrained contextual features through a typed rule head",
-          "preferred": "Use cached Qwen as the first frozen donor. Train a rank-four proposal head and test it with matched reset and lexical controls.",
-          "alternative": "Use native retrieval, a lexical model, or a later architecture-compatible transfer if it offers more independently verified utility.",
-          "rationale": "CleanUp's typed deck makes proposal-only equivalence measurable. Prior direct Qwen edits changed scores without increasing functional passes.",
-          "pivot_trigger": "A frozen held-source comparison establishes which proposal method clears the registered utility and resource requirements.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-WEIGHTS-READOUT",
-        "findings": [
-          "F-153",
-          "F-154"
-        ],
-        "sources": [
-          "V-WEIGHTS-RULE-RESULT",
-          "V-WEIGHTS-RULE-PINS"
-        ],
-        "decision": {
-          "id": "V-D-WEIGHTS-RETAIN-NATIVE",
-          "topic": "Retain native retrieval after the frozen Qwen rule readout",
-          "preferred": "Keep native retrieval as the reference for this CleanUp route. Retain the frozen readout as an experimental adapter.",
-          "alternative": "Replicate a new, capability-matched donor intervention with a separate exact endpoint.",
-          "rationale": "Native retrieval and reset context both exceeded the pretrained head on held source annotations. The original prompted diagnostic is weaker than the registered controls.",
-          "pivot_trigger": "An intervention tailored to a specific missing task capability clears independently registered controls with acceptable cost and coverage.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "findings": [
-          "F-155",
-          "F-156",
-          "F-157"
-        ],
-        "sources": [
-          "V-X30-ACTION-DIAGNOSTIC",
-          "V-X30-ACTION-DIAGNOSTIC-PINS"
-        ],
-        "decision": {
-          "id": "V-D-LEWM-GOAL-OBJECTIVE",
-          "topic": "Separate action-conditioned visual forecasts from placement scoring",
-          "preferred": "Retain LeWM as an experimental action-conditioned forecast module and pixel geometry as the placement reference.",
-          "alternative": "Evaluate a block-aligned goal readout of frozen forecasts against the same-information geometry control.",
-          "rationale": "The frozen checkpoint distinguished outcomes and action order, while its latent goal score remained weak with physically realized outcomes.",
-          "pivot_trigger": "A goal objective using only declared runtime inputs clears a fresh exact physical placement comparison over geometry at a matched resource budget.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-LEWM-GOAL-OBJECTIVE",
-        "findings": [
-          "F-158",
-          "F-159",
-          "F-160"
-        ],
-        "sources": [
-          "V-X30-GOAL-READOUT",
-          "V-X30-GOAL-READOUT-PINS"
-        ],
-        "decision": {
-          "id": "V-D-LEWM-POSE-READOUT",
-          "topic": "Retain pixel geometry after trying a block-aligned forecast readout",
-          "preferred": "Retain pixel geometry for placement and preserve the frozen LeWM decoder as a pose research measurement.",
-          "alternative": "Evaluate a low-capacity scorer trained on physical action differences with a fresh paired cohort.",
-          "rationale": "Frozen forecast features improved mean pose estimates and lost to the geometry control on the placement endpoint. Opposite-order ranking remains a distinct bottleneck.",
-          "pivot_trigger": "A deployable forecast score fitted to a physical decision endpoint clears the independently checked geometry and matched nonforecast alternatives.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-LEWM-POSE-READOUT",
-        "findings": [
-          "F-161",
-          "F-162",
-          "F-163"
-        ],
-        "sources": [
-          "V-X30-PAIR-READOUT",
-          "V-X30-PAIR-READOUT-PINS"
-        ],
-        "decision": {
-          "id": "V-D-LEWM-PAIR-READOUT",
-          "topic": "Close the tested LeWM placement-ranking line for the fixed PushT menu",
-          "preferred": "Retain fixed pixel geometry for placement, while preserving the forecast correspondence and pose measurement evidence.",
-          "alternative": "Replicate the simpler geometry calibration with a fresh geometry-specific decision gate.",
-          "rationale": "Forecast features lacked a measured advantage against calibrated geometry and the matched current arm even under direct physical pairwise supervision.",
-          "pivot_trigger": "Reopen use of a forecast for placement only with an independently motivated different task, menu or score mechanism and a fresh physical endpoint.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-LEWM-PAIR-READOUT",
-        "findings": [
-          "F-164",
-          "F-165",
-          "F-166"
-        ],
-        "sources": [
-          "V-X30-GEOMETRY-REPLICATION",
-          "V-X30-GEOMETRY-REPLICATION-PINS"
-        ],
-        "decision": {
-          "id": "V-D-PUSHT-FIXED-GEOMETRY",
-          "topic": "Keep fixed pixel geometry after the prospective calibration replication",
-          "preferred": "Keep fixed geometry as the placement reference for this menu and preserve the already scoped LeWM forecast and pose evidence.",
-          "alternative": "Keep the frozen geometry calibration as a reproducible candidate on a materially different fixed action workload.",
-          "rationale": "The 128-start replication achieved a positive effect estimate across all four strata, and its lower paired confidence bound missed the registered threshold.",
-          "pivot_trigger": "Reopen placement only with a different decision-relevant task or improved evidence protocol and a prospectively independent physical endpoint.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "findings": [
-          "F-167",
-          "F-168",
-          "F-169"
-        ],
-        "sources": [
-          "V-X32-CLAIM-BOUNDARY",
-          "V-X32-CLAIM-BOUNDARY-RESULT",
-          "V-X32-CLAIM-SOURCES-PROTOCOL"
-        ],
-        "decision": {
-          "id": "V-D-X32-CLAIM-SUPPORT",
-          "topic": "Require independent full-claim support in addition to exact typed matches",
-          "preferred": "Retain the trusted-card match as a typed check, bind citations to available evidence separately, and require independent semantic support for fresh video claim admission.",
-          "alternative": "Reuse typed equality and temporal overlap as the only admission checks.",
-          "rationale": "The same typed claim passed with contradictory same-time report text, and retrospective review found both incomplete observations and material extraction errors.",
-          "pivot_trigger": "Consider empirically tested changes to automated admission after a frozen source-paired study detects independently grounded wins with zero falsely supported controls.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-X32-CLAIM-SUPPORT",
-        "findings": [
-          "F-169",
-          "F-170",
-          "F-171",
-          "F-172"
-        ],
-        "sources": [
-          "V-X32-CLAIM-SOURCES-RESULT",
-          "V-X32-CLAIM-SOURCES-PINS",
-          "V-X32-CLAIM-BOUNDARY"
-        ],
-        "decision": {
-          "id": "V-D-X32-CLAIM-EXTRACTION-CLOSED",
-          "topic": "Close the combined local claim-and-quotation response route",
-          "preferred": "Keep exact typed comparison, literal identity and independent semantic support separate. Retain timed creator captions as complementary source evidence and hold fresh local claims from the tested extractor out of automatic admission.",
-          "alternative": "Issue a single open-format request for a complete normalized typed claim and copied supporting text to the same small model.",
-          "rationale": "Caption availability improved while grounded extraction remained zero. The citation condition recovered no structured proposal; the registered gate failed in each evidence lane.",
-          "pivot_trigger": "Reopen only after a better-qualified extraction interface or checkpoint demonstrates strict typed and semantic validity on public development evidence. A same-prompt stronger autoregressive diagnostic can distinguish the pinned checkpoint from interface-level limits.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-X32-CLAIM-EXTRACTION-CLOSED",
-        "findings": [
-          "F-169",
-          "F-170",
-          "F-173",
-          "F-174",
-          "F-175"
-        ],
-        "sources": [
-          "V-X32-CLAIM-LUNA-RESULT",
-          "V-X32-CLAIM-LUNA-PINS",
-          "V-X32-CLAIM-SOURCES-RESULT",
-          "V-X32-CLAIM-BOUNDARY"
-        ],
-        "decision": {
-          "id": "V-D-X32-CLAIM-SEPARATE-STAGES",
-          "topic": "Keep typed proposal generation and source support verification separate",
-          "preferred": "Use Codex Luna Low as a hosted research reference for free typed extraction. Preserve timed captions, exact literal identity, and independently checked full-claim support. Require fresh evaluation before automatic admission.",
-          "alternative": "Use a joint open-format claim and quote request as the admission mechanism.",
-          "rationale": "Luna recovered eleven grounded free outputs on unchanged prompts. All seven model-supplied quotes pointed to exact text, and five still lacked support for the whole claim.",
-          "pivot_trigger": "Qualify a staged extractor and constrained evidence selection on separate public development evidence, then verify retained units, conditions, and evidence-removal abstentions on independently frozen fresh sources.",
-          "status": "active"
-        }
-      },
-      {
-        "as_of": "2026-11-22",
-        "supersedes": "V-D-X32-CLAIM-SEPARATE-STAGES",
-        "findings": [
-          "F-169",
-          "F-173",
-          "F-174",
-          "F-176",
-          "F-177",
-          "F-178",
-          "F-179"
-        ],
-        "sources": [
-          "V-X32-EVIDENCE-SELECTION-RESULT",
-          "V-X32-EVIDENCE-SELECTION-PINS",
-          "V-X32-CLAIM-BOUNDARY",
-          "V-X32-CLAIM-LUNA-RESULT"
-        ],
-        "decision": {
-          "id": "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
-          "topic": "Preserve eligible evidence when it fits and keep BM25 as the selection reference",
-          "preferred": "Separate typed proposals from independent source support. Carry the full eligible report bundle when it fits, use BM25 as the selection reference and retain Codex Luna Low as the hosted extraction reference.",
-          "alternative": "Replace BM25 with greedy distinct-term coverage or use an exact quote as the sole source packet.",
-          "rationale": "Coverage missed the held public gate. A fresh paired review of archived media recovered two claims with full context for 1,094 additional report bytes.",
-          "pivot_trigger": "Test fresh independently frozen source bundles with distributed units and conditions before automatic admission. Compare a separately qualified selector against BM25 and full admissible context at practical context budgets.",
-          "status": "active"
-        }
+  "decisions": [
+    {
+      "as_of": "2026-11-22",
+      "findings": [
+        "F-148",
+        "F-149",
+        "F-150"
+      ],
+      "sources": [
+        "V-X13-CLEANUP-COMPILED",
+        "V-X13-CLEANUP-COMPILED-RECEIPTS"
+      ],
+      "decision": {
+        "id": "V-D-CLEANUP-COMPILE",
+        "topic": "Room histories as exact audit evidence",
+        "preferred": "Use the exact compiler to generate distinguishing histories and audit typed rules.",
+        "alternative": "Use every history bit as the primary model proposal channel.",
+        "rationale": "Both paired utility gates fell short even when the deck contained the reference.",
+        "pivot_trigger": "A fresh independent evaluation against native and direct selection clears the paired utility and wrong-admission gates.",
+        "status": "active"
       }
-    ]
+    },
+    {
+      "as_of": "2026-11-22",
+      "findings": [
+        "F-151"
+      ],
+      "sources": [
+        "V-X25-WSP-INTERVENTION",
+        "V-X25-WSP-RESULT"
+      ],
+      "decision": {
+        "id": "V-D-WEIGHTS-PARENT",
+        "topic": "Retain the Qwen parent after the column intervention",
+        "preferred": "Retain the pinned parent and keep the X-25 edited copy experimental.",
+        "alternative": "Promote a new frozen, functionally verified weight intervention.",
+        "rationale": "The edit changed the intended logit margins and did not improve fresh native pass counts against parent or sham.",
+        "pivot_trigger": "A fresh, sealed Rust comparison shows material functional gain against parent and matched sham with no unacceptable collateral changes.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "findings": [
+        "F-149",
+        "F-151",
+        "F-152"
+      ],
+      "sources": [
+        "V-WEIGHTS-REUSE",
+        "V-X13-CLEANUP-COMPILED",
+        "V-X25-WSP-RESULT",
+        "V-WEIGHTS-SMOKE"
+      ],
+      "decision": {
+        "id": "V-D-WEIGHTS-READOUT",
+        "topic": "Pretrained contextual features through a typed rule head",
+        "preferred": "Use cached Qwen as the first frozen donor. Train a rank-four proposal head and test it with matched reset and lexical controls.",
+        "alternative": "Use native retrieval, a lexical model, or a later architecture-compatible transfer if it offers more independently verified utility.",
+        "rationale": "CleanUp's typed deck makes proposal-only equivalence measurable. Prior direct Qwen edits changed scores without increasing functional passes.",
+        "pivot_trigger": "A frozen held-source comparison establishes which proposal method clears the registered utility and resource requirements.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-WEIGHTS-READOUT",
+      "findings": [
+        "F-153",
+        "F-154"
+      ],
+      "sources": [
+        "V-WEIGHTS-RULE-RESULT",
+        "V-WEIGHTS-RULE-PINS"
+      ],
+      "decision": {
+        "id": "V-D-WEIGHTS-RETAIN-NATIVE",
+        "topic": "Retain native retrieval after the frozen Qwen rule readout",
+        "preferred": "Keep native retrieval as the reference for this CleanUp route. Retain the frozen readout as an experimental adapter.",
+        "alternative": "Replicate a new, capability-matched donor intervention with a separate exact endpoint.",
+        "rationale": "Native retrieval and reset context both exceeded the pretrained head on held source annotations. The original prompted diagnostic is weaker than the registered controls.",
+        "pivot_trigger": "An intervention tailored to a specific missing task capability clears independently registered controls with acceptable cost and coverage.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "findings": [
+        "F-155",
+        "F-156",
+        "F-157"
+      ],
+      "sources": [
+        "V-X30-ACTION-DIAGNOSTIC",
+        "V-X30-ACTION-DIAGNOSTIC-PINS"
+      ],
+      "decision": {
+        "id": "V-D-LEWM-GOAL-OBJECTIVE",
+        "topic": "Separate action-conditioned visual forecasts from placement scoring",
+        "preferred": "Retain LeWM as an experimental action-conditioned forecast module and pixel geometry as the placement reference.",
+        "alternative": "Evaluate a block-aligned goal readout of frozen forecasts against the same-information geometry control.",
+        "rationale": "The frozen checkpoint distinguished outcomes and action order, while its latent goal score remained weak with physically realized outcomes.",
+        "pivot_trigger": "A goal objective using only declared runtime inputs clears a fresh exact physical placement comparison over geometry at a matched resource budget.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-LEWM-GOAL-OBJECTIVE",
+      "findings": [
+        "F-158",
+        "F-159",
+        "F-160"
+      ],
+      "sources": [
+        "V-X30-GOAL-READOUT",
+        "V-X30-GOAL-READOUT-PINS"
+      ],
+      "decision": {
+        "id": "V-D-LEWM-POSE-READOUT",
+        "topic": "Retain pixel geometry after trying a block-aligned forecast readout",
+        "preferred": "Retain pixel geometry for placement and preserve the frozen LeWM decoder as a pose research measurement.",
+        "alternative": "Evaluate a low-capacity scorer trained on physical action differences with a fresh paired cohort.",
+        "rationale": "Frozen forecast features improved mean pose estimates and lost to the geometry control on the placement endpoint. Opposite-order ranking remains a distinct bottleneck.",
+        "pivot_trigger": "A deployable forecast score fitted to a physical decision endpoint clears the independently checked geometry and matched nonforecast alternatives.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-LEWM-POSE-READOUT",
+      "findings": [
+        "F-161",
+        "F-162",
+        "F-163"
+      ],
+      "sources": [
+        "V-X30-PAIR-READOUT",
+        "V-X30-PAIR-READOUT-PINS"
+      ],
+      "decision": {
+        "id": "V-D-LEWM-PAIR-READOUT",
+        "topic": "Close the tested LeWM placement-ranking line for the fixed PushT menu",
+        "preferred": "Retain fixed pixel geometry for placement, while preserving the forecast correspondence and pose measurement evidence.",
+        "alternative": "Replicate the simpler geometry calibration with a fresh geometry-specific decision gate.",
+        "rationale": "Forecast features lacked a measured advantage against calibrated geometry and the matched current arm even under direct physical pairwise supervision.",
+        "pivot_trigger": "Reopen use of a forecast for placement only with an independently motivated different task, menu or score mechanism and a fresh physical endpoint.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-LEWM-PAIR-READOUT",
+      "findings": [
+        "F-164",
+        "F-165",
+        "F-166"
+      ],
+      "sources": [
+        "V-X30-GEOMETRY-REPLICATION",
+        "V-X30-GEOMETRY-REPLICATION-PINS"
+      ],
+      "decision": {
+        "id": "V-D-PUSHT-FIXED-GEOMETRY",
+        "topic": "Keep fixed pixel geometry after the prospective calibration replication",
+        "preferred": "Keep fixed geometry as the placement reference for this menu and preserve the already scoped LeWM forecast and pose evidence.",
+        "alternative": "Keep the frozen geometry calibration as a reproducible candidate on a materially different fixed action workload.",
+        "rationale": "The 128-start replication achieved a positive effect estimate across all four strata, and its lower paired confidence bound missed the registered threshold.",
+        "pivot_trigger": "Reopen placement only with a different decision-relevant task or improved evidence protocol and a prospectively independent physical endpoint.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "findings": [
+        "F-167",
+        "F-168",
+        "F-169"
+      ],
+      "sources": [
+        "V-X32-CLAIM-BOUNDARY",
+        "V-X32-CLAIM-BOUNDARY-RESULT",
+        "V-X32-CLAIM-SOURCES-PROTOCOL"
+      ],
+      "decision": {
+        "id": "V-D-X32-CLAIM-SUPPORT",
+        "topic": "Require independent full-claim support in addition to exact typed matches",
+        "preferred": "Retain the trusted-card match as a typed check, bind citations to available evidence separately, and require independent semantic support for fresh video claim admission.",
+        "alternative": "Reuse typed equality and temporal overlap as the only admission checks.",
+        "rationale": "The same typed claim passed with contradictory same-time report text, and retrospective review found both incomplete observations and material extraction errors.",
+        "pivot_trigger": "Consider empirically tested changes to automated admission after a frozen source-paired study detects independently grounded wins with zero falsely supported controls.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-X32-CLAIM-SUPPORT",
+      "findings": [
+        "F-169",
+        "F-170",
+        "F-171",
+        "F-172"
+      ],
+      "sources": [
+        "V-X32-CLAIM-SOURCES-RESULT",
+        "V-X32-CLAIM-SOURCES-PINS",
+        "V-X32-CLAIM-BOUNDARY"
+      ],
+      "decision": {
+        "id": "V-D-X32-CLAIM-EXTRACTION-CLOSED",
+        "topic": "Close the combined local claim-and-quotation response route",
+        "preferred": "Keep exact typed comparison, literal identity and independent semantic support separate. Retain timed creator captions as complementary source evidence and hold fresh local claims from the tested extractor out of automatic admission.",
+        "alternative": "Issue a single open-format request for a complete normalized typed claim and copied supporting text to the same small model.",
+        "rationale": "Caption availability improved while grounded extraction remained zero. The citation condition recovered no structured proposal; the registered gate failed in each evidence lane.",
+        "pivot_trigger": "Reopen only after a better-qualified extraction interface or checkpoint demonstrates strict typed and semantic validity on public development evidence. A same-prompt stronger autoregressive diagnostic can distinguish the pinned checkpoint from interface-level limits.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-X32-CLAIM-EXTRACTION-CLOSED",
+      "findings": [
+        "F-169",
+        "F-170",
+        "F-173",
+        "F-174",
+        "F-175"
+      ],
+      "sources": [
+        "V-X32-CLAIM-LUNA-RESULT",
+        "V-X32-CLAIM-LUNA-PINS",
+        "V-X32-CLAIM-SOURCES-RESULT",
+        "V-X32-CLAIM-BOUNDARY"
+      ],
+      "decision": {
+        "id": "V-D-X32-CLAIM-SEPARATE-STAGES",
+        "topic": "Keep typed proposal generation and source support verification separate",
+        "preferred": "Use Codex Luna Low as a hosted research reference for free typed extraction. Preserve timed captions, exact literal identity, and independently checked full-claim support. Require fresh evaluation before automatic admission.",
+        "alternative": "Use a joint open-format claim and quote request as the admission mechanism.",
+        "rationale": "Luna recovered eleven grounded free outputs on unchanged prompts. All seven model-supplied quotes pointed to exact text, and five still lacked support for the whole claim.",
+        "pivot_trigger": "Qualify a staged extractor and constrained evidence selection on separate public development evidence, then verify retained units, conditions, and evidence-removal abstentions on independently frozen fresh sources.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-22",
+      "supersedes": "V-D-X32-CLAIM-SEPARATE-STAGES",
+      "findings": [
+        "F-169",
+        "F-173",
+        "F-174",
+        "F-176",
+        "F-177",
+        "F-178",
+        "F-179"
+      ],
+      "sources": [
+        "V-X32-EVIDENCE-SELECTION-RESULT",
+        "V-X32-EVIDENCE-SELECTION-PINS",
+        "V-X32-CLAIM-BOUNDARY",
+        "V-X32-CLAIM-LUNA-RESULT"
+      ],
+      "decision": {
+        "id": "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+        "topic": "Preserve eligible evidence when it fits and keep BM25 as the selection reference",
+        "preferred": "Separate typed proposals from independent source support. Carry the full eligible report bundle when it fits, use BM25 as the selection reference and retain Codex Luna Low as the hosted extraction reference.",
+        "alternative": "Replace BM25 with greedy distinct-term coverage or use an exact quote as the sole source packet.",
+        "rationale": "Coverage missed the held public gate. A fresh paired review of archived media recovered two claims with full context for 1,094 additional report bytes.",
+        "pivot_trigger": "Test fresh independently frozen source bundles with distributed units and conditions before automatic admission. Compare a separately qualified selector against BM25 and full admissible context at practical context budgets.",
+        "status": "active"
+      }
+    }
+  ]
 }
