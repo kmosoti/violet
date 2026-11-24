@@ -1,0 +1,11 @@
+{
+  "schema": "violet/kb-records-manifest/v2",
+  "as_of": "2026-11-24",
+  "shards": [
+    {
+      "path": "knowledge/records/epoch1_backfill.json",
+      "sha256": "181487916c495fea4807d3f6d9b75bcbc89e71809c003383ace4258b7adb4b70",
+      "bytes": 86020
+    }
+  ]
+}
