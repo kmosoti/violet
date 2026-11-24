@@ -351,6 +351,74 @@ class AdmissionTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         gpu.admit_candidate(record)
 
+    def test_x35_lexical_grounding_pins_slots_manifests_prompts_and_engines(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            x35_dir = root / "experiments/X-35"
+            x35_dir.mkdir(parents=True)
+            manifest = x35_dir / "gpu.json"
+            launcher = x35_dir / "invoke_gpu.py"
+            protocol = x35_dir / "protocol.md"
+            model_manifest = root / "models/manifests/m1.json"
+            model_manifest.parent.mkdir(parents=True)
+            launcher.write_text("#!/usr/bin/python3\n")
+            protocol.write_text("# X-35\n")
+            model_manifest.write_text('{"id":"m1"}\n')
+            engine_bin = root / "engine-bin"
+            engine_bin.write_bytes(b"engine")
+            x35_root = root / "x35-runs"
+            x35_root.mkdir()
+            prompts_dev = x35_root / "prompts_dev.json"
+            prompts_confirm = x35_root / "prompts_confirm.json"
+            prompts_dev.write_text('{"split":"dev"}\n')
+            prompts_confirm.write_text('{"split":"confirm"}\n')
+            profile = {
+                "schema": "violet-x35-lexical-gpu-v1",
+                "slots": ["dev-qwen05b", "confirm"],
+                "prompts_sha256": {
+                    "dev": gpu.digest(prompts_dev),
+                    "confirm": gpu.digest(prompts_confirm),
+                },
+                "engines": {
+                    "eng1": {"binary": str(engine_bin), "sha256": gpu.digest(engine_bin)},
+                },
+                "manifests": {
+                    "m1": {
+                        "path": "models/manifests/m1.json",
+                        "sha256": gpu.digest(model_manifest),
+                        "engine": "eng1",
+                    },
+                },
+            }
+            manifest.write_text(json.dumps(profile))
+            python = Path(sys.executable).resolve()
+            tracked = {p: p.read_bytes() for p in (manifest, launcher, protocol, model_manifest)}
+            with (patch.object(gpu, "ROOT", root), patch.object(gpu, "X35_ROOT", x35_root),
+                  patch.object(gpu, "reviewed_bytes", side_effect=tracked.__getitem__)):
+                for slot, split_digest in (("dev-qwen05b", gpu.digest(prompts_dev)),
+                                           ("confirm", gpu.digest(prompts_confirm))):
+                    cmd = [str(python), "-I", "-B", str(launcher), slot, str(x35_root / slot)]
+                    record = dict(build_receipt=manifest, command=cmd, physical_cores=4, gpu={})
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["profile"], "x35-lexical-grounding")
+                    self.assertEqual(record["gpu"]["x35_slot"], slot)
+                    self.assertEqual(record["gpu"]["vision_projection_sha256"], split_digest)
+                    self.assertIn("models/manifests/m1.json", record["gpu"]["source_sha256"])
+                bad_cmd = [str(python), "-I", "-B", str(launcher), "dev-qwen05b", "/tmp/bad"]
+                with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                    gpu.admit_candidate(dict(build_receipt=manifest, command=bad_cmd, physical_cores=4, gpu={}))
+                with self.assertRaisesRegex(ValueError, "exact reviewed invocation"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(python), "-I", "-B", str(launcher), "dev-qwen05b",
+                                                      str(x35_root / "dev-qwen05b")],
+                                             physical_cores=2, gpu={}))
+                prompts_dev.write_text('{"split":"tampered"}\n')
+                with self.assertRaisesRegex(ValueError, "prompts input differs"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(python), "-I", "-B", str(launcher), "dev-qwen05b",
+                                                      str(x35_root / "dev-qwen05b")],
+                                             physical_cores=4, gpu={}))
+
 
 class DirectedFilmTest(unittest.TestCase):
     @classmethod

@@ -35,6 +35,7 @@ RANKING_ROOT = Path("/data/violet/x30-referring-rank-v1")
 DAVIS_ROOT = Path("/data/violet/x30-davis-handoff-v1")
 CREATOR_ROOT = Path("/data/violet/x30-creator-transfer-v1")
 CROP_ROOT = Path("/data/violet/x30-small-object-crop-v1")
+X35_ROOT = Path("/data/violet/x35-runs")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -278,6 +279,9 @@ def admit_candidate(record):
     if manifest in tuple(video_handoff_manifest(study, "tracker") for study in ("davis", "creator", "crop")):
         admit_handoff_tracker(record, manifest)
         return
+    if manifest == x35_manifest():
+        admit_x35(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -338,6 +342,70 @@ def ranking_manifest(stage):
 
 def video_handoff_manifest(study, stage):
     return ROOT / "experiments/X-30/media/object-motion" / study / f"{stage}-gpu.json"
+
+
+def x35_manifest():
+    return ROOT / "experiments/X-35/gpu.json"
+
+
+def admit_x35(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    if (not isinstance(profile, dict)
+            or set(profile) != {"schema", "slots", "prompts_sha256", "engines", "manifests"}
+            or profile["schema"] != "violet-x35-lexical-gpu-v1"
+            or not isinstance(profile["slots"], list) or not profile["slots"]
+            or any(not isinstance(slot, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", slot) for slot in profile["slots"])
+            or not isinstance(profile["prompts_sha256"], dict)
+            or set(profile["prompts_sha256"]) != {"dev", "confirm"}
+            or any(not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{64}", v)
+                   for v in profile["prompts_sha256"].values())
+            or not isinstance(profile["engines"], dict) or not profile["engines"]
+            or not isinstance(profile["manifests"], dict) or not profile["manifests"]):
+        raise ValueError("invalid X-35 lexical grounding registration")
+    python = Path(sys.executable).resolve(strict=True)
+    launcher = manifest.with_name("invoke_gpu.py")
+    args = record["command"]
+    slot = args[4] if len(args) == 6 else None
+    if slot not in profile["slots"]:
+        raise ValueError("X-35 lexical grounding requires its exact reviewed invocation on four physical CPU cores")
+    output = X35_ROOT / slot
+    expected = [str(python), "-I", "-B", str(launcher), slot, str(output)]
+    if args != expected or record.get("physical_cores") != 4:
+        raise ValueError("X-35 lexical grounding requires its exact reviewed invocation on four physical CPU cores")
+    split = "confirm" if slot == "confirm" else "dev"
+    prompts_path = X35_ROOT / f"prompts_{split}.json"
+    if digest(prompts_path) != profile["prompts_sha256"][split]:
+        raise ValueError("X-35 prompts input differs from the committed registration")
+    fingerprints = {
+        str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
+        for path in (manifest, launcher, manifest.with_name("protocol.md"))
+    }
+    for model_id, info in profile["manifests"].items():
+        if (not isinstance(info, dict) or set(info) != {"path", "sha256", "engine"}
+                or not isinstance(info["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", info["sha256"])
+                or info["engine"] not in profile["engines"]):
+            raise ValueError(f"invalid X-35 model entry: {model_id}")
+        m_path = ROOT / info["path"]
+        m_sha = sha256(reviewed_bytes(m_path)).hexdigest()
+        if m_sha != info["sha256"]:
+            raise ValueError(f"X-35 model manifest differs from registration: {model_id}")
+        fingerprints[str(m_path.relative_to(ROOT))] = m_sha
+    for engine_name, eng in profile["engines"].items():
+        if (not isinstance(eng, dict) or set(eng) != {"binary", "sha256"}
+                or not isinstance(eng["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", eng["sha256"])):
+            raise ValueError(f"invalid X-35 engine entry: {engine_name}")
+        if digest(Path(eng["binary"])) != eng["sha256"]:
+            raise ValueError(f"X-35 engine binary differs from registration: {engine_name}")
+    record["gpu"].update(
+        profile="x35-lexical-grounding",
+        x35_slot=slot,
+        vision_output=str(output),
+        source_sha256=fingerprints,
+        vision_host_python_sha256=digest(python),
+        vision_registration_sha256=sha256(raw).hexdigest(),
+        vision_projection_sha256=profile["prompts_sha256"][split],
+    )
 
 
 def admit_referring(record, manifest):
@@ -611,7 +679,8 @@ def execute(record, leaf, receipt, cancel, run_command):
             gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
         if result == (0, None) and ("motion_slot" in gpu
                                    or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking",
-                                                             "x30-davis-detector", "x30-creator-detector")):
+                                                             "x30-davis-detector", "x30-creator-detector",
+                                                             "x35-lexical-grounding")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:

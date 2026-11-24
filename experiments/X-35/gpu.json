@@ -1,0 +1,52 @@
+{
+  "schema": "violet-x35-lexical-gpu-v1",
+  "slots": [
+    "dev-qwen05b",
+    "dev-qwen15b",
+    "dev-qwen3-17b",
+    "dev-rwkv7-04b",
+    "dev-rwkv7-15b",
+    "confirm"
+  ],
+  "prompts_sha256": {
+    "dev": "9773977191ab848f51dfc8acd1d0444186e0b2b660d4ac4a30221528f0438e03",
+    "confirm": "2c7275ba9a7b5c3cfe36ef379445421c143902f2450055b207505865340f0ed2"
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    },
+    "llama-b12110-gpu": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/llama-b12110-gpu/llama-server",
+      "sha256": "831e456e593724d6f7ef5017446c3cd382dee54709ebecf3abba888b5030ca45"
+    }
+  },
+  "manifests": {
+    "qwen2.5-coder-0.5b-instruct": {
+      "path": "models/manifests/qwen2.5-coder-0.5b-instruct.json",
+      "sha256": "90a4a00944a96cba66972036885cf950613b562997aa8343935f5e37dea24495",
+      "engine": "mistralrs-v0.9.5"
+    },
+    "qwen2.5-coder-1.5b-instruct-q4_k_m": {
+      "path": "models/manifests/qwen2.5-coder-1.5b-instruct-q4_k_m.json",
+      "sha256": "9d2df2da7205c36df1bbe0f1a6ccd5038295cc646d44a9fe9c4f824fe8b71019",
+      "engine": "mistralrs-v0.9.5"
+    },
+    "qwen3-1.7b-q4_k_m": {
+      "path": "models/manifests/qwen3-1.7b-q4_k_m.json",
+      "sha256": "4e5b4e71612b2147ac912123718823037729a5adbe36bf5d9af21a810ffdfb67",
+      "engine": "mistralrs-v0.9.5"
+    },
+    "rwkv7-g1d-0.4b-q4_k_m": {
+      "path": "models/manifests/rwkv7-g1d-0.4b-q4_k_m.json",
+      "sha256": "be23b2808fca9cfced6c0fa82a0d6e9fcb1fd6153a3c665db86af43037f859a6",
+      "engine": "llama-b12110-gpu"
+    },
+    "rwkv7-g1d-1.5b-q4_k_m": {
+      "path": "models/manifests/rwkv7-g1d-1.5b-q4_k_m.json",
+      "sha256": "ec0693d8ed68060f4664f27b41a1ab424bc9960a5d5bb81a4c8ee46d61c05a29",
+      "engine": "llama-b12110-gpu"
+    }
+  }
+}

@@ -1,0 +1,383 @@
+//! CLI runner for Study X-35 (`leonardo-lexical`).
+#![forbid(unsafe_code)]
+
+use std::fs;
+use std::path::PathBuf;
+
+use anyhow::{Context, Result, bail};
+use clap::{Parser, Subcommand, ValueEnum};
+use leonardo_verify::z3_adapter::Z3Adapter;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use leonardo_lexical::admission::{AdmissionMode, FrozenAdmission, admit_draft};
+use leonardo_lexical::b0_lexical::{FrozenDraft, run_b0_case};
+use leonardo_lexical::benchmark::{
+    PublicPromptCase, Split, generate_split, system_prompt, user_prompt,
+};
+use leonardo_lexical::cir::cir_json_schema;
+use leonardo_lexical::eval::{ArmEvaluation, paired_compare, score_frozen_admissions};
+use leonardo_lexical::grammar_parity::{TokenizerParityReport, verify_tokenizer_parity};
+
+#[derive(Clone, Copy, ValueEnum)]
+enum CliSplit {
+    Dev,
+    Confirm,
+}
+
+impl From<CliSplit> for Split {
+    fn from(v: CliSplit) -> Self {
+        match v {
+            CliSplit::Dev => Split::Dev,
+            CliSplit::Confirm => Split::Confirm,
+        }
+    }
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum CliAdmissionMode {
+    Direct,
+    Witness,
+}
+
+impl From<CliAdmissionMode> for AdmissionMode {
+    fn from(v: CliAdmissionMode) -> Self {
+        match v {
+            CliAdmissionMode::Direct => AdmissionMode::Direct,
+            CliAdmissionMode::Witness => AdmissionMode::Witness,
+        }
+    }
+}
+
+#[derive(Parser)]
+#[command(name = "leonardo-lexical", about = "Study X-35 Source-to-CIR Grounding harness")]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Export strictly public prompt payloads (NO gold keys, NO strata) plus JSON Schema for inference.
+    ExportPrompts {
+        #[arg(long, value_enum)]
+        split: CliSplit,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Verify real LLGuidance 1.9.1 tokenizer-to-grammar-mask parity across all staged model manifests.
+    VerifyParity {
+        #[arg(long, default_value = "models/manifests")]
+        manifests_dir: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Run deterministic `B0-lexical` baseline and write frozen drafts.
+    RunB0 {
+        #[arg(long, value_enum)]
+        split: CliSplit,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Apply runtime admission gate (`direct` or `witness`) to frozen drafts, freeze decisions,
+    /// then run independent post-freeze semantic scoring with Z3 + Varisat.
+    AdmitAndScore {
+        #[arg(long, value_enum)]
+        split: CliSplit,
+        #[arg(long)]
+        drafts: PathBuf,
+        #[arg(long, value_enum)]
+        mode: CliAdmissionMode,
+        #[arg(long, default_value_t = 10_000)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_admissions: PathBuf,
+        #[arg(long)]
+        out_eval: PathBuf,
+    },
+    /// Compute paired cluster-mean delta, 95% bootstrap CI, and exact one-sided sign-test p-value.
+    Compare {
+        #[arg(long)]
+        challenger: PathBuf,
+        #[arg(long)]
+        baseline: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+}
+
+#[derive(Serialize, Deserialize)]
+struct ExportedPrompts {
+    schema: String,
+    split: Split,
+    count: usize,
+    system_prompt: String,
+    cir_json_schema: serde_json::Value,
+    cases: Vec<ExportedCase>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct ExportedCase {
+    #[serde(flatten)]
+    public: PublicPromptCase,
+    user_prompt: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct FrozenDraftFile {
+    schema: String,
+    split: Split,
+    model_id: String,
+    decoding_mode: String,
+    drafts: Vec<FrozenDraft>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct FrozenAdmissionFile {
+    schema: String,
+    split: Split,
+    drafts_sha256: String,
+    admission_mode: AdmissionMode,
+    admissions: Vec<FrozenAdmission>,
+}
+
+fn sha256_bytes(bytes: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(bytes);
+    format!("{:x}", h.finalize())
+}
+
+fn main() -> Result<()> {
+    let cli = Cli::parse();
+    match cli.cmd {
+        Cmd::ExportPrompts { split, out } => {
+            let split: Split = split.into();
+            let clusters = generate_split(split);
+            let cases: Vec<ExportedCase> = clusters
+                .iter()
+                .map(|c| {
+                    let pub_c = c.to_public();
+                    let up = user_prompt(&pub_c);
+                    ExportedCase {
+                        public: pub_c,
+                        user_prompt: up,
+                    }
+                })
+                .collect();
+            let payload = ExportedPrompts {
+                schema: "violet-x35-public-prompts-v1".into(),
+                split,
+                count: cases.len(),
+                system_prompt: system_prompt().into(),
+                cir_json_schema: cir_json_schema(),
+                cases,
+            };
+            if let Some(parent) = out.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            let raw = serde_json::to_vec_pretty(&payload)?;
+            let digest = sha256_bytes(&raw);
+            fs::write(&out, &raw)?;
+            println!(
+                "exported {} public {} prompts -> {} (sha256={})",
+                payload.count,
+                split.as_str(),
+                out.display(),
+                digest
+            );
+        }
+        Cmd::VerifyParity { manifests_dir, out } => {
+            let mut entries: Vec<PathBuf> = fs::read_dir(&manifests_dir)
+                .with_context(|| format!("reading {}", manifests_dir.display()))?
+                .filter_map(|e| e.ok().map(|x| x.path()))
+                .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
+                .collect();
+            entries.sort();
+            let mut reports: Vec<TokenizerParityReport> = Vec::new();
+            for path in entries {
+                let val: serde_json::Value = serde_json::from_str(&fs::read_to_string(&path)?)?;
+                let model_id = val["id"].as_str().unwrap_or("unknown");
+                let arch = val["architecture"].as_str().unwrap_or("");
+                let local_dir = val["local_dir"].as_str().unwrap_or("");
+                let tok_file = val["tokenizer"]["file"].as_str().unwrap_or("");
+                let tok_fam = val["tokenizer"]["family"].as_str().unwrap_or("");
+                let tok_path = PathBuf::from(local_dir).join(tok_file);
+                let is_rwkv = arch == "rwkv7";
+                let rep = verify_tokenizer_parity(model_id, tok_fam, &tok_path, is_rwkv)?;
+                println!(
+                    "parity {:35} vocab={:6} valid={}/{} invalid_rej={}/{} det={} rt={} PASS={}",
+                    rep.model_id,
+                    rep.vocab_size,
+                    rep.valid_probes_accepted,
+                    rep.valid_probes_tested,
+                    rep.invalid_probes_rejected,
+                    rep.invalid_probes_tested,
+                    rep.mask_determinism_passed,
+                    rep.byte_roundtrip_passed,
+                    rep.parity_passed
+                );
+                if !rep.parity_passed {
+                    bail!("tokenizer parity failed for {}", rep.model_id);
+                }
+                reports.push(rep);
+            }
+            if let Some(parent) = out.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            fs::write(&out, serde_json::to_vec_pretty(&reports)?)?;
+            println!("all {} model tokenizer parity checks PASSED -> {}", reports.len(), out.display());
+        }
+        Cmd::RunB0 { split, out } => {
+            let split: Split = split.into();
+            let clusters = generate_split(split);
+            let drafts: Vec<FrozenDraft> = clusters
+                .iter()
+                .map(|c| run_b0_case(&c.to_public()))
+                .collect();
+            let payload = FrozenDraftFile {
+                schema: "violet-x35-frozen-drafts-v1".into(),
+                split,
+                model_id: "B0-lexical".into(),
+                decoding_mode: "deterministic".into(),
+                drafts,
+            };
+            if let Some(parent) = out.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            let raw = serde_json::to_vec_pretty(&payload)?;
+            fs::write(&out, &raw)?;
+            println!(
+                "B0-lexical {} drafts frozen -> {} (sha256={})",
+                split.as_str(),
+                out.display(),
+                sha256_bytes(&raw)
+            );
+        }
+        Cmd::AdmitAndScore {
+            split,
+            drafts,
+            mode,
+            deadline_ms,
+            out_admissions,
+            out_eval,
+        } => {
+            let split: Split = split.into();
+            let mode: AdmissionMode = mode.into();
+            let raw_drafts = fs::read(&drafts)
+                .with_context(|| format!("reading drafts {}", drafts.display()))?;
+            let drafts_sha = sha256_bytes(&raw_drafts);
+            let draft_file: FrozenDraftFile = serde_json::from_slice(&raw_drafts)?;
+            if draft_file.split != split {
+                bail!(
+                    "split mismatch: expected {:?}, drafts have {:?}",
+                    split,
+                    draft_file.split
+                );
+            }
+            let clusters = generate_split(split);
+            let z3 = Z3Adapter::default();
+
+            // Step 1: Runtime admission strictly from PublicPromptCase + FrozenDraft (zero gold access).
+            let admissions: Vec<FrozenAdmission> = clusters
+                .iter()
+                .zip(draft_file.drafts.iter())
+                .map(|(c, d)| admit_draft(&c.to_public(), d, mode, &z3))
+                .collect();
+
+            // Step 2: Freeze admission decisions to disk BEFORE independent scoring!
+            let adm_file = FrozenAdmissionFile {
+                schema: "violet-x35-frozen-admissions-v1".into(),
+                split,
+                drafts_sha256: drafts_sha,
+                admission_mode: mode,
+                admissions: admissions.clone(),
+            };
+            if let Some(parent) = out_admissions.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            let adm_raw = serde_json::to_vec_pretty(&adm_file)?;
+            fs::write(&out_admissions, &adm_raw)?;
+
+            // Step 3: Independent post-freeze semantic scoring against sealed gold clusters.
+            let eval = score_frozen_admissions(&clusters, &admissions, deadline_ms, &z3);
+            if let Some(parent) = out_eval.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            fs::write(&out_eval, serde_json::to_vec_pretty(&eval)?)?;
+            println!(
+                "[{}:{}] {} | {} | {} => syntax={:.4} sem_acc={:.4} valid_cov={:.4} overall={:.4} wrong={}/{} ({:.4}) neg_rej={}/{} ambig_abs={}/{} p95={:.1}ms",
+                split.as_str(),
+                deadline_ms,
+                eval.model_id,
+                eval.decoding_mode,
+                eval.admission_mode.as_str(),
+                eval.syntax_validity,
+                eval.source_supported_semantic_accuracy,
+                eval.valid_coverage,
+                eval.overall_verified_rate,
+                eval.wrong_admissions,
+                eval.total_clusters,
+                eval.wrong_admission_rate,
+                eval.neg_control_rejections,
+                eval.neg_control_clusters,
+                eval.ambiguity_abstentions,
+                eval.ambiguous_clusters,
+                eval.p95_latency_ms
+            );
+        }
+        Cmd::Compare {
+            challenger,
+            baseline,
+            out,
+        } => {
+            let c_eval: ArmEvaluation = serde_json::from_str(&fs::read_to_string(&challenger)?)?;
+            let b_eval: ArmEvaluation = serde_json::from_str(&fs::read_to_string(&baseline)?)?;
+            let c_all: Vec<f64> = c_eval
+                .per_cluster
+                .iter()
+                .map(|x| if x.verified_success { 1.0 } else { 0.0 })
+                .collect();
+            let b_all: Vec<f64> = b_eval
+                .per_cluster
+                .iter()
+                .map(|x| if x.verified_success { 1.0 } else { 0.0 })
+                .collect();
+            let c_g: Vec<f64> = c_eval
+                .per_cluster
+                .iter()
+                .filter(|x| x.stratum.is_groundable())
+                .map(|x| if x.valid_correct_admission { 1.0 } else { 0.0 })
+                .collect();
+            let b_g: Vec<f64> = b_eval
+                .per_cluster
+                .iter()
+                .filter(|x| x.stratum.is_groundable())
+                .map(|x| if x.valid_correct_admission { 1.0 } else { 0.0 })
+                .collect();
+
+            let cname = format!(
+                "{}+{}+{}",
+                c_eval.model_id,
+                c_eval.decoding_mode,
+                c_eval.admission_mode.as_str()
+            );
+            let bname = format!(
+                "{}+{}+{}",
+                b_eval.model_id,
+                b_eval.decoding_mode,
+                b_eval.admission_mode.as_str()
+            );
+            let cmp_all = paired_compare(&cname, &bname, "overall_verified_rate", &c_all, &b_all);
+            let cmp_g = paired_compare(&cname, &bname, "groundable_valid_coverage", &c_g, &b_g);
+            let bundle = serde_json::json!({
+                "overall_verified_rate": cmp_all,
+                "groundable_valid_coverage": cmp_g,
+            });
+            println!("{}", serde_json::to_string_pretty(&bundle)?);
+            if let Some(p) = out {
+                fs::write(p, serde_json::to_vec_pretty(&bundle)?)?;
+            }
+        }
+    }
+    Ok(())
+}

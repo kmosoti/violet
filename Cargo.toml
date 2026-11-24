@@ -2,6 +2,7 @@
 members = [
     "crates/leonardo-core",
     "crates/leonardo-verify",
+    "crates/leonardo-lexical",
     "xtask",
 ]
 exclude = ["experiments"]
