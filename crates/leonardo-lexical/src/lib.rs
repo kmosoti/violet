@@ -7,7 +7,11 @@ pub mod b0_lexical;
 pub mod benchmark;
 pub mod cir;
 pub mod eval;
+pub mod flywheel;
 pub mod grammar_parity;
+
+#[cfg(test)]
+mod flywheel_tests;
 
 #[cfg(test)]
 mod tests {
@@ -67,6 +71,7 @@ mod tests {
                         prompt_tokens: None,
                         completion_tokens: None,
                         error: None,
+                        ticks: None,
                     };
                     let adm = admit_draft(&c.to_public(), &draft, AdmissionMode::Witness, &z3);
                     assert!(
@@ -105,6 +110,7 @@ mod tests {
             prompt_tokens: None,
             completion_tokens: None,
             error: None,
+            ticks: None,
         };
         let d_adm = admit_draft(&contra.to_public(), &contra_draft, AdmissionMode::Direct, &z3);
         let w_adm = admit_draft(&contra.to_public(), &contra_draft, AdmissionMode::Witness, &z3);
@@ -127,6 +133,7 @@ mod tests {
             prompt_tokens: None,
             completion_tokens: None,
             error: None,
+            ticks: None,
         };
         let d_scope = admit_draft(&ambig_scope.to_public(), &scope_draft, AdmissionMode::Direct, &z3);
         let w_scope = admit_draft(&ambig_scope.to_public(), &scope_draft, AdmissionMode::Witness, &z3);
@@ -156,6 +163,7 @@ mod tests {
             prompt_tokens: None,
             completion_tokens: None,
             error: None,
+            ticks: None,
         };
         let d_vague = admit_draft(&ambig_vague.to_public(), &vague_draft, AdmissionMode::Direct, &z3);
         let w_vague = admit_draft(&ambig_vague.to_public(), &vague_draft, AdmissionMode::Witness, &z3);

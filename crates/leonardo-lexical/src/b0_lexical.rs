@@ -7,6 +7,20 @@ use serde::{Deserialize, Serialize};
 
 use crate::benchmark::PublicPromptCase;
 use crate::cir::{CirAtom, CirProposal, CmpOp, VarName};
+use crate::flywheel::ViolationReport;
+
+/// One bounded deliberation tick trace recorded for multi-tick (`K = 3`) frozen draft files.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct TickTrace {
+    pub tick: u32,
+    pub raw_output: String,
+    pub latency_ms: f64,
+    pub gate_latency_ms: f64,
+    pub prompt_tokens: Option<u64>,
+    pub completion_tokens: Option<u64>,
+    pub error: Option<String>,
+    pub violation_report: Option<ViolationReport>,
+}
 
 /// Frozen candidate draft emitted by any translator (deterministic `B0-lexical` or neural GPU model).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -19,6 +33,8 @@ pub struct FrozenDraft {
     pub prompt_tokens: Option<u64>,
     pub completion_tokens: Option<u64>,
     pub error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ticks: Option<Vec<TickTrace>>,
 }
 
 struct CatalogTemplate {
@@ -254,5 +270,6 @@ pub fn run_b0_case(case: &PublicPromptCase) -> FrozenDraft {
         prompt_tokens: None,
         completion_tokens: None,
         error: None,
+        ticks: None,
     }
 }

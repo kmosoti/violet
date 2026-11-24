@@ -1,7 +1,8 @@
-//! CLI entry point for Study X-35 (`leonardo-lexical`).
+//! CLI entry point for Study X-35 / X-37 (`leonardo-lexical`).
 #![forbid(unsafe_code)]
 
 mod cli_ops;
+mod cli_x37;
 
 use std::path::PathBuf;
 
@@ -12,6 +13,7 @@ use leonardo_lexical::benchmark::Split;
 
 #[derive(Clone, Copy, ValueEnum)]
 enum CliSplit {
+    Train,
     Dev,
     Confirm,
 }
@@ -19,6 +21,7 @@ enum CliSplit {
 impl From<CliSplit> for Split {
     fn from(v: CliSplit) -> Self {
         match v {
+            CliSplit::Train => Split::Train,
             CliSplit::Dev => Split::Dev,
             CliSplit::Confirm => Split::Confirm,
         }
@@ -75,6 +78,7 @@ enum Cmd {
     },
     /// Apply runtime admission gate (`direct` or `witness`) to frozen drafts, freeze decisions,
     /// then run independent post-freeze semantic scoring with Z3 + Varisat.
+    #[command(alias = "score-drafts")]
     AdmitAndScore {
         #[arg(long, value_enum)]
         split: CliSplit,
@@ -88,6 +92,18 @@ enum Cmd {
         out_admissions: PathBuf,
         #[arg(long)]
         out_eval: PathBuf,
+    },
+    /// Export strictly disjoint `Split::Train` (`N = 512`) Contrastive `(Accept, ViolationReport)` flywheel dataset.
+    ExportTrainFlywheel {
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Run the live Z3 + Varisat Separating-Witness gate on one public prompt + candidate draft (or JSONL stream).
+    GateCheckSingle {
+        #[arg(long)]
+        request_json: Option<PathBuf>,
+        #[arg(long)]
+        jsonl: bool,
     },
     /// Compute paired cluster-mean delta, 95% bootstrap CI, and exact one-sided sign-test p-value.
     Compare {
@@ -121,6 +137,11 @@ fn main() -> Result<()> {
             out_admissions,
             out_eval,
         ),
+        Cmd::ExportTrainFlywheel { out } => cli_x37::cmd_export_train_flywheel(out),
+        Cmd::GateCheckSingle {
+            request_json,
+            jsonl,
+        } => cli_x37::cmd_gate_check_single(request_json, jsonl),
         Cmd::Compare {
             challenger,
             baseline,

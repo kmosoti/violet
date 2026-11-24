@@ -13,10 +13,13 @@ mod ambiguous;
 mod boundary;
 mod conditional;
 mod rewrite_contra;
+mod train;
+mod train_ctrl;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Split {
+    Train,
     Dev,
     Confirm,
 }
@@ -24,6 +27,7 @@ pub enum Split {
 impl Split {
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Train => "train",
             Self::Dev => "dev",
             Self::Confirm => "confirm",
         }
@@ -148,9 +152,13 @@ pub(super) struct SplitCtx<'a> {
 }
 
 pub fn generate_split(split: Split) -> Vec<BenchmarkCluster> {
+    if split == Split::Train {
+        return train_ctrl::generate_train();
+    }
     let mut rng = match split {
         Split::Dev => Rng::new(0x5835_0000_0001_D3E7),
         Split::Confirm => Rng::new(0x5835_FFFF_0002_C0AF),
+        Split::Train => unreachable!(),
     };
     let is_confirm = split == Split::Confirm;
 
