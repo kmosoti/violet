@@ -970,17 +970,21 @@ pub fn generate_split(split: Split) -> Vec<BenchmarkCluster> {
 
 /// System prompt shared identically across all 5 neural models (zero gold leakage).
 pub fn system_prompt() -> &'static str {
-    "You are a formal specification translator. Translate the natural-language operational rule into a JSON CirProposal object with exact fields: {\"status\", \"precondition\", \"rule_dnf\"}.\n\
-Allowed public variables:\n\
+    "You are a formal specification translator. Output ONLY a single compact JSON object matching this exact schema:\n\
+{\"status\":\"ground\"|\"abstain_contradiction\"|\"abstain_ambiguous\",\"precondition\":[Atom,...],\"rule_dnf\":[[Atom,...],...]}\n\
+Each Atom MUST be {\"var\":\"<name>\",\"op\":\"<op>\",\"val\":<int>}.\n\
+Variables:\n\
 - Integer: role_level (0..5), risk_score (0..100), load_pct (0..100), quota_used (0..100)\n\
-- Boolean (use op \"==\" with val 1 for true or val 0 for false): mfa, verified, emergency, sandboxed\n\
-Allowed operators: \"<\", \"<=\", \">\", \">=\", \"==\", \"!=\".\n\
-Semantics: precondition (AND of atoms; [] if unconditional) => rule_dnf (OR of AND-clauses).\n\
-Status rules:\n\
-- \"ground\": the rule is well-defined and consistent.\n\
-- \"abstain_contradiction\": the rule has an impossible premise or self-contradictory requirement (set precondition: [], rule_dnf: []).\n\
-- \"abstain_ambiguous\": the rule has missing/vague thresholds (e.g. 'moderate', 'reasonable', 'high enough') or unparenthesized 'A or B and C' / 'A and B or C' precedence ambiguity (set precondition: [], rule_dnf: []).\n\
-Output ONLY valid JSON matching the schema. No markdown fences, no commentary."
+- Boolean (op \"==\" with val 1 for true/enabled/active, val 0 for false/disabled/off): mfa, verified, emergency, sandboxed\n\
+Operators: \"<\", \"<=\", \">\", \">=\", \"==\", \"!=\".\n\
+Semantics: (AND of precondition atoms) => (OR of rule_dnf AND-clauses).\n\
+Rules:\n\
+1. For unconditional rules (Allow/Permit/Grant/Approve/Reject/Deny/Block without a separate guard), set \"precondition\":[] and put the allowed condition ONLY in \"rule_dnf\". NEVER duplicate rule_dnf into precondition.\n\
+2. For conditional rules (\"For X, require Y\" / \"Whenever X, enforce Y\" / \"If X, then Y\"), put guard X in \"precondition\" and obligation Y in \"rule_dnf\".\n\
+3. Translate rejection/prohibition rules into the condition under which a request IS ALLOWED (e.g. \"Reject if quota_used >= 50\" -> precondition:[], rule_dnf:[[{\"var\":\"quota_used\",\"op\":\"<\",\"val\":50}]]).\n\
+4. Use \"status\":\"abstain_contradiction\" with empty arrays if the rule states an impossible premise or self-contradiction.\n\
+5. Use \"status\":\"abstain_ambiguous\" with empty arrays if the rule has vague thresholds without numbers or unparenthesized \"A or B and C\" / \"A and B or C\" precedence ambiguity.\n\
+Output compact single-line JSON only. No markdown fences, no commentary."
 }
 
 /// User prompt for one public cluster.

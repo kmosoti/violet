@@ -9,8 +9,8 @@
     "confirm"
   ],
   "prompts_sha256": {
-    "dev": "9773977191ab848f51dfc8acd1d0444186e0b2b660d4ac4a30221528f0438e03",
-    "confirm": "2c7275ba9a7b5c3cfe36ef379445421c143902f2450055b207505865340f0ed2"
+    "dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
+    "confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"
   },
   "engines": {
     "mistralrs-v0.9.5": {
