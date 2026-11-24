@@ -955,5 +955,24 @@
     ],
     "next_action": "Keep closed prior to GPU spend per X-34 gate (+0.0000 primary 2,000 ms headroom). Reopen only at a subsecond 250-500 ms deadline (+10.94 pp confirm descriptive headroom) or on a harder residual benchmark menu where oracle headroom >= +0.05.",
     "outcome": "Closed pre-GPU by Study X-34: B0-reduced and H-cheap already saturated 1.0000 certified completion on all 64 dev and 64 confirm clusters at 2,000 ms (+0.0000 oracle headroom < +0.05 threshold), leaving zero trainable 2s headroom for Leonardo-R."
+  },
+  {
+    "study": "X-35",
+    "prerequisites": [
+      "X-33",
+      "X-34"
+    ],
+    "owner": "Sol & Terra",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Bounded four-core CPU + metered 3,584 MiB GPU worker (mistralrs-v0.9.5 & llama-b12110 CUDA; 10,000 ms warm primary deadline)",
+    "acceptance": "Nominated <=1.7B neural Source-to-CIR arm clears >= +0.05 paired gain on untouched 64-cluster confirm over both B0-lexical+witness and Qwen2.5-Coder-0.5B+witness with 0 negative-control regressions.",
+    "evidence": [
+      "experiments/X-35/protocol.md",
+      "experiments/X-35/result.md",
+      "experiments/X-35/result.json"
+    ],
+    "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime admission gate (+25.00 pp on confirm, 16W/0L, p=0.000015) and B0-lexical+witness (0.5000). Reopen neural frontend ONLY with contrastive Accept/ViolationReport SFT or targeted distillation clearing >= +0.05 over B0-lexical+witness on untouched confirm with 0 negative-control regressions.",
+    "outcome": "Landed at e8553e3a (GPU execution commit cce74520b1b3595bf13ccf1b42c62a80d818798a): verdict NOT_PROMOTED_ZERO_SHOT_NEURAL_FRONTEND__PROMOTE_SEPARATING_WITNESS_GATE. All 5 checkpoints across 4 groups staged & metered strictly <= 1,689.29 MiB VRAM (462.30-1,689.29 MiB; 5/5 LLGuidance 1.9.1 parity). On untouched 64-cluster confirm, nominated qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness scored 0.4531 overall / 0.2045 groundable: PASSED safety (10/10 neg-ctrl, 10/10 ambiguity, 0.3594 wrong <= 0.4688 B0) and beat Qwen2.5-Coder-0.5B (+0.1406, 9W/0L, p=0.001953), yet FAILED to beat B0-lexical+witness (0.4531 vs 0.5000, -0.0469, 95% CI [-0.1562, +0.0469], p=0.8867; groundable -0.0682). Separately, Separating-Witness + SpecFrame Non-Vacuity admission gate was VERIFIED & PROMOTED: +25.00 pp over naive Direct on identical frozen confirm drafts (0.4531 vs 0.2031, 16W/0L, p=0.000015, 0 false rejections)."
   }
 ]

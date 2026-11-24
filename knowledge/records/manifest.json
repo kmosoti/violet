@@ -11,6 +11,11 @@
       "path": "knowledge/records/wave1_x33_x34_x36.json",
       "sha256": "18591c373557241e3a04f4a5aa8cfff9cbcdd4321ba64f385da59bbf5d0390b8",
       "bytes": 27996
+    },
+    {
+      "path": "knowledge/records/wave2_x35.json",
+      "sha256": "8b0421b6fa21714e51e741a4673de850835954c78ddecb7ecfd17216a436c579",
+      "bytes": 96018
     }
   ]
 }

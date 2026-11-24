@@ -1908,6 +1908,33 @@
       "scope": "Tailscale SSH access, systemd 5.0 GiB user slice limits, and strict data-custody boundaries for secondary workstation olo-g15.",
       "caveat": "G15 was offline during Wave 1 probe (non-blocking 1216.5 ms < 2s budget); all primary X-34 decisions were measured on fedora-blade.",
       "year": 2026
+    },
+    {
+      "id": "V-X35-PROTOCOL",
+      "title": "Study X-35 protocol: Source-to-CIR grounding and separating-witness admission",
+      "url": "experiments/X-35/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "64 dev + 64 disjoint sealed confirm Source-to-CIR clusters across 4 model groups / 5 checkpoints, LLGuidance parity, 2x2 factorial on frozen drafts, 10,000 ms primary deadline.",
+      "caveat": "Zero-shot evaluation without contrastive SFT; dual release gate requires >= +0.05 over both B0-lexical+witness and Qwen2.5-Coder-0.5B with 0 negative-control regressions.",
+      "year": 2026
+    },
+    {
+      "id": "V-X35-RESULT",
+      "title": "Study X-35 results: close zero-shot neural frontend; promote separating-witness gate",
+      "url": "experiments/X-35/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Complete 5-model metered GPU dev sweep (< 3,584 MiB CUDA cap), pre-confirm nomination, untouched 64-cluster confirm evaluation, paired bootstrap CI & exact sign tests.",
+      "caveat": "Zero-shot Qwen2.5-Coder-1.5B-Q4+constrained+witness missed B0-lexical+witness (-0.0469, p=0.8867), while Separating-Witness+SpecFrame delivered +25.00 pp over Direct admission (16W/0L, p=1.53e-5).",
+      "year": 2026
+    },
+    {
+      "id": "V-X35-RESULT-PINS",
+      "title": "Study X-35 complete structured result archive and worker receipt pins",
+      "url": "experiments/X-35/result.json",
+      "kind": "signed experimental evidence",
+      "scope": "SHA-256 weight/manifest pins, LLGuidance 1.9.1 parity table, all 22 dev factorial cells, v1 diagnostic archive, 10 confirm cells, paired comparisons, and GPU worker receipt hashes.",
+      "caveat": "Executed at commit cce74520b1b3595bf13ccf1b42c62a80d818798a and landed on study/leonardo-v0 at e8553e3a583b2527421d1405fe2d7dc6390cb81d.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5052,6 +5079,30 @@
       "sources": [
         "V-X34-PROTOCOL",
         "V-X34-RESULT"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-35",
+        "family": "Source-to-CIR grounding and semantic admission",
+        "question": "Can compact local neural checkpoints (<= 1.7B) with grammar-constrained decoding and Separating-Witness + SpecFrame Non-Vacuity admission beat both deterministic B0-lexical and Qwen2.5-Coder-0.5B by >= +0.05 on untouched 64-cluster confirm prose-to-CIR tasks with zero safety regressions?",
+        "baseline": "B0-lexical (deterministic parser + BM25, Direct & Witness) and Group 1 Qwen2.5-Coder-0.5B-Instruct under identical frozen drafts.",
+        "treatment": "Four model groups / five checkpoints (Qwen2.5-Coder-0.5B/1.5B-Q4, Qwen3-1.7B-Q4, RWKV-7 G1d 0.4B/1.5B-Q4) across {free, constrained} x {direct, witness}.",
+        "controls": "10 enrolled contradiction negative controls, 10 unparenthesized/ambiguous controls, v1 under-specified prompt diagnostic, and Direct vs Witness on identical frozen confirm drafts.",
+        "metrics": "Syntax validity, semantic equivalence accuracy, valid coverage, overall verified rate, wrong admissions, neg-control rejections, ambiguity abstentions, 250/500/2000/10000 ms curve, peak VRAM/RAM.",
+        "decision_gate": "Confirm nominated dev arm clears >= +0.05 paired overall gain over both B0-lexical+witness and Qwen2.5-Coder-0.5B with 0 negative-control failures.",
+        "falsifier": "Confirmed neural frontend fails to clear >= +0.05 over B0-lexical+witness (-0.0469, p=0.8867) -> NOT_PROMOTED_ZERO_SHOT_NEURAL_FRONTEND__PROMOTE_SEPARATING_WITNESS_GATE.",
+        "device": "Bounded fedora-blade 4 physical cores, 16 GB RAM, RTX 3060 under current-boot X-00 3,584 MiB hard CUDA cap.",
+        "dependencies": "X-33;X-34",
+        "priority": "Wave 2 grounded compilation gate",
+        "phase": "complete_decided (landed at e8553e3a, GPU execution cce74520)",
+        "status": "not_promoted"
+      },
+      "origin": "experiments/X-35/protocol.md",
+      "sources": [
+        "V-X35-PROTOCOL",
+        "V-X35-RESULT",
+        "V-X35-RESULT-PINS"
       ]
     }
   ],
