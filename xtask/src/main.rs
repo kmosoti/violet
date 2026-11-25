@@ -1,5 +1,6 @@
 //! Workspace boundary verifier, host hardware probe, KB/storage pass-throughs, and Study X-34 runner.
 
+mod atlas;
 mod boundaries;
 mod probe;
 mod x34_arms;
@@ -39,6 +40,19 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Build (and optionally serve) the Violet + Obsidian Knowledge HTML Atlas in pure Rust.
+    Atlas {
+        #[arg(long, default_value = "knowledge/violet.sqlite3")]
+        db: PathBuf,
+        #[arg(long, default_value = "../knowledge")]
+        vault: PathBuf,
+        #[arg(long, default_value = "/data/violet/atlas/index.html")]
+        output: PathBuf,
+        #[arg(long)]
+        serve: bool,
+        #[arg(long, default_value_t = 8742)]
+        port: u16,
+    },
     /// Pass through commands to ./workflow/kb.
     Kb {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
@@ -72,6 +86,13 @@ fn main() -> ExitCode {
             };
             probe::run(target, json)
         }
+        Cmd::Atlas {
+            db,
+            vault,
+            output,
+            serve,
+            port,
+        } => atlas::run(&db, &vault, &output, serve, port),
         Cmd::Kb { args } => passthrough("workflow/kb", &args),
         Cmd::Storage { args } => passthrough("workflow/storage", &args),
         Cmd::X34 {

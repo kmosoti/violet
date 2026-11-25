@@ -2349,6 +2349,7 @@ dependencies = [
  "clap",
  "leonardo-core",
  "leonardo-verify",
+ "rusqlite",
  "serde",
  "serde_json",
  "sha2",
