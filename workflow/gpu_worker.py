@@ -359,37 +359,37 @@ def x37_manifest():
 def admit_x37(record, manifest):
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
-    required_keys = {"schema", "slots", "prompts_sha256", "train_flywheel_sha256",
-                     "engines", "manifests", "trainer_script", "trainer_python"}
+    required_keys = {"schema", "slots", "binary", "binary_sha256",
+                     "prompts_sha256", "train_flywheel_sha256", "engines", "manifests"}
     if (not isinstance(profile, dict)
             or set(profile) != required_keys
-            or profile["schema"] != "violet-x37-flywheel-gpu-v1"
+            or profile["schema"] != "violet-x37-flywheel-rust-gpu-v1"
             or not isinstance(profile["slots"], list) or not profile["slots"]
             or any(not isinstance(slot, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", slot) for slot in profile["slots"])
+            or not isinstance(profile["binary"], str)
+            or not isinstance(profile["binary_sha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", profile["binary_sha256"])
             or not isinstance(profile["prompts_sha256"], dict)
             or set(profile["prompts_sha256"]) != {"dev", "confirm"}
             or any(not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{64}", v)
                    for v in (*profile["prompts_sha256"].values(), profile["train_flywheel_sha256"]))
             or not isinstance(profile["engines"], dict) or not profile["engines"]
-            or not isinstance(profile["manifests"], dict) or not profile["manifests"]
-            or not isinstance(profile["trainer_script"], str)
-            or not isinstance(profile["trainer_python"], str)):
+            or not isinstance(profile["manifests"], dict) or not profile["manifests"]):
         raise ValueError("invalid X-37 flywheel registration")
-    python = Path(sys.executable).resolve(strict=True)
-    launcher = manifest.with_name("invoke_gpu.py")
+    binary = Path(profile["binary"]).resolve(strict=True)
+    if digest(binary) != profile["binary_sha256"]:
+        raise ValueError("X-37 Rust binary differs from the committed registration")
     args = record["command"]
-    slot = args[4] if len(args) == 6 else None
+    slot = args[2] if len(args) == 4 else None
     if slot not in profile["slots"]:
-        raise ValueError("X-37 flywheel requires its exact reviewed invocation on four physical CPU cores")
+        raise ValueError("X-37 flywheel requires its exact reviewed Rust binary invocation on four physical CPU cores")
     output = X37_ROOT / slot
-    expected = [str(python), "-I", "-B", str(launcher), slot, str(output)]
+    expected = [str(binary), "run-slot", slot, str(output)]
     if args != expected or record.get("physical_cores") != 4:
-        raise ValueError("X-37 flywheel requires its exact reviewed invocation on four physical CPU cores")
+        raise ValueError("X-37 flywheel requires its exact reviewed Rust binary invocation on four physical CPU cores")
     if slot == "train-lora":
         if digest(X37_ROOT / "train_flywheel.json") != profile["train_flywheel_sha256"]:
             raise ValueError("X-37 train flywheel input differs from the committed registration")
-        if not Path(profile["trainer_python"]).is_file():
-            raise ValueError("X-37 trainer python executable does not exist")
         projection = profile["train_flywheel_sha256"]
     else:
         split = "confirm" if slot == "confirm" else "dev"
@@ -397,10 +397,9 @@ def admit_x37(record, manifest):
         if digest(prompts_path) != profile["prompts_sha256"][split]:
             raise ValueError("X-37 prompts input differs from the committed registration")
         projection = profile["prompts_sha256"][split]
-    trainer_path = ROOT / profile["trainer_script"]
     fingerprints = {
         str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
-        for path in (manifest, launcher, manifest.with_name("protocol.md"), trainer_path)
+        for path in (manifest, manifest.with_name("protocol.md"))
     }
     for model_id, info in profile["manifests"].items():
         if (not isinstance(info, dict) or set(info) != {"path", "sha256", "engine"}
@@ -421,9 +420,9 @@ def admit_x37(record, manifest):
     record["gpu"].update(
         profile="x37-flywheel",
         x37_slot=slot,
+        candidate_sha256=profile["binary_sha256"],
         vision_output=str(output),
         source_sha256=fingerprints,
-        vision_host_python_sha256=digest(python),
         vision_registration_sha256=sha256(raw).hexdigest(),
         vision_projection_sha256=projection,
     )

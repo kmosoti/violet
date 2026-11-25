@@ -425,19 +425,15 @@ class AdmissionTest(unittest.TestCase):
             x37_dir = root / "experiments/X-37"
             x37_dir.mkdir(parents=True)
             manifest = x37_dir / "gpu.json"
-            launcher = x37_dir / "invoke_gpu.py"
             protocol = x37_dir / "protocol.md"
-            trainer = x37_dir / "train_lora.py"
             model_manifest = root / "models/manifests/m1.json"
             model_manifest.parent.mkdir(parents=True)
-            launcher.write_text("#!/usr/bin/python3\n")
             protocol.write_text("# X-37\n")
-            trainer.write_text("#!/usr/bin/python3\n")
             model_manifest.write_text('{"id":"m1"}\n')
+            rust_bin = root / "leonardo-flywheel"
+            rust_bin.write_bytes(b"rust-elf")
             engine_bin = root / "engine-bin"
             engine_bin.write_bytes(b"engine")
-            trainer_py = root / "python3.12"
-            trainer_py.write_bytes(b"py")
             x35_root = root / "x35-runs"
             x37_root = root / "x37-runs"
             x35_root.mkdir()
@@ -449,8 +445,10 @@ class AdmissionTest(unittest.TestCase):
             prompts_confirm.write_text('{"split":"confirm"}\n')
             train_flywheel.write_text('{"split":"train"}\n')
             profile = {
-                "schema": "violet-x37-flywheel-gpu-v1",
+                "schema": "violet-x37-flywheel-rust-gpu-v1",
                 "slots": ["train-lora", "dev-qwen15b-k3", "confirm"],
+                "binary": str(rust_bin),
+                "binary_sha256": gpu.digest(rust_bin),
                 "prompts_sha256": {
                     "dev": gpu.digest(prompts_dev),
                     "confirm": gpu.digest(prompts_confirm),
@@ -466,30 +464,33 @@ class AdmissionTest(unittest.TestCase):
                         "engine": "eng1",
                     },
                 },
-                "trainer_script": "experiments/X-37/train_lora.py",
-                "trainer_python": str(trainer_py),
             }
             manifest.write_text(json.dumps(profile))
-            python = Path(sys.executable).resolve()
-            tracked = {p: p.read_bytes() for p in (manifest, launcher, protocol, trainer, model_manifest)}
+            tracked = {p: p.read_bytes() for p in (manifest, protocol, model_manifest)}
             with (patch.object(gpu, "ROOT", root), patch.object(gpu, "X35_ROOT", x35_root),
                   patch.object(gpu, "X37_ROOT", x37_root),
                   patch.object(gpu, "reviewed_bytes", side_effect=tracked.__getitem__)):
                 for slot, proj in (("train-lora", gpu.digest(train_flywheel)),
                                    ("dev-qwen15b-k3", gpu.digest(prompts_dev)),
                                    ("confirm", gpu.digest(prompts_confirm))):
-                    cmd = [str(python), "-I", "-B", str(launcher), slot, str(x37_root / slot)]
+                    cmd = [str(rust_bin), "run-slot", slot, str(x37_root / slot)]
                     record = dict(build_receipt=manifest, command=cmd, physical_cores=4, gpu={})
                     gpu.admit_candidate(record)
                     self.assertEqual(record["gpu"]["profile"], "x37-flywheel")
                     self.assertEqual(record["gpu"]["x37_slot"], slot)
+                    self.assertEqual(record["gpu"]["candidate_sha256"], gpu.digest(rust_bin))
                     self.assertEqual(record["gpu"]["vision_projection_sha256"], proj)
-                    self.assertIn("experiments/X-37/train_lora.py", record["gpu"]["source_sha256"])
                 train_flywheel.write_text('{"split":"tampered"}\n')
                 with self.assertRaisesRegex(ValueError, "train flywheel input differs"):
                     gpu.admit_candidate(dict(build_receipt=manifest,
-                                             command=[str(python), "-I", "-B", str(launcher), "train-lora",
+                                             command=[str(rust_bin), "run-slot", "train-lora",
                                                       str(x37_root / "train-lora")],
+                                             physical_cores=4, gpu={}))
+                rust_bin.write_bytes(b"tampered-elf")
+                with self.assertRaisesRegex(ValueError, "Rust binary differs"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(rust_bin), "run-slot", "confirm",
+                                                      str(x37_root / "confirm")],
                                              physical_cores=4, gpu={}))
 
 

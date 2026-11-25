@@ -1,5 +1,5 @@
 {
-  "schema": "violet-x37-flywheel-gpu-v1",
+  "schema": "violet-x37-flywheel-rust-gpu-v1",
   "slots": [
     "train-lora",
     "dev-qwen15b-k3",
@@ -7,6 +7,8 @@
     "dev-qwen05b-lora-k3",
     "confirm"
   ],
+  "binary": "/data/violet/x37-runs/bin/leonardo-flywheel",
+  "binary_sha256": "85e5595ced972ae7344a7a5599b5a8894a682fa0dc8fc0672ac76307a67baf0c",
   "prompts_sha256": {
     "dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
     "confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"
@@ -16,10 +18,6 @@
     "mistralrs-v0.9.5": {
       "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
       "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
-    },
-    "leonardo-lexical": {
-      "binary": "/data/violet/x37-runs/bin/leonardo-lexical",
-      "sha256": "c82d816fcb151f6d2e6d3643090c157baad88c08279fdf91ee5e43d27fa26069"
     }
   },
   "manifests": {
@@ -33,7 +31,5 @@
       "sha256": "e93fc51594dd53658da11586020bdb3e7b719758f16ccedffc1a8c36b12a1f8b",
       "engine": "mistralrs-v0.9.5"
     }
-  },
-  "trainer_script": "experiments/X-37/train_lora.py",
-  "trainer_python": "/data/violet/composite-v1/proposals/upstream/venv/bin/python"
+  }
 }

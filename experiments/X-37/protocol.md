@@ -8,7 +8,7 @@ Study X-35 established two empirical facts on the 64-cluster `confirm` Source-to
 1. The **Separating-Witness + `SpecFrame` Non-Vacuity** gate (`leonardo-verify` Z3 4.16.0 + `Varisat 0.2.2`) delivered a `+25.00 pp` overall verified-rate gain over naive `Direct` admission on identical frozen drafts (`p = 1.53e-5`, `16W/0L`, `0` false rejections, `10/10` contradiction rejections, `10/10` ambiguity abstentions).
 2. However, **zero-shot** compact neural models (`<= 1.7B`) failed the coverage gate against `B0-lexical + witness` (`0.4531` vs `0.5000` overall; `0.2045` vs `0.2727` groundable valid coverage; `Qwen2.5-Coder-0.5B` zero-shot collapsed to `0.0000` groundable valid coverage via over-abstention, while `Qwen2.5-Coder-1.5B` emitted vacuous `P => P` tautologies, boundary swaps, and domain violations).
 
-Study X-37 tests whether closing the **Contrastive `(Accept, ViolationReport)` Flywheel** — both at **inference time** via bounded gate-guided deliberation (`K = 3` ticks feeding live Z3+Varisat `ViolationReport` diagnostics back into the translator) and at **weight-update time** via pure-PyTorch LoRA fine-tuning on a strictly disjoint `Split::Train` (`N = 512`) contrastive dataset synthesized through the live Z3+Varisat gate — clears the preregistered coverage AND safety promotion gate on the untouched X-35 `confirm` split (`N = 64`).
+Study X-37 tests whether closing the **Contrastive `(Accept, ViolationReport)` Flywheel** — both at **inference time** via bounded gate-guided deliberation (`K = 3` ticks feeding live in-process Rust Z3+Varisat `ViolationReport` diagnostics back into the translator) and at **weight-update time** via a pure-Rust `1.100.0` (edition 2024, `#![forbid(unsafe_code)]`) `candle-core 0.11.1` + `candle-nn 0.11.1` CUDA LoRA fine-tune on a strictly disjoint `Split::Train` (`N = 512`) contrastive dataset synthesized through the live Z3+Varisat gate — clears the preregistered coverage AND safety promotion gate on the untouched X-35 `confirm` split (`N = 64`). Zero Python research code is used anywhere in Study X-37.
 
 ## 2. Splits & Strict Zero-Overlap Isolation
 
@@ -30,16 +30,16 @@ Generated deterministically by `leonardo-lexical export-train-flywheel --out /da
 
 ## 4. Three Neural Challenger Arms
 
-All three arms use `mistralrs-v0.9.5` with `llguidance` JSON-Schema constrained decoding (`temperature = 0.0`, `seed = 42`) and the live compiled Rust `leonardo-lexical gate-check-single` Z3+Varisat gate:
+All three arms are orchestrated by the native Rust `leonardo-flywheel` binary (`crates/leonardo-flywheel`, `#![forbid(unsafe_code)]`, Rust 1.100.0 edition 2024), serving models via `mistralrs-v0.9.5` with `llguidance` JSON-Schema constrained decoding (`temperature = 0.0`, `seed = 42`) and calling `leonardo_lexical`'s Z3+Varisat `Separating-Witness` gate directly in-process:
 
 | Arm | Model Weights | Training | Deliberation (`K`) | Slot (`dev`) |
 | --- | --- | --- | ---: | --- |
 | **Arm A (`qwen15b-k3`)** | `qwen2.5-coder-1.5b-instruct-q4_k_m` (GGUF Q4_K_M, zero weight change) | None (zero-weight) | `K = 3` bounded ticks | `dev-qwen15b-k3` |
-| **Arm B (`qwen05b-lora-k1`)** | `qwen05b-flywheel-lora-merged` (BF16 safetensors merged from pure-PyTorch LoRA on `qwen2.5-coder-0.5b-instruct`) | Pure-PyTorch LoRA (`r=16, alpha=32` on `q/k/v/o/gate/up/down_proj`, BF16 base + FP32 adapter, grad checkpointing, SFT + contrastive margin loss on `Split::Train`) inside `< 3,400 MiB` VRAM (`3,584 MiB` kernel `dmem` cap) | `K = 1` single-shot | `dev-qwen05b-lora-k1` |
+| **Arm B (`qwen05b-lora-k1`)** | `qwen05b-flywheel-lora-merged` (BF16 safetensors merged in Rust from Candle CUDA LoRA on `qwen2.5-coder-0.5b-instruct`) | Pure-Rust Candle `0.11.1` CUDA LoRA (`r=16, alpha=32`, F32 adapters on top 12 transformer layers `12..24` across `q/k/v/o/gate/up/down_proj` = `4,399,104` trainable params, BF16 frozen base weights with `Tensor::detach()` before layer 12, sequential chain-rule SFT + contrastive margin loss on `Split::Train`, AdamW `4` epochs, `grad_accum=8`) inside `< 3,400 MiB` VRAM monitor guard (`3,584 MiB` kernel `dmem` cap) | `K = 1` single-shot | `dev-qwen05b-lora-k1` |
 | **Arm C (`qwen05b-lora-k3`)** | Same `qwen05b-flywheel-lora-merged` | Same merged LoRA checkpoint | `K = 3` bounded ticks | `dev-qwen05b-lora-k3` |
 
 ### Bounded Gate-Guided Deliberation Protocol (`K = 3`)
-- Tick `t = 1`: generate constrained JSON draft `d_1` from `[system_prompt, user_prompt]` and run live Rust `leonardo-lexical gate-check-single` (public inputs only, zero gold access).
+- Tick `t = 1`: generate constrained JSON draft `d_1` from `[system_prompt, user_prompt]` and run live in-process Rust `leonardo_lexical::flywheel::gate_check_proposal` (public inputs only, zero gold access).
 - **Stopping rule:** If `ViolationReport.admitted == true` OR `status == AbstainedByModel`, stop immediately and commit `d_t`.
 - Otherwise, if `t < 3` and cumulative wall latency `< 8,000 ms` (leaving headroom inside the `10,000 ms` primary warm deadline), append `[assistant(d_t), user(format_repair_prompt(d_t, ViolationReport))]` and run tick `t + 1`.
 - Every tick's raw draft, generation latency, gate latency, token counts, and `ViolationReport` are frozen into `drafts_<arm>_constrained_k<K>.json` alongside the final committed `raw_output` and cumulative latency (`sum` of generation latencies + intermediate gate latencies).
