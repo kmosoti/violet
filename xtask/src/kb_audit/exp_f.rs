@@ -104,6 +104,8 @@ fn verify_direct_write_guards(mem: &Connection) -> Result<(bool, bool, bool, boo
     mem.execute("INSERT INTO superseded_support_groups VALUES ('SG-HIDE', NULL, 'hidden loop', 'f')", []).map_err(|e| e.to_string())?;
     mem.execute("INSERT INTO support_group_members VALUES ('SG-HIDE', 'E-CYC')", []).map_err(|e| e.to_string())?;
     let sup_upd_err = mem.execute("UPDATE superseded_support_groups SET group_id = 'SG-DUMMY' WHERE group_id = 'SG-HIDE'", []).err().is_some_and(|e| e.to_string().contains("cycle rejected"));
+    let sup_upd_rep_err = mem.execute("UPDATE OR REPLACE superseded_support_groups SET group_id = 'SG-DUMMY' WHERE group_id = 'SG-HIDE'", []).err().is_some_and(|e| e.to_string().contains("cycle rejected"));
+    let sup_rowid_rep_err = mem.execute("INSERT OR REPLACE INTO superseded_support_groups(rowid,group_id,replacement_group_id,reason,shard_origin) SELECT rowid,'SG-DUMMY',NULL,'shift','f' FROM superseded_support_groups WHERE group_id='SG-HIDE'", []).is_err();
 
     mem.execute_batch("PRAGMA defer_foreign_keys = ON; BEGIN; INSERT INTO support_group_members VALUES ('SG-DEF', 'E-CYC');").map_err(|e| e.to_string())?;
     let def_fk_err = mem.execute("INSERT INTO support_groups VALUES ('SG-DEF', 'CYC-A', 'deferred fk')", []).err().is_some_and(|e| e.to_string().contains("cycle rejected"));
@@ -111,7 +113,7 @@ fn verify_direct_write_guards(mem: &Connection) -> Result<(bool, bool, bool, boo
 
     let nl_rec_err = mem.execute("INSERT INTO records VALUES ('BAD\nID', 'finding', 'f')", []).is_err();
     let nl_lin_err = mem.execute("INSERT INTO epistemic_lineage VALUES ('EL-NL', 4, '2026-11-25', 'T', 'S', 'finding', 'falsifies', 'x\ny', 'finding', 'falsified', 'r', NULL, NULL)", []).is_err();
-    Ok((sup_cyc_err, lin_cyc_err, sup_upd_err, def_fk_err, nl_rec_err && nl_lin_err))
+    Ok((sup_cyc_err, lin_cyc_err, sup_upd_err && sup_upd_rep_err && sup_rowid_rep_err, def_fk_err, nl_rec_err && nl_lin_err))
 }
 
 fn verify_direct_write_test04(db_path: &Path) -> Result<(bool, bool), String> {

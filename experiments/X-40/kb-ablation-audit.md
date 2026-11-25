@@ -1,7 +1,7 @@
 # Study X-40 Knowledge DB Epistemic Curation & Ablation Audit (`xtask kb-audit`)
 
 - **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76`
-- **KB Inputs SHA-256:** `081d9dc5cd886bc8a98da804bc69a77e1d4be937ac80bd5f91e2c19641c119eb` | **Code SHA-256:** `a52a716a15a438ede35422ea96af4ef6bef95389e42221fb8356ecdb77de3642` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
+- **KB Inputs SHA-256:** `081d9dc5cd886bc8a98da804bc69a77e1d4be937ac80bd5f91e2c19641c119eb` | **Code SHA-256:** `c0f70ec23581d64c3807a1326027841b260afb446845df92f0e50ea96cad7d25` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
 - **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_sql_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
 
 ## Experiment A — 9-Stage Structural Ablation Ladder

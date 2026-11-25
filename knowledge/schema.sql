@@ -205,7 +205,7 @@ CREATE TABLE support_groups (
         instr(record_id, char(10)) = 0 AND instr(record_id, char(13)) = 0 AND instr(record_id, char(0)) = 0
     ),
     rationale TEXT NOT NULL
-) STRICT;
+) STRICT, WITHOUT ROWID;
 CREATE INDEX idx_support_groups_record ON support_groups(record_id);
 
 CREATE TABLE support_group_members (
@@ -239,7 +239,7 @@ CREATE INDEX idx_storage_bundles_status ON storage_bundles(status);
 CREATE TABLE curated_derived_records (
     record_id TEXT PRIMARY KEY REFERENCES records(id),
     shard_origin TEXT NOT NULL
-) STRICT;
+) STRICT, WITHOUT ROWID;
 
 CREATE TABLE superseded_support_groups (
     group_id TEXT PRIMARY KEY REFERENCES support_groups(group_id) CHECK (
@@ -248,7 +248,7 @@ CREATE TABLE superseded_support_groups (
     replacement_group_id TEXT,
     reason TEXT NOT NULL,
     shard_origin TEXT NOT NULL
-) STRICT;
+) STRICT, WITHOUT ROWID;
 
 CREATE TABLE record_overlays (
     record_id TEXT PRIMARY KEY REFERENCES records(id),
@@ -269,7 +269,7 @@ CREATE TABLE record_overlays (
     effective_ci95_high REAL,
     as_of TEXT NOT NULL,
     shard_origin TEXT NOT NULL
-) STRICT;
+) STRICT, WITHOUT ROWID;
 
 CREATE VIEW effective_support_groups AS
     SELECT group_id, record_id, rationale
@@ -448,6 +448,24 @@ WHEN NEW.group_id != OLD.group_id
 )
 BEGIN
     SELECT RAISE(ABORT, 'Dependency cycle rejected on superseded_support_groups update');
+END;
+
+CREATE TRIGGER trg_sup_sg_no_cycle_after_ins AFTER INSERT ON superseded_support_groups
+WHEN EXISTS (
+    SELECT 1 FROM effective_support_groups g
+    JOIN support_group_members m ON m.group_id = g.group_id
+    WHERE m.premise_id = g.record_id
+       OR EXISTS (
+           WITH RECURSIVE r(x) AS (
+               SELECT dst FROM dep_edge WHERE src = g.record_id
+               UNION
+               SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+           )
+           SELECT 1 FROM r WHERE x = m.premise_id
+       )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected after superseded_support_groups insert');
 END;
 
 CREATE TRIGGER trg_edges_no_cycle_ins BEFORE INSERT ON edges

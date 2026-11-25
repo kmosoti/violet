@@ -4,7 +4,7 @@
   "sqlite_version": "3.54.1",
   "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
   "inputs_sha256": "081d9dc5cd886bc8a98da804bc69a77e1d4be937ac80bd5f91e2c19641c119eb",
-  "code_sha256": "a52a716a15a438ede35422ea96af4ef6bef95389e42221fb8356ecdb77de3642",
+  "code_sha256": "c0f70ec23581d64c3807a1326027841b260afb446845df92f0e50ea96cad7d25",
   "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6",
   "gates": {
     "sql_rust_closure_parity": true,
