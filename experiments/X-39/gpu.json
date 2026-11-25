@@ -24,8 +24,8 @@
       "weights_sha256": "0b9dd25710f01ffb0468a9537b641e4b54cee5d05de2d8d9608f51cc698e976c",
       "train_receipt_sha256": "10b459ede0d9595992152e22bfa1ac0a1c72e4aef8752ff04138ff4a5b494d86",
       "in_situ_quant": "Q8_0",
-      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0/q8_0-0.uqff",
-      "uqff_sha256": "69a96a2a26611020e2facf2f72bb73ed6daa6cb6b1603187933732cbceda627a"
+      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0-bf16/q8_0-0.uqff",
+      "uqff_sha256": "bc3aecd2afe860666fbfcf67e370dcaba417fcb80ab19c019cea364e9bb88f03"
     }
   },
   "engines": {
