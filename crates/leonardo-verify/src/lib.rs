@@ -1,5 +1,6 @@
 //! Trusted verification engines, proof checkers, SMT/Boolean differential ceremony, and SQLite commit store.
 
+pub mod bitemporal;
 pub mod ceremony;
 pub mod circuit;
 pub mod kb_ablation;
