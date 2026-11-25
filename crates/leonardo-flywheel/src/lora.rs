@@ -165,11 +165,14 @@ impl LoraLinear {
 }
 
 /// Gradient-accumulating AdamW over F32 LoRA `Var`s with global L2 norm clipping.
+/// Uses pre-allocated persistent `Var` buffers (`m`, `v`, `accum`) updated in-place via `Var::set`
+/// so ZERO long-lived CUDA allocations occur during the training loop (preventing pool fragmentation).
 pub struct LoraAdamW {
     vars: Vec<Var>,
-    m: Vec<Tensor>,
-    v: Vec<Tensor>,
-    accum: Vec<Option<Tensor>>,
+    m: Vec<Var>,
+    v: Vec<Var>,
+    accum: Vec<Var>,
+    has_grad: Vec<bool>,
     step_t: u64,
     beta1: f64,
     beta2: f64,
@@ -182,16 +185,19 @@ impl LoraAdamW {
     pub fn new(vars: Vec<Var>, weight_decay: f64, max_grad_norm: f64) -> Result<Self> {
         let mut m = Vec::with_capacity(vars.len());
         let mut v = Vec::with_capacity(vars.len());
+        let mut accum = Vec::with_capacity(vars.len());
         for var in &vars {
-            m.push(Tensor::zeros(var.shape(), DType::F32, var.device())?);
-            v.push(Tensor::zeros(var.shape(), DType::F32, var.device())?);
+            m.push(Var::zeros(var.shape(), DType::F32, var.device())?);
+            v.push(Var::zeros(var.shape(), DType::F32, var.device())?);
+            accum.push(Var::zeros(var.shape(), DType::F32, var.device())?);
         }
-        let accum = vec![None; vars.len()];
+        let has_grad = vec![false; vars.len()];
         Ok(Self {
             vars,
             m,
             v,
             accum,
+            has_grad,
             step_t: 0,
             beta1: 0.9,
             beta2: 0.999,
@@ -222,10 +228,13 @@ impl LoraAdamW {
         for (i, g_opt) in extracted.iter().enumerate() {
             if let Some(g) = g_opt {
                 let g_scaled = (g * scale)?;
-                self.accum[i] = match self.accum[i].take() {
-                    Some(prev) => Some((prev + g_scaled)?.detach()),
-                    None => Some(g_scaled.detach()),
-                };
+                if self.has_grad[i] {
+                    let sum = (self.accum[i].as_tensor() + &g_scaled)?.detach();
+                    self.accum[i].set(&sum)?;
+                } else {
+                    self.accum[i].set(&g_scaled.detach())?;
+                    self.has_grad[i] = true;
+                }
             }
         }
         Ok(())
@@ -239,9 +248,11 @@ impl LoraAdamW {
     pub fn step(&mut self, lr: f64) -> Result<f64> {
         self.step_t += 1;
         let mut norm_sq = 0.0f64;
-        for g in self.accum.iter().flatten() {
-            let s = g.sqr()?.sum_all()?.to_scalar::<f32>()? as f64;
-            norm_sq += s;
+        for (i, &active) in self.has_grad.iter().enumerate() {
+            if active {
+                let s = self.accum[i].as_tensor().sqr()?.sum_all()?.to_scalar::<f32>()? as f64;
+                norm_sq += s;
+            }
         }
         let grad_norm = norm_sq.sqrt();
         let clip_scale = if grad_norm > self.max_grad_norm && grad_norm > 0.0 {
@@ -255,17 +266,20 @@ impl LoraAdamW {
         let wd_factor = 1.0 - lr * self.weight_decay;
 
         for i in 0..self.vars.len() {
-            let Some(g_raw) = self.accum[i].take() else {
+            if !self.has_grad[i] {
                 continue;
-            };
+            }
+            self.has_grad[i] = false;
+            let g_raw = self.accum[i].as_tensor().detach();
             let g = if clip_scale < 1.0 {
                 (g_raw * clip_scale)?
             } else {
                 g_raw
             };
-            let next_m = ((&self.m[i] * self.beta1)? + (&g * (1.0 - self.beta1))?)?.detach();
+            let next_m =
+                ((self.m[i].as_tensor() * self.beta1)? + (&g * (1.0 - self.beta1))?)?.detach();
             let next_v =
-                ((&self.v[i] * self.beta2)? + (g.sqr()? * (1.0 - self.beta2))?)?.detach();
+                ((self.v[i].as_tensor() * self.beta2)? + (g.sqr()? * (1.0 - self.beta2))?)?.detach();
             let m_hat = (&next_m * scale_m)?;
             let v_hat = (&next_v * scale_v)?;
             let denom = (v_hat.sqrt()? + self.eps)?;
@@ -273,16 +287,14 @@ impl LoraAdamW {
             let cur = self.vars[i].as_tensor().detach();
             let next_theta = ((cur * wd_factor)? - update)?.detach();
             self.vars[i].set(&next_theta)?;
-            self.m[i] = next_m;
-            self.v[i] = next_v;
+            self.m[i].set(&next_m)?;
+            self.v[i].set(&next_v)?;
         }
         Ok(grad_norm)
     }
 
     pub fn zero_grad(&mut self) {
-        for slot in &mut self.accum {
-            *slot = None;
-        }
+        self.has_grad.fill(false);
     }
 
     pub fn device(&self) -> Device {

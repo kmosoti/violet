@@ -125,9 +125,9 @@ pub fn run_train_lora(
             peak_dmem as f64 / MIB as f64
         );
 
-        let epochs = 4usize;
+        let epochs = 3usize;
         let grad_accum = 8usize;
-        let max_repairs_per_epoch = 256usize;
+        let max_repairs_per_epoch = 128usize;
         let lr_max = 2.5e-4f64;
         let lr_min = 1.0e-5f64;
         let contrast_w = 0.35f64;
@@ -216,6 +216,7 @@ pub fn run_train_lora(
                             + 0.5 * (lr_max - lr_min) * (1.0 + (std::f64::consts::PI * prog).cos())
                     };
                     opt.step(cur_lr)?;
+                    device.synchronize()?;
                     opt_step += 1;
                     accum_cnt = 0;
                     check_vram(&mut peak_dmem)?;
@@ -263,7 +264,7 @@ pub fn run_train_lora(
         lora_alpha,
         trainable_params,
         merged_linear_count,
-        epochs: 4,
+        epochs: 3,
         grad_accum: 8,
         total_optimizer_steps: total_opt_steps,
         epoch_logs,
