@@ -526,10 +526,10 @@
       btn.addEventListener("click", () => { activeGraphScope = key; render(); });
       toolbar.appendChild(btn);
     }
-    const mode3dBtn = el("button", "pill" + (activeGraphMode === "3d" ? " active" : ""), "3D (Three.js)");
+    const mode3dBtn = el("button", "pill" + (activeGraphMode === "3d" ? " active" : ""), "3D Orrery");
     mode3dBtn.type = "button";
     mode3dBtn.addEventListener("click", () => { activeGraphMode = "3d"; render(); });
-    const mode2dBtn = el("button", "pill" + (activeGraphMode === "2d" ? " active" : ""), "2D (Flat)");
+    const mode2dBtn = el("button", "pill" + (activeGraphMode === "2d" ? " active" : ""), "2D Flat");
     mode2dBtn.type = "button";
     mode2dBtn.addEventListener("click", () => { activeGraphMode = "2d"; render(); });
     toolbar.appendChild(mode3dBtn);
@@ -574,6 +574,7 @@
       inspector.appendChild(el("h3", null, nd.label));
       const chips = el("div", "obs-chips");
       chips.appendChild(badge(nd.kind === "study" ? "Violet Study" : "Obsidian Note", nd.kind === "study" ? "b-warn" : "b-accent"));
+      if (nd.role) chips.appendChild(badge("orbit: " + nd.role, "b-live"));
       chips.appendChild(badge(nd.degree + " links", "b-info"));
       inspector.appendChild(chips);
       if (nd.kind === "note" && nd.meta) {

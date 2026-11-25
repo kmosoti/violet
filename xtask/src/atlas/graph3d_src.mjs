@@ -4,17 +4,21 @@ import {
   BufferGeometry,
   Color,
   DirectionalLight,
+  DoubleSide,
   FogExp2,
   HemisphereLight,
+  Line,
   LineBasicMaterial,
-  LineSegments,
+  LineLoop,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   Points,
   PointsMaterial,
+  QuadraticBezierCurve3,
   Raycaster,
+  RingGeometry,
   Scene,
   SphereGeometry,
   SRGBColorSpace,
@@ -33,41 +37,49 @@ function currentPalette() {
     (meta === "light dark" && !window.matchMedia("(prefers-color-scheme: dark)").matches);
   return isLight
     ? {
-        bg: 0xf3efe6,
-        fogDensity: 0.0014,
-        edgeWiki: new Color(0x6d768d),
-        edgeStudy: new Color(0x278056),
-        edgeLineage: new Color(0xb86614),
-        edgeDim: new Color(0xd2ccbe),
-        edgeActive: new Color(0x4f46a8),
-        particle: 0x4f46a8,
+        bg: 0xf4f0e6,
+        fogDensity: 0.00105,
+        orbitRing: 0xc2baa8,
+        moonRing: 0xd0c9b8,
+        wellRing: 0xd8d1c2,
+        arcWiki: 0x4f46a8,
+        arcStudy: 0x1e7a48,
+        arcLineage: 0xb45309,
+        arcAmbient: 0xc8c0ae,
         halo: 0x4f46a8,
+        particle: 0x4f46a8,
+        sunCore: 0xb8732a,
+        sunGlow: 0xd99b4e,
         groups: {
-          root: 0x4f46a8,
-          projects: 0x2563eb,
-          notes: 0x1e7a48,
-          violet: 0x7c5ce6,
-          other: 0x64748b,
-          study: 0xc2690a,
+          root: 0xb8732a,
+          projects: 0x2b5ea8,
+          notes: 0x267352,
+          violet: 0x5c4bb2,
+          other: 0x6f7787,
+          study: 0xb8621c,
         },
       }
     : {
-        bg: 0x1e2128,
-        fogDensity: 0.0014,
-        edgeWiki: new Color(0x555e73),
-        edgeStudy: new Color(0x449a74),
-        edgeLineage: new Color(0xc78f3c),
-        edgeDim: new Color(0x2a2f3b),
-        edgeActive: new Color(0xa59bf7),
-        particle: 0xa59bf7,
+        bg: 0x1d2027,
+        fogDensity: 0.00105,
+        orbitRing: 0x3b4252,
+        moonRing: 0x323847,
+        wellRing: 0x2b303d,
+        arcWiki: 0xa59bf7,
+        arcStudy: 0x6ee7b7,
+        arcLineage: 0xf5c469,
+        arcAmbient: 0x353c4c,
         halo: 0xa59bf7,
+        particle: 0xc4b5fd,
+        sunCore: 0xe6ad5c,
+        sunGlow: 0xf5c469,
         groups: {
-          root: 0xa59bf7,
+          root: 0xe6ad5c,
           projects: 0x7db3f8,
           notes: 0x6ee7b7,
-          violet: 0xc4b5fd,
-          other: 0x94a3b8,
-          study: 0xf5c469,
+          violet: 0xa59bf7,
+          other: 0x8f99ad,
+          study: 0xe5a454,
         },
       };
 }
@@ -79,6 +91,30 @@ function supportsWebGL() {
   } catch (_) {
     return false;
   }
+}
+
+function hashUnit(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 10000) / 10000;
+}
+
+function makeOrbitLoop(radiusX, radiusZ, tiltX, tiltZ, colorHex, opacity) {
+  const segs = 96;
+  const pts = [];
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    const x = Math.cos(a) * radiusX;
+    const z = Math.sin(a) * radiusZ;
+    const y = Math.sin(a) * radiusX * tiltX + Math.cos(a) * radiusZ * tiltZ;
+    pts.push(new Vector3(x, y, z));
+  }
+  const geo = new BufferGeometry().setFromPoints(pts);
+  const mat = new LineBasicMaterial({ color: colorHex, transparent: true, opacity });
+  return new LineLoop(geo, mat);
 }
 
 function mountGraph3D(hostEl, graph, opts) {
@@ -107,6 +143,10 @@ function mountGraph3D(hostEl, graph, opts) {
   pauseBtn.type = "button";
   pauseBtn.className = "pill";
 
+  const arcsBtn = document.createElement("button");
+  arcsBtn.type = "button";
+  arcsBtn.className = "pill";
+
   const orbitBtn = document.createElement("button");
   orbitBtn.type = "button";
   orbitBtn.className = "pill";
@@ -114,19 +154,12 @@ function mountGraph3D(hostEl, graph, opts) {
   const resetBtn = document.createElement("button");
   resetBtn.type = "button";
   resetBtn.className = "pill";
-  resetBtn.textContent = "Reset 3D view";
+  resetBtn.textContent = "Reset view";
 
-  hud.append(pauseBtn, orbitBtn, resetBtn);
+  hud.append(pauseBtn, arcsBtn, orbitBtn, resetBtn);
 
   const statusLine = document.createElement("div");
   statusLine.className = "graph-status";
-  statusLine.textContent =
-    "Three.js 3D · " +
-    graph.nodes.length +
-    " nodes · " +
-    graph.edges.length +
-    " links · drag to orbit · right-drag to pan · scroll to zoom";
-
   wrap.append(labelLayer, hud, statusLine);
   hostEl.appendChild(wrap);
 
@@ -137,9 +170,9 @@ function mountGraph3D(hostEl, graph, opts) {
   scene.background = new Color(pal.bg);
   scene.fog = new FogExp2(pal.bg, pal.fogDensity);
 
-  const camera = new PerspectiveCamera(46, width / height, 1, 2400);
-  const initialDist = graph.nodes.length < 30 ? 220 : 390;
-  camera.position.set(0, initialDist * 0.28, initialDist);
+  const camera = new PerspectiveCamera(44, width / height, 1, 2600);
+  const initialDist = graph.nodes.length < 30 ? 210 : 390;
+  camera.position.set(0, initialDist * 0.52, initialDist * 0.92);
 
   let renderer;
   try {
@@ -154,42 +187,27 @@ function mountGraph3D(hostEl, graph, opts) {
   renderer.domElement.setAttribute("role", "img");
   renderer.domElement.setAttribute(
     "aria-label",
-    opts.ariaLabel || "Interactive Three.js 3D knowledge graph"
+    opts.ariaLabel || "Interactive Three.js orbital mass knowledge system"
   );
   wrap.insertBefore(renderer.domElement, labelLayer);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
-  controls.minDistance = 65;
-  controls.maxDistance = 1050;
-  controls.autoRotate = !reducedMotionMq.matches;
-  controls.autoRotateSpeed = 0.45;
+  controls.minDistance = 70;
+  controls.maxDistance = 1100;
+  controls.maxPolarAngle = Math.PI * 0.85;
 
-  // Soft low-glare studio lighting
+  // Soft studio observatory lighting (zero harsh specular glare)
   scene.add(new AmbientLight(0xffffff, 0.72));
-  scene.add(new HemisphereLight(0xffffff, 0x777d8c, 0.55));
-  const keyLight = new DirectionalLight(0xffffff, 0.85);
-  keyLight.position.set(160, 240, 190);
+  scene.add(new HemisphereLight(0xffffff, 0x7c8294, 0.56));
+  const keyLight = new DirectionalLight(0xffffff, 0.9);
+  keyLight.position.set(160, 260, 180);
   scene.add(keyLight);
 
-  // Build 3D node state (Fibonacci sphere initial layout)
-  const nodes = graph.nodes.map((n, idx) => {
-    const t = graph.nodes.length <= 1 ? 0 : idx / (graph.nodes.length - 1);
-    const phi = Math.acos(1 - 2 * t);
-    const theta = Math.PI * (1 + Math.sqrt(5)) * idx;
-    const radius = centerId && n.id === centerId ? 0 : (graph.nodes.length < 30 ? 85 : 145) * (0.45 + 0.55 * Math.cbrt(t + 0.08));
-    return {
-      ...n,
-      x: radius * Math.sin(phi) * Math.cos(theta),
-      y: radius * Math.cos(phi) * 0.72,
-      z: radius * Math.sin(phi) * Math.sin(theta),
-      vx: 0,
-      vy: 0,
-      vz: 0,
-    };
-  });
-  const nodeIndex = new Map(nodes.map((n) => [n.id, n]));
+  // Build adjacency & compute gravitational mass hierarchy: Sun -> Planets -> Moons -> Outer Belt
+  const rawNodes = graph.nodes.map((n) => ({ ...n, x: 0, y: 0, z: 0 }));
+  const nodeIndex = new Map(rawNodes.map((n) => [n.id, n]));
   const edges = graph.edges
     .map((e) => ({
       a: nodeIndex.get(e.src),
@@ -199,240 +217,401 @@ function mountGraph3D(hostEl, graph, opts) {
     }))
     .filter((e) => e.a && e.b);
 
-  const adj = new Map(nodes.map((n) => [n.id, new Set()]));
+  const adj = new Map(rawNodes.map((n) => [n.id, new Set()]));
   for (const e of edges) {
     adj.get(e.a.id).add(e.b.id);
     adj.get(e.b.id).add(e.a.id);
   }
 
-  function nodeRadius(nd) {
-    const base = nd.kind === "study" ? 5.6 : 4.2;
-    const bonus = Math.min(5.2, Math.sqrt(nd.degree) * 1.35);
-    return centerId && nd.id === centerId ? base + 3.2 : base + bonus;
+  // Pick central gravitational anchor (explicit centerId -> Home.md -> highest degree hub)
+  const sortedByMass = [...rawNodes].sort(
+    (a, b) =>
+      (b.id === centerId ? 1 : 0) - (a.id === centerId ? 1 : 0) ||
+      (b.id === "note:Home.md" ? 1 : 0) - (a.id === "note:Home.md" ? 1 : 0) ||
+      b.degree - a.degree ||
+      a.id.localeCompare(b.id)
+  );
+  const sun = sortedByMass[0];
+  const rest = sortedByMass.slice(1);
+
+  // Primary planets: top hubs (projects / studies / high-degree notes), up to 14 well-spaced rings
+  const planetCap = Math.min(14, Math.max(4, Math.ceil(rest.length * 0.14)));
+  const planets = rest.slice(0, planetCap);
+  const planetSet = new Set(planets.map((p) => p.id));
+  const satellites = [];
+  const outerBelt = [];
+
+  for (const nd of rest.slice(planetCap)) {
+    // Bind as moon to highest-mass connected planet if one exists
+    let bestParent = null;
+    for (const nbrId of adj.get(nd.id) || []) {
+      if (planetSet.has(nbrId)) {
+        const cand = nodeIndex.get(nbrId);
+        if (!bestParent || cand.degree > bestParent.degree) bestParent = cand;
+      }
+    }
+    if (bestParent) {
+      satellites.push({ node: nd, parent: bestParent });
+    } else {
+      outerBelt.push(nd);
+    }
   }
 
-  // Node meshes (shared unit sphere geometry for high FPS)
-  const sphereGeo = new SphereGeometry(1, 22, 16);
+  // Assign Keplerian orbital parameters: ω ∝ r^(-3/2)
+  const bodies = [];
+  const orbitMeshes = [];
+  const wellMeshes = [];
+
+  // Concentric gravitational-potential contour rings on ecliptic plane
+  for (const wr of [42, 85, 132, 182, 232]) {
+    const ring = makeOrbitLoop(wr, wr, 0, 0, pal.wellRing, 0.28);
+    ring.position.y = -18;
+    scene.add(ring);
+    wellMeshes.push(ring);
+  }
+
+  // Central Sun body
+  sun.role = "sun";
+  sun.radius = 12.5;
+  sun.orbitR = 0;
+  sun.ecc = 1;
+  sun.tiltX = 0;
+  sun.tiltZ = 0;
+  sun.angle = 0;
+  sun.omega = 0;
+  sun.parentBody = null;
+  bodies.push(sun);
+
+  // Planets on distinct spaced Keplerian rings
+  planets.forEach((p, idx) => {
+    const frac = planets.length <= 1 ? 0.5 : idx / (planets.length - 1);
+    const r = 56 + frac * 114;
+    const ecc = 0.90 + hashUnit(p.id + "e") * 0.14;
+    const tiltX = (hashUnit(p.id + "tx") - 0.5) * 0.18;
+    const tiltZ = (hashUnit(p.id + "tz") - 0.5) * 0.14;
+    p.role = "planet";
+    p.radius = Math.min(9.4, 5.2 + Math.sqrt(p.degree) * 0.95);
+    p.orbitR = r;
+    p.ecc = ecc;
+    p.tiltX = tiltX;
+    p.tiltZ = tiltZ;
+    p.angle = idx * 2.399963 + hashUnit(p.id) * 0.6;
+    p.omega = 19.0 / Math.pow(r, 1.35);
+    p.parentBody = sun;
+    bodies.push(p);
+
+    const loop = makeOrbitLoop(r, r * ecc, tiltX, tiltZ, pal.orbitRing, 0.48);
+    scene.add(loop);
+    orbitMeshes.push({ mesh: loop, kind: "planet", body: p });
+  });
+
+  // Moons orbiting their primary hub planet
+  const moonCounts = new Map();
+  for (const { node: m, parent } of satellites) {
+    const k = moonCounts.get(parent.id) || 0;
+    moonCounts.set(parent.id, k + 1);
+    const rMoon = parent.radius + 9 + (k % 3) * 5.2 + Math.floor(k / 3) * 3.0;
+    m.role = "moon";
+    m.radius = Math.min(4.8, 2.7 + Math.sqrt(m.degree) * 0.45);
+    m.orbitR = rMoon;
+    m.ecc = 0.94;
+    m.tiltX = (hashUnit(m.id + "mx") - 0.5) * 0.36;
+    m.tiltZ = (hashUnit(m.id + "mz") - 0.5) * 0.36;
+    m.angle = k * 2.399963 + hashUnit(m.id) * 1.4;
+    m.omega = 7.5 / Math.pow(rMoon, 1.25);
+    m.parentBody = parent;
+    bodies.push(m);
+  }
+
+  // Outer asteroid/deep-field belt for unattached studies & peripheral notes
+  outerBelt.forEach((b, idx) => {
+    const r = 186 + (idx % 5) * 11 + hashUnit(b.id + "br") * 10;
+    b.role = "belt";
+    b.radius = b.kind === "study" ? 4.4 : 3.1;
+    b.orbitR = r;
+    b.ecc = 0.96;
+    b.tiltX = (hashUnit(b.id + "bx") - 0.5) * 0.22;
+    b.tiltZ = (hashUnit(b.id + "bz") - 0.5) * 0.16;
+    b.angle = (idx / Math.max(1, outerBelt.length)) * Math.PI * 2 + hashUnit(b.id) * 0.25;
+    b.omega = 15.0 / Math.pow(r, 1.42);
+    b.parentBody = sun;
+    bodies.push(b);
+  });
+
+  if (outerBelt.length > 0) {
+    const beltRing = makeOrbitLoop(206, 206 * 0.96, 0.03, -0.02, pal.moonRing, 0.32);
+    scene.add(beltRing);
+    orbitMeshes.push({ mesh: beltRing, kind: "belt", body: null });
+  }
+
+  statusLine.textContent =
+    "Three.js Orrery · 1 core · " +
+    planets.length +
+    " primary hubs · " +
+    satellites.length +
+    " orbiting satellites · " +
+    outerBelt.length +
+    " outer-belt bodies · hover/click for transfer arcs";
+
+  // Create 3D celestial meshes + soft rings on high-mass planets
+  const sphereGeo = new SphereGeometry(1, 24, 18);
+  const saturnRingGeo = new RingGeometry(1.42, 1.92, 48);
   const pickMeshes = [];
-  for (const nd of nodes) {
+  const saturnRings = [];
+
+  for (const b of bodies) {
+    const colorHex = b.role === "sun" ? pal.sunCore : pal.groups[b.group] || pal.groups.other;
     const mat = new MeshStandardMaterial({
-      color: pal.groups[nd.group] || pal.groups.other,
-      roughness: 0.42,
+      color: colorHex,
+      emissive: b.role === "sun" ? pal.sunGlow : 0x000000,
+      emissiveIntensity: b.role === "sun" ? 0.32 : 0,
+      roughness: b.role === "sun" ? 0.3 : 0.45,
       metalness: 0.08,
       transparent: true,
       opacity: 0.96,
     });
     const mesh = new Mesh(sphereGeo, mat);
-    const r = nodeRadius(nd);
-    mesh.scale.setScalar(r);
-    mesh.position.set(nd.x, nd.y, nd.z);
-    mesh.userData.node = nd;
-    nd.mesh = mesh;
+    mesh.scale.setScalar(b.radius);
+    mesh.userData.node = b;
+    b.mesh = mesh;
     scene.add(mesh);
     pickMeshes.push(mesh);
+
+    // Subtle atmospheric corona around the Sun or Saturn-like ring around major hubs/studies
+    if (b.role === "sun") {
+      const auraMat = new MeshBasicMaterial({
+        color: pal.sunGlow,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+      });
+      const aura = new Mesh(sphereGeo, auraMat);
+      aura.scale.setScalar(b.radius * 1.65);
+      scene.add(aura);
+      b.aura = aura;
+    } else if (b.role === "planet" && (b.degree >= 8 || b.kind === "study")) {
+      const rMat = new MeshBasicMaterial({
+        color: colorHex,
+        side: DoubleSide,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+      });
+      const rMesh = new Mesh(saturnRingGeo, rMat);
+      rMesh.scale.setScalar(b.radius);
+      rMesh.rotation.x = Math.PI * 0.42;
+      rMesh.rotation.y = (hashUnit(b.id) - 0.5) * 0.5;
+      scene.add(rMesh);
+      b.ringMesh = rMesh;
+      saturnRings.push(rMesh);
+    }
   }
 
-  // Subtle selection / hover halo sphere
+  // Soft hover/selected halo
   const haloMat = new MeshBasicMaterial({
     color: pal.halo,
     transparent: true,
-    opacity: 0.24,
-    wireframe: false,
+    opacity: 0.22,
     depthWrite: false,
   });
   const haloMesh = new Mesh(sphereGeo, haloMat);
   haloMesh.visible = false;
   scene.add(haloMesh);
 
-  // 3D Edges (LineSegments with per-vertex colors)
-  const edgePositions = new Float32Array(edges.length * 6);
-  const edgeColors = new Float32Array(edges.length * 6);
-  const edgeGeo = new BufferGeometry();
-  edgeGeo.setAttribute("position", new BufferAttribute(edgePositions, 3));
-  edgeGeo.setAttribute("color", new BufferAttribute(edgeColors, 3));
-  const edgeMat = new LineBasicMaterial({
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.62,
-  });
-  const lineSegments = new LineSegments(edgeGeo, edgeMat);
-  scene.add(lineSegments);
-
-  // Animated 3D flow particles traveling along edges
-  const particlePositions = new Float32Array(edges.length * 3);
-  const particleGeo = new BufferGeometry();
-  particleGeo.setAttribute("position", new BufferAttribute(particlePositions, 3));
-  const particleMat = new PointsMaterial({
+  // Dynamic curved gravitational transfer arcs (shown on hover/selection, or all when toggled)
+  const arcPool = [];
+  const MAX_ARCS = 90;
+  const ARC_SEGS = 22;
+  const pulsePos = new Float32Array(MAX_ARCS * 3);
+  const pulseGeo = new BufferGeometry();
+  pulseGeo.setAttribute("position", new BufferAttribute(pulsePos, 3));
+  const pulseMat = new PointsMaterial({
     color: pal.particle,
-    size: 4.2,
+    size: 4.5,
     sizeAttenuation: true,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
   });
-  const particlePoints = new Points(particleGeo, particleMat);
-  scene.add(particlePoints);
+  const pulsePoints = new Points(pulseGeo, pulseMat);
+  scene.add(pulsePoints);
 
-  // Floating DOM labels (compositor translate3d, zero innerHTML)
+  for (let i = 0; i < MAX_ARCS; i++) {
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(new Float32Array((ARC_SEGS + 1) * 3), 3));
+    const mat = new LineBasicMaterial({ color: pal.arcWiki, transparent: true, opacity: 0.65 });
+    const line = new Line(geo, mat);
+    line.visible = false;
+    scene.add(line);
+    arcPool.push(line);
+  }
+
+  // Floating DOM labels (compositor translate3d)
   const labelEls = new Map();
-  for (const nd of nodes) {
+  for (const b of bodies) {
     const el = document.createElement("div");
     el.className = "graph-label";
-    el.textContent = nd.label.length > 30 ? nd.label.slice(0, 28) + "…" : nd.label;
+    el.textContent = b.label.length > 28 ? b.label.slice(0, 26) + "…" : b.label;
     labelLayer.appendChild(el);
-    labelEls.set(nd.id, el);
+    labelEls.set(b.id, el);
   }
 
   let hovered = null;
-  let selected = centerId ? nodeIndex.get(centerId) || null : null;
+  let selected = centerId ? nodeIndex.get(centerId) || sun : null;
   let userPaused = reducedMotionMq.matches;
+  let showAllArcs = false;
+  let autoOrbitEnabled = !reducedMotionMq.matches;
   let skippedByBrowser = false;
-  let energy = 1.0;
   let rafId = 0;
   let lastTs = performance.now();
   let flyTarget = null;
 
   function syncHud() {
-    pauseBtn.textContent = userPaused ? "Play motion" : "Pause motion";
-    orbitBtn.textContent = controls.autoRotate ? "Stop orbit" : "Auto-orbit";
-    orbitBtn.classList.toggle("active", controls.autoRotate && !userPaused);
+    pauseBtn.textContent = userPaused ? "Play orbits" : "Pause orbits";
+    arcsBtn.textContent = showAllArcs ? "Focus arcs only" : "Show all arcs";
+    arcsBtn.classList.toggle("active", showAllArcs);
+    orbitBtn.textContent = autoOrbitEnabled ? "Stop camera" : "Orbit camera";
+    orbitBtn.classList.toggle("active", autoOrbitEnabled && !userPaused);
   }
   syncHud();
 
-  function stepPhysics(iterations) {
-    const n = nodes.length;
-    const repulse = n < 30 ? 3400 : 2100;
-    const springLen = n < 30 ? 64 : 52;
-    const springK = 0.028;
-    const gravity = 0.009;
-    const damping = 0.84;
+  function updateBodyPositions(dt) {
+    // 1) Sun stays at origin
+    sun.x = 0; sun.y = 0; sun.z = 0;
 
-    for (let it = 0; it < iterations; it++) {
-      for (let i = 0; i < n; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < n; j++) {
-          const b = nodes[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dz = b.z - a.z;
-          const d2 = dx * dx + dy * dy + dz * dz + 36;
-          if (d2 > 180000) continue;
-          const f = repulse / d2;
-          const inv = 1 / Math.sqrt(d2);
-          a.vx -= dx * inv * f; a.vy -= dy * inv * f; a.vz -= dz * inv * f;
-          b.vx += dx * inv * f; b.vy += dy * inv * f; b.vz += dz * inv * f;
-        }
+    // 2) Planets & Outer Belt orbit Sun
+    for (const b of bodies) {
+      if (b.role === "planet" || b.role === "belt") {
+        if (!userPaused) b.angle += b.omega * dt;
+        const rx = b.orbitR;
+        const rz = b.orbitR * b.ecc;
+        b.x = Math.cos(b.angle) * rx;
+        b.z = Math.sin(b.angle) * rz;
+        b.y = Math.sin(b.angle) * rx * b.tiltX + Math.cos(b.angle) * rz * b.tiltZ;
       }
-      for (const e of edges) {
-        const dx = e.b.x - e.a.x;
-        const dy = e.b.y - e.a.y;
-        const dz = e.b.z - e.a.z;
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-        const delta = (dist - springLen) * springK;
-        const fx = (dx / dist) * delta;
-        const fy = (dy / dist) * delta;
-        const fz = (dz / dist) * delta;
-        e.a.vx += fx; e.a.vy += fy; e.a.vz += fz;
-        e.b.vx -= fx; e.b.vy -= fy; e.b.vz -= fz;
-      }
-      let maxV = 0;
-      for (const nd of nodes) {
-        if (centerId && nd.id === centerId) {
-          nd.x = 0; nd.y = 0; nd.z = 0;
-          continue;
-        }
-        nd.vx = (nd.vx - nd.x * gravity) * damping;
-        nd.vy = (nd.vy - nd.y * gravity) * damping;
-        nd.vz = (nd.vz - nd.z * gravity) * damping;
-        const sp = Math.hypot(nd.vx, nd.vy, nd.vz);
-        if (sp > 14) {
-          nd.vx = (nd.vx / sp) * 14;
-          nd.vy = (nd.vy / sp) * 14;
-          nd.vz = (nd.vz / sp) * 14;
-        }
-        nd.x += nd.vx; nd.y += nd.vy; nd.z += nd.vz;
-        if (sp > maxV) maxV = sp;
-      }
-      energy = maxV;
     }
-  }
 
-  stepPhysics(userPaused ? 110 : 32);
+    // 3) Moons orbit their moving parent planet
+    for (const b of bodies) {
+      if (b.role === "moon" && b.parentBody) {
+        if (!userPaused) b.angle += b.omega * dt;
+        const rx = b.orbitR;
+        const rz = b.orbitR * b.ecc;
+        b.x = b.parentBody.x + Math.cos(b.angle) * rx;
+        b.z = b.parentBody.z + Math.sin(b.angle) * rz;
+        b.y = b.parentBody.y + Math.sin(b.angle) * rx * b.tiltX + Math.cos(b.angle) * rz * b.tiltZ;
+      }
+    }
 
-  function syncGeometry(dt) {
     const focus = hovered || selected;
     const focusNbrs = focus ? adj.get(focus.id) : null;
 
-    for (const nd of nodes) {
-      nd.mesh.position.set(nd.x, nd.y, nd.z);
-      const isFocus = nd === focus;
-      const isNbr = focusNbrs && focusNbrs.has(nd.id);
+    for (const b of bodies) {
+      b.mesh.position.set(b.x, b.y, b.z);
+      const isFocus = b === focus;
+      const isNbr = focusNbrs && focusNbrs.has(b.id);
       const dimmed = Boolean(focus && !isFocus && !isNbr);
-      nd.mesh.material.color.setHex(pal.groups[nd.group] || pal.groups.other);
-      nd.mesh.material.opacity = dimmed ? 0.22 : 0.96;
-      const r = nodeRadius(nd) * (isFocus ? 1.24 : 1.0);
-      nd.mesh.scale.setScalar(r);
+      const col = b.role === "sun" ? pal.sunCore : pal.groups[b.group] || pal.groups.other;
+      b.mesh.material.color.setHex(col);
+      b.mesh.material.opacity = dimmed ? 0.24 : 0.96;
+      b.mesh.scale.setScalar(b.radius * (isFocus ? 1.24 : 1.0));
+      if (b.ringMesh) {
+        b.ringMesh.position.set(b.x, b.y, b.z);
+        b.ringMesh.material.color.setHex(col);
+        b.ringMesh.material.opacity = dimmed ? 0.1 : 0.36;
+      }
+      if (b.aura) {
+        b.aura.material.color.setHex(pal.sunGlow);
+      }
     }
 
     if (focus) {
       haloMesh.visible = true;
       haloMesh.position.set(focus.x, focus.y, focus.z);
-      haloMesh.scale.setScalar(nodeRadius(focus) * 1.9);
+      haloMesh.scale.setScalar(focus.radius * 1.85);
       haloMat.color.setHex(pal.halo);
     } else {
       haloMesh.visible = false;
     }
 
-    for (let i = 0; i < edges.length; i++) {
-      const e = edges[i];
-      const base6 = i * 6;
-      edgePositions[base6] = e.a.x;
-      edgePositions[base6 + 1] = e.a.y;
-      edgePositions[base6 + 2] = e.a.z;
-      edgePositions[base6 + 3] = e.b.x;
-      edgePositions[base6 + 4] = e.b.y;
-      edgePositions[base6 + 5] = e.b.z;
+    // Update curved gravitational transfer arcs for active neighborhood (or ambient top links)
+    let activeEdges;
+    if (focus) {
+      activeEdges = edges.filter((e) => e.a === focus || e.b === focus).slice(0, MAX_ARCS);
+    } else if (showAllArcs) {
+      activeEdges = edges.slice(0, MAX_ARCS);
+    } else {
+      activeEdges = edges.filter((e) => e.a === sun || e.b === sun || e.kind === "lineage").slice(0, 28);
+    }
 
-      const isAdj = focus && (e.a === focus || e.b === focus);
-      const c = focus
-        ? (isAdj ? pal.edgeActive : pal.edgeDim)
-        : (e.kind === "lineage" ? pal.edgeLineage : (e.kind === "study" ? pal.edgeStudy : pal.edgeWiki));
-      edgeColors[base6] = c.r; edgeColors[base6 + 1] = c.g; edgeColors[base6 + 2] = c.b;
-      edgeColors[base6 + 3] = c.r; edgeColors[base6 + 4] = c.g; edgeColors[base6 + 5] = c.b;
+    const p0 = new Vector3();
+    const p1 = new Vector3();
+    const mid = new Vector3();
+    for (let i = 0; i < MAX_ARCS; i++) {
+      const line = arcPool[i];
+      if (i >= activeEdges.length) {
+        line.visible = false;
+        pulsePos[i * 3] = 1e6;
+        pulsePos[i * 3 + 1] = 1e6;
+        pulsePos[i * 3 + 2] = 1e6;
+        continue;
+      }
+      const e = activeEdges[i];
+      p0.set(e.a.x, e.a.y, e.a.z);
+      p1.set(e.b.x, e.b.y, e.b.z);
+      const dist = p0.distanceTo(p1);
+      mid.addVectors(p0, p1).multiplyScalar(0.5);
+      mid.y += Math.min(58, dist * 0.24 + 10);
+
+      const curve = new QuadraticBezierCurve3(p0, mid, p1);
+      const attr = line.geometry.attributes.position;
+      for (let s = 0; s <= ARC_SEGS; s++) {
+        const pt = curve.getPoint(s / ARC_SEGS);
+        attr.setXYZ(s, pt.x, pt.y, pt.z);
+      }
+      attr.needsUpdate = true;
+
+      const arcColor =
+        e.kind === "lineage"
+          ? pal.arcLineage
+          : e.kind === "study"
+            ? pal.arcStudy
+            : focus
+              ? pal.arcWiki
+              : pal.arcAmbient;
+      line.material.color.setHex(arcColor);
+      line.material.opacity = focus ? 0.72 : 0.36;
+      line.visible = true;
 
       if (!userPaused) {
-        e.phase = (e.phase + dt * (isAdj ? 0.28 : 0.10)) % 1;
-      }
-      const base3 = i * 3;
-      if (focus && !isAdj) {
-        particlePositions[base3] = 1e6;
-        particlePositions[base3 + 1] = 1e6;
-        particlePositions[base3 + 2] = 1e6;
+        e.phase = (e.phase + dt * (focus ? 0.28 : 0.14)) % 1;
+        const pp = curve.getPoint(e.phase);
+        pulsePos[i * 3] = pp.x;
+        pulsePos[i * 3 + 1] = pp.y;
+        pulsePos[i * 3 + 2] = pp.z;
       } else {
-        particlePositions[base3] = e.a.x + (e.b.x - e.a.x) * e.phase;
-        particlePositions[base3 + 1] = e.a.y + (e.b.y - e.a.y) * e.phase;
-        particlePositions[base3 + 2] = e.a.z + (e.b.z - e.a.z) * e.phase;
+        pulsePos[i * 3] = 1e6;
+        pulsePos[i * 3 + 1] = 1e6;
+        pulsePos[i * 3 + 2] = 1e6;
       }
     }
-    edgeGeo.attributes.position.needsUpdate = true;
-    edgeGeo.attributes.color.needsUpdate = true;
-    particleGeo.attributes.position.needsUpdate = true;
-    particlePoints.visible = !userPaused;
+    pulseGeo.attributes.position.needsUpdate = true;
+    pulsePoints.visible = !userPaused && activeEdges.length > 0;
   }
 
   const projVec = new Vector3();
   function syncLabels() {
     const focus = hovered || selected;
     const focusNbrs = focus ? adj.get(focus.id) : null;
-    for (const nd of nodes) {
-      const el = labelEls.get(nd.id);
-      const isFocus = nd === focus;
-      const isNbr = focusNbrs && focusNbrs.has(nd.id);
-      const show = isFocus || isNbr || nd.degree >= 6 || nodes.length <= 24;
+    for (const b of bodies) {
+      const el = labelEls.get(b.id);
+      const isFocus = b === focus;
+      const isNbr = focusNbrs && focusNbrs.has(b.id);
+      const show = isFocus || isNbr || b.role === "sun" || b.role === "planet";
       if (!show) {
         el.style.opacity = "0";
         continue;
       }
-      projVec.set(nd.x, nd.y + nodeRadius(nd) + 3, nd.z).project(camera);
+      projVec.set(b.x, b.y + b.radius + 4, b.z).project(camera);
       if (projVec.z > 1 || projVec.z < -1) {
         el.style.opacity = "0";
         continue;
@@ -444,7 +623,7 @@ function mountGraph3D(hostEl, graph, opts) {
         continue;
       }
       el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
-      el.style.opacity = isFocus ? "1" : (isNbr ? "0.92" : "0.74");
+      el.style.opacity = isFocus ? "1" : isNbr ? "0.94" : b.role === "sun" ? "0.96" : "0.78";
       el.classList.toggle("is-focus", isFocus);
     }
   }
@@ -468,7 +647,7 @@ function mountGraph3D(hostEl, graph, opts) {
       hovered = hit;
       renderer.domElement.style.cursor = hit ? "pointer" : "grab";
       if (userPaused) {
-        syncGeometry(0);
+        updateBodyPositions(0);
         renderer.render(scene, camera);
         syncLabels();
       }
@@ -490,35 +669,30 @@ function mountGraph3D(hostEl, graph, opts) {
       if (reducedMotionMq.matches || userPaused) {
         controls.target.set(hit.x, hit.y, hit.z);
         controls.update();
-        syncGeometry(0);
+        updateBodyPositions(0);
         renderer.render(scene, camera);
         syncLabels();
       } else {
-        flyTarget = new Vector3(hit.x, hit.y, hit.z);
+        flyTarget = hit;
       }
     }
   });
 
   function renderOnce(dt) {
-    if (!userPaused && energy > 0.04) {
-      stepPhysics(1);
-    }
+    updateBodyPositions(dt);
     if (flyTarget) {
-      controls.target.lerp(flyTarget, 0.10);
-      if (controls.target.distanceTo(flyTarget) < 0.8) {
-        controls.target.copy(flyTarget);
+      const targetPos = new Vector3(flyTarget.x, flyTarget.y, flyTarget.z);
+      controls.target.lerp(targetPos, 0.08);
+      if (controls.target.distanceTo(targetPos) < 1.2) {
         flyTarget = null;
       }
     }
     controls.autoRotate = !userPaused && autoOrbitEnabled;
+    controls.autoRotateSpeed = 0.35;
     controls.update();
-    syncGeometry(dt);
     renderer.render(scene, camera);
     syncLabels();
   }
-
-  let autoOrbitEnabled = !reducedMotionMq.matches;
-  syncHud();
 
   function tick(now) {
     rafId = 0;
@@ -553,22 +727,27 @@ function mountGraph3D(hostEl, graph, opts) {
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       renderOnce(0);
     } else {
-      energy = Math.max(energy, 0.25);
       kick();
     }
   });
 
+  arcsBtn.addEventListener("click", () => {
+    showAllArcs = !showAllArcs;
+    syncHud();
+    renderOnce(0);
+  });
+
   orbitBtn.addEventListener("click", () => {
     autoOrbitEnabled = !autoOrbitEnabled;
-    controls.autoRotate = !userPaused && autoOrbitEnabled;
     syncHud();
     if (!userPaused) kick();
   });
 
   resetBtn.addEventListener("click", () => {
     flyTarget = null;
+    selected = null;
     controls.target.set(0, 0, 0);
-    camera.position.set(0, initialDist * 0.28, initialDist);
+    camera.position.set(0, initialDist * 0.52, initialDist * 0.92);
     controls.update();
     renderOnce(0);
   });
@@ -577,8 +756,14 @@ function mountGraph3D(hostEl, graph, opts) {
     pal = currentPalette();
     scene.background = new Color(pal.bg);
     scene.fog = new FogExp2(pal.bg, pal.fogDensity);
-    particleMat.color.setHex(pal.particle);
+    pulseMat.color.setHex(pal.particle);
     haloMat.color.setHex(pal.halo);
+    for (const o of orbitMeshes) {
+      o.mesh.material.color.setHex(o.kind === "belt" ? pal.moonRing : pal.orbitRing);
+    }
+    for (const w of wellMeshes) {
+      w.material.color.setHex(pal.wellRing);
+    }
     renderOnce(0);
   };
   window.addEventListener("atlas-theme-change", onThemeChange);
@@ -627,12 +812,16 @@ function mountGraph3D(hostEl, graph, opts) {
       window.removeEventListener("atlas-theme-change", onThemeChange);
       controls.dispose();
       sphereGeo.dispose();
-      edgeGeo.dispose();
-      particleGeo.dispose();
-      edgeMat.dispose();
-      particleMat.dispose();
-      haloMat.dispose();
-      for (const nd of nodes) nd.mesh.material.dispose();
+      saturnRingGeo.dispose();
+      pulseGeo.dispose();
+      for (const l of arcPool) { l.geometry.dispose(); l.material.dispose(); }
+      for (const o of orbitMeshes) { o.mesh.geometry.dispose(); o.mesh.material.dispose(); }
+      for (const w of wellMeshes) { w.geometry.dispose(); w.material.dispose(); }
+      for (const r of saturnRings) { r.material.dispose(); }
+      for (const b of bodies) {
+        b.mesh.material.dispose();
+        if (b.aura) b.aura.material.dispose();
+      }
       renderer.dispose();
     },
     redraw() { renderOnce(0); },
