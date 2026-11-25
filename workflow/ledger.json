@@ -974,5 +974,43 @@
     ],
     "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime admission gate (+25.00 pp on confirm, 16W/0L, p=0.000015) and B0-lexical+witness (0.5000). Reopen neural frontend ONLY with contrastive Accept/ViolationReport SFT or targeted distillation clearing >= +0.05 over B0-lexical+witness on untouched confirm with 0 negative-control regressions.",
     "outcome": "Landed at e8553e3a (GPU execution commit cce74520b1b3595bf13ccf1b42c62a80d818798a): verdict NOT_PROMOTED_ZERO_SHOT_NEURAL_FRONTEND__PROMOTE_SEPARATING_WITNESS_GATE. All 5 checkpoints across 4 groups staged & metered strictly <= 1,689.29 MiB VRAM (462.30-1,689.29 MiB; 5/5 LLGuidance 1.9.1 parity). On untouched 64-cluster confirm, nominated qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness scored 0.4531 overall / 0.2045 groundable: PASSED safety (10/10 neg-ctrl, 10/10 ambiguity, 0.3594 wrong <= 0.4688 B0) and beat Qwen2.5-Coder-0.5B (+0.1406, 9W/0L, p=0.001953), yet FAILED to beat B0-lexical+witness (0.4531 vs 0.5000, -0.0469, 95% CI [-0.1562, +0.0469], p=0.8867; groundable -0.0682). Separately, Separating-Witness + SpecFrame Non-Vacuity admission gate was VERIFIED & PROMOTED: +25.00 pp over naive Direct on identical frozen confirm drafts (0.4531 vs 0.2031, 16W/0L, p=0.000015, 0 false rejections)."
+  },
+  {
+    "study": "X-37",
+    "prerequisites": [
+      "X-35"
+    ],
+    "owner": "Sol & Terra",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Bounded four-core CPU + metered 3,584 MiB GPU worker (pure-Rust 1.100.0 candle-core 0.11.1 CUDA LoRA + mistralrs-v0.9.5 llguidance; 10,000 ms primary warm deadline)",
+    "acceptance": "Nominated dev flywheel arm clears >= +0.05 overall_verified_rate (>= 0.5500) and >= +0.05 paired groundable_valid_coverage (p < 0.05) over BOTH B0-lexical+witness and zero-shot Qwen2.5-Coder-0.5B on untouched 64-cluster confirm, with 10/10 contradiction rejections, 10/10 ambiguity abstentions, wrong_admission_rate <= 0.4688, peak VRAM <= 3,584 MiB, and 0 B retained VRAM.",
+    "evidence": [
+      "experiments/X-37/protocol.md",
+      "experiments/X-37/gpu.json",
+      "experiments/X-37/result.md",
+      "experiments/X-37/result.json"
+    ],
+    "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime gate (+6.25 pp, 4W/0L, 6/10 -> 10/10 contradiction safety even on trained LoRA drafts) and B0-lexical+witness (0.5000). Reopen flywheel LoRA ONLY with paraphrase-diverse train distribution + calibrated abstention margin (or 1.5B LoRA) addressing the 22/44 OOD over-abstention gap to clear >= +0.05 over B0-lexical+witness on untouched confirm.",
+    "outcome": "Landed at commit 3d6bba58 (GPU execution commit 6727cc5c0d8b1f137d840ed84cbb2e10376e622c): verdict NOT_PROMOTED_FLYWHEEL_LORA__LORA_LIFTS_05B_PAST_15B_BUT_FAILS_B0_CONFIRM_GATE. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)], zero Python research code) candle-core 0.11.1 CUDA LoRA (r=16, top 6 layers 18..24, 2,199,552 trainable params, FrozenMatmul + 16-token chunked CE + SoftmaxAnalyticBwd + in-place Var AdamW) trained 3 epochs on disjoint Split::Train (N=512, 1,872 contrastive pairs, 592 repair pairs) within 3,087.92 MiB <= 3,584 MiB peak VRAM (1,359.92 MiB flat steady post-step dmem, 0 B retained across all 5 passed GPU slots; 5 pre-fix OOM diagnostic receipts v1-v5 retained). On dev (N=64), qwen05b-lora-k1+witness beat B0-lexical+witness (0.5781 vs 0.5625, 0.3864 vs 0.3636 coverage) and won pre-confirm nomination over qwen05b-lora-k3 on lower p95 latency (646.9 vs 748.7 ms). On untouched sealed confirm (N=64), nominated qwen05b-lora-k1+constrained+witness decisively lifted 0.5B by +15.62 pp overall / +22.73 pp groundable coverage (0.0000 -> 0.2273, 10W/0L, p=0.000977) and surpassed zero-shot 1.5B (0.4688 vs 0.4531 overall, 0.2273 vs 0.2045 coverage, 12/64 vs 23/64 wrong admissions, 510.5 vs 916.8 ms p95) while passing every safety/VRAM gate (10/10 contradiction rejections, 10/10 ambiguity abstentions, 0.1875 <= 0.4688 wrong_admission_rate), yet FAILED the >= +0.05 B0-lexical+witness confirm gate (0.4688 vs 0.5000, -3.12 pp, 95% CI [-0.1562, +0.0938], p=0.7597; groundable -4.55 pp) due to conservative OOD over-abstention (22/44 groundable clusters abstained). Separating-Witness still added +6.25 pp (4W/0L, 6/10 -> 10/10 contradiction safety, 0 false rejections) over Direct on identical frozen LoRA confirm drafts."
+  },
+  {
+    "study": "X-38",
+    "prerequisites": [
+      "X-34",
+      "X-36"
+    ],
+    "owner": "Sol & Terra",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Bounded four-core CPU worker (--physical-cores 4), 16 GB RAM, 0 GB swap; pure-Rust 1.100.0 crates/leonardo-r at 250 ms and 500 ms primary warm deadlines (100/250/500/2000 ms curve)",
+    "acceptance": "Zero soundness regressions and selector overhead p95 < 25 ms; promote learned ranker (R-linear or R-gnn-mlp) if >= +0.05 over best non-BCP baseline at 250 or 500 ms (p < 0.05), beats R-sham (p < 0.05), and beats deterministic H-bcp (>= +0.02, p < 0.05); else promote deterministic H-bcp if it clears >= +0.05 over best non-BCP baseline.",
+    "evidence": [
+      "experiments/X-38/protocol.md",
+      "experiments/X-38/result.md",
+      "experiments/X-38/result.json"
+    ],
+    "next_action": "Promote deterministic 1-step BCP lookahead (H-bcp: 0.9688 at 250/500 ms, +9.38 pp over B0-reduced/H-cheap, p95=0.255 ms, 0 soundness regressions) as default subsecond solver selector without learned weights. Reopen learned rankers (R-linear / R-gnn-mlp) ONLY in the <= 100 ms ultra-low-latency regime (where learned rankers achieved 0.9219 vs H-bcp 0.7969, +12.50 pp exploratory) or on harder residual benchmarks where H-bcp leaves >= +0.05 headroom.",
+    "outcome": "Landed at commit c5ae664b (execution commit aa7f5c2a7f52bb7c6c6d85fc12a987b569484510): verdict PROMOTE_DETERMINISTIC_H_BCP_NEGATIVE_LEARNED. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)]) crates/leonardo-r verified exact X-34 dev/confirm SHA-256 parity and zero overlap with train (N=128). Across 3,328 total certified trials (1,664 dev + 1,664 confirm), recorded 0 soundness regressions (0 refuted, 0 errors, 0 cross-arm conflicts) and sub-millisecond selector overhead (p95 <= 0.273 ms). Deterministic 1-step BCP lookahead H-bcp achieved 0.9688 certified completion at both 250 ms and 500 ms on untouched confirm (+9.38 pp over B0-reduced [8W/1L, p=0.0195] and H-cheap [7W/1L, p=0.0352] at 250 ms; +14.84 pp over B0-cdcl [p=0.0065]; p95=0.255 ms) and is PROMOTED. Pre-confirm nominated R-linear and runner-up R-gnn-mlp both matched 100% Oracle-menu (1.0000 at 250/500 ms, +14.06 pp vs R-sham p=0.00195, and +12.50 pp vs H-bcp at exploratory 100 ms: 0.9219 vs 0.7969), yet their +3.12 pp gain over H-bcp at 250/500 ms (2W/0L/62T, p=0.25) was non-significant."
   }
 ]

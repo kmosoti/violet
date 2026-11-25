@@ -1935,6 +1935,60 @@
       "scope": "SHA-256 weight/manifest pins, LLGuidance 1.9.1 parity table, all 22 dev factorial cells, v1 diagnostic archive, 10 confirm cells, paired comparisons, and GPU worker receipt hashes.",
       "caveat": "Executed at commit cce74520b1b3595bf13ccf1b42c62a80d818798a and landed on study/leonardo-v0 at e8553e3a583b2527421d1405fe2d7dc6390cb81d.",
       "year": 2026
+    },
+    {
+      "id": "V-X37-PROTOCOL",
+      "title": "Study X-37 protocol: Contrastive (Accept, ViolationReport) flywheel for Source-to-CIR grounding",
+      "url": "experiments/X-37/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "Pure-Rust 1.100.0 candle-core 0.11.1 CUDA LoRA + bounded K=3 ViolationReport deliberation on disjoint Split::Train (N=512), dev (N=64), and untouched sealed X-35 confirm (N=64) inside 3,584 MiB VRAM cap.",
+      "caveat": "Promotion requires >= +0.05 overall (>= 0.5500) and >= +0.05 paired groundable coverage (p < 0.05) over both B0-lexical+witness and zero-shot Qwen2.5-Coder-0.5B with 10/10 safety and 0 B retained VRAM.",
+      "year": 2026
+    },
+    {
+      "id": "V-X37-RESULT",
+      "title": "Study X-37 results: pure-Rust Candle CUDA LoRA lifts 0.5B past 1.5B but misses B0 confirm gate",
+      "url": "experiments/X-37/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "3-epoch Candle CUDA LoRA training (3,087.92 MiB peak, 0 B retained, 5 OOM diagnostic receipts retained), 3-arm dev sweep, pre-confirm nomination of qwen05b-lora-k1, and untouched 64-cluster confirm paired analysis.",
+      "caveat": "Decisively beat zero-shot 0.5B (+15.62 pp overall, 0.0000 -> 0.2273 coverage, p=0.000977) and surpassed 1.5B (0.4688 vs 0.4531) with 10/10 safety, yet missed B0-lexical+witness (0.4688 vs 0.5000, -3.12 pp, p=0.7597) due to 22/44 OOD over-abstention.",
+      "year": 2026
+    },
+    {
+      "id": "V-X37-RESULT-PINS",
+      "title": "Study X-37 complete structured result archive and GPU/CPU worker receipt pins",
+      "url": "experiments/X-37/result.json",
+      "kind": "signed experimental evidence",
+      "scope": "SHA-256 dataset/weight/binary/receipt pins, 3-epoch training logs, 5 retained OOM diagnostics (v1-v5), all dev/confirm arm metrics, warm deadline curves, paired CIs, and temporal monotonicity log.",
+      "caveat": "Executed at GPU commit 6727cc5c0d8b1f137d840ed84cbb2e10376e622c and landed at 3d6bba58.",
+      "year": 2026
+    },
+    {
+      "id": "V-X38-PROTOCOL",
+      "title": "Study X-38 protocol: Subsecond (250-500 ms) Leonardo-R solver-policy reopen",
+      "url": "experiments/X-38/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "Pure-Rust 1.100.0 crates/leonardo-r 2-hop bipartite + 1-step BCP selector comparing B0-cdcl, B0-reduced, H-cheap, H-bcp, R-linear, R-gnn-mlp, R-sham, and Oracle-menu across train (N=128), dev (N=64), and confirm (N=64) at 250/500 ms primary.",
+      "caveat": "Learned ranker promotion requires >= +0.05 over best non-BCP baseline, beating R-sham (p < 0.05), AND materially beating deterministic H-bcp (>= +0.02, p < 0.05); otherwise deterministic H-bcp promotes if >= +0.05 over best non-BCP baseline.",
+      "year": 2026
+    },
+    {
+      "id": "V-X38-RESULT",
+      "title": "Study X-38 results: promote deterministic H-bcp; clean negative for learned weights at 250-500 ms",
+      "url": "experiments/X-38/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Exact X-34 dev/confirm parity, 3,328 soundness-certified trials (0 regressions), selector overhead p95 <= 0.273 ms, paired bootstrap CIs and exact sign tests across 100/250/500/2000 ms deadlines.",
+      "caveat": "H-bcp promoted (0.9688 at 250/500 ms, +9.38 pp over B0-reduced/H-cheap p=0.0195); learned R-linear/R-gnn-mlp matched 100% Oracle (1.0000) and led H-bcp by +12.50 pp at exploratory 100 ms, but +3.12 pp (2W/0L, p=0.25) at 250/500 ms was non-significant.",
+      "year": 2026
+    },
+    {
+      "id": "V-X38-RESULT-PINS",
+      "title": "Study X-38 complete structured result archive and worker receipt pins",
+      "url": "experiments/X-38/result.json",
+      "kind": "signed experimental evidence",
+      "scope": "SHA-256 cohort/weight/worker receipt pins, dev and confirm 100/250/500/2000 ms completion curves, stratum breakdowns, block-flip diagnostics, selector overhead stats, and all 56 paired comparisons.",
+      "caveat": "Executed at commit aa7f5c2a7f52bb7c6c6d85fc12a987b569484510 and landed at c5ae664b.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -4475,7 +4529,9 @@
     "experiments/X-32/video/claim-boundary-result.json": "6db544d7557209c815ce181de1b67cacefef9486057b95505f280bc6ab15e534",
     "experiments/X-32/video/claim-sources-result.json": "f535c656e262a1d82d32de8ba62dc9f705b8c53e362e928478a7786b2d95f007",
     "experiments/X-32/video/claim-luna-result.json": "2c0d18c8771cd1bc414bce8135d8e36c68a0a843e0dc91abdb346c256933d0c8",
-    "experiments/X-32/video/evidence-selection-result.json": "6a08b2f93337f677a96f1fb4968a177f27fa005a853b6c4f684b43c7fe4083ad"
+    "experiments/X-32/video/evidence-selection-result.json": "6a08b2f93337f677a96f1fb4968a177f27fa005a853b6c4f684b43c7fe4083ad",
+    "experiments/X-37/result.json": "fd636629ce3c7790dbb0242f8b43bbd2af444f4aa630599a2b27723446d78c29",
+    "experiments/X-38/result.json": "fffe0065dbcc8148139eb02633ee00c1b85b2ca725b697db0650aa6cfb26f8a5"
   },
   "experiments": [
     {
@@ -5103,6 +5159,54 @@
         "V-X35-PROTOCOL",
         "V-X35-RESULT",
         "V-X35-RESULT-PINS"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-37",
+        "family": "Contrastive (Accept, ViolationReport) LoRA flywheel for Source-to-CIR grounding",
+        "question": "Can pure-Rust Candle CUDA contrastive LoRA training on disjoint Split::Train (N=512) and/or bounded K=3 ViolationReport deliberation beat both B0-lexical+witness and zero-shot Qwen2.5-Coder-0.5B by >= +0.05 on untouched 64-cluster confirm within 3,584 MiB VRAM and zero safety regressions?",
+        "baseline": "X-35 frozen confirm references: B0-lexical+witness (0.5000 overall / 0.2727 coverage), zero-shot Qwen2.5-Coder-0.5B+witness (0.3125 / 0.0000), zero-shot Qwen2.5-Coder-1.5B-Q4+witness (0.4531 / 0.2045), and self Direct admission on identical frozen drafts.",
+        "treatment": "Three pure-Rust (crates/leonardo-flywheel + crates/leonardo-lexical, #![forbid(unsafe_code)]) challenger arms: Arm A qwen15b-k3 (zero-weight K=3 deliberation), Arm B qwen05b-lora-k1 (candle-core 0.11.1 CUDA BF16+F32-LoRA r=16 layers 18..24, 2.20M params, K=1), and Arm C qwen05b-lora-k3 (merged LoRA + K=3).",
+        "controls": "Strict 0/512 ID and prose overlap between Split::Train and dev/confirm, pre-confirm frozen nomination (confirm_nomination.json), 10 contradiction & 10 ambiguity controls, 5 retained OOM diagnostics (v1-v5), and Direct vs Witness ablation on identical frozen confirm drafts.",
+        "metrics": "Overall verified rate, groundable valid coverage, semantic accuracy, syntax validity, wrong admissions, neg-control rejections, ambiguity abstentions, 250/500/2000/10000 ms curve, peak/final CUDA VRAM, and paired bootstrap CI / exact sign-test p-values.",
+        "decision_gate": "Confirm nominated arm clears >= 0.5500 overall (+0.05 vs B0-lexical+witness), >= +0.05 paired coverage gain (p < 0.05) vs BOTH B0-lexical+witness and zero-shot 0.5B, 10/10 safety, wrong_admission_rate <= 0.4688, peak VRAM <= 3,584 MiB, 0 B retained.",
+        "falsifier": "Nominated qwen05b-lora-k1+constrained+witness lifted 0.5B by +15.62 pp (p=0.000977) past zero-shot 1.5B (0.4688 vs 0.4531) with 10/10 safety and 3,087.9 MiB peak VRAM, yet missed B0-lexical+witness (0.4688 vs 0.5000, -3.12 pp, p=0.7597) via 22/44 OOD over-abstention -> NOT_PROMOTED.",
+        "device": "Bounded fedora-blade 4 physical cores, 16 GB RAM, RTX 3060 under current-boot X-00 3,584 MiB hard CUDA cap.",
+        "dependencies": "X-35",
+        "priority": "Wave 3 grounded compilation flywheel",
+        "phase": "complete_decided (landed at 3d6bba58, GPU execution 6727cc5c)",
+        "status": "not_promoted"
+      },
+      "origin": "experiments/X-37/protocol.md",
+      "sources": [
+        "V-X37-PROTOCOL",
+        "V-X37-RESULT",
+        "V-X37-RESULT-PINS"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-38",
+        "family": "Subsecond (250-500 ms) Leonardo-R solver-policy reopen",
+        "question": "On exact X-34 dependency/resource-cap benchmarks at 250-500 ms primary deadlines, can pure-Rust 2-hop bipartite + 1-step BCP selectors (H-bcp, R-linear, R-gnn-mlp) clear >= +0.05 paired certified completion over max(B0-cdcl, B0-reduced, H-cheap) with 0 soundness regressions and p95 < 25 ms overhead — and do learned weights beat deterministic H-bcp?",
+        "baseline": "B0-cdcl, B0-reduced, H-cheap, deterministic 1-step BCP lookahead H-bcp, equal-cost permuted sham control R-sham, and Oracle-menu ceiling.",
+        "treatment": "Pure-Rust 1.100.0 crates/leonardo-r extracting 16 bipartite+BCP features for deterministic H-bcp and Bradley-Terry trained R-linear and R-gnn-mlp on disjoint train (N=128) across two interleaved warm blocks.",
+        "controls": "Exact SHA-256 parity with X-34 dev/confirm, zero overlap across all 256 clusters, pre-confirm nomination of R-linear, scale-shifted confirm (cap=48, n_sub=28), equal-cost R-sham, and 100% SAT/UNSAT certification.",
+        "metrics": "Certified completion curve at 100/250/500/2000 ms, stratum breakdown, block flips, selector overhead mean/p95, soundness counts across 3,328 trials, and paired bootstrap CI / exact one-sided sign tests.",
+        "decision_gate": "Promote learned arm if >= +0.05 vs best non-BCP baseline, beats R-sham (p < 0.05), AND beats H-bcp (>= +0.02, p < 0.05); else promote deterministic H-bcp if >= +0.05 vs best non-BCP baseline with 0 soundness regressions and p95 < 25 ms.",
+        "falsifier": "Deterministic H-bcp promoted (0.9688 at 250/500 ms, +9.38 pp vs B0-reduced/H-cheap p=0.0195, p95=0.255 ms, 0 regressions); learned R-linear/R-gnn-mlp reached 1.0000 Oracle (+14.06 pp vs R-sham p=0.00195) but +3.12 pp vs H-bcp (2W/0L, p=0.25) was non-significant -> PROMOTE_DETERMINISTIC_H_BCP_NEGATIVE_LEARNED.",
+        "device": "Bounded fedora-blade 4 physical cores, 16 GB RAM, 0 GB swap (CPU-only).",
+        "dependencies": "X-34;X-36",
+        "priority": "Wave 3 subsecond solver-policy reopen",
+        "phase": "complete_decided (landed at c5ae664b, execution aa7f5c2a)",
+        "status": "complete"
+      },
+      "origin": "experiments/X-38/protocol.md",
+      "sources": [
+        "V-X38-PROTOCOL",
+        "V-X38-RESULT",
+        "V-X38-RESULT-PINS"
       ]
     }
   ],
