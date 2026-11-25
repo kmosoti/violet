@@ -1,14 +1,14 @@
 {
   "schema": "violet/x40-kb-ablation-provenance/v1",
   "baseline_git_commit": "442bd0258dda0c5ffdb96ea263705ec8b80e5ce5",
-  "source_git_commit": "4e2f9add46a0d3cb061067c65822a138af690592",
+  "source_git_commit": "5629e39df31466763fa5024c1f18b67bfcecb89c",
   "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
-  "curated_db_file_sha256": "1da539ef750f59cd45fbb59b75426ed32e4c756d0e35dcf31977239b172cd76b",
-  "curated_db_bytes": 6033408,
-  "curated_db_logical_sha256": "1db1f0b7bdccdf2c9421bcb160de00a6fcef3c7a8d40e9d0ad036645d06fd432",
-  "kb_audit_md_sha256": "a6ff17698c56258ecca82e6cf639ba26aa4c56e19d3301b970497c81869abff0",
-  "kb_audit_json_sha256": "98d4c05192c276acaaee12a8c95b2f2366fd20c6117ceebd87496db27fcf3f40",
-  "inputs_sha256": "58058d4a1db227d7fbc48c9309c016468c82bd04bf83318c0edac6d76dd4f708",
-  "code_sha256": "fdca3184f0bca29fa902c14a3d1d793240055f38594f3481edf463c68bc0deb4",
+  "curated_db_file_sha256": "2a69a6c88595fb2d77f47814ec99982784b8686a68cde2bff596fef9612e7cda",
+  "curated_db_bytes": 6041600,
+  "curated_db_logical_sha256": "8299a93cc542302cce1e13f94eb6d30dc15efcda4d860c2cf15d19fcae661c64",
+  "kb_audit_md_sha256": "512ffe8273df7320d2668e8aead4406933bd3ded78ef375f56277bb726e39836",
+  "kb_audit_json_sha256": "31915fc928a7f49f361edaef342ccc91325c442e9868027f287ed557fb515187",
+  "inputs_sha256": "2e650a51f01bb721a2847a999ae8af2d0fc948bed98c0baae56fe6ea17e90426",
+  "code_sha256": "611c680c19dc6b006b89a196e30a4e36f233970b7ede5eab0f16ca3924fe2ca3",
   "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6"
 }
