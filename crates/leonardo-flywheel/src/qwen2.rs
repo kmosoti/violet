@@ -7,11 +7,13 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use candle_core::{D, DType, Device, Tensor, Var};
-use candle_nn::ops::{rms_norm_slow, softmax};
+use candle_nn::ops::rms_norm_slow;
 use serde::{Deserialize, Serialize};
 
 use crate::lora::{FrozenMatmul, LoraLinear};
-use crate::qwen2_merge::{RotaryCache, apply_rope, repeat_kv, write_merged_safetensors};
+use crate::qwen2_merge::{
+    RotaryCache, apply_rope, causal_softmax_fused, repeat_kv, write_merged_safetensors,
+};
 use crate::sys_metrics::Rng64;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -100,8 +102,7 @@ impl Qwen2Layer {
 
         let scale = 1.0 / (self.head_dim as f64).sqrt();
         let scores = (q.matmul(&k.t()?)? * scale)?;
-        let scores_f32 = scores.to_dtype(DType::F32)?.broadcast_add(mask_f32)?;
-        let probs = softmax(&scores_f32, D::Minus1)?.to_dtype(v.dtype())?;
+        let probs = causal_softmax_fused(&scores, mask_f32, v.dtype())?;
         let attn = probs
             .matmul(&v)?
             .transpose(1, 2)?
