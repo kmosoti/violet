@@ -93,7 +93,8 @@ impl MistralServer {
         } else if let Some(isq) = in_situ_quant {
             toml.push_str(&format!(
                 "[models.quantization]\n\
-                 in_situ_quant = \"{isq}\"\n"
+                 isq = \"{}\"\n",
+                isq.to_ascii_lowercase()
             ));
         }
         let toml_path = tmp_dir.join("mistral.toml");
