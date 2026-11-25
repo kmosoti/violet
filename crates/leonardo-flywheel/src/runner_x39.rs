@@ -30,6 +30,10 @@ struct X39CheckpointRef {
     train_receipt_sha256: String,
     #[serde(default)]
     in_situ_quant: Option<String>,
+    #[serde(default)]
+    uqff_file: Option<String>,
+    #[serde(default)]
+    uqff_sha256: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -44,6 +48,8 @@ struct X39GpuManifest {
 struct ResolvedX39Arm {
     model_dir: PathBuf,
     in_situ_quant: Option<String>,
+    from_uqff: Option<String>,
+    uqff_sha256: Option<String>,
     k_ticks: u32,
     weights_sha256: String,
 }
@@ -63,9 +69,9 @@ fn resolve_x39_arm(
         .colab_checkpoints
         .get(ckpt_key)
         .with_context(|| format!("missing colab_checkpoints[{ckpt_key}] in experiments/X-39/gpu.json"))?;
-    let model_dir = PathBuf::from(&ckpt.dir);
-    let w_path = model_dir.join("model.safetensors");
-    let tr_path = model_dir.join("train_receipt.json");
+    let base_dir = PathBuf::from(&ckpt.dir);
+    let w_path = base_dir.join("model.safetensors");
+    let tr_path = base_dir.join("train_receipt.json");
     let actual_w_sha = sha256_file(&w_path)?;
     if actual_w_sha != ckpt.weights_sha256 {
         bail!(
@@ -87,9 +93,30 @@ fn resolve_x39_arm(
     {
         bail!("X-39 merged weights SHA-256 differs from confirm_nomination.json");
     }
+    let (model_dir, from_uqff, uqff_sha256) = if let Some(uqff_str) = &ckpt.uqff_file {
+        let up = PathBuf::from(uqff_str);
+        let exp_usha = ckpt
+            .uqff_sha256
+            .as_deref()
+            .context("uqff_file set without uqff_sha256 in gpu.json")?;
+        let act_usha = sha256_file(&up)?;
+        if act_usha != exp_usha {
+            bail!(
+                "X-39 UQFF SHA-256 mismatch for {}: actual={act_usha} != reg={exp_usha}",
+                up.display()
+            );
+        }
+        let udir = up.parent().context("uqff_file missing parent dir")?.to_path_buf();
+        let ubase = up.file_name().and_then(|s| s.to_str()).context("utf8 uqff filename")?.to_string();
+        (udir, Some(ubase), Some(act_usha))
+    } else {
+        (base_dir, None, None)
+    };
     Ok(ResolvedX39Arm {
         model_dir,
         in_situ_quant: ckpt.in_situ_quant.clone(),
+        from_uqff,
+        uqff_sha256,
         k_ticks,
         weights_sha256: actual_w_sha,
     })
@@ -147,6 +174,7 @@ pub fn run_x39_slot(slot: &str, out_dir: &Path) -> Result<()> {
         &arm.model_dir,
         None,
         arm.in_situ_quant.as_deref(),
+        arm.from_uqff.as_deref(),
         kv_tokens,
         &prompts.cir_json_schema,
         &log_path,
@@ -280,6 +308,8 @@ pub fn run_x39_slot(slot: &str, out_dir: &Path) -> Result<()> {
             "split": split_name,
             "k_ticks": arm.k_ticks,
             "in_situ_quant": arm.in_situ_quant,
+            "from_uqff": arm.from_uqff,
+            "uqff_sha256": arm.uqff_sha256,
             "weights_sha256": arm.weights_sha256,
             "constrained_style": constrained_style,
             "cold_load_ms": cold_load_ms,

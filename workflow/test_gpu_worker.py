@@ -521,6 +521,8 @@ class AdmissionTest(unittest.TestCase):
             ckpt15.mkdir()
             (ckpt05 / "model.safetensors").write_bytes(b"w05")
             (ckpt15 / "model.safetensors").write_bytes(b"w15")
+            uqff15 = x39_root / "q8_0-0.uqff"
+            uqff15.write_bytes(b"uqff15")
             profile = {
                 "schema": "violet-x39-colab-eval-rust-gpu-v1",
                 "slots": ["dev-x39-05b-full24-k1", "dev-x39-15b-full-k1", "confirm-x39"],
@@ -542,6 +544,8 @@ class AdmissionTest(unittest.TestCase):
                         "weights_sha256": gpu.digest(ckpt15 / "model.safetensors"),
                         "train_receipt_sha256": "b" * 64,
                         "in_situ_quant": "Q8_0",
+                        "uqff_file": str(uqff15),
+                        "uqff_sha256": gpu.digest(uqff15),
                     },
                 },
                 "engines": {
@@ -563,6 +567,14 @@ class AdmissionTest(unittest.TestCase):
                     self.assertEqual(record["gpu"]["vision_projection_sha256"], proj)
                     self.assertEqual(record["gpu"]["colab_checkpoint_sha256"]["qwen15b-full-lora"],
                                      gpu.digest(ckpt15 / "model.safetensors"))
+                    self.assertEqual(record["gpu"]["colab_checkpoint_uqff_sha256"]["qwen15b-full-lora"],
+                                     gpu.digest(uqff15))
+                uqff15.write_bytes(b"tampered-uqff15")
+                with self.assertRaisesRegex(ValueError, "UQFF differs"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(rust_bin), "run-slot", "confirm-x39",
+                                                      str(x39_root / "confirm-x39")],
+                                             physical_cores=4, gpu={}))
                 (ckpt15 / "model.safetensors").write_bytes(b"tampered-w15")
                 with self.assertRaisesRegex(ValueError, "checkpoint weights differ"):
                     gpu.admit_candidate(dict(build_receipt=manifest,

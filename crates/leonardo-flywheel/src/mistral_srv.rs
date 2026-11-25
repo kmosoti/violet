@@ -41,6 +41,7 @@ impl MistralServer {
         model_dir: &Path,
         gguf_file: Option<&Path>,
         in_situ_quant: Option<&str>,
+        from_uqff: Option<&str>,
         kv_tokens: usize,
         cir_schema: &Value,
         log_path: &Path,
@@ -89,6 +90,11 @@ impl MistralServer {
                 "max_model_len = {kv_tokens}\n\
                  [models.format]\n\
                  quantized_file = \"{fname}\"\n"
+            ));
+        } else if let Some(uqff) = from_uqff {
+            toml.push_str(&format!(
+                "[models.quantization]\n\
+                 from_uqff = \"{uqff}\"\n"
             ));
         } else if let Some(isq) = in_situ_quant {
             toml.push_str(&format!(

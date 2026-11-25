@@ -103,6 +103,7 @@ pub fn run_slot(slot: &str, out_dir: &Path) -> Result<()> {
         &arm.model_dir,
         arm.gguf_file.as_deref(),
         None,
+        None,
         kv_tokens,
         &prompts.cir_json_schema,
         &log_path,

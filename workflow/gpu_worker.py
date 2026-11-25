@@ -406,10 +406,14 @@ def admit_x39(record, manifest):
         for path in (manifest, manifest.with_name("protocol.md"))
     }
     checkpoint_hashes = {}
+    uqff_hashes = {}
+    allowed_ckpt_keys = {"dir", "weights_sha256", "train_receipt_sha256",
+                         "in_situ_quant", "uqff_file", "uqff_sha256"}
     for ckpt_id, ckpt in profile["colab_checkpoints"].items():
         if (not isinstance(ckpt, dict)
                 or not {"dir", "weights_sha256", "train_receipt_sha256"}.issubset(ckpt)
-                or not set(ckpt).issubset({"dir", "weights_sha256", "train_receipt_sha256", "in_situ_quant"})
+                or not set(ckpt).issubset(allowed_ckpt_keys)
+                or (("uqff_file" in ckpt) != ("uqff_sha256" in ckpt))
                 or not isinstance(ckpt["dir"], str)
                 or any(not isinstance(ckpt[k], str) or not re.fullmatch(r"[0-9a-f]{64}", ckpt[k])
                        for k in ("weights_sha256", "train_receipt_sha256"))):
@@ -418,6 +422,13 @@ def admit_x39(record, manifest):
         if digest(weights) != ckpt["weights_sha256"]:
             raise ValueError(f"X-39 Colab checkpoint weights differ from registration: {ckpt_id}")
         checkpoint_hashes[ckpt_id] = ckpt["weights_sha256"]
+        if "uqff_file" in ckpt:
+            if (not isinstance(ckpt["uqff_file"], str) or not isinstance(ckpt["uqff_sha256"], str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", ckpt["uqff_sha256"])):
+                raise ValueError(f"invalid X-39 Colab UQFF entry: {ckpt_id}")
+            if digest(Path(ckpt["uqff_file"])) != ckpt["uqff_sha256"]:
+                raise ValueError(f"X-39 Colab checkpoint UQFF differs from registration: {ckpt_id}")
+            uqff_hashes[ckpt_id] = ckpt["uqff_sha256"]
     for engine_name, eng in profile["engines"].items():
         if (not isinstance(eng, dict) or set(eng) != {"binary", "sha256"}
                 or not isinstance(eng["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", eng["sha256"])):
@@ -429,6 +440,7 @@ def admit_x39(record, manifest):
         x39_slot=slot,
         candidate_sha256=profile["binary_sha256"],
         colab_checkpoint_sha256=checkpoint_hashes,
+        colab_checkpoint_uqff_sha256=uqff_hashes,
         vision_output=str(output),
         source_sha256=fingerprints,
         vision_registration_sha256=sha256(raw).hexdigest(),
