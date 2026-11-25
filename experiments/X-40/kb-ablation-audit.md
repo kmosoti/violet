@@ -1,8 +1,8 @@
 # Study X-40 Knowledge DB Epistemic Curation & Ablation Audit (`xtask kb-audit`)
 
-- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `5629e39df31466763fa5024c1f18b67bfcecb89c`
-- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `8299a93cc542302cce1e13f94eb6d30dc15efcda4d860c2cf15d19fcae661c64`
-- **KB Inputs SHA-256:** `2e650a51f01bb721a2847a999ae8af2d0fc948bed98c0baae56fe6ea17e90426` | **Code SHA-256:** `611c680c19dc6b006b89a196e30a4e36f233970b7ede5eab0f16ca3924fe2ca3` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
+- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `542159e86d6a247a0d5cf951c2892c38e12bdf7f`
+- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `85a69bb6af6fa929b40ef1d9a269db75c4e59f6bf64d3df93a3e0a807403d1f6`
+- **KB Inputs SHA-256:** `d7ed763698c085e1569d75cab40643b8fdeca69b1b5aad0a81f072b15a8a39d5` | **Code SHA-256:** `611c680c19dc6b006b89a196e30a4e36f233970b7ede5eab0f16ca3924fe2ca3` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
 - **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_id_and_brief_count_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `diamonds_ok=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `null_and_blank_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
 
 ## Experiment A — 9-Stage Structural Ablation Ladder
@@ -31,10 +31,10 @@
 | `historical_withdrawn` | 152 | 0 |
 | `design_vocabulary` | 34 | 34 |
 | `negative_constraint` | 27 | 27 |
-| `scoped_empirical` | 22 | 22 |
+| `scoped_empirical` | 21 | 21 |
 | `current_policy` | 12 | 12 |
 | `risk_register` | 12 | 12 |
-| `promoted_capability` | 10 | 10 |
+| `promoted_capability` | 11 | 11 |
 | `bounded_proof` | 7 | 7 |
 | `open_hypothesis` | 6 | 6 |
 
@@ -44,7 +44,7 @@
 - Sentinels verified (`6`): `F-168`, `F-169`, `F-173`, `C-002`, `C-006`, `V-D-WEIGHTS-READOUT` all passed=`true`.
 - Active-ID shift (`baseline 895` vs `curated 880`): shared `763`, removed `132`, added `117`, changed overlay bodies `36`.
 - Stress & integrity: `>200` withdrawn (`live_found=true`, `suppressed_count=250`), `AN-X28 n/a=true`, `AN-X04 CI n/a=true`, `"C-002 confirmed" live=0` (`hist_preserved=true`), `X-17 control=sparse_16_probe`, `X-30 control=fixed_pixel_geometry`, `X-21 free of 2.116=true`, `"4096 MiB" obsolete_live=0`, `"No implementation" obsolete_live=0`.
-- Corpus stats: curated full `docs=1032` (avg tokens `42.3`), curated active `docs=880` (avg tokens `45.3`), baseline active `docs=895` (avg tokens `42.0`).
+- Corpus stats: curated full `docs=1032` (avg tokens `42.4`), curated active `docs=880` (avg tokens `45.4`), baseline active `docs=895` (avg tokens `42.0`).
 
 | Full Curation 2x2 Arm | Filter Before LIMIT | Curated Bodies | Mean Suff Recall@5 | Obsolete Hits@5 |
 | --- | --- | --- | ---: | ---: |

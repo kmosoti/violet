@@ -3,10 +3,10 @@
   "review_date": "2026-11-25",
   "sqlite_version": "3.54.1",
   "baseline_git_commit": "442bd0258dda0c5ffdb96ea263705ec8b80e5ce5",
-  "source_git_commit": "5629e39df31466763fa5024c1f18b67bfcecb89c",
+  "source_git_commit": "542159e86d6a247a0d5cf951c2892c38e12bdf7f",
   "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
-  "curated_db_logical_sha256": "8299a93cc542302cce1e13f94eb6d30dc15efcda4d860c2cf15d19fcae661c64",
-  "inputs_sha256": "2e650a51f01bb721a2847a999ae8af2d0fc948bed98c0baae56fe6ea17e90426",
+  "curated_db_logical_sha256": "85a69bb6af6fa929b40ef1d9a269db75c4e59f6bf64d3df93a3e0a807403d1f6",
+  "inputs_sha256": "d7ed763698c085e1569d75cab40643b8fdeca69b1b5aad0a81f072b15a8a39d5",
   "code_sha256": "611c680c19dc6b006b89a196e30a4e36f233970b7ede5eab0f16ca3924fe2ca3",
   "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6",
   "gates": {
@@ -664,8 +664,8 @@
       },
       {
         "stratum": "scoped_empirical",
-        "total": 22,
-        "live": 22
+        "total": 21,
+        "live": 21
       },
       {
         "stratum": "current_policy",
@@ -679,8 +679,8 @@
       },
       {
         "stratum": "promoted_capability",
-        "total": 10,
-        "live": 10
+        "total": 11,
+        "live": 11
       },
       {
         "stratum": "bounded_proof",
@@ -1328,9 +1328,9 @@
           "S-T05",
           "G-020",
           "W-01",
+          "F-177",
           "G-155",
           "G-156",
-          "F-177",
           "G-152"
         ],
         "matched_suff_active": [
@@ -1809,8 +1809,8 @@
           "V-X03-X04-HELDOUT-SCORE",
           "A-HYBRID",
           "A-MASK",
-          "A-GRAPH",
-          "H-002"
+          "H-002",
+          "A-GRAPH"
         ],
         "matched_suff_active": [
           "AN-X04-MASKED"
@@ -3099,8 +3099,8 @@
     "full_corpus_docs": 1032,
     "active_corpus_docs": 880,
     "baseline_active_corpus_docs": 895,
-    "full_corpus_avg_tokens": 42.26937984496124,
-    "active_corpus_avg_tokens": 45.304545454545455,
+    "full_corpus_avg_tokens": 42.354651162790695,
+    "active_corpus_avg_tokens": 45.404545454545456,
     "baseline_active_corpus_avg_tokens": 41.99217877094972
   },
   "experiment_e": {
