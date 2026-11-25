@@ -92,8 +92,7 @@ impl MistralServer {
             ));
         } else if let Some(isq) = in_situ_quant {
             toml.push_str(&format!(
-                "max_model_len = {kv_tokens}\n\
-                 [models.quantization]\n\
+                "[models.quantization]\n\
                  in_situ_quant = \"{isq}\"\n"
             ));
         }
