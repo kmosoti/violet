@@ -11,5 +11,17 @@
   "nice": 10,
   "gpu_qualification": "current-boot X-00 receipt required; refreshed automatically on demand",
   "gpu_operating_mib": 3584,
-  "qualification_evidence": "experiments/X-00/runs"
+  "qualification_evidence": "experiments/X-00/runs",
+  "additional_revisions": [
+    {
+      "revision": "fedora-shared-v1",
+      "effective_date": "2026-11-18",
+      "ram_bytes": 4000000000,
+      "vram_bytes": 2000000000,
+      "swap_bytes": 0,
+      "cpu_quota": null,
+      "max_workers": 1,
+      "gpu_qualification": "open"
+    }
+  ]
 }

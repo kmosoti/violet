@@ -3,6 +3,7 @@
 pub mod kb_data;
 pub mod kb_types;
 pub mod obsidian;
+pub mod obsidian_mask;
 pub mod obsidian_parse;
 
 use std::fs;

@@ -87,3 +87,11 @@ JOIN decision_findings b ON b.decision_id = d.id
 JOIN findings f ON f.id = b.finding_id
 ORDER BY d.as_of, d.id, f.id;
 ```
+
+## Epoch 2.1 Truth Maintenance & Curation
+
+Versioned record shards under `knowledge/records/` (including `wave5_kb_curation.json`) implement non-destructive epistemic ablation:
+- **Exact arbitrary-depth closure:** `schema.sql` computes `collapsed_records` via topological state-vector recursion over `effective_support_groups` (excluding `superseded_support_groups`), `curated_derived_records`, and induced ordinary `edges` endpoint closure, matching `crates/leonardo-verify/src/kb_ablation.rs` (`check_closure_parity` enforced by `build.py`).
+- **Strata, overlays, and review:** `epistemic_strata` and `source_taxonomy` classify every record's epistemic role (`measured_finding`, `bounded_proof`, `negative_constraint`, `current_policy`, `open_hypothesis`, `design_vocabulary`, `risk`, `historical_observation`, etc.); `record_overlays` appends scoped interpretations to FTS search; `refined_records` separates non-contradictory `refines` links from `needs_review`.
+- **Audits and Atlas builds:** Run `./workflow/run-queued -- cargo +1.100.0 run --locked --offline -p xtask -- kb-audit` (`--check`) to verify all six ablation experiments (`A..F`), and `./workflow/run-queued -- cargo +1.100.0 run --locked --offline -p xtask -- atlas` to rebuild `/data/violet/atlas/index.html`.
+

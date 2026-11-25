@@ -167,15 +167,16 @@ fn extract_inline_tags(body: &str) -> Vec<String> {
 }
 
 pub(crate) fn extract_wikilinks(body: &str) -> Vec<WikiLinkRef> {
+    let masked = super::obsidian_mask::mask_code_and_math(body);
     let mut out = Vec::new();
-    let mut rest = body;
+    let mut rest = masked.as_str();
     while let Some(open) = rest.find("[[") {
         let after = &rest[open + 2..];
         let Some(close) = after.find("]]") else {
             break;
         };
         let inner = &after[..close];
-        if !inner.is_empty() && !inner.contains('\n') {
+        if !inner.is_empty() && !inner.contains('\n') && !inner.contains("[[") {
             let (target_part, alias_part) = match inner.split_once('|') {
                 Some((t, a)) => (t.trim(), a.trim()),
                 None => (inner.trim(), ""),

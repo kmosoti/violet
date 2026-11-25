@@ -1,18 +1,36 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE files (path TEXT PRIMARY KEY, bytes INTEGER NOT NULL, sha256 TEXT NOT NULL);
-CREATE TABLE records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, origin TEXT NOT NULL REFERENCES files);
+CREATE TABLE records (
+    id TEXT PRIMARY KEY CHECK (
+        length(trim(id)) > 0
+        AND instr(id, char(10)) = 0
+        AND instr(id, char(13)) = 0
+        AND instr(id, char(0)) = 0
+    ),
+    kind TEXT NOT NULL,
+    origin TEXT NOT NULL REFERENCES files
+);
 CREATE TABLE nodes (
-    id TEXT PRIMARY KEY REFERENCES records, type TEXT, title TEXT, domain TEXT,
+    id TEXT PRIMARY KEY REFERENCES records CHECK (
+        instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+    ),
+    type TEXT, title TEXT, domain TEXT,
     epistemic TEXT, summary TEXT, source_ids TEXT, priority TEXT, status TEXT
 );
 CREATE TABLE edges (
-    id TEXT PRIMARY KEY REFERENCES records, source TEXT NOT NULL REFERENCES nodes,
-    predicate TEXT NOT NULL, target TEXT NOT NULL REFERENCES nodes, rationale TEXT,
-    source_ids TEXT, epistemic TEXT
+    id TEXT PRIMARY KEY REFERENCES records CHECK (
+        instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+    ),
+    source TEXT NOT NULL REFERENCES nodes CHECK (instr(source, char(10)) = 0 AND instr(source, char(13)) = 0 AND instr(source, char(0)) = 0),
+    predicate TEXT NOT NULL,
+    target TEXT NOT NULL REFERENCES nodes CHECK (instr(target, char(10)) = 0 AND instr(target, char(13)) = 0 AND instr(target, char(0)) = 0),
+    rationale TEXT, source_ids TEXT, epistemic TEXT
 );
 CREATE INDEX outgoing ON edges(source, predicate);
 CREATE INDEX incoming ON edges(target, predicate);
+CREATE INDEX idx_edges_src ON edges(source);
+CREATE INDEX idx_edges_tgt ON edges(target);
 CREATE TABLE claims (
     id TEXT PRIMARY KEY REFERENCES nodes, statement TEXT, verdict TEXT NOT NULL,
     assessment TEXT NOT NULL, source_ids TEXT, implication TEXT
@@ -39,7 +57,10 @@ CREATE TABLE sources (
     year INTEGER, scope TEXT, caveat TEXT
 );
 CREATE TABLE findings (
-    id TEXT PRIMARY KEY REFERENCES records, as_of TEXT NOT NULL, basis TEXT NOT NULL,
+    id TEXT PRIMARY KEY REFERENCES records CHECK (
+        length(trim(id)) > 0 AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+    ),
+    as_of TEXT NOT NULL, basis TEXT NOT NULL,
     statement TEXT NOT NULL, limitation TEXT NOT NULL
 );
 CREATE TABLE decision_ledger (
@@ -55,7 +76,8 @@ CREATE TABLE decision_findings (
 CREATE VIEW current_decisions AS
     SELECT d.*, l.as_of, l.supersedes
     FROM decision_ledger l JOIN decisions d ON d.id = l.id
-    WHERE NOT EXISTS (SELECT 1 FROM decision_ledger newer WHERE newer.supersedes = l.id);
+    WHERE NOT EXISTS (SELECT 1 FROM decision_ledger newer WHERE newer.supersedes = l.id)
+      AND d.id NOT IN (SELECT id FROM collapsed_records);
 CREATE TABLE citations (
     record_id TEXT REFERENCES records, source_id TEXT REFERENCES sources,
     PRIMARY KEY(record_id, source_id)
@@ -83,6 +105,7 @@ CREATE TABLE study_evidence (
 CREATE TABLE documents (path TEXT PRIMARY KEY REFERENCES files, content TEXT NOT NULL);
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE VIRTUAL TABLE search USING fts5(id UNINDEXED, kind UNINDEXED, body);
+CREATE VIRTUAL TABLE historical_search USING fts5(id UNINDEXED, kind UNINDEXED, body);
 
 -- Epoch 2 STRICT tables (SQLite 3.51.2)
 CREATE TABLE attempts (
@@ -113,7 +136,12 @@ CREATE TABLE metric_cells (
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE analyses (
-    analysis_id TEXT PRIMARY KEY,
+    analysis_id TEXT PRIMARY KEY CHECK (
+        length(trim(analysis_id)) > 0
+        AND instr(analysis_id, char(10)) = 0
+        AND instr(analysis_id, char(13)) = 0
+        AND instr(analysis_id, char(0)) = 0
+    ),
     study TEXT NOT NULL REFERENCES experiments(id),
     challenger_arm TEXT NOT NULL,
     control_arm TEXT NOT NULL,
@@ -138,16 +166,25 @@ CREATE TABLE analyses (
 CREATE INDEX idx_analyses_study ON analyses(study);
 
 CREATE TABLE epistemic_lineage (
-    edge_id TEXT PRIMARY KEY,
+    edge_id TEXT PRIMARY KEY CHECK (
+        length(trim(edge_id)) > 0
+        AND instr(edge_id, char(10)) = 0 AND instr(edge_id, char(13)) = 0 AND instr(edge_id, char(0)) = 0
+    ),
     seq_order INTEGER NOT NULL UNIQUE,
     as_of TEXT NOT NULL,
     actor TEXT NOT NULL,
-    source_id TEXT NOT NULL,
+    source_id TEXT NOT NULL CHECK (
+        length(trim(source_id)) > 0
+        AND instr(source_id, char(10)) = 0 AND instr(source_id, char(13)) = 0 AND instr(source_id, char(0)) = 0
+    ),
     source_kind TEXT NOT NULL,
     relation TEXT NOT NULL CHECK (relation IN (
         'supersedes', 'invalidates', 'falsifies', 'refines', 'contradicts', 'waives_prerequisite'
     )),
-    target_id TEXT NOT NULL,
+    target_id TEXT NOT NULL CHECK (
+        length(trim(target_id)) > 0
+        AND instr(target_id, char(10)) = 0 AND instr(target_id, char(13)) = 0 AND instr(target_id, char(0)) = 0
+    ),
     target_kind TEXT NOT NULL,
     target_disposition TEXT NOT NULL CHECK (target_disposition IN (
         'superseded', 'falsified', 'invalidated_methodology', 'scoped_only', 'retracted', 'waived'
@@ -160,15 +197,24 @@ CREATE INDEX idx_lineage_target ON epistemic_lineage(target_id);
 CREATE INDEX idx_lineage_source ON epistemic_lineage(source_id);
 
 CREATE TABLE support_groups (
-    group_id TEXT PRIMARY KEY,
-    record_id TEXT NOT NULL REFERENCES records(id),
+    group_id TEXT PRIMARY KEY CHECK (
+        length(trim(group_id)) > 0
+        AND instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
+    ),
+    record_id TEXT NOT NULL REFERENCES records(id) CHECK (
+        instr(record_id, char(10)) = 0 AND instr(record_id, char(13)) = 0 AND instr(record_id, char(0)) = 0
+    ),
     rationale TEXT NOT NULL
 ) STRICT;
 CREATE INDEX idx_support_groups_record ON support_groups(record_id);
 
 CREATE TABLE support_group_members (
-    group_id TEXT NOT NULL REFERENCES support_groups(group_id),
-    premise_id TEXT NOT NULL REFERENCES records(id),
+    group_id TEXT NOT NULL REFERENCES support_groups(group_id) CHECK (
+        instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
+    ),
+    premise_id TEXT NOT NULL REFERENCES records(id) CHECK (
+        instr(premise_id, char(10)) = 0 AND instr(premise_id, char(13)) = 0 AND instr(premise_id, char(0)) = 0
+    ),
     PRIMARY KEY (group_id, premise_id)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX idx_support_members_premise ON support_group_members(premise_id);
@@ -189,6 +235,288 @@ CREATE TABLE storage_bundles (
     status TEXT NOT NULL
 ) STRICT;
 CREATE INDEX idx_storage_bundles_status ON storage_bundles(status);
+
+CREATE TABLE curated_derived_records (
+    record_id TEXT PRIMARY KEY REFERENCES records(id),
+    shard_origin TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE superseded_support_groups (
+    group_id TEXT PRIMARY KEY REFERENCES support_groups(group_id) CHECK (
+        length(trim(group_id)) > 0 AND instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
+    ),
+    replacement_group_id TEXT,
+    reason TEXT NOT NULL,
+    shard_origin TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE record_overlays (
+    record_id TEXT PRIMARY KEY REFERENCES records(id),
+    scoped_note TEXT NOT NULL,
+    effective_summary TEXT,
+    effective_control_arm TEXT,
+    effective_estimand TEXT,
+    effective_canonical_status TEXT CHECK (
+        effective_canonical_status IS NULL OR effective_canonical_status IN (
+            'proved', 'bounded', 'tested', 'refuted', 'unknown', 'stale'
+        )
+    ),
+    clear_point_delta INTEGER NOT NULL DEFAULT 0 CHECK (clear_point_delta IN (0, 1)),
+    effective_point_delta REAL,
+    clear_ci95_low INTEGER NOT NULL DEFAULT 0 CHECK (clear_ci95_low IN (0, 1)),
+    effective_ci95_low REAL,
+    clear_ci95_high INTEGER NOT NULL DEFAULT 0 CHECK (clear_ci95_high IN (0, 1)),
+    effective_ci95_high REAL,
+    as_of TEXT NOT NULL,
+    shard_origin TEXT NOT NULL
+) STRICT;
+
+CREATE VIEW effective_support_groups AS
+    SELECT group_id, record_id, rationale
+    FROM support_groups
+    WHERE group_id NOT IN (SELECT group_id FROM superseded_support_groups);
+
+CREATE VIEW effective_analyses AS
+    SELECT a.analysis_id,
+           a.study,
+           a.challenger_arm,
+           coalesce(ro.effective_control_arm, a.control_arm) AS control_arm,
+           a.cohort_id,
+           a.cluster_unit,
+           a.n_clusters,
+           a.budget_id,
+           coalesce(ro.effective_estimand, a.estimand) AS estimand,
+           CASE WHEN coalesce(ro.clear_point_delta, 0) != 0 THEN ro.effective_point_delta
+                ELSE coalesce(ro.effective_point_delta, a.point_delta) END AS point_delta,
+           CASE WHEN coalesce(ro.clear_ci95_low, 0) != 0 THEN ro.effective_ci95_low
+                ELSE coalesce(ro.effective_ci95_low, a.ci95_low) END AS ci95_low,
+           CASE WHEN coalesce(ro.clear_ci95_high, 0) != 0 THEN ro.effective_ci95_high
+                ELSE coalesce(ro.effective_ci95_high, a.ci95_high) END AS ci95_high,
+           a.p_value,
+           a.multiplicity_family,
+           coalesce(ro.effective_canonical_status, a.canonical_status) AS canonical_status,
+           a.disposition,
+           ro.scoped_note,
+           ro.as_of AS overlay_as_of
+    FROM analyses a
+    LEFT JOIN record_overlays ro ON ro.record_id = a.analysis_id;
+
+CREATE VIEW effective_nodes AS
+    SELECT n.id,
+           n.type,
+           n.title,
+           n.domain,
+           n.epistemic,
+           coalesce(ro.effective_summary, n.summary) AS summary,
+           n.source_ids,
+           n.priority,
+           n.status,
+           ro.scoped_note,
+           ro.as_of AS overlay_as_of
+    FROM nodes n
+    LEFT JOIN record_overlays ro ON ro.record_id = n.id;
+
+CREATE VIEW dep_edge AS
+    SELECT m.premise_id AS src, g.record_id AS dst
+    FROM effective_support_groups g
+    JOIN support_group_members m ON m.group_id = g.group_id
+    UNION ALL
+    SELECT source AS src, id AS dst FROM edges
+    UNION ALL
+    SELECT target AS src, id AS dst FROM edges;
+
+CREATE TRIGGER trg_sgm_no_cycle_ins BEFORE INSERT ON support_group_members
+WHEN EXISTS (
+    SELECT 1 FROM effective_support_groups g
+    WHERE g.group_id = NEW.group_id
+      AND (
+          g.record_id = NEW.premise_id
+          OR EXISTS (
+              WITH RECURSIVE r(x) AS (
+                  SELECT dst FROM dep_edge WHERE src = g.record_id
+                  UNION
+                  SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+              )
+              SELECT 1 FROM r WHERE x = NEW.premise_id
+          )
+      )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected in support_group_members');
+END;
+
+CREATE TRIGGER trg_sgm_no_cycle_upd BEFORE UPDATE ON support_group_members
+WHEN EXISTS (
+    SELECT 1 FROM effective_support_groups g
+    WHERE g.group_id = NEW.group_id
+      AND (
+          g.record_id = NEW.premise_id
+          OR EXISTS (
+              WITH RECURSIVE r(x) AS (
+                  SELECT dst FROM dep_edge WHERE src = g.record_id
+                  UNION
+                  SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+              )
+              SELECT 1 FROM r WHERE x = NEW.premise_id
+          )
+      )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected on support_group_members update');
+END;
+
+CREATE TRIGGER trg_sg_no_cycle_ins BEFORE INSERT ON support_groups
+WHEN NEW.group_id NOT IN (SELECT group_id FROM superseded_support_groups)
+ AND EXISTS (
+    SELECT 1 FROM support_group_members m
+    WHERE m.group_id = NEW.group_id
+      AND (
+          m.premise_id = NEW.record_id
+          OR EXISTS (
+              WITH RECURSIVE r(x) AS (
+                  SELECT dst FROM dep_edge WHERE src = NEW.record_id
+                  UNION
+                  SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+              )
+              SELECT 1 FROM r WHERE x = m.premise_id
+          )
+      )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected on support_groups insert');
+END;
+
+CREATE TRIGGER trg_sg_no_cycle_upd BEFORE UPDATE ON support_groups
+WHEN NEW.group_id NOT IN (SELECT group_id FROM superseded_support_groups)
+ AND EXISTS (
+    SELECT 1 FROM support_group_members m
+    WHERE m.group_id = NEW.group_id
+      AND (
+          m.premise_id = NEW.record_id
+          OR EXISTS (
+              WITH RECURSIVE r(x) AS (
+                  SELECT dst FROM dep_edge WHERE src = NEW.record_id
+                  UNION
+                  SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+              )
+              SELECT 1 FROM r WHERE x = m.premise_id
+          )
+      )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected on support_groups update');
+END;
+
+CREATE TRIGGER trg_sup_sg_no_cycle_del BEFORE DELETE ON superseded_support_groups
+WHEN EXISTS (
+    SELECT 1 FROM support_groups g
+    JOIN support_group_members m ON m.group_id = g.group_id
+    WHERE g.group_id = OLD.group_id
+      AND (
+          m.premise_id = g.record_id
+          OR EXISTS (
+              WITH RECURSIVE r(x) AS (
+                  SELECT dst FROM dep_edge WHERE src = g.record_id
+                  UNION
+                  SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+              )
+              SELECT 1 FROM r WHERE x = m.premise_id
+          )
+      )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected when restoring superseded support group');
+END;
+
+CREATE TRIGGER trg_sup_sg_no_cycle_upd BEFORE UPDATE ON superseded_support_groups
+WHEN NEW.group_id != OLD.group_id
+ AND EXISTS (
+    SELECT 1 FROM support_groups g
+    JOIN support_group_members m ON m.group_id = g.group_id
+    WHERE g.group_id = OLD.group_id
+      AND (
+          m.premise_id = g.record_id
+          OR EXISTS (
+              WITH RECURSIVE r(x) AS (
+                  SELECT dst FROM dep_edge WHERE src = g.record_id
+                  UNION
+                  SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+              )
+              SELECT 1 FROM r WHERE x = m.premise_id
+          )
+      )
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected on superseded_support_groups update');
+END;
+
+CREATE TRIGGER trg_edges_no_cycle_ins BEFORE INSERT ON edges
+WHEN NEW.id = NEW.source
+  OR NEW.id = NEW.target
+  OR EXISTS (
+      WITH RECURSIVE r(x) AS (
+          SELECT dst FROM dep_edge WHERE src = NEW.id
+          UNION
+          SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+      )
+      SELECT 1 FROM r WHERE x IN (NEW.source, NEW.target)
+  )
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected in edges');
+END;
+
+CREATE TRIGGER trg_edges_no_cycle_upd BEFORE UPDATE ON edges
+WHEN NEW.id = NEW.source
+  OR NEW.id = NEW.target
+  OR EXISTS (
+      WITH RECURSIVE r(x) AS (
+          SELECT dst FROM dep_edge WHERE src = NEW.id
+          UNION
+          SELECT d.dst FROM r JOIN dep_edge d ON d.src = r.x
+      )
+      SELECT 1 FROM r WHERE x IN (NEW.source, NEW.target)
+  )
+BEGIN
+    SELECT RAISE(ABORT, 'Dependency cycle rejected on edges update');
+END;
+
+CREATE TRIGGER trg_lineage_no_cycle_ins BEFORE INSERT ON epistemic_lineage
+WHEN NEW.relation IN ('supersedes', 'invalidates', 'falsifies')
+ AND (
+     NEW.source_id = NEW.target_id
+     OR EXISTS (
+         WITH RECURSIVE anc(id) AS (
+             SELECT target_id FROM epistemic_lineage
+             WHERE source_id = NEW.target_id AND relation IN ('supersedes', 'invalidates', 'falsifies')
+             UNION
+             SELECT el.target_id FROM anc JOIN epistemic_lineage el
+             ON el.source_id = anc.id AND el.relation IN ('supersedes', 'invalidates', 'falsifies')
+         )
+         SELECT 1 FROM anc WHERE id = NEW.source_id
+     )
+ )
+BEGIN
+    SELECT RAISE(ABORT, 'Epistemic lineage cycle rejected');
+END;
+
+CREATE TRIGGER trg_lineage_no_cycle_upd BEFORE UPDATE ON epistemic_lineage
+WHEN NEW.relation IN ('supersedes', 'invalidates', 'falsifies')
+ AND (
+     NEW.source_id = NEW.target_id
+     OR EXISTS (
+         WITH RECURSIVE anc(id) AS (
+             SELECT target_id FROM epistemic_lineage
+             WHERE edge_id != NEW.edge_id AND source_id = NEW.target_id AND relation IN ('supersedes', 'invalidates', 'falsifies')
+             UNION
+             SELECT el.target_id FROM anc JOIN epistemic_lineage el
+             ON el.edge_id != NEW.edge_id AND el.source_id = anc.id AND el.relation IN ('supersedes', 'invalidates', 'falsifies')
+         )
+         SELECT 1 FROM anc WHERE id = NEW.source_id
+     )
+ )
+BEGIN
+    SELECT RAISE(ABORT, 'Epistemic lineage cycle rejected on update');
+END;
 
 -- Epoch 1 views (study_plan fixed to join on q.policy_revision)
 CREATE VIEW prerequisites AS
@@ -228,174 +556,95 @@ CREATE VIEW revoked_records AS
     SELECT DISTINCT analysis_id AS id FROM analyses
     WHERE disposition IN ('superseded', 'falsified', 'invalidated_methodology');
 
--- Implements NOT Live_R(v) where Live_R(v) = (v not in R) AND EXISTS H in H(v): FORALL p in H: Live_R(p).
--- Records with zero support_groups rows or an empty support group are authorized foundations unless revoked.
+-- Implements NOT L(v) where L(v) = (v not in R) AND (FORALL e in E(v): L(e)) AND (EXISTS H in H_eff(v): FORALL p in H: L(p))
+-- via exact O(V + E) unbounded worklist-BFS Knaster-Tarski fixed point over arbitrary DAG depth.
 CREATE VIEW collapsed_records AS
     WITH RECURSIVE
-      d0(id) AS (SELECT id FROM revoked_records),
-      l0(id) AS (
-          SELECT id FROM d0
+      init_col(id) AS (
+          SELECT id FROM revoked_records
           UNION
-          SELECT g.record_id FROM l0
-          JOIN support_group_members m ON m.premise_id = l0.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
+          SELECT cdr.record_id FROM curated_derived_records cdr
+          WHERE NOT EXISTS (SELECT 1 FROM effective_support_groups g WHERE g.record_id = cdr.record_id)
       ),
-      d1(id) AS (
-          SELECT id FROM l0
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l0 ON l0.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
+      bfs(cset, work) AS (
+          SELECT
+              char(10) || coalesce((SELECT group_concat(id, char(10)) FROM init_col), '') || char(10),
+              coalesce((SELECT group_concat(id || char(10), '') FROM init_col), '')
+          UNION ALL
+          SELECT
+              bfs.cset || coalesce((
+                  SELECT group_concat(u.dst || char(10), '')
+                  FROM (
+                      SELECT DISTINCT g.record_id AS dst
+                      FROM support_group_members m
+                      JOIN effective_support_groups g ON g.group_id = m.group_id
+                      WHERE m.premise_id = substr(bfs.work, 1, instr(bfs.work, char(10)) - 1)
+                      UNION
+                      SELECT id AS dst FROM edges WHERE source = substr(bfs.work, 1, instr(bfs.work, char(10)) - 1)
+                      UNION
+                      SELECT id AS dst FROM edges WHERE target = substr(bfs.work, 1, instr(bfs.work, char(10)) - 1)
+                  ) u
+                  WHERE instr(bfs.cset, char(10) || u.dst || char(10)) = 0
+                    AND (
+                        EXISTS (
+                            SELECT 1 FROM edges ed
+                            WHERE ed.id = u.dst
+                              AND (instr(bfs.cset, char(10) || ed.source || char(10)) > 0
+                                   OR instr(bfs.cset, char(10) || ed.target || char(10)) > 0)
+                        )
+                        OR (EXISTS (SELECT 1 FROM effective_support_groups g WHERE g.record_id = u.dst)
+                            AND NOT EXISTS (
+                                SELECT 1 FROM effective_support_groups g2
+                                WHERE g2.record_id = u.dst
+                                  AND NOT EXISTS (
+                                      SELECT 1 FROM support_group_members m2
+                                      WHERE m2.group_id = g2.group_id
+                                        AND instr(bfs.cset, char(10) || m2.premise_id || char(10)) > 0
+                                  )
+                            ))
+                    )
+              ), ''),
+              substr(bfs.work, instr(bfs.work, char(10)) + 1) || coalesce((
+                  SELECT group_concat(u.dst || char(10), '')
+                  FROM (
+                      SELECT DISTINCT g.record_id AS dst
+                      FROM support_group_members m
+                      JOIN effective_support_groups g ON g.group_id = m.group_id
+                      WHERE m.premise_id = substr(bfs.work, 1, instr(bfs.work, char(10)) - 1)
+                      UNION
+                      SELECT id AS dst FROM edges WHERE source = substr(bfs.work, 1, instr(bfs.work, char(10)) - 1)
+                      UNION
+                      SELECT id AS dst FROM edges WHERE target = substr(bfs.work, 1, instr(bfs.work, char(10)) - 1)
+                  ) u
+                  WHERE instr(bfs.cset, char(10) || u.dst || char(10)) = 0
+                    AND (
+                        EXISTS (
+                            SELECT 1 FROM edges ed
+                            WHERE ed.id = u.dst
+                              AND (instr(bfs.cset, char(10) || ed.source || char(10)) > 0
+                                   OR instr(bfs.cset, char(10) || ed.target || char(10)) > 0)
+                        )
+                        OR (EXISTS (SELECT 1 FROM effective_support_groups g WHERE g.record_id = u.dst)
+                            AND NOT EXISTS (
+                                SELECT 1 FROM effective_support_groups g2
+                                WHERE g2.record_id = u.dst
+                                  AND NOT EXISTS (
+                                      SELECT 1 FROM support_group_members m2
+                                      WHERE m2.group_id = g2.group_id
+                                        AND instr(bfs.cset, char(10) || m2.premise_id || char(10)) > 0
+                                  )
+                            ))
+                    )
+              ), '')
+          FROM bfs
+          WHERE bfs.work != ''
       ),
-      l1(id) AS (
-          SELECT id FROM d1
-          UNION
-          SELECT g.record_id FROM l1
-          JOIN support_group_members m ON m.premise_id = l1.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
-      ),
-      d2(id) AS (
-          SELECT id FROM l1
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l1 ON l1.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
-      ),
-      l2(id) AS (
-          SELECT id FROM d2
-          UNION
-          SELECT g.record_id FROM l2
-          JOIN support_group_members m ON m.premise_id = l2.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
-      ),
-      d3(id) AS (
-          SELECT id FROM l2
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l2 ON l2.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
-      ),
-      l3(id) AS (
-          SELECT id FROM d3
-          UNION
-          SELECT g.record_id FROM l3
-          JOIN support_group_members m ON m.premise_id = l3.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
-      ),
-      d4(id) AS (
-          SELECT id FROM l3
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l3 ON l3.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
-      ),
-      l4(id) AS (
-          SELECT id FROM d4
-          UNION
-          SELECT g.record_id FROM l4
-          JOIN support_group_members m ON m.premise_id = l4.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
-      ),
-      d5(id) AS (
-          SELECT id FROM l4
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l4 ON l4.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
-      ),
-      l5(id) AS (
-          SELECT id FROM d5
-          UNION
-          SELECT g.record_id FROM l5
-          JOIN support_group_members m ON m.premise_id = l5.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
-      ),
-      d6(id) AS (
-          SELECT id FROM l5
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l5 ON l5.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
-      ),
-      l6(id) AS (
-          SELECT id FROM d6
-          UNION
-          SELECT g.record_id FROM l6
-          JOIN support_group_members m ON m.premise_id = l6.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
-      ),
-      d7(id) AS (
-          SELECT id FROM l6
-          UNION
-          SELECT DISTINCT g.record_id FROM support_groups g
-          WHERE NOT EXISTS (
-              SELECT 1 FROM support_groups g2
-              WHERE g2.record_id = g.record_id
-                AND NOT EXISTS (
-                    SELECT 1 FROM support_group_members m
-                    JOIN l6 ON l6.id = m.premise_id
-                    WHERE m.group_id = g2.group_id
-                )
-          )
-      ),
-      l7(id) AS (
-          SELECT id FROM d7
-          UNION
-          SELECT g.record_id FROM l7
-          JOIN support_group_members m ON m.premise_id = l7.id
-          JOIN support_groups g ON g.group_id = m.group_id
-          WHERE 1 = (SELECT count(*) FROM support_groups g2 WHERE g2.record_id = g.record_id)
+      final_state(cset) AS (
+          SELECT cset FROM bfs WHERE work = '' LIMIT 1
       )
-    SELECT id FROM l7;
+    SELECT r.id
+    FROM records r, final_state fs
+    WHERE instr(fs.cset, char(10) || r.id || char(10)) > 0;
 
 CREATE VIEW live_records AS
     SELECT r.id, r.kind, r.origin,
@@ -410,10 +659,10 @@ CREATE VIEW live_records AS
            a.canonical_status,
            a.disposition
     FROM records r
-    LEFT JOIN nodes n ON n.id = r.id
+    LEFT JOIN effective_nodes n ON n.id = r.id
     LEFT JOIN edges e ON e.id = r.id
     LEFT JOIN findings f ON f.id = r.id
-    LEFT JOIN analyses a ON a.analysis_id = r.id
+    LEFT JOIN effective_analyses a ON a.analysis_id = r.id
     LEFT JOIN epistemic_lineage l ON l.edge_id = r.id
     WHERE r.id NOT IN (SELECT id FROM collapsed_records);
 
@@ -426,7 +675,7 @@ CREATE VIEW needs_review AS
                    WHERE m.group_id = g.group_id
                      AND m.premise_id IN (SELECT id FROM collapsed_records)
                ) THEN 1 ELSE 0 END) AS collapsed_groups
-        FROM support_groups g
+        FROM effective_support_groups g
         GROUP BY g.record_id
     )
     SELECT r.id AS record_id,
@@ -446,7 +695,10 @@ CREATE VIEW needs_review AS
            coalesce(
                (SELECT group_concat(l.relation || ':' || l.reason, '; ')
                 FROM epistemic_lineage l
-                WHERE l.target_id = r.id AND l.relation IN ('contradicts', 'refines')),
+                WHERE l.target_id = r.id
+                  AND l.relation = 'contradicts'
+                  AND l.target_disposition = 'scoped_only'
+                  AND l.edge_id NOT IN (SELECT id FROM collapsed_records)),
                CASE
                    WHEN coalesce(gs.total_groups, 0) > 0 AND coalesce(gs.total_groups - gs.collapsed_groups, 0) = 0
                        THEN 'All support groups collapsed due to withdrawn premises'
@@ -457,7 +709,7 @@ CREATE VIEW needs_review AS
            ) AS detail
     FROM records r
     LEFT JOIN group_stats gs ON gs.record_id = r.id
-    LEFT JOIN analyses a ON a.analysis_id = r.id
+    LEFT JOIN effective_analyses a ON a.analysis_id = r.id
     WHERE r.id NOT IN (SELECT id FROM revoked_records)
       AND (
           coalesce(gs.collapsed_groups, 0) > 0
@@ -465,11 +717,103 @@ CREATE VIEW needs_review AS
           OR EXISTS (
               SELECT 1 FROM epistemic_lineage l
               WHERE l.target_id = r.id
-                AND l.relation IN ('contradicts', 'refines')
+                AND l.relation = 'contradicts'
                 AND l.target_disposition = 'scoped_only'
                 AND l.edge_id NOT IN (SELECT id FROM collapsed_records)
           )
       );
+
+CREATE VIEW refined_records AS
+    SELECT l.edge_id,
+           l.seq_order,
+           l.as_of,
+           l.actor,
+           l.source_id,
+           l.target_id,
+           r.kind AS target_kind,
+           l.target_disposition,
+           l.reason,
+           l.reopen_trigger
+    FROM epistemic_lineage l
+    JOIN records r ON r.id = l.target_id
+    WHERE l.relation = 'refines'
+      AND l.target_id NOT IN (SELECT id FROM collapsed_records);
+
+CREATE VIEW active_citations AS
+    SELECT c.record_id, c.source_id
+    FROM citations c
+    WHERE c.record_id NOT IN (SELECT id FROM collapsed_records)
+      AND c.source_id NOT IN (SELECT id FROM collapsed_records);
+
+CREATE VIEW active_finding_subjects AS
+    SELECT fs.finding_id, fs.subject_id
+    FROM finding_subjects fs
+    WHERE fs.finding_id NOT IN (SELECT id FROM collapsed_records)
+      AND fs.subject_id NOT IN (SELECT id FROM collapsed_records);
+
+CREATE VIEW active_decision_findings AS
+    SELECT df.decision_id, df.finding_id
+    FROM decision_findings df
+    WHERE df.decision_id IN (SELECT id FROM current_decisions)
+      AND df.finding_id NOT IN (SELECT id FROM collapsed_records);
+
+CREATE VIEW source_taxonomy AS
+    SELECT s.id,
+           s.title,
+           s.url,
+           s.kind AS raw_kind,
+           s.year,
+           CASE
+               WHEN s.url LIKE 'https://%' THEN 'external_url'
+               WHEN s.url LIKE '%.json' THEN 'local_receipt_json'
+               WHEN s.url LIKE 'workflow/%' OR s.url LIKE 'knowledge/%' THEN 'local_kb_registry'
+               ELSE 'local_repo_doc'
+           END AS provenance_class,
+           CASE
+               WHEN s.url LIKE 'https://%' OR lower(s.kind) LIKE '%paper%' OR lower(s.kind) LIKE '%literature%' OR lower(s.kind) LIKE '%blog%' OR lower(s.kind) LIKE '%documentation%' OR lower(s.kind) LIKE '%manual%' THEN 'literature'
+               WHEN lower(s.kind) LIKE '%protocol%' OR lower(s.kind) LIKE '%charter%' OR lower(s.kind) LIKE '%spec%' THEN 'protocol_spec'
+               WHEN lower(s.kind) LIKE '%synthesis%' OR lower(s.kind) LIKE '%review%' OR lower(s.kind) LIKE '%audit%' THEN 'synthesis_review'
+               WHEN lower(s.kind) LIKE '%policy%' OR lower(s.kind) LIKE '%direction%' OR lower(s.kind) LIKE '%context%' OR lower(s.kind) LIKE '%observation%' OR lower(s.kind) LIKE '%inventory%' THEN 'system_policy_or_doc'
+               ELSE 'measurement_receipt'
+           END AS artifact_role,
+           CASE
+               WHEN s.url LIKE 'https://%' THEN 'external_literature'
+               WHEN lower(s.kind) LIKE '%independent%' OR lower(s.kind) LIKE '%signed%' OR lower(s.kind) LIKE '%audit%' THEN 'independently_verified'
+               WHEN lower(s.kind) LIKE '%protocol%' OR lower(s.kind) LIKE '%charter%' THEN 'protocol_or_proposal'
+               WHEN s.id IN (SELECT id FROM collapsed_records) THEN 'superseded_source'
+               ELSE 'locally_measured'
+           END AS verification_status,
+           CASE WHEN s.id NOT IN (SELECT id FROM collapsed_records) THEN 1 ELSE 0 END AS is_live
+    FROM sources s;
+
+CREATE VIEW epistemic_strata AS
+    SELECT r.id,
+           r.kind,
+           coalesce(n.type, CASE r.kind
+               WHEN 'finding' THEN 'Finding'
+               WHEN 'edge' THEN 'Relationship'
+               WHEN 'analysis' THEN 'Analysis'
+               WHEN 'lineage' THEN 'Lineage'
+               ELSE r.kind END) AS record_type,
+           coalesce(n.domain, a.study, r.origin) AS domain_or_study,
+           CASE WHEN r.id IN (SELECT id FROM collapsed_records) THEN 0 ELSE 1 END AS is_live,
+           CASE
+               WHEN r.id IN (SELECT id FROM collapsed_records) THEN 'historical_withdrawn'
+               WHEN r.kind = 'finding' THEN 'measured_finding'
+               WHEN r.kind = 'analysis' AND a.canonical_status = 'proved' THEN 'bounded_proof'
+               WHEN r.kind = 'analysis' AND (a.canonical_status = 'refuted' OR a.disposition = 'not_promoted') THEN 'negative_constraint'
+               WHEN r.kind = 'analysis' AND a.disposition = 'promoted' THEN 'promoted_capability'
+               WHEN r.kind = 'analysis' THEN 'scoped_empirical'
+               WHEN n.type IN ('Decision', 'Requirement') THEN 'current_policy'
+               WHEN n.type = 'Hypothesis' THEN 'open_hypothesis'
+               WHEN n.type IN ('ArchitectureFamily', 'Mechanism', 'Interface', 'Project') THEN 'design_vocabulary'
+               WHEN n.type = 'Risk' THEN 'risk_register'
+               WHEN n.type IN ('Source', 'HardwareConstraint', 'Experiment') THEN 'active_reference'
+               ELSE 'active_relation_or_lineage'
+           END AS stratum
+    FROM records r
+    LEFT JOIN effective_nodes n ON n.id = r.id
+    LEFT JOIN effective_analyses a ON a.analysis_id = r.id;
 
 CREATE VIEW dead_end_registry AS
     SELECT l.target_id AS record_id,
@@ -483,7 +827,7 @@ CREATE VIEW dead_end_registry AS
            l.seq_order,
            l.evidence_path
     FROM epistemic_lineage l
-    LEFT JOIN analyses a ON a.analysis_id = l.target_id
+    LEFT JOIN effective_analyses a ON a.analysis_id = l.target_id
     LEFT JOIN experiments x ON x.id = l.target_id
     WHERE l.target_disposition IN ('falsified', 'invalidated_methodology', 'superseded', 'retracted')
        OR l.relation IN ('falsifies', 'invalidates', 'supersedes')
@@ -498,7 +842,7 @@ CREATE VIEW dead_end_registry AS
            (SELECT value FROM metadata WHERE key = 'review_date') AS as_of,
            NULL AS seq_order,
            NULL AS evidence_path
-    FROM analyses a
+    FROM effective_analyses a
     LEFT JOIN queue q ON q.study = a.study
     WHERE (a.disposition IN ('not_promoted', 'falsified', 'invalidated_methodology', 'superseded')
            OR a.canonical_status = 'refuted')
@@ -538,7 +882,7 @@ CREATE VIEW active_frontier AS
     FROM study_plan sp
     WHERE sp.current_position IN ('ready', 'in_progress', 'waiting', 'blocked', 'pilot_verified')
        OR EXISTS (
-           SELECT 1 FROM analyses a
+           SELECT 1 FROM effective_analyses a
            WHERE a.study = sp.id
              AND a.disposition = 'active'
              AND a.analysis_id NOT IN (SELECT id FROM collapsed_records)

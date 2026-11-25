@@ -39,6 +39,7 @@ pub struct FrontierRow {
     pub owner: String,
     pub model: String,
     pub next_decision: String,
+    pub prerequisites_satisfied: bool,
 }
 
 #[derive(Debug, Serialize)]

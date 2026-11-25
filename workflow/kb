@@ -175,7 +175,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
             "metric_cells": conn.execute("SELECT COUNT(*) FROM metric_cells").fetchone()[0],
             "analyses": conn.execute("SELECT COUNT(*) FROM analyses").fetchone()[0],
             "lineage_edges": conn.execute("SELECT COUNT(*) FROM epistemic_lineage").fetchone()[0],
-            "support_groups": conn.execute("SELECT COUNT(*) FROM support_groups").fetchone()[0],
+            "support_groups": conn.execute("SELECT COUNT(*) FROM effective_support_groups").fetchone()[0],
         }
         frontier = _rows_to_dicts(conn.execute("SELECT * FROM active_frontier ORDER BY position"))
         stale = _stale_report(conn)
@@ -264,44 +264,81 @@ def cmd_search(args: argparse.Namespace) -> int:
 
     with _connect(db_path) as conn:
         fts_expr = _format_fts_query(query_text)
-        base_sql = """
+        fts_table = "historical_search" if include_superseded else "search"
+        an_table = "analyses" if include_superseded else "effective_analyses"
+        base_sql = f"""
             SELECT
                 s.id,
                 s.kind,
                 r.origin,
                 s.body,
-                bm25(search) AS score,
+                bm25({fts_table}) AS score,
                 CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live,
                 CASE WHEN rr.id IS NOT NULL THEN 1 ELSE 0 END AS is_revoked,
                 CASE WHEN cr.id IS NOT NULL THEN 1 ELSE 0 END AS is_collapsed,
                 COALESCE(
                     (SELECT group_concat(el.relation || '<-' || el.source_id || ' (' || el.target_disposition || ')', '; ')
                      FROM epistemic_lineage el WHERE el.target_id = s.id),
-                    (SELECT 'analysis:' || a.disposition FROM analyses a WHERE a.analysis_id = s.id),
+                    (SELECT 'analysis:' || a.disposition FROM {an_table} a WHERE a.analysis_id = s.id),
                     ''
                 ) AS epistemic_note
-            FROM search s
+            FROM {fts_table} s
             JOIN records r ON r.id = s.id
             LEFT JOIN live_records lr ON lr.id = s.id
             LEFT JOIN revoked_records rr ON rr.id = s.id
             LEFT JOIN collapsed_records cr ON cr.id = s.id
-            WHERE search MATCH ?
+            WHERE {fts_table} MATCH ?
         """
-        active_clause = " AND lr.id IS NOT NULL" if not include_superseded else ""
-        order_clause = " ORDER BY bm25(search), s.id LIMIT ?"
+        active_sql = " AND lr.id IS NOT NULL" if not include_superseded else ""
+        order_sql = f" ORDER BY CASE WHEN lower(s.id) = lower(?) THEN 0 ELSE 1 END, bm25({fts_table}), s.id LIMIT ?"
 
         try:
-            all_matches = _rows_to_dicts(conn.execute(base_sql + order_clause, (fts_expr, max(limit, 200))))
+            results = _rows_to_dicts(
+                conn.execute(base_sql + active_sql + order_sql, (fts_expr, query_text, limit))
+            )
+            match_expr = fts_expr
+            raw_tokens = re.findall(r'"(?:[^"]|"")*"|\S+', query_text)
+            if (
+                len(results) < limit
+                and len(raw_tokens) >= 2
+                and not any(t in {"AND", "OR", "NOT"} or (t.startswith('"') and t.endswith('"')) for t in raw_tokens)
+            ):
+                disj_terms = [
+                    tok if re.fullmatch(r"[A-Za-z0-9_]+", tok) else '"' + tok.replace('"', '""') + '"'
+                    for tok in raw_tokens
+                ]
+                or_expr = " OR ".join(disj_terms)
+                seen_ids = {r["id"] for r in results}
+                extra = _rows_to_dicts(
+                    conn.execute(base_sql + active_sql + order_sql, (or_expr, query_text, limit + len(seen_ids)))
+                )
+                for row in extra:
+                    if row["id"] not in seen_ids and len(results) < limit:
+                        results.append(row)
+                        seen_ids.add(row["id"])
+                if extra:
+                    match_expr = or_expr
+            suppressed_count = (
+                0
+                if include_superseded
+                else conn.execute(
+                    f"SELECT COUNT(*) FROM {fts_table} s LEFT JOIN live_records lr ON lr.id = s.id WHERE {fts_table} MATCH ? AND lr.id IS NULL",
+                    (match_expr,),
+                ).fetchone()[0]
+            )
         except sqlite3.OperationalError:
             fallback_expr = '"' + query_text.replace('"', '""') + '"'
-            all_matches = _rows_to_dicts(conn.execute(base_sql + order_clause, (fallback_expr, max(limit, 200))))
-
-        if include_superseded:
-            results = all_matches[:limit]
-            suppressed_count = 0
-        else:
-            results = [r for r in all_matches if r["is_live"] == 1][:limit]
-            suppressed_count = sum(1 for r in all_matches if r["is_live"] == 0)
+            results = _rows_to_dicts(
+                conn.execute(base_sql + active_sql + order_sql, (fallback_expr, query_text, limit))
+            )
+            suppressed_count = (
+                0
+                if include_superseded
+                else conn.execute(
+                    f"SELECT COUNT(*) FROM {fts_table} s LEFT JOIN live_records lr ON lr.id = s.id WHERE {fts_table} MATCH ? AND lr.id IS NULL",
+                    (fallback_expr,),
+                ).fetchone()[0]
+            )
 
     payload = {
         "query": query_text,
@@ -344,7 +381,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
                 conn.execute(
                     """
                     SELECT a.*, CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live
-                    FROM analyses a
+                    FROM effective_analyses a
                     LEFT JOIN live_records lr ON lr.id = a.analysis_id
                     WHERE a.study = ? OR a.analysis_id = ?
                     ORDER BY a.study, a.analysis_id
@@ -372,7 +409,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
                 conn.execute(
                     """
                     SELECT a.*, CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live
-                    FROM analyses a
+                    FROM effective_analyses a
                     LEFT JOIN live_records lr ON lr.id = a.analysis_id
                     ORDER BY a.study, a.analysis_id
                     """
@@ -392,11 +429,9 @@ def cmd_compare(args: argparse.Namespace) -> int:
     print(f"Analyses ({len(analyses)} matched):")
     for a in analyses:
         delta = f"{a['point_delta']:+.4g}" if a["point_delta"] is not None else "n/a"
-        ci = (
-            f" CI95=[{a['ci95_low']:.4g}, {a['ci95_high']:.4g}]"
-            if a["ci95_low"] is not None and a["ci95_high"] is not None
-            else ""
-        )
+        low = f"{a['ci95_low']:.4g}" if a["ci95_low"] is not None else "n/a"
+        high = f"{a['ci95_high']:.4g}" if a["ci95_high"] is not None else "n/a"
+        ci = f" CI95=[{low}, {high}]" if (a["ci95_low"] is not None or a["ci95_high"] is not None) else ""
         pv = f" p={a['p_value']:.4g}" if a["p_value"] is not None else ""
         fam = f" fam={a['multiplicity_family']}" if a["multiplicity_family"] else ""
         live_tag = "live" if a["is_live"] else "non-live"
@@ -436,7 +471,7 @@ def cmd_why(args: argparse.Namespace) -> int:
         search_row = conn.execute("SELECT body FROM search WHERE id = ?", (record_id,)).fetchone()
 
         groups = []
-        for sg in conn.execute("SELECT group_id, rationale FROM support_groups WHERE record_id = ? ORDER BY group_id", (record_id,)):
+        for sg in conn.execute("SELECT group_id, rationale FROM effective_support_groups WHERE record_id = ? ORDER BY group_id", (record_id,)):
             members = []
             group_surviving = True
             for m in conn.execute(
@@ -835,7 +870,7 @@ def cmd_atlas(args: argparse.Namespace) -> int:
             "analyses": conn.execute("SELECT COUNT(*) FROM analyses").fetchone()[0],
             "metric_cells": conn.execute("SELECT COUNT(*) FROM metric_cells").fetchone()[0],
             "lineage_edges": conn.execute("SELECT COUNT(*) FROM epistemic_lineage").fetchone()[0],
-            "support_groups": conn.execute("SELECT COUNT(*) FROM support_groups").fetchone()[0],
+            "support_groups": conn.execute("SELECT COUNT(*) FROM effective_support_groups").fetchone()[0],
             "storage_bundles": conn.execute("SELECT COUNT(*) FROM storage_bundles").fetchone()[0],
         }
         frontier = _rows_to_dicts(conn.execute("SELECT * FROM active_frontier ORDER BY position"))
@@ -853,7 +888,7 @@ def cmd_atlas(args: argparse.Namespace) -> int:
             conn.execute(
                 """
                 SELECT a.*, CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live
-                FROM analyses a
+                FROM effective_analyses a
                 LEFT JOIN live_records lr ON lr.id = a.analysis_id
                 ORDER BY a.study, a.analysis_id
                 """
@@ -870,7 +905,7 @@ def cmd_atlas(args: argparse.Namespace) -> int:
                            LEFT JOIN live_records lr ON lr.id = m.premise_id
                            WHERE m.group_id = sg.group_id AND lr.id IS NULL
                        ) THEN 0 ELSE 1 END AS group_surviving
-                FROM support_groups sg
+                FROM effective_support_groups sg
                 LEFT JOIN support_group_members sgm ON sgm.group_id = sg.group_id
                 GROUP BY sg.group_id, sg.record_id, sg.rationale
                 ORDER BY sg.record_id, sg.group_id

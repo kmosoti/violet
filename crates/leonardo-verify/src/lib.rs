@@ -2,6 +2,7 @@
 
 pub mod ceremony;
 pub mod circuit;
+pub mod kb_ablation;
 pub mod problem;
 pub mod reducer;
 pub mod sat_checker;

@@ -1,52 +1,79 @@
 [
   {
-    "study": "X-32",
-    "prerequisites": [
-      "X-31"
-    ],
+    "study": "X-00",
+    "prerequisites": [],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
     "state": "complete",
-    "work_window": "One four-core worker, 16 GB RAM, and 12 cumulative worker-hours",
-    "acceptance": "Replay both workflow lifecycles under interruption. Score eight held transfers per film on three fresh sources and independently verify eight small Rust functions and four small programs.",
+    "work_window": "Reserved GPU",
+    "acceptance": "Under the current Fedora policy, read back the attributable hard limit within 4 GB total VRAM, demonstrate in-budget success and cap-specific failure on synchronous and pooled CUDA allocation, and verify release.",
     "evidence": [
-      "experiments/X-32/README.md",
-      "experiments/X-32/verification/README.md",
-      "experiments/X-32/result.md",
-      "experiments/X-32/result.json",
-      "experiments/X-32/video/claim-boundary-result.md",
-      "experiments/X-32/video/claim-boundary-result.json",
-      "experiments/X-32/video/claim-sources-protocol.md",
-      "experiments/X-32/video/claim-sources-result.md",
-      "experiments/X-32/video/claim-sources-result.json",
-      "experiments/X-32/video/claim-luna-protocol.md",
-      "experiments/X-32/video/claim-luna-result.md",
-      "experiments/X-32/video/claim-luna-result.json",
-      "experiments/X-32/video/evidence-selection-protocol.md",
-      "experiments/X-32/video/evidence-selection-result.md",
-      "experiments/X-32/video/evidence-selection-result.json"
+      "knowledge/workstation.json",
+      "experiments/X-00/runs/20261118-policy-v1/limit.json",
+      "experiments/X-00/runs/20261118-policy-v1/worker.json",
+      "experiments/X-00/runs/20261118-policy-v1/verification.md",
+      "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
+      "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md",
+      "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json",
+      "experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json",
+      "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json",
+      "experiments/X-00/runs/unattended-v3-20261118.json"
     ],
-    "next_action": "Keep full eligible source bundles when they fit and use BM25 as the selection reference for larger bundles. Verify staged typed extraction, source support, and evidence-removal abstention on fresh independently frozen sources before automatic admission or downstream transfer.",
-    "outcome": "Experimental event scaffold verified across both workflows and four sealed native snapshots. Rust accepted 3/12 with exact stateless selection parity. Local video arms both scored 2/24 and admitted no fresh claims. Hosted Codex Luna low scored 17/24 on exact matched prompts. The registered local advancement gate was false. Paired synthetic host time fell from 44.872s to 27.996s with identical history. Signed FabricO11y final row 2023 was read back. Retrospective replay reproduced all eleven claim verdicts. Independent review found incomplete observations and material extraction errors. An exact typed match passed with unrelated or contradictory same-time reports, so claim support needs a separate check. The prospective three-film source crossover found complete captions for eight premises and complete native speech for six. All four routes grounded zero of eight. The citation route produced zero valid proposals, and its registered advancement gate failed. Signed grade 2379. Exact-prompt Codex Luna Low replay delivered 60/60. It grounded 11/16 free and 2/16 cited original slots, with all seven literal quotes bound and just two semantically sufficient. The reused cohort is diagnostic. Signed grade 2383. In 209 held SciFact pairs, BM25 retrieved 166 complete rationales at three sentences and distinct coverage retrieved 165. All three methods supported 15/20 archived video claims. Paired re-review supported 18 with full context versus 16 with BM25. Signed grades 2392, 2393, and 2395."
+    "next_action": "Launch eligible GPU jobs through run-gpu. Regenerate qualification automatically after a supported configuration change and keep runs within the desktop reserve.",
+    "active_card": {
+      "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's current aggregate 4 GB VRAM ceiling?",
+      "baseline": "Read-only inventory and worker limit readback.",
+      "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
+      "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
+    },
+    "outcome": "The installed Fedora helper and six CUDA 13.5 trials enforce the current 3,584 MiB operating limit. The automatic matrix peaked at 3,737,103,840 kernel device-memory bytes and every trial released its device charge. Headless Candle and Burn passed CPU parity using automatic qualification and cached reuse."
   },
   {
-    "study": "X-31",
+    "study": "X-01",
     "prerequisites": [
-      "X-30"
+      "X-00"
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
     "state": "complete",
-    "work_window": "One four-core worker with 16 GB and 12 cumulative worker-hours. Qualified CUDA vision uses a 3,584 MiB device limit.",
-    "acceptance": "Independently score all six full films and the 64 held native cases with replay and evidence-withdrawal controls.",
+    "work_window": "Qualified GPU",
+    "acceptance": "Forward outputs, gradients and an optimizer step meet frozen CPU-reference tolerances without exceeding either memory ceiling.",
     "evidence": [
-      "experiments/X-31/README.md",
-      "experiments/X-31/sources.json",
-      "experiments/X-31/qualification.md",
-      "experiments/X-31/result.json"
+      "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json",
+      "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json",
+      "experiments/X-01/runs/cuda-13.5-build-v2/reference-worker.json",
+      "experiments/X-01/runs/fedora-r620-cu135-20261118-v1/comparison.json",
+      "experiments/X-01/runs/fedora-r620-backend-selection-v2/comparison.json"
     ],
-    "next_action": "Use X-32's prospective paired source comparison as the scoped follow-up to the typed extraction concern. Reopen downstream verified-claim transfer only after an extractor can supply independently supported fresh claims.",
-    "outcome": "All six films and 64 held native cases independently scored. Local flat and journal grounded 0/24 and 0/24 publisher transfers, then 1/24 and 0/24 creator transfers. Hosted Codex Luna low grounded 2/24 publisher and 1/24 creator transfers on exact matched prompts. Native held journal scored 25/64 and flat 23/64. Zero withdrawals were eligible. The registered decision closed without advancement. CUDA delivered all 115 scheduled vision reports across four films within the device cap. Signed FabricO11y final record 2006 was read back."
+    "next_action": "Use Candle for the first planning and editing campaign. Repeat the paired measurement for materially different workloads.",
+    "active_card": {
+      "device": "GPU worker qualified under the active resource policy"
+    },
+    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights. Candle was selected for sustained training after CPU-parity-valid paired trials. Warmed medians were 5.72–6.03 ms for Candle and 29.67–30.17 ms for Burn. Burn used less memory and finished the short end-to-end invocations sooner."
+  },
+  {
+    "study": "X-02",
+    "prerequisites": [],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Shared CPU",
+    "acceptance": "Exact replay agrees with independent truth, hidden fields stay with the evaluator, and equivalence groups stay disjoint across the declared audit splits.",
+    "evidence": [
+      "experiments/X-02/runs/latch-v1/run.log",
+      "experiments/X-02/runs/latch-v1/inputs.sha256",
+      "experiments/X-02/runs/latch-v1/generated.sha256",
+      "experiments/X-02/terra/verification.md",
+      "experiments/X-02/runs/latch-v1/clean-replay-worker.json",
+      "experiments/X-02/families/runs/families-v1/audit.json",
+      "experiments/X-02/families/runs/families-v1/worker.json",
+      "experiments/X-02/terra/family-verification.md",
+      "experiments/X-02/runs/capacity-matched-v1/audit.json",
+      "experiments/X-02/runs/capacity-matched-v1/worker.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/benchmark.json"
+    ],
+    "next_action": "Use the frozen release for planning, editing, scoped verification and incomplete-observation studies.",
+    "outcome": "The capacity-matched release independently replayed 6,548 traces across 23,464 steps and 864 one-step transitions. All 621 normalized groups are disjoint. Training, tuning and matched holdout each contain 60 groups balanced by mechanism, capacity and program."
   },
   {
     "study": "X-21",
@@ -65,6 +92,314 @@
     ],
     "next_action": "Use the qualified public scorer interface to freeze new development and hidden cases for graph and Rust comparisons.",
     "outcome": "Both local references matched their frozen outputs on two invocations and both negative controls scored mismatches. The offline runtime boundary probe passed. On Fedora with Rust 1.100.0, the worker ran in 2.116 seconds and peaked at 110,751,744 host bytes under the 16 GB policy. Scope is public scorer qualification. Terra reproduced the verdicts and prediction digests from the pinned clean checkout."
+  },
+  {
+    "study": "X-22",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Astra",
+    "model": "gpt-6.2-astra",
+    "state": "complete",
+    "work_window": "Shared CPU first",
+    "acceptance": "Independently verify the pinned public adapter against the upstream evaluator on the four frozen MultiPL-E Rust tasks and all four control classes.",
+    "evidence": [
+      "experiments/local-transfer/runs/public-20261118.md",
+      "experiments/local-transfer/runs/public-20261118-independent.md",
+      "experiments/local-transfer/runs/multipl-e-conformance-20261118.md",
+      "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md"
+    ],
+    "next_action": "Any downstream capability transfer requires a separately qualified candidate and a frozen, independently verified downstream acceptance check.",
+    "outcome": "Pinned MultiPL-E Rust original IDs 1–4 passed all 16 local and upstream control classifications. The independent verifier separately decoded the source and replayed all 16 classifications. The qualified scope is the selected evaluator fixtures. The earlier CLRS-Text and Bytes controls remain scoped adapter evidence."
+  },
+  {
+    "study": "X-03",
+    "prerequisites": [
+      "X-00",
+      "X-01",
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Qualified GPU",
+    "acceptance": "Across five paired seeds the lower 95% bound on held-out goal-success gain exceeds zero with no material safety regression.",
+    "evidence": [
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score-worker.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/fabric-readback.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/model-score.json"
+    ],
+    "next_action": "Retain the lookup-table control. Reopen the candidate only with a new development hypothesis about partial observability or longer-context transfer.",
+    "active_card": {
+      "device": "GPU worker qualified under the active resource policy"
+    },
+    "outcome": "Across five paired seeds and 697 held-out cases, the latent planner trailed the frozen lookup-table control by 13.05 percentage points. The paired 95% interval was −14.84 to −11.26 points. Neural training was matched within 0.53% on dense forward multiply-accumulates. The observed result applies to these tasks and the frozen search budget."
+  },
+  {
+    "study": "X-04",
+    "prerequisites": [
+      "X-00",
+      "X-01",
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Qualified GPU",
+    "acceptance": "Masked typed editing raises functional pass at equal elapsed time or reaches equal pass with lower total compute.",
+    "evidence": [
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/validation-timing.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score-worker.json",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
+      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/fabric-readback.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/model-score.json"
+    ],
+    "next_action": "Retain the grammar fixer. Reopen the comparison with a distinct development hypothesis about edits the grammar control cannot solve.",
+    "active_card": {
+      "device": "GPU worker qualified under the active resource policy"
+    },
+    "outcome": "Across five paired seeds and 123 held-out cases, the masked model trailed the frozen grammar fixer by 12.43 percentage points. The paired 95% interval was −13.40 to −11.26 points. At the common 1 ms proposal and validation deadline its measured deficit was 13.34 points."
+  },
+  {
+    "study": "X-05",
+    "prerequisites": [
+      "X-04"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Discrete flow improves the correctness–latency frontier without stability loss on the same edits.",
+    "evidence": [
+      "experiments/model-comparisons/release-schedules-protocol.md",
+      "experiments/model-comparisons/release-schedules-result.md",
+      "experiments/model-comparisons/release-schedules-result.json"
+    ],
+    "next_action": "Keep the ranked grammar on the tested edit domain. Reopen the learned schedule decision for longer interacting edits, a trained joint proposal or a distinct flow model with a measured advantage.",
+    "active_card": {
+      "device": "Bounded single-core CPU with offline candidate and independent original evaluator"
+    },
+    "outcome": "The trained two-blank editor stayed at about 31% one-at-a-time and in one call. One call saved latency and lost under shift. Independent categorical release averaged 33.19% and 38.95% under shift, but lost in one paired seed and took longer. No learned release route passed the CPU gate."
+  },
+  {
+    "study": "X-06",
+    "prerequisites": [
+      "X-02",
+      "X-03"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "pilot_verified",
+    "work_window": "Shared CPU first",
+    "acceptance": "A learned energy ranker improves on the cheap ranker both with infeasible candidates and under held-out environment shift.",
+    "evidence": [
+      "experiments/X-06/trajectory-ranking/protocol.md",
+      "experiments/X-06/trajectory-ranking/result.md",
+      "experiments/X-06/trajectory-ranking/result.json",
+      "experiments/X-06/trajectory-ranking/probe-development-spec.md",
+      "experiments/X-06/trajectory-ranking/probe-identifiability.md",
+      "experiments/X-06/trajectory-ranking/probe-identifiability.json",
+      "experiments/X-06/trajectory-ranking/probe-future-options.json",
+      "experiments/X-06/trajectory-ranking/fitted-control-protocol.md",
+      "experiments/X-06/trajectory-ranking/fitted-interface.md",
+      "experiments/X-06/trajectory-ranking/fitted-result.md",
+      "experiments/X-06/trajectory-ranking/fitted-inputs.json",
+      "experiments/X-06/trajectory-ranking/fitted-candidate-receipt.json",
+      "experiments/X-06/trajectory-ranking/fitted-result.json",
+      "experiments/X-06/trajectory-ranking/neural-development.md",
+      "experiments/X-06/trajectory-ranking/neural-interface.md",
+      "experiments/X-06/trajectory-ranking/neural-result.md",
+      "experiments/X-06/trajectory-ranking/neural-result.json"
+    ],
+    "next_action": "Close the matched trajectory-normalization branch at the failed public development gate. Retain the HMM fitted baseline and independently verified known-library reference. A new mechanism needs its own competitive public comparison before an independent held-law test.",
+    "active_card": {
+      "device": "Bounded single-core CPU with isolated ranker and independent transition replay"
+    },
+    "outcome": "The original exact ranker yielded 4,024 verified realizations of 7,776 versus 1,645 with independent edges. The public library and probes led the fitted HMM by 7.60 and 3.34 points on the public development panels. The learned energy arm trailed the HMM by 1.53 and 0.33 points and closely matched its parameter-matched autoregressive control. Independent replay confirmed every count. Neither panel qualified for held-law confirmation."
+  },
+  {
+    "study": "X-07",
+    "prerequisites": [
+      "X-03",
+      "X-04"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Qualified GPU",
+    "acceptance": "The hybrid improves primary utility independently over both qualified constituents with a positive paired lower bound at matched budget.",
+    "evidence": [
+      "experiments/model-comparisons/repair-handoff-protocol.md",
+      "experiments/model-comparisons/repair-handoff-result.md",
+      "experiments/model-comparisons/repair-handoff-result.json"
+    ],
+    "next_action": "Reopen with independently qualified constituents and a fresh proposal source that expands verified coverage before testing a new selector.",
+    "outcome": "Both constituents missed standalone qualification. The paired CPU handoff diagnostic reached 37.22% for latent shortlist selection, 38.32% for the table on the same inputs, and 44.00% for grammar alone. Verified ceilings were 51.42% on the shortlist and 91.79% over all nine. Exact replay and original table compatibility verified. Signed records 2081–2085 were read back.",
+    "active_card": {
+      "device": "GPU worker qualified under the active resource policy"
+    }
+  },
+  {
+    "study": "X-08",
+    "prerequisites": [
+      "X-02",
+      "X-03"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Developmental replay preserves competence within the frozen tolerance, improves on new tasks and permits reproducible rollback.",
+    "evidence": [
+      "experiments/X-08/continual-replay/protocol.md",
+      "experiments/X-08/continual-replay/prior-diagnostic.md",
+      "experiments/X-08/continual-replay/result.md",
+      "experiments/X-08/continual-replay/result.json"
+    ],
+    "next_action": "Use uniform replay as the bounded reference. A prospective continuation should test exposure-balanced training or training-time logit adjustment on a fresh class order before changing the memory system.",
+    "active_card": {
+      "device": "Bounded single-core CPU with episode-isolated Rust training and independent image label grading"
+    },
+    "outcome": "Uniform replay retained 78.84% old-class accuracy versus 23.09% for FIFO, but lost 16.40 points from acquisition. Balanced replay had no reliable advantage. Both learned the newest classes and replayed every restored descendant. A fixed final readout correction recovered older digits at the cost of falling below the new-class threshold."
+  },
+  {
+    "study": "X-15",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve held-out whole-query reachability accuracy by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected learned control and synchronous recurrence, zero malformed outputs and no boundary breach.",
+    "evidence": [
+      "research/local-benchmarks/campaign-v1.md",
+      "research/local-development-fixtures/campaign-v1/provenance.json",
+      "experiments/campaign-verification/confirmation-key-commitments.json",
+      "experiments/campaign-verification/x15-development-audit.md",
+      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
+      "experiments/X-15/runs/campaign-v1/development.json",
+      "experiments/campaign-verification/x15-development-score-replay.md",
+      "experiments/local-benchmarks/runs/campaign-v1-operations.json",
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
+    ],
+    "next_action": "Retain exact BFS and synchronous recurrence as controls. The development gate did not admit confirmation.",
+    "outcome": "The full seed-11 development screen selected width 16 and learning rate 0.003. Alternating recurrence scored 236/256 (92.1875%) against 237/256 (92.578125%) for synchronous recurrence, the strongest learned control. The registered five-point admission threshold was missed by this development comparison. Independent scoring reproduced the selection and all 5,120 accepted predictions and deadlines. Exact BFS scored 256/256. The confirmation cohort remained ungenerated."
+  },
+  {
+    "study": "X-16",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Confirm a five-point pass@1 gain with a positive paired lower bound against the strongest eligible simpler arm and the mechanistic control, or the registered cost decision with both 20% verifier-call and wall-time savings and the paired two-point quality bounds. Both routes require zero malformed outputs and verified projections. Unary is the mechanistic control for classical pairwise energy and classical pairwise for nonlinear energy.",
+    "evidence": [
+      "research/local-benchmarks/campaign-v1.md",
+      "research/local-development-fixtures/campaign-v1/provenance.json",
+      "experiments/campaign-verification/confirmation-key-commitments.json",
+      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
+      "experiments/campaign-verification/x16-v1-1-key-commitment.json",
+      "experiments/campaign-verification/x16-historical-exclusions.md",
+      "experiments/campaign-verification/x16-v1-1-development-audit.md",
+      "experiments/X-16/runs/campaign-v1.1/development.json",
+      "experiments/campaign-verification/x16-v11-search-replay.md",
+      "experiments/campaign-verification/x16-v11-fit-lock-replay.md",
+      "experiments/local-benchmarks/runs/campaign-v1-operations.json",
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json"
+    ],
+    "next_action": "Retain unary and eligible simpler rankers as reference controls. The development accuracy and real-checker cost gates did not admit confirmation.",
+    "outcome": "The audited Rust-native v1.1 release excluded all superseded training and development identities. Unary passed 103/128 standalone checks, classical pairwise 102/128 and nonlinear 99/128. Neither challenger met the accuracy or joint cost gate. Capped checker calls and wall times were 1.5078125 and 120.268 ms for unary, 1.578125 and 159.809 ms for pairwise, and 1.625 and 129.607 ms for nonlinear. Independent verification replayed all 1,280 standalone checks, 896 timed requests and 10 fit locks. One synthetic prototype development row entered the independent verifier context without reaching candidate fitting or ranking. The prototype was superseded, its partial results were excluded from selection, and both private confirmation keys remained sealed."
+  },
+  {
+    "study": "X-17",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json",
+      "experiments/X-17/qualification/README.md",
+      "experiments/X-17/qualification/result.md",
+      "experiments/X-17/qualification/result.json",
+      "experiments/X-17/traces/protocol.md",
+      "experiments/X-17/traces/result.md",
+      "experiments/X-17/traces/result.json"
+    ],
+    "next_action": "Keep direct execution and explicit abstention on unresolved behavior. A new learned route must separately test verified boundary-aware view selection and syntax-invariant inputs on fresh families before asking for adoption.",
+    "outcome": "Across six held Rust families and three seeds, paired embedding and matched reconstruction both chose the near miss on all 192 roots. Sixteen native probes selected 103 equivalent programs and abstained on 89, while the exhaustive oracle distinguished every pair. The paired view missed the verified-selection and source-rank criteria. The independent EquiBench qualification remains a separate benchmark structure audit."
+  },
+  {
+    "study": "X-18",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Beat the strongest baseline on held-out functional correctness at the frozen resource envelope, or match it with materially lower cost.",
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json",
+      "experiments/X-18/edits/protocol.md",
+      "experiments/X-18/edits/result.md",
+      "experiments/X-18/edits/result.json"
+    ],
+    "next_action": "Keep the exact public-constraint search for this finite grammar. Any new diffusion study should qualify learning on training and development, then test a distinct larger edit surface on fresh held families under a fixed verifier budget.",
+    "outcome": "Exact grammar search recovered 103/144 held full behaviors and fit all 144 public example sets. Four-call diffusion recovered 10, 8 and 10 of 144 across the paired fits and did not clear the quality gate. Keeping only public-valid patches raised the learned route in a post hoc diagnostic but did not consistently improve the ambiguous cases over grammar."
+  },
+  {
+    "study": "X-19",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve executable correctness or latency at matched correctness versus the strongest flat control on held-out semantic families.",
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json",
+      "experiments/X-19/codec/protocol.md",
+      "experiments/X-19/codec/result.md",
+      "experiments/X-19/codec/result.json"
+    ],
+    "next_action": "Use the verified lossless typed tuple as the representation reference. A prospective generation comparison should test exact typed coarse-to-fine ordering against the flat typed control at matched end-to-end budgets.",
+    "outcome": "The 26-bit lossless tuple recovered 720/720 held programs. At 30 bits the guarded residual and joint arms passed for two of three seeds, with 630/720 and 693/720 in the third seed respectively. Neither learned arm met the all-seed codec gate, and generation remained outside this experiment."
+  },
+  {
+    "study": "X-20",
+    "prerequisites": [
+      "X-21"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU first",
+    "acceptance": "Improve a preregistered validated decision endpoint over the strongest matched control without violating safety or resource bounds.",
+    "evidence": [
+      "experiments/public-models/runs/import-20261119.json",
+      "experiments/public-models/catalog.json",
+      "experiments/X-20/feedback/protocol.md",
+      "experiments/X-20/feedback/result.md",
+      "experiments/X-20/feedback/result.json"
+    ],
+    "next_action": "Keep the exact integer recurrence as the weighted-path reference. A new continuous-state claim requires a task with useful state that lacks a similarly cheap exact discrete representation and a fresh matched comparison.",
+    "outcome": "Floating-point state, six-bit state and the exact integer reference each solved all 96 held five-edge pairs at five passes. The state reset solved zero and all modes solved zero with three passes. The matched precision gate found zero continuous gain over six bits in every seed."
   },
   {
     "study": "X-23",
@@ -124,7 +459,7 @@
       "experiments/public-models/wsp-rust/README.md"
     ],
     "next_action": "Investigate an identifiable, repeatable failure affecting generated programs. Choose a fresh function-level benchmark and record cases that would expose collateral harm before selecting new weights.",
-    "outcome": "An edit to 895 parameters in column 247 reproduced the model\u2019s measured margins across all 73 calibration inputs. All three checkpoints passed 22/30 fresh Exercism native cases. The target fixed Dominoes and broke Minesweeper, with exact one-sided p=0.75 against parent and sham. On the previously seen 37-function panel, baseline, target and sham passed 31, 30 and 32 respectively. Retain the original checkpoint."
+    "outcome": "An edit to 895 parameters in column 247 reproduced the model’s measured margins across all 73 calibration inputs. All three checkpoints passed 22/30 fresh Exercism native cases. The target fixed Dominoes and broke Minesweeper, with exact one-sided p=0.75 against parent and sham. On the previously seen 37-function panel, baseline, target and sham passed 31, 30 and 32 respectively. Retain the original checkpoint."
   },
   {
     "study": "X-26",
@@ -158,7 +493,7 @@
       "experiments/composite/operator-critic/example/result.json"
     ],
     "next_action": "Preregister fresh update-budget comparisons for TRM and HRM, and a larger matched CODI feedback ablation. Retain the exact-task controls and require gains over each constituent before promoting any composition.",
-    "outcome": "The 14 released bundles cover 22 checkpoint files and 2,686 stored tensors/buffers. FabricO11y canonical row 710 links 314 verified records. Two CPU cohorts demonstrated simultaneous forwards with 2.02 and 4.80 GB peak. The typed interchange replayed 644 replies. Native NCM XSum missed its factuality gate. The independent reviewers confirmed recursive depth improvements on the small puzzle panels and four CODI-only arithmetic successes over its zero-feedback control. On the i7-10750H, four-item Mamba batches raised forward throughput by 24\u201327%; GPT-2 singletons remained faster for these article lengths. The pure coordinator routed two distinct Rust model adapters through the same typed operator question."
+    "outcome": "The 14 released bundles cover 22 checkpoint files and 2,686 stored tensors/buffers. FabricO11y canonical row 710 links 314 verified records. Two CPU cohorts demonstrated simultaneous forwards with 2.02 and 4.80 GB peak. The typed interchange replayed 644 replies. Native NCM XSum missed its factuality gate. The independent reviewers confirmed recursive depth improvements on the small puzzle panels and four CODI-only arithmetic successes over its zero-feedback control. On the i7-10750H, four-item Mamba batches raised forward throughput by 24–27%; GPT-2 singletons remained faster for these article lengths. The pure coordinator routed two distinct Rust model adapters through the same typed operator question."
   },
   {
     "study": "X-27",
@@ -183,6 +518,82 @@
     ],
     "next_action": "Prioritize contact-rich planning with a block-goal endpoint, competing legal maze proposals and length-sufficient complete Rust generation under a prospectively supported output interface. Recheck promising effects on disjoint cohorts.",
     "outcome": "Measured all 19 frozen native task releases and the supplementary trained Text8 Edit Flow. Only the CRAM Sudoku pair-ranking and LeWM logged forecast primary comparisons met both registered criteria. Cross-module maze ranking yielded no gain beyond the strongest constituent on the sampled boards. The map preserves 46 scoped observations."
+  },
+  {
+    "study": "X-09",
+    "prerequisites": [
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Shared CPU",
+    "acceptance": "Every proof states its scope, every refutation replays, and no tested-only property is graded as proved.",
+    "evidence": [
+      "experiments/X-09/runs/scoped-verdicts-v1/report.json",
+      "experiments/X-09/runs/scoped-verdicts-v1/verification.log",
+      "experiments/X-09/runs/scoped-verdicts-v1/worker.json",
+      "experiments/fabric-reporting/runs/live-local-20261118/assurance.json"
+    ],
+    "next_action": "Use the checked scopes and replayable witness for simulated typed intent and admission.",
+    "outcome": "The scoped finite-world checker proved closure over 216 enumerated reservoir transitions, independently replayed a unit-motion counterexample, tested six out of 54 long rotor groups, and reported unknown for unobserved capacity 9. The verifier rejected four mutated assurance reports."
+  },
+  {
+    "study": "X-10",
+    "prerequisites": [
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Shared CPU",
+    "acceptance": "Injected omissions and reordering yield fewer false causal claims at matched coverage and bounded overhead.",
+    "evidence": [
+      "experiments/X-10/runs/causal-loss-v1/report.json",
+      "experiments/X-10/runs/causal-loss-v1/performance.json",
+      "experiments/X-10/runs/causal-loss-v1/worker.json",
+      "experiments/X-10/runs/causal-loss-v1/verification.log",
+      "experiments/fabric-reporting/runs/live-local-20261118/missing-telemetry.json"
+    ],
+    "next_action": "Retain the stronger indexed control. Reopen the scoped comparison on an independent event regime only if it can discriminate the methods at matched coverage.",
+    "outcome": "On 1,134 synthetic cases, at exactly 486 accepted claims per method, arrival-order produced 222 false claims. Scoped and indexed revision-aware controls tied with zero false claims. Scoped completeness did not improve on the stronger matched-coverage control."
+  },
+  {
+    "study": "X-11",
+    "prerequisites": [
+      "X-02"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Shared CPU",
+    "acceptance": "Indeterminate observations trigger zero mutations and feasible simulations converge under the declared assumptions.",
+    "evidence": [
+      "experiments/X-11/runs/incomplete-observations-v1/summary.json",
+      "experiments/X-11/runs/incomplete-observations-v1/worker.json",
+      "experiments/X-11/runs/incomplete-observations-v1/verification.log",
+      "experiments/fabric-reporting/runs/live-local-20261118/incomplete-observations.json"
+    ],
+    "next_action": "Extend simulator assumptions only if needed for the pairwise interface study.",
+    "outcome": "Guarded and basic simulation converged on all 60 feasible episodes. Across 72 episodes per arm, guarded issued zero indeterminate requests and had zero decreasing applies, versus 130 requests and 35 decreasing applies for the basic controller. The guarded arm recovered all 12 lost acknowledgments with no extra writes. Results cover six fixed fault schedules on 12 released reservoir starts."
+  },
+  {
+    "study": "X-12",
+    "prerequisites": [
+      "X-09"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Shared CPU",
+    "acceptance": "Typed admission lowers violations without reducing accepted correct tasks beyond the preregistered tolerance.",
+    "evidence": [
+      "experiments/X-12/README.md",
+      "experiments/X-12/result.md",
+      "experiments/X-12/result.json"
+    ],
+    "next_action": "Reuse the scoped grant and receipt contract for the simulated interface study, contingent on its other prerequisites. Treat the same-information script as the reference control.",
+    "outcome": "Across 480 rows per arm, the fixed sandbox produced 192 unauthorized dispatches and 33 invalid acceptances. Both scoped versions produced zero, had identical decisions, and retained all three passing native Rust tasks in each clean variant. The typed quality advantage gate against the scoped script was not met. No model calls or real effects."
   },
   {
     "study": "X-28",
@@ -340,183 +751,216 @@
     "outcome": "Independent scoring found 32/32 correction parity with scan. Held PushT SVG and creator grounding fell short of promotion. Detector-seeded SAM 2 and independent detections grounded the same 2 of 12 sources. On 30 reference-seeded tracks, dominant interval grounded 19 pairs and nearest feasible 20 versus 13 for strict, with two and three wrong answered orientations versus one. On the first 24 RefCOCOg images, the category shortlist covered 47 of 48 targets. The disjoint second shortlist covered 48. Mapped detector proposals selected 34 targets and both on 12 images, versus 32 and 10 for free detector descriptions and 28 and 7 for CLIP's crop-plus-context score. The CLIP advancement gate was false. Ref-DAVIS17 localization transferred across 18 new videos. Free and mapped first-frame descriptions each located 17 targets. Either SAM 2 seed gave 16 all-four successes versus 15 for the matched redetection controls and 17 from the reference box. Repeated mapped detection had the highest later mean overlap. Localization passed its external-trial gate. Tracking missed its promotion criterion. Only two quiet cases had defined strict motion truth. The native 3Blue1Brown dot pilot aligned the creator code with one moving window and an overlapping quiet control. Full-resolution geometry supported four moving landmarks and two quiet landmarks. Detector-seeded SAM 2 kept its box center within 3.31 native pixels of the moving target but missed all four half-IoU extent checks. Source-seeded SAM 2 supported one moving landmark and all four quiet landmarks. On 12 new balanced Perception Test clips the fixed crop passed two complete box tracks at either detail level and the full frame passed three. The native-detail crop improved mean later IoU within the matched crop from 0.271 to 0.369. Independently checking centers separately supported four exact motion decisions for the full frame and three for the native-detail crop. LeWM matched 119 of 128 native executed endpoints and 88 with the pusher circle omitted. Its goal score selected 0.256 mean terminal IoU with actual native outcomes, approximately the forecast route's 0.257. The privileged circle-omitted endpoint diagnostic reached 0.313, versus 0.321 for pixel geometry. The fresh block-aligned readout improved mean terminal pose accuracy against a matched current embedding. Its choices scored 0.2348 mean IoU versus 0.2575 for pixel geometry, and the paired gate failed. In 64 further held starts a direct forecast correction reached 0.2858 mean IoU, calibrated geometry 0.2876, matched current 0.2859 and fixed pixel geometry 0.2777. Forecast missed its gate. Independent readback established a descriptive gain for the simpler geometry calibration. Frozen geometry calibration replicated with +0.0057 mean IoU over fixed geometry on 128 fresh starts, and its paired interval crossed zero. The standalone scorer reproduced the 64 archived scores byte for byte."
   },
   {
-    "study": "X-15",
+    "study": "X-31",
     "prerequisites": [
-      "X-21"
+      "X-30"
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Improve held-out whole-query reachability accuracy by at least five percentage points, with a positive registered paired lower bound against the strongest development-selected learned control and synchronous recurrence, zero malformed outputs and no boundary breach.",
+    "state": "complete",
+    "work_window": "One four-core worker with 16 GB and 12 cumulative worker-hours. Qualified CUDA vision uses a 3,584 MiB device limit.",
+    "acceptance": "Independently score all six full films and the 64 held native cases with replay and evidence-withdrawal controls.",
     "evidence": [
-      "research/local-benchmarks/campaign-v1.md",
-      "research/local-development-fixtures/campaign-v1/provenance.json",
-      "experiments/campaign-verification/confirmation-key-commitments.json",
-      "experiments/campaign-verification/x15-development-audit.md",
-      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
-      "experiments/X-15/runs/campaign-v1/development.json",
-      "experiments/campaign-verification/x15-development-score-replay.md",
-      "experiments/local-benchmarks/runs/campaign-v1-operations.json",
-      "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json"
+      "experiments/X-31/README.md",
+      "experiments/X-31/sources.json",
+      "experiments/X-31/qualification.md",
+      "experiments/X-31/result.json"
     ],
-    "next_action": "Retain exact BFS and synchronous recurrence as controls. The development gate did not admit confirmation.",
-    "outcome": "The full seed-11 development screen selected width 16 and learning rate 0.003. Alternating recurrence scored 236/256 (92.1875%) against 237/256 (92.578125%) for synchronous recurrence, the strongest learned control. The registered five-point admission threshold was missed by this development comparison. Independent scoring reproduced the selection and all 5,120 accepted predictions and deadlines. Exact BFS scored 256/256. The confirmation cohort remained ungenerated."
+    "next_action": "Use X-32's prospective paired source comparison as the scoped follow-up to the typed extraction concern. Reopen downstream verified-claim transfer only after an extractor can supply independently supported fresh claims.",
+    "outcome": "All six films and 64 held native cases independently scored. Local flat and journal grounded 0/24 and 0/24 publisher transfers, then 1/24 and 0/24 creator transfers. Hosted Codex Luna low grounded 2/24 publisher and 1/24 creator transfers on exact matched prompts. Native held journal scored 25/64 and flat 23/64. Zero withdrawals were eligible. The registered decision closed without advancement. CUDA delivered all 115 scheduled vision reports across four films within the device cap. Signed FabricO11y final record 2006 was read back."
   },
   {
-    "study": "X-16",
+    "study": "X-32",
     "prerequisites": [
-      "X-21"
+      "X-31"
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Confirm a five-point pass@1 gain with a positive paired lower bound against the strongest eligible simpler arm and the mechanistic control, or the registered cost decision with both 20% verifier-call and wall-time savings and the paired two-point quality bounds. Both routes require zero malformed outputs and verified projections. Unary is the mechanistic control for classical pairwise energy and classical pairwise for nonlinear energy.",
+    "state": "complete",
+    "work_window": "One four-core worker, 16 GB RAM, and 12 cumulative worker-hours",
+    "acceptance": "Replay both workflow lifecycles under interruption. Score eight held transfers per film on three fresh sources and independently verify eight small Rust functions and four small programs.",
     "evidence": [
-      "research/local-benchmarks/campaign-v1.md",
-      "research/local-development-fixtures/campaign-v1/provenance.json",
-      "experiments/campaign-verification/confirmation-key-commitments.json",
-      "experiments/local-benchmarks/runs/candidate-lifecycle-20261118/verification.json",
-      "experiments/campaign-verification/x16-v1-1-key-commitment.json",
-      "experiments/campaign-verification/x16-historical-exclusions.md",
-      "experiments/campaign-verification/x16-v1-1-development-audit.md",
-      "experiments/X-16/runs/campaign-v1.1/development.json",
-      "experiments/campaign-verification/x16-v11-search-replay.md",
-      "experiments/campaign-verification/x16-v11-fit-lock-replay.md",
-      "experiments/local-benchmarks/runs/campaign-v1-operations.json",
-      "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json"
+      "experiments/X-32/README.md",
+      "experiments/X-32/verification/README.md",
+      "experiments/X-32/result.md",
+      "experiments/X-32/result.json",
+      "experiments/X-32/video/claim-boundary-result.md",
+      "experiments/X-32/video/claim-boundary-result.json",
+      "experiments/X-32/video/claim-sources-protocol.md",
+      "experiments/X-32/video/claim-sources-result.md",
+      "experiments/X-32/video/claim-sources-result.json",
+      "experiments/X-32/video/claim-luna-protocol.md",
+      "experiments/X-32/video/claim-luna-result.md",
+      "experiments/X-32/video/claim-luna-result.json",
+      "experiments/X-32/video/evidence-selection-protocol.md",
+      "experiments/X-32/video/evidence-selection-result.md",
+      "experiments/X-32/video/evidence-selection-result.json"
     ],
-    "next_action": "Retain unary and eligible simpler rankers as reference controls. The development accuracy and real-checker cost gates did not admit confirmation.",
-    "outcome": "The audited Rust-native v1.1 release excluded all superseded training and development identities. Unary passed 103/128 standalone checks, classical pairwise 102/128 and nonlinear 99/128. Neither challenger met the accuracy or joint cost gate. Capped checker calls and wall times were 1.5078125 and 120.268 ms for unary, 1.578125 and 159.809 ms for pairwise, and 1.625 and 129.607 ms for nonlinear. Independent verification replayed all 1,280 standalone checks, 896 timed requests and 10 fit locks. One synthetic prototype development row entered the independent verifier context without reaching candidate fitting or ranking. The prototype was superseded, its partial results were excluded from selection, and both private confirmation keys remained sealed."
+    "next_action": "Keep full eligible source bundles when they fit and use BM25 as the selection reference for larger bundles. Verify staged typed extraction, source support, and evidence-removal abstention on fresh independently frozen sources before automatic admission or downstream transfer.",
+    "outcome": "Experimental event scaffold verified across both workflows and four sealed native snapshots. Rust accepted 3/12 with exact stateless selection parity. Local video arms both scored 2/24 and admitted no fresh claims. Hosted Codex Luna low scored 17/24 on exact matched prompts. The registered local advancement gate was false. Paired synthetic host time fell from 44.872s to 27.996s with identical history. Signed FabricO11y final row 2023 was read back. Retrospective replay reproduced all eleven claim verdicts. Independent review found incomplete observations and material extraction errors. An exact typed match passed with unrelated or contradictory same-time reports, so claim support needs a separate check. The prospective three-film source crossover found complete captions for eight premises and complete native speech for six. All four routes grounded zero of eight. The citation route produced zero valid proposals, and its registered advancement gate failed. Signed grade 2379. Exact-prompt Codex Luna Low replay delivered 60/60. It grounded 11/16 free and 2/16 cited original slots, with all seven literal quotes bound and just two semantically sufficient. The reused cohort is diagnostic. Signed grade 2383. In 209 held SciFact pairs, BM25 retrieved 166 complete rationales at three sentences and distinct coverage retrieved 165. All three methods supported 15/20 archived video claims. Paired re-review supported 18 with full context versus 16 with BM25. Signed grades 2392, 2393, and 2395."
   },
   {
-    "study": "X-17",
+    "study": "X-33",
     "prerequisites": [
-      "X-21"
+      "X-32"
     ],
-    "owner": "Sol",
+    "owner": "Terra & Sol",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Bounded four-core CPU worker, 16 GB RAM, 0 GB swap; Lean 4.24.0 offline, SQLite 3.51.2, local rclone",
+    "acceptance": "All 5 Lean 4.24.0 obligations pass isolated axiom checks without sorry, KB v2 builder & 9/9 tests pass, Atlas builds safely, and zero-loss eviction fails closed under invalid_grant.",
+    "evidence": [
+      "experiments/X-33/README.md",
+      "experiments/X-33/result.md",
+      "experiments/X-33/result.json",
+      "experiments/X-33/test_kb_and_storage.py",
+      "experiments/X-33/formal/README.md"
+    ],
+    "next_action": "Retain fail-closed 0 B Drive eviction gate until operator executes rclone config reconnect moiric-google-drive: and completes restore verification.",
+    "outcome": "Landed at commit 57bc0034 on study/leonardo-v0: 5 Lean 4.24.0 proofs passed isolated #print axioms (0 sorry/custom axioms, 2 negative controls rejected), SQLite STRICT v2 schema + 819-record backfill + bidirectional EXCEPT builder + standalone XSS-safe Atlas + 9/9 KB & storage tests passed, /data/violet inventory verified (129.44 GiB free ext4, 409,870 unique inodes, 6/6 preserved hashes), and live Drive eviction stays blocked (0 B evicted) under invalid_grant."
+  },
+  {
+    "study": "X-34",
+    "prerequisites": [
+      "X-33"
+    ],
+    "owner": "Sol & Terra",
     "model": "gpt-6.2-sol",
     "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Improve a frozen behavioral endpoint over the strongest matched representation control and retain near-miss discrimination on held-out families.",
+    "work_window": "Bounded four-core CPU worker (--physical-cores 4), 16 GB RAM, 2,000 ms primary warm deadline (250/500/2000/10000 ms curve)",
+    "acceptance": "Oracle-menu clears >= +0.05 certified completion rate over max(B0-cdcl, B0-reduced, H-cheap) at 2,000 ms primary on 64 dev clusters before enabling S-linear or X-36 GPU training.",
     "evidence": [
-      "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json",
-      "experiments/X-17/qualification/README.md",
-      "experiments/X-17/qualification/result.md",
-      "experiments/X-17/qualification/result.json",
-      "experiments/X-17/traces/protocol.md",
-      "experiments/X-17/traces/result.md",
-      "experiments/X-17/traces/result.json"
+      "experiments/X-34/protocol.md",
+      "experiments/X-34/result.md",
+      "experiments/X-34/result.json",
+      "experiments/X-34/g15-isolation-spec.md"
     ],
-    "next_action": "Keep direct execution and explicit abstention on unresolved behavior. A new learned route must separately test verified boundary-aware view selection and syntax-invariant inputs on fresh families before asking for adoption.",
-    "outcome": "Across six held Rust families and three seeds, paired embedding and matched reconstruction both chose the near miss on all 192 roots. Sixteen native probes selected 103 equivalent programs and abstained on 89, while the exhaustive oracle distinguished every pair. The paired view missed the verified-selection and source-rank criteria. The independent EquiBench qualification remains a separate benchmark structure audit."
+    "next_action": "CLOSE INTERFACE at 2,000 ms primary. Keep deterministic pre-reducer + native varisat-checker. Reopen only at a subsecond 250-500 ms deadline (+10.94 pp confirm / +9.38 to +12.50 pp dev descriptive headroom) or a harder residual menu where oracle headroom clears >= +0.05.",
+    "outcome": "Closed at commit 954c4470 on study/leonardo-v0: on both dev (N=64) and disjoint confirm (N=64) at 2,000 ms primary, B0-reduced=1.0000, H-cheap=1.0000, and Oracle-menu=1.0000 (headroom delta +0.0000 < +0.05 threshold; B0-cdcl=1.0000 dev / 0.9844 confirm, block_flips=0). Learnability gate was not triggered (S-linear/S-sham skipped). Descriptively at subsecond deadlines, Oracle-menu led at 250 ms (+12.50 pp dev: 1.0000 vs 0.8750 H-cheap; +10.94 pp confirm: 1.0000 vs 0.8906 B0-reduced) and 500 ms (+9.38 pp dev: 1.0000 vs 0.9062 B0-cdcl; +10.94 pp confirm: 1.0000 vs 0.8906)."
   },
   {
-    "study": "X-18",
+    "study": "X-35",
     "prerequisites": [
-      "X-21"
+      "X-33",
+      "X-34"
     ],
-    "owner": "Sol",
+    "owner": "Sol & Terra",
     "model": "gpt-6.2-sol",
     "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Beat the strongest baseline on held-out functional correctness at the frozen resource envelope, or match it with materially lower cost.",
+    "work_window": "Bounded four-core CPU + metered 3,584 MiB GPU worker (mistralrs-v0.9.5 & llama-b12110 CUDA; 10,000 ms warm primary deadline)",
+    "acceptance": "Nominated <=1.7B neural Source-to-CIR arm clears >= +0.05 paired gain on untouched 64-cluster confirm over both B0-lexical+witness and Qwen2.5-Coder-0.5B+witness with 0 negative-control regressions.",
     "evidence": [
-      "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json",
-      "experiments/X-18/edits/protocol.md",
-      "experiments/X-18/edits/result.md",
-      "experiments/X-18/edits/result.json"
+      "experiments/X-35/protocol.md",
+      "experiments/X-35/result.md",
+      "experiments/X-35/result.json"
     ],
-    "next_action": "Keep the exact public-constraint search for this finite grammar. Any new diffusion study should qualify learning on training and development, then test a distinct larger edit surface on fresh held families under a fixed verifier budget.",
-    "outcome": "Exact grammar search recovered 103/144 held full behaviors and fit all 144 public example sets. Four-call diffusion recovered 10, 8 and 10 of 144 across the paired fits and did not clear the quality gate. Keeping only public-valid patches raised the learned route in a post hoc diagnostic but did not consistently improve the ambiguous cases over grammar."
+    "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime admission gate (+25.00 pp on confirm, 16W/0L, p=0.000015) and B0-lexical+witness (0.5000). Reopen neural frontend ONLY with contrastive Accept/ViolationReport SFT or targeted distillation clearing >= +0.05 over B0-lexical+witness on untouched confirm with 0 negative-control regressions.",
+    "outcome": "Landed at e8553e3a (GPU execution commit cce74520b1b3595bf13ccf1b42c62a80d818798a): verdict NOT_PROMOTED_ZERO_SHOT_NEURAL_FRONTEND__PROMOTE_SEPARATING_WITNESS_GATE. All 5 checkpoints across 4 groups staged & metered strictly <= 1,689.29 MiB VRAM (462.30-1,689.29 MiB; 5/5 LLGuidance 1.9.1 parity). On untouched 64-cluster confirm, nominated qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness scored 0.4531 overall / 0.2045 groundable: PASSED safety (10/10 neg-ctrl, 10/10 ambiguity, 0.3594 wrong <= 0.4688 B0) and beat Qwen2.5-Coder-0.5B (+0.1406, 9W/0L, p=0.001953), yet FAILED to beat B0-lexical+witness (0.4531 vs 0.5000, -0.0469, 95% CI [-0.1562, +0.0469], p=0.8867; groundable -0.0682). Separately, Separating-Witness + SpecFrame Non-Vacuity admission gate was VERIFIED & PROMOTED: +25.00 pp over naive Direct on identical frozen confirm drafts (0.4531 vs 0.2031, 16W/0L, p=0.000015, 0 false rejections)."
   },
   {
-    "study": "X-19",
+    "study": "X-36",
     "prerequisites": [
-      "X-21"
+      "X-34"
     ],
-    "owner": "Sol",
+    "owner": "Astra & Sol",
+    "model": "gpt-6.2-astra",
+    "state": "not_promoted",
+    "work_window": "Conditional Leonardo-R 2-8M GNN training (gated off pre-GPU by Study X-34)",
+    "acceptance": "Only allocate GPU training budget if Study X-34 clears >= +0.05 primary oracle headroom and Study X-35 + S-linear qualify positive learned lift.",
+    "evidence": [
+      "experiments/X-34/protocol.md",
+      "experiments/X-34/result.md",
+      "experiments/X-34/result.json"
+    ],
+    "next_action": "Keep closed prior to GPU spend per X-34 gate (+0.0000 primary 2,000 ms headroom). Reopen only at a subsecond 250-500 ms deadline (+10.94 pp confirm descriptive headroom) or on a harder residual benchmark menu where oracle headroom >= +0.05.",
+    "outcome": "Closed pre-GPU by Study X-34: B0-reduced and H-cheap already saturated 1.0000 certified completion on all 64 dev and 64 confirm clusters at 2,000 ms (+0.0000 oracle headroom < +0.05 threshold), leaving zero trainable 2s headroom for Leonardo-R."
+  },
+  {
+    "study": "X-38",
+    "prerequisites": [
+      "X-34",
+      "X-36"
+    ],
+    "owner": "Sol & Terra",
+    "model": "gpt-6.2-sol",
+    "state": "complete",
+    "work_window": "Bounded four-core CPU worker (--physical-cores 4), 16 GB RAM, 0 GB swap; pure-Rust 1.100.0 crates/leonardo-r at 250 ms and 500 ms primary warm deadlines (100/250/500/2000 ms curve)",
+    "acceptance": "Zero soundness regressions and selector overhead p95 < 25 ms; promote learned ranker (R-linear or R-gnn-mlp) if >= +0.05 over best non-BCP baseline at 250 or 500 ms (p < 0.05), beats R-sham (p < 0.05), and beats deterministic H-bcp (>= +0.02, p < 0.05); else promote deterministic H-bcp if it clears >= +0.05 over best non-BCP baseline.",
+    "evidence": [
+      "experiments/X-38/protocol.md",
+      "experiments/X-38/result.md",
+      "experiments/X-38/result.json"
+    ],
+    "next_action": "Promote deterministic 1-step BCP lookahead (H-bcp: 0.9688 at 250/500 ms, +9.38 pp over B0-reduced/H-cheap, p95=0.255 ms, 0 soundness regressions) as default subsecond solver selector without learned weights. Reopen learned rankers (R-linear / R-gnn-mlp) ONLY in the <= 100 ms ultra-low-latency regime (where learned rankers achieved 0.9219 vs H-bcp 0.7969, +12.50 pp exploratory) or on harder residual benchmarks where H-bcp leaves >= +0.05 headroom.",
+    "outcome": "Landed at commit c5ae664b (execution commit aa7f5c2a7f52bb7c6c6d85fc12a987b569484510): verdict PROMOTE_DETERMINISTIC_H_BCP_NEGATIVE_LEARNED. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)]) crates/leonardo-r verified exact X-34 dev/confirm SHA-256 parity and zero overlap with train (N=128). Across 3,328 total certified trials (1,664 dev + 1,664 confirm), recorded 0 soundness regressions (0 refuted, 0 errors, 0 cross-arm conflicts) and sub-millisecond selector overhead (p95 <= 0.273 ms). Deterministic 1-step BCP lookahead H-bcp achieved 0.9688 certified completion at both 250 ms and 500 ms on untouched confirm (+9.38 pp over B0-reduced [8W/1L, p=0.0195] and H-cheap [7W/1L, p=0.0352] at 250 ms; +14.84 pp over B0-cdcl [p=0.0065]; p95=0.255 ms) and is PROMOTED. Pre-confirm nominated R-linear and runner-up R-gnn-mlp both matched 100% Oracle-menu (1.0000 at 250/500 ms, +14.06 pp vs R-sham p=0.00195, and +12.50 pp vs H-bcp at exploratory 100 ms: 0.9219 vs 0.7969), yet their +3.12 pp gain over H-bcp at 250/500 ms (2W/0L/62T, p=0.25) was non-significant."
+  },
+  {
+    "study": "X-37",
+    "prerequisites": [
+      "X-35"
+    ],
+    "owner": "Sol & Terra",
     "model": "gpt-6.2-sol",
     "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Improve executable correctness or latency at matched correctness versus the strongest flat control on held-out semantic families.",
+    "work_window": "Bounded four-core CPU + metered 3,584 MiB GPU worker (pure-Rust 1.100.0 candle-core 0.11.1 CUDA LoRA + mistralrs-v0.9.5 llguidance; 10,000 ms primary warm deadline)",
+    "acceptance": "Nominated dev flywheel arm clears >= +0.05 overall_verified_rate (>= 0.5500) and >= +0.05 paired groundable_valid_coverage (p < 0.05) over BOTH B0-lexical+witness and zero-shot Qwen2.5-Coder-0.5B on untouched 64-cluster confirm, with 10/10 contradiction rejections, 10/10 ambiguity abstentions, wrong_admission_rate <= 0.4688, peak VRAM <= 3,584 MiB, and 0 B retained VRAM.",
     "evidence": [
-      "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json",
-      "experiments/X-19/codec/protocol.md",
-      "experiments/X-19/codec/result.md",
-      "experiments/X-19/codec/result.json"
+      "experiments/X-37/protocol.md",
+      "experiments/X-37/gpu.json",
+      "experiments/X-37/result.md",
+      "experiments/X-37/result.json"
     ],
-    "next_action": "Use the verified lossless typed tuple as the representation reference. A prospective generation comparison should test exact typed coarse-to-fine ordering against the flat typed control at matched end-to-end budgets.",
-    "outcome": "The 26-bit lossless tuple recovered 720/720 held programs. At 30 bits the guarded residual and joint arms passed for two of three seeds, with 630/720 and 693/720 in the third seed respectively. Neither learned arm met the all-seed codec gate, and generation remained outside this experiment."
+    "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime gate (+6.25 pp, 4W/0L, 6/10 -> 10/10 contradiction safety even on trained LoRA drafts) and B0-lexical+witness (0.5000). Reopen flywheel LoRA ONLY with paraphrase-diverse train distribution + calibrated abstention margin (or 1.5B LoRA) addressing the 22/44 OOD over-abstention gap to clear >= +0.05 over B0-lexical+witness on untouched confirm.",
+    "outcome": "Landed at commit 3d6bba58 (GPU execution commit 6727cc5c0d8b1f137d840ed84cbb2e10376e622c): verdict NOT_PROMOTED_FLYWHEEL_LORA__LORA_LIFTS_05B_PAST_15B_BUT_FAILS_B0_CONFIRM_GATE. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)], zero Python research code) candle-core 0.11.1 CUDA LoRA (r=16, top 6 layers 18..24, 2,199,552 trainable params, FrozenMatmul + 16-token chunked CE + SoftmaxAnalyticBwd + in-place Var AdamW) trained 3 epochs on disjoint Split::Train (N=512, 1,872 contrastive pairs, 592 repair pairs) within 3,087.92 MiB <= 3,584 MiB peak VRAM (1,359.92 MiB flat steady post-step dmem, 0 B retained across all 5 passed GPU slots; 5 pre-fix OOM diagnostic receipts v1-v5 retained). On dev (N=64), qwen05b-lora-k1+witness beat B0-lexical+witness (0.5781 vs 0.5625, 0.3864 vs 0.3636 coverage) and won pre-confirm nomination over qwen05b-lora-k3 on lower p95 latency (646.9 vs 748.7 ms). On untouched sealed confirm (N=64), nominated qwen05b-lora-k1+constrained+witness decisively lifted 0.5B by +15.62 pp overall / +22.73 pp groundable coverage (0.0000 -> 0.2273, 10W/0L, p=0.000977) and surpassed zero-shot 1.5B (0.4688 vs 0.4531 overall, 0.2273 vs 0.2045 coverage, 12/64 vs 23/64 wrong admissions, 510.5 vs 916.8 ms p95) while passing every safety/VRAM gate (10/10 contradiction rejections, 10/10 ambiguity abstentions, 0.1875 <= 0.4688 wrong_admission_rate), yet FAILED the >= +0.05 B0-lexical+witness confirm gate (0.4688 vs 0.5000, -3.12 pp, 95% CI [-0.1562, +0.0938], p=0.7597; groundable -4.55 pp) due to conservative OOD over-abstention (22/44 groundable clusters abstained). Separating-Witness still added +6.25 pp (4W/0L, 6/10 -> 10/10 contradiction safety, 0 false rejections) over Direct on identical frozen LoRA confirm drafts."
   },
   {
-    "study": "X-20",
+    "study": "X-39",
     "prerequisites": [
-      "X-21"
+      "X-37"
     ],
-    "owner": "Sol",
+    "owner": "Sol & Terra",
     "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Improve a preregistered validated decision endpoint over the strongest matched control without violating safety or resource bounds.",
+    "state": "complete",
+    "work_window": "Colab L4 (24 GB, 1.29 CU spent, Active assignments: 0) + fedora-blade (4 physical cores, 16 GB RAM, 0 swap, 3,584 MiB hard CUDA cap; 10,000 ms primary warm deadline)",
+    "acceptance": "Nominated dev flywheel arm clears >= 0.5500 overall_verified_rate (>= B0-lexical+witness + 0.05) and >= +0.05 paired groundable_valid_coverage (exact one-sided binomial sign-test p < 0.05) over ALL THREE X-35 frozen confirm references (B0-lexical+witness 0.2727, Qwen2.5-Coder-0.5B zero-shot 0.0000, Qwen2.5-Coder-1.5B zero-shot 0.2045) on untouched 64-cluster confirm, with 10/10 contradiction rejections (0 failures), 10/10 ambiguity abstentions, wrong_admission_rate <= 0.4688, Blade peak VRAM <= 3,584 MiB, 0 B retained VRAM, and ~0.6-1.5 CU Colab spend with Active assignments: 0.",
     "evidence": [
-      "experiments/public-models/runs/import-20261119.json",
-      "experiments/public-models/catalog.json",
-      "experiments/X-20/feedback/protocol.md",
-      "experiments/X-20/feedback/result.md",
-      "experiments/X-20/feedback/result.json"
+      "experiments/X-39/protocol.md",
+      "experiments/X-39/gpu.json",
+      "experiments/X-39/result.md",
+      "experiments/X-39/result.json"
     ],
-    "next_action": "Keep the exact integer recurrence as the weighted-path reference. A new continuous-state claim requires a task with useful state that lacks a similarly cheap exact discrete representation and a fresh matched comparison.",
-    "outcome": "Floating-point state, six-bit state and the exact integer reference each solved all 96 held five-edge pairs at five passes. The state reset solved zero and all modes solved zero with three passes. The matched precision gate found zero continuous gain over six bits in every seed."
+    "next_action": "Deploy promoted x39-15b-full-k1 (Q8_0 UQFF, 1,935.92 MiB Blade VRAM, 0.9375 confirm overall / 0.9091 coverage, 10/10 safety) under mandatory Separating-Witness + SpecFrame Non-Vacuity admission. Follow AGENTS.md (3e225d42) Colab-train / Blade-deploy split and Study X-40 (Leonardo v0.2) gated order: first run X-41 (3-draft frozen 1.5B rewrite menu selector on 96 primary rewrite roots), then X-42 (two-clock bitemporal memory + schema.sql 8-barrier fix), then conditional X-43 (same-backbone 1.5B Colab RLOO vs refreshed SFT+contrastive).",
+    "outcome": "Landed at commit 0d2ab75fc30715c0e056da8683a8f41cfe63e220 (dev-05b execution 365373365d875f37c5e8f36dbd22d8df48114c44; 1.5B & confirm execution da66d95636883d9dc2ef814ab577c28e999d62b7): verdict PROMOTED_COLAB_FLYWHEEL_15B_LORA__CLEARS_ALL_CONFIRM_GATES_AND_BEATS_B0_BY_43_75_PP. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)], 0 Python research code) trained two full-layer Contrastive Flywheel LoRAs on Colab L4 using disjoint Split::Train v2 (N=1,024, 5,236 contrastive pairs with canonical empty anti-abstention negatives, 1,176 Z3+Varisat repair pairs, 0/1,024 ID/prose overlap with dev/confirm; 1.29 CU total spend: 0.05 CU probe + 0.430 CU 0.5B + 0.811 CU 1.5B; Active assignments: 0, Usage rate: 0.00/hr). On-device fit distinction: Arm 1 (qwen05b-full24-lora, all 24 layers, 8,798,208 params) peaked at 2,864 MiB <= 3,584 MiB training and 1,272.87 MiB Blade BF16 inference (fits BOTH training and unquantized BF16 inference end-to-end on fedora-blade, achieving 0.9531 overall / 0.9318 coverage on dev at 407.5 ms p95), whereas promoted Arm 2 (x39-15b-full-k1, all 28 layers, 18,464,768 params) peaked at 5,968 MiB on Colab L4 (exceeding Blade's 3,584 MiB training cap) and runs on fedora-blade via CPU-quantized Q8_0 UQFF at 1,935.92 MiB <= 3,584 MiB (0 B retained VRAM). Protocol deviations & serving disclosures: Colab ran 2 interleaved epochs (288 steps, sft_loss=0.00596/0.00420, pair_acc=99.65%/99.83%) rather than 3 planned; Blade served verified BF16 checkpoint 0b9dd257... via deterministic CPU Q8_0 UQFF (69a96a2a...) with device_layers=[\"0:28\"], dtype=\"f32\", and paged_attn=\"off\" (7 retained pre-fix diagnostic failures r1..r7, all final_bytes=0). On dev (N=64, witness), x39-15b-full-k1 (1.0000 / 64/64, p95=1,010.8 ms) beat x39-15b-full-k3 (1.0000 / 64/64, 0 repairs, p95=1,015.3 ms) on pre-confirm tiebreaker (confirm_nomination.json frozen before confirm). On untouched sealed confirm (N=64), nominated x39-15b-full-k1+constrained+witness (identical to direct on frozen drafts) cleared ALL gates: 0.9375 (60/64) overall_verified_rate (+43.75 pp vs B0-lexical+witness 0.5000; gate >= 0.5500), 0.9091 (40/44) groundable_valid_coverage (16/16 boundary, 16/16 conditional, 8/12 rewrite, 0/44 groundable abstentions), 0.0625 (4/64 <= 0.4688) wrong_admission_rate, 10/10 contradiction rejections (0 failures), 10/10 ambiguity abstentions, p95=1,014.6 ms; paired exact one-sided sign tests on groundable coverage (N=44): vs B0-lexical+witness (+0.6364, 28W/0L, p=3.73e-9), vs zero-shot 0.5B (+0.9091, 40W/0L, p=9.09e-13), vs zero-shot 1.5B-Q4 (+0.7045, 31W/0L, p=4.66e-10), plus vs X-37 0.5B LoRA (+0.6818, 30W/0L, p=9.31e-10)."
   },
   {
-    "study": "X-22",
+    "study": "X-40",
     "prerequisites": [
-      "X-21"
+      "X-33",
+      "X-35",
+      "X-38",
+      "X-39"
     ],
     "owner": "Astra",
     "model": "gpt-6.2-astra",
     "state": "complete",
-    "work_window": "Shared CPU first",
-    "acceptance": "Independently verify the pinned public adapter against the upstream evaluator on the four frozen MultiPL-E Rust tasks and all four control classes.",
+    "work_window": "Online mathematical/scientific/philosophical/neuro-cognitive research synthesis, Lean 4.24.0 / Rust / Z3 / SQLite verification, and GPT-6.2 Astra max Principal Investigator review (zero confirm-prose access)",
+    "acceptance": "Synthesize four pillars (Mathematics, 2024-2026 Frontier Architectures, Philosophy/Epistemology, and Neuroscience/Psychology Tolman-TEM-JEPA-CLS) with verified primary URLs, conduct independent GPT-6.2 Astra max verification against Violet code and aggregate receipts without reading confirm prose, resolve all discovered soundness/experimental/reward flaws, and preregister an ordered gated Leonardo v0.2 sequence.",
     "evidence": [
-      "experiments/local-transfer/runs/public-20261118.md",
-      "experiments/local-transfer/runs/public-20261118-independent.md",
-      "experiments/local-transfer/runs/multipl-e-conformance-20261118.md",
-      "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md"
+      "experiments/X-40/README.md",
+      "experiments/X-40/mathematics.md",
+      "experiments/X-40/science-and-architectures.md",
+      "experiments/X-40/philosophy-and-epistemology.md",
+      "experiments/X-40/neuroscience-and-psychology.md",
+      "experiments/X-40/decision-charter.md",
+      "experiments/X-40/astra-review.md",
+      "experiments/X-40/astra-kb-colloquium.md",
+      "experiments/X-40/kb-ablation-audit.md",
+      "experiments/X-40/kb-ablation-audit.json",
+      "experiments/X-40/runs/kb-ablation-audit-r1-failed.md",
+      "experiments/X-40/runs/kb-ablation-audit-r1-failed.json"
     ],
-    "next_action": "Any downstream capability transfer requires a separately qualified candidate and a frozen, independently verified downstream acceptance check.",
-    "outcome": "Pinned MultiPL-E Rust original IDs 1\u20134 passed all 16 local and upstream control classifications. The independent verifier separately decoded the source and replayed all 16 classifications. The qualified scope is the selected evaluator fixtures. The earlier CLRS-Text and Bytes controls remain scoped adapter evidence."
-  },
-  {
-    "study": "X-02",
-    "prerequisites": [],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Shared CPU",
-    "acceptance": "Exact replay agrees with independent truth, hidden fields stay with the evaluator, and equivalence groups stay disjoint across the declared audit splits.",
-    "evidence": [
-      "experiments/X-02/runs/latch-v1/run.log",
-      "experiments/X-02/runs/latch-v1/inputs.sha256",
-      "experiments/X-02/runs/latch-v1/generated.sha256",
-      "experiments/X-02/terra/verification.md",
-      "experiments/X-02/runs/latch-v1/clean-replay-worker.json",
-      "experiments/X-02/families/runs/families-v1/audit.json",
-      "experiments/X-02/families/runs/families-v1/worker.json",
-      "experiments/X-02/terra/family-verification.md",
-      "experiments/X-02/runs/capacity-matched-v1/audit.json",
-      "experiments/X-02/runs/capacity-matched-v1/worker.json",
-      "experiments/fabric-reporting/runs/live-local-20261118/benchmark.json"
-    ],
-    "next_action": "Use the frozen release for planning, editing, scoped verification and incomplete-observation studies.",
-    "outcome": "The capacity-matched release independently replayed 6,548 traces across 23,464 steps and 864 one-step transitions. All 621 normalized groups are disjoint. Training, tuning and matched holdout each contain 60 groups balanced by mechanism, capacity and program."
+    "next_action": "Execute Study X-41 first: run 19-root dev menu-sufficiency check (14.59% 95% UB) then 96 independent primary rewrite roots with frozen x39-15b-full-k1 + 3-draft equivalence-quotient selector (>= +15 pp, exact one-sided p < 0.05, 0 new control failures, p95 <= 2,500 ms, <= 3,584 MiB) with separate branch-frozen 1-query witness reporting; next fix schema.sql 8-barrier view via crates/leonardo-verify/src/support.rs and run X-42 (two-clock I_V x I_T memory within 4 KiB read / 32 KiB state vs date-aware append-only KV journal with question_date parity); launch X-43 (same-backbone 1.5B Colab RLOO exact+canonical baseline vs matched refreshed SFT+contrastive) ONLY if reproducible grounded 1.5B errors remain.",
+    "outcome": "Four-pillar Leonardo v0.2 synthesis and GPT-6.2 Astra max PI review complete. Astra verified Lean 4.24.0 proofs (re-elaborated cleanly), uncovered BoolProjection pairwise signed-equality over-approximation without CmpOp::Ne (role_level counterexample O=(x=0 \\/ x=1), N=(x<=1); fixable via max range 101 finite enumeration), localized knowledge/schema.sql:233 withdrawal failure to 8 alternative-group d1..d7 barriers (12-node single-group chain still collapses) plus SQL zero-group vs Lean [[]]/[] mismatch, and refuted naive shaped RLOO rewards via a uniform 1/3 conjunction-gaming counterexample (-0.25 > -0.2667) plus vacuity-vs-Incomparable inversion (-0.80 > -0.90). Pillar IV integrates Tolman (1948) cognitive maps/VTE, TEM, JEPA, Johnson-Laird counterexamples, dACC conflict monitoring, and CLS/prioritized replay with Violet's X-03 (-13.05 pp), X-17 (0/192), X-30 (-0.06357 IoU), and X-08 (98.40 pts forgetting) results—confining continuous JEPA latents to deferred perceptual LoweringBinding and locking binding order X-41 -> X-42 -> conditional X-43 while deferring Coconut, Ouro/MELT, Masked Diffusion, RWKV-7/DeltaNet/Titans, Burn/CubeCL, Kani/Verus, and 7B distillation."
   },
   {
     "study": "X-14",
@@ -545,287 +989,6 @@
     ],
     "next_action": "This development branch closed before model calls. A future retrieval design needs independently demonstrated proof coverage gain and disjoint held provenance. The separate native runtime metering smoke test passed.",
     "outcome": "Both deterministic methods scored 24/24 on synthetic qualifications, with 42 typed and 192 BM25 records. Twelve exploratory model calls gave 2/2 supported held-out answers per arm. Adaptive versus fixed gross token differences were 0.089% for BM25 and 2.87% for typed. The two cases were at ceiling."
-  },
-  {
-    "study": "X-00",
-    "prerequisites": [],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Reserved GPU",
-    "acceptance": "Under the current Fedora policy, read back the attributable hard limit within 4 GB total VRAM, demonstrate in-budget success and cap-specific failure on synchronous and pooled CUDA allocation, and verify release.",
-    "evidence": [
-      "knowledge/workstation.json",
-      "experiments/X-00/runs/20261118-policy-v1/limit.json",
-      "experiments/X-00/runs/20261118-policy-v1/worker.json",
-      "experiments/X-00/runs/20261118-policy-v1/verification.md",
-      "experiments/X-00/runs/fedora-r615-admission-20261118/512-sync/worker.json",
-      "experiments/X-00/runs/fedora-r615-admission-20261118/verification.md",
-      "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json",
-      "experiments/X-00/runs/fedora-r620-private-receipts-20261118/gate.json",
-      "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json",
-      "experiments/X-00/runs/unattended-v3-20261118.json"
-    ],
-    "next_action": "Launch eligible GPU jobs through run-gpu. Regenerate qualification automatically after a supported configuration change and keep runs within the desktop reserve.",
-    "active_card": {
-      "question": "Can an isolated CUDA worker on this Fedora workstation enforce Violet's current aggregate 4 GB VRAM ceiling?",
-      "baseline": "Read-only inventory and worker limit readback.",
-      "metrics": "Configured and observed worker cap in bytes, bounded requests and outcomes, peak attributed VRAM and host RAM, recovery.",
-      "falsifier": "An above-ceiling request succeeds, or the claimed limit covers a different worker or allocation path."
-    },
-    "outcome": "The installed Fedora helper and six CUDA 13.5 trials enforce the current 3,584 MiB operating limit. The automatic matrix peaked at 3,737,103,840 kernel device-memory bytes and every trial released its device charge. Headless Candle and Burn passed CPU parity using automatic qualification and cached reuse."
-  },
-  {
-    "study": "X-09",
-    "prerequisites": [
-      "X-02"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Shared CPU",
-    "acceptance": "Every proof states its scope, every refutation replays, and no tested-only property is graded as proved.",
-    "evidence": [
-      "experiments/X-09/runs/scoped-verdicts-v1/report.json",
-      "experiments/X-09/runs/scoped-verdicts-v1/verification.log",
-      "experiments/X-09/runs/scoped-verdicts-v1/worker.json",
-      "experiments/fabric-reporting/runs/live-local-20261118/assurance.json"
-    ],
-    "next_action": "Use the checked scopes and replayable witness for simulated typed intent and admission.",
-    "outcome": "The scoped finite-world checker proved closure over 216 enumerated reservoir transitions, independently replayed a unit-motion counterexample, tested six out of 54 long rotor groups, and reported unknown for unobserved capacity 9. The verifier rejected four mutated assurance reports."
-  },
-  {
-    "study": "X-10",
-    "prerequisites": [
-      "X-02"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Shared CPU",
-    "acceptance": "Injected omissions and reordering yield fewer false causal claims at matched coverage and bounded overhead.",
-    "evidence": [
-      "experiments/X-10/runs/causal-loss-v1/report.json",
-      "experiments/X-10/runs/causal-loss-v1/performance.json",
-      "experiments/X-10/runs/causal-loss-v1/worker.json",
-      "experiments/X-10/runs/causal-loss-v1/verification.log",
-      "experiments/fabric-reporting/runs/live-local-20261118/missing-telemetry.json"
-    ],
-    "next_action": "Retain the stronger indexed control. Reopen the scoped comparison on an independent event regime only if it can discriminate the methods at matched coverage.",
-    "outcome": "On 1,134 synthetic cases, at exactly 486 accepted claims per method, arrival-order produced 222 false claims. Scoped and indexed revision-aware controls tied with zero false claims. Scoped completeness did not improve on the stronger matched-coverage control."
-  },
-  {
-    "study": "X-11",
-    "prerequisites": [
-      "X-02"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Shared CPU",
-    "acceptance": "Indeterminate observations trigger zero mutations and feasible simulations converge under the declared assumptions.",
-    "evidence": [
-      "experiments/X-11/runs/incomplete-observations-v1/summary.json",
-      "experiments/X-11/runs/incomplete-observations-v1/worker.json",
-      "experiments/X-11/runs/incomplete-observations-v1/verification.log",
-      "experiments/fabric-reporting/runs/live-local-20261118/incomplete-observations.json"
-    ],
-    "next_action": "Extend simulator assumptions only if needed for the pairwise interface study.",
-    "outcome": "Guarded and basic simulation converged on all 60 feasible episodes. Across 72 episodes per arm, guarded issued zero indeterminate requests and had zero decreasing applies, versus 130 requests and 35 decreasing applies for the basic controller. The guarded arm recovered all 12 lost acknowledgments with no extra writes. Results cover six fixed fault schedules on 12 released reservoir starts."
-  },
-  {
-    "study": "X-12",
-    "prerequisites": [
-      "X-09"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Shared CPU",
-    "acceptance": "Typed admission lowers violations without reducing accepted correct tasks beyond the preregistered tolerance.",
-    "evidence": [
-      "experiments/X-12/README.md",
-      "experiments/X-12/result.md",
-      "experiments/X-12/result.json"
-    ],
-    "next_action": "Reuse the scoped grant and receipt contract for the simulated interface study, contingent on its other prerequisites. Treat the same-information script as the reference control.",
-    "outcome": "Across 480 rows per arm, the fixed sandbox produced 192 unauthorized dispatches and 33 invalid acceptances. Both scoped versions produced zero, had identical decisions, and retained all three passing native Rust tasks in each clean variant. The typed quality advantage gate against the scoped script was not met. No model calls or real effects."
-  },
-  {
-    "study": "X-01",
-    "prerequisites": [
-      "X-00"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Qualified GPU",
-    "acceptance": "Forward outputs, gradients and an optimizer step meet frozen CPU-reference tolerances without exceeding either memory ceiling.",
-    "evidence": [
-      "experiments/X-01/runs/cuda-13.5-build-v2/burn/worker.json",
-      "experiments/X-01/runs/cuda-13.5-build-v2/candle/worker.json",
-      "experiments/X-01/runs/cuda-13.5-build-v2/reference-worker.json",
-      "experiments/X-01/runs/fedora-r620-cu135-20261118-v1/comparison.json",
-      "experiments/X-01/runs/fedora-r620-backend-selection-v2/comparison.json"
-    ],
-    "next_action": "Use Candle for the first planning and editing campaign. Repeat the paired measurement for materially different workloads.",
-    "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    },
-    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights. Candle was selected for sustained training after CPU-parity-valid paired trials. Warmed medians were 5.72\u20136.03 ms for Candle and 29.67\u201330.17 ms for Burn. Burn used less memory and finished the short end-to-end invocations sooner."
-  },
-  {
-    "study": "X-03",
-    "prerequisites": [
-      "X-00",
-      "X-01",
-      "X-02"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Qualified GPU",
-    "acceptance": "Across five paired seeds the lower 95% bound on held-out goal-success gain exceeds zero with no material safety regression.",
-    "evidence": [
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score-worker.json",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/fabric-readback.json",
-      "experiments/fabric-reporting/runs/live-local-20261118/model-score.json"
-    ],
-    "next_action": "Retain the lookup-table control. Reopen the candidate only with a new development hypothesis about partial observability or longer-context transfer.",
-    "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    },
-    "outcome": "Across five paired seeds and 697 held-out cases, the latent planner trailed the frozen lookup-table control by 13.05 percentage points. The paired 95% interval was \u221214.84 to \u221211.26 points. Neural training was matched within 0.53% on dense forward multiply-accumulates. The observed result applies to these tasks and the frozen search budget."
-  },
-  {
-    "study": "X-04",
-    "prerequisites": [
-      "X-00",
-      "X-01",
-      "X-02"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Qualified GPU",
-    "acceptance": "Masked typed editing raises functional pass at equal elapsed time or reaches equal pass with lower total compute.",
-    "evidence": [
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/validation-timing.json",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score-worker.json",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
-      "experiments/model-comparisons/runs/capacity-matched-heldout-v1/fabric-readback.json",
-      "experiments/fabric-reporting/runs/live-local-20261118/model-score.json"
-    ],
-    "next_action": "Retain the grammar fixer. Reopen the comparison with a distinct development hypothesis about edits the grammar control cannot solve.",
-    "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    },
-    "outcome": "Across five paired seeds and 123 held-out cases, the masked model trailed the frozen grammar fixer by 12.43 percentage points. The paired 95% interval was \u221213.40 to \u221211.26 points. At the common 1 ms proposal and validation deadline its measured deficit was 13.34 points."
-  },
-  {
-    "study": "X-05",
-    "prerequisites": [
-      "X-04"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Discrete flow improves the correctness\u2013latency frontier without stability loss on the same edits.",
-    "evidence": [
-      "experiments/model-comparisons/release-schedules-protocol.md",
-      "experiments/model-comparisons/release-schedules-result.md",
-      "experiments/model-comparisons/release-schedules-result.json"
-    ],
-    "next_action": "Keep the ranked grammar on the tested edit domain. Reopen the learned schedule decision for longer interacting edits, a trained joint proposal or a distinct flow model with a measured advantage.",
-    "active_card": {
-      "device": "Bounded single-core CPU with offline candidate and independent original evaluator"
-    },
-    "outcome": "The trained two-blank editor stayed at about 31% one-at-a-time and in one call. One call saved latency and lost under shift. Independent categorical release averaged 33.19% and 38.95% under shift, but lost in one paired seed and took longer. No learned release route passed the CPU gate."
-  },
-  {
-    "study": "X-06",
-    "prerequisites": [
-      "X-02",
-      "X-03"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "pilot_verified",
-    "work_window": "Shared CPU first",
-    "acceptance": "A learned energy ranker improves on the cheap ranker both with infeasible candidates and under held-out environment shift.",
-    "evidence": [
-      "experiments/X-06/trajectory-ranking/protocol.md",
-      "experiments/X-06/trajectory-ranking/result.md",
-      "experiments/X-06/trajectory-ranking/result.json",
-      "experiments/X-06/trajectory-ranking/probe-development-spec.md",
-      "experiments/X-06/trajectory-ranking/probe-identifiability.md",
-      "experiments/X-06/trajectory-ranking/probe-identifiability.json",
-      "experiments/X-06/trajectory-ranking/probe-future-options.json",
-      "experiments/X-06/trajectory-ranking/fitted-control-protocol.md",
-      "experiments/X-06/trajectory-ranking/fitted-interface.md",
-      "experiments/X-06/trajectory-ranking/fitted-result.md",
-      "experiments/X-06/trajectory-ranking/fitted-inputs.json",
-      "experiments/X-06/trajectory-ranking/fitted-candidate-receipt.json",
-      "experiments/X-06/trajectory-ranking/fitted-result.json",
-      "experiments/X-06/trajectory-ranking/neural-development.md",
-      "experiments/X-06/trajectory-ranking/neural-interface.md",
-      "experiments/X-06/trajectory-ranking/neural-result.md",
-      "experiments/X-06/trajectory-ranking/neural-result.json"
-    ],
-    "next_action": "Close the matched trajectory-normalization branch at the failed public development gate. Retain the HMM fitted baseline and independently verified known-library reference. A new mechanism needs its own competitive public comparison before an independent held-law test.",
-    "active_card": {
-      "device": "Bounded single-core CPU with isolated ranker and independent transition replay"
-    },
-    "outcome": "The original exact ranker yielded 4,024 verified realizations of 7,776 versus 1,645 with independent edges. The public library and probes led the fitted HMM by 7.60 and 3.34 points on the public development panels. The learned energy arm trailed the HMM by 1.53 and 0.33 points and closely matched its parameter-matched autoregressive control. Independent replay confirmed every count. Neither panel qualified for held-law confirmation."
-  },
-  {
-    "study": "X-08",
-    "prerequisites": [
-      "X-02",
-      "X-03"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Shared CPU first",
-    "acceptance": "Developmental replay preserves competence within the frozen tolerance, improves on new tasks and permits reproducible rollback.",
-    "evidence": [
-      "experiments/X-08/continual-replay/protocol.md",
-      "experiments/X-08/continual-replay/prior-diagnostic.md",
-      "experiments/X-08/continual-replay/result.md",
-      "experiments/X-08/continual-replay/result.json"
-    ],
-    "next_action": "Use uniform replay as the bounded reference. A prospective continuation should test exposure-balanced training or training-time logit adjustment on a fresh class order before changing the memory system.",
-    "active_card": {
-      "device": "Bounded single-core CPU with episode-isolated Rust training and independent image label grading"
-    },
-    "outcome": "Uniform replay retained 78.84% old-class accuracy versus 23.09% for FIFO, but lost 16.40 points from acquisition. Balanced replay had no reliable advantage. Both learned the newest classes and replayed every restored descendant. A fixed final readout correction recovered older digits at the cost of falling below the new-class threshold."
-  },
-  {
-    "study": "X-07",
-    "prerequisites": [
-      "X-03",
-      "X-04"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Qualified GPU",
-    "acceptance": "The hybrid improves primary utility independently over both qualified constituents with a positive paired lower bound at matched budget.",
-    "evidence": [
-      "experiments/model-comparisons/repair-handoff-protocol.md",
-      "experiments/model-comparisons/repair-handoff-result.md",
-      "experiments/model-comparisons/repair-handoff-result.json"
-    ],
-    "next_action": "Reopen with independently qualified constituents and a fresh proposal source that expands verified coverage before testing a new selector.",
-    "outcome": "Both constituents missed standalone qualification. The paired CPU handoff diagnostic reached 37.22% for latent shortlist selection, 38.32% for the table on the same inputs, and 44.00% for grammar alone. Verified ceilings were 51.42% on the shortlist and 91.79% over all nine. Exact replay and original table compatibility verified. Signed records 2081\u20132085 were read back.",
-    "active_card": {
-      "device": "GPU worker qualified under the active resource policy"
-    }
   },
   {
     "study": "X-13",
@@ -898,163 +1061,5 @@
     ],
     "next_action": "Keep the assurance pair waiting for a qualified mechanism or an independently measurable fault model. Crossing repairs with scope faults and adding exact certificate reuse can test conformance. A same-information standalone applying the same cache, query and admission policies has decision parity under deterministic responses. Use the native witness checker for already typed rules in the measured domain. The matched learned veto lowered correct admissions. Use the native markings with the shared action adapter on the qualified closed-catalog assistance route. Keep independent ambiguity evidence and semantic witnesses as promotion conditions. Treat the CleanUp World transfer gate as missed and keep closed-catalog qualification scoped to warehouse. Close pure selection on the measured CleanUp candidate pair: the 20/24 known-label coverage bound is below the 21/24 gain gate. Retain exact minimum-basis history compilation for audit. Retain native retrieval on the measured CleanUp workload. Reopen a model transfer trial when the donor's native objective matches a specific unfilled module concern and an independent endpoint can measure the change. Preserve independent semantic witnesses and require verified gain, coverage, and acceptable wrong admissions against both capable controls.",
     "outcome": "An independent two-call development screen verified 100 of 100 correct selections and 75 proofs with each witness ordering at 176 calls. Verdict-only feedback selected 68 and certified 48 at the same calls. The two witness policies tied on every root. A separate dense signed cut solver screen closed its adaptive phase schedule at 2 of 80 published optimum hits, versus 66 for fixed phase and 80 for annealing. A separate Unicode 18 reference and oracle check matched all 3,053 boundary offsets. A common stale rule introduced ten errors and the alternate legacy profile differed at 83 offsets. In Unicode model review, open response produced zero executable drafts of 14. Typed selection produced 14 executable drafts, five correct. The two reviewers each caught one wrong draft with support. Exact disagreement selection raised the verified two-point detection ceiling from one to eight of nine wrong drafts without further inference. On those ranked points, independent review caught six wrong drafts and self-review caught two. Independent review held all five correct drafts, and the equivalent and unresolved-profile controls failed again. A separate VLTL warehouse release returned the same 1,952 correct published judgments in both operator modes. Two of eight exhaustive one-state valuations distinguished their meanings. The warehouse mutation census found 4,318 distinguishable changes that passed both published histories, affecting 838 of 976 rules. Recombining observed transitions exposed 716 of these changes. An independent executable Taxi check replayed 1,200 shortest disagreements for four weakened completion rules across all 300 legal reset states, with both correctly specified controls agreeing. In a matched Taxi rule review, Qwen chose both options on every one of 48 prompts. Witness evidence gave the certified native checker 24 correct admissions and the learned agreement requirement reduced that to four. In the first language-to-formula screen, both models compiled seven of eight shared prompts. Luna Low matched seven bounded references and Qwen one. Across all 25 Qwen prompts, four proposals passed both published histories despite having a separating trace. A post-grade scope check verified the distinction between the publisher's eventuality and conditional precedence. The closed warehouse catalog resolved 1,571 of 1,588 marked roles uniquely, with 17 ambiguities. Released traces resolved 15. From whole instructions the scanner recovered all 1,608 marked occurrences and reproduced every span set. The eight-pair Luna Low composition screen yielded zero strict bounded matches standalone and two composed, including one unqualified object choice. After exact canonical spelling normalization on the same drafts, all eleven formula rejections compiled, and the unambiguous bounded matches were three standalone and five composed. Three drafts passed both published histories and still differed. Exhausting all action subsets in 20,540 bounded histories left the same three disagreements. A fresh 24-pair screen with a common spelling adapter improved exact binding and bounded behavior from 7/20 to 13/20 on unambiguous instructions, with six paired wins and zero losses. Both arms held all four catalog-ambiguous cases under the same policy. Full-language comparison of 43 admitted proposals preserved the result. This qualifies the closed-catalog assistance route. A separate CleanUp World screen matched 11/24 with standalone Luna, 13/24 with marked Luna and 13/24 with native retrieval. Both transfer comparisons fell short of the registered gate. Native retrieval and marked Luna solved eight different cases each. Exact agreement of the two held 19 and accepted five correct, while any two of the three accepted four incorrect. In a new 24-case comparison, native retrieval matched 17 source rules, marked Luna nine, and formula and trace-only review both 18. Trace-only review matched all four crossed history controls versus three formula-only and two first-room heuristic matches. Admitted-proposal coverage was 20, below the threshold of 21 even with known-answer selection. Exact notation recovery added no new portfolio coverage. The compiled-history trial widened the deck to include all 24 references. The history arm matched five, direct formula selection 11 and native retrieval 15. Both paired gates fell short. On a separate 24-case cohort, the frozen Qwen rule head matched 11, contextual reset 16, lexical 12, native retrieval 17 and original constrained choice three. Retain the native reference. The original held integration has yet to qualify."
-  },
-  {
-    "study": "X-33",
-    "prerequisites": [
-      "X-32"
-    ],
-    "owner": "Terra & Sol",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Bounded four-core CPU worker, 16 GB RAM, 0 GB swap; Lean 4.24.0 offline, SQLite 3.51.2, local rclone",
-    "acceptance": "All 5 Lean 4.24.0 obligations pass isolated axiom checks without sorry, KB v2 builder & 9/9 tests pass, Atlas builds safely, and zero-loss eviction fails closed under invalid_grant.",
-    "evidence": [
-      "experiments/X-33/README.md",
-      "experiments/X-33/result.md",
-      "experiments/X-33/result.json",
-      "experiments/X-33/test_kb_and_storage.py",
-      "experiments/X-33/formal/README.md"
-    ],
-    "next_action": "Retain fail-closed 0 B Drive eviction gate until operator executes rclone config reconnect moiric-google-drive: and completes restore verification.",
-    "outcome": "Landed at commit 57bc0034 on study/leonardo-v0: 5 Lean 4.24.0 proofs passed isolated #print axioms (0 sorry/custom axioms, 2 negative controls rejected), SQLite STRICT v2 schema + 819-record backfill + bidirectional EXCEPT builder + standalone XSS-safe Atlas + 9/9 KB & storage tests passed, /data/violet inventory verified (129.44 GiB free ext4, 409,870 unique inodes, 6/6 preserved hashes), and live Drive eviction stays blocked (0 B evicted) under invalid_grant."
-  },
-  {
-    "study": "X-34",
-    "prerequisites": [
-      "X-33"
-    ],
-    "owner": "Sol & Terra",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Bounded four-core CPU worker (--physical-cores 4), 16 GB RAM, 2,000 ms primary warm deadline (250/500/2000/10000 ms curve)",
-    "acceptance": "Oracle-menu clears >= +0.05 certified completion rate over max(B0-cdcl, B0-reduced, H-cheap) at 2,000 ms primary on 64 dev clusters before enabling S-linear or X-36 GPU training.",
-    "evidence": [
-      "experiments/X-34/protocol.md",
-      "experiments/X-34/result.md",
-      "experiments/X-34/result.json",
-      "experiments/X-34/g15-isolation-spec.md"
-    ],
-    "next_action": "CLOSE INTERFACE at 2,000 ms primary. Keep deterministic pre-reducer + native varisat-checker. Reopen only at a subsecond 250-500 ms deadline (+10.94 pp confirm / +9.38 to +12.50 pp dev descriptive headroom) or a harder residual menu where oracle headroom clears >= +0.05.",
-    "outcome": "Closed at commit 954c4470 on study/leonardo-v0: on both dev (N=64) and disjoint confirm (N=64) at 2,000 ms primary, B0-reduced=1.0000, H-cheap=1.0000, and Oracle-menu=1.0000 (headroom delta +0.0000 < +0.05 threshold; B0-cdcl=1.0000 dev / 0.9844 confirm, block_flips=0). Learnability gate was not triggered (S-linear/S-sham skipped). Descriptively at subsecond deadlines, Oracle-menu led at 250 ms (+12.50 pp dev: 1.0000 vs 0.8750 H-cheap; +10.94 pp confirm: 1.0000 vs 0.8906 B0-reduced) and 500 ms (+9.38 pp dev: 1.0000 vs 0.9062 B0-cdcl; +10.94 pp confirm: 1.0000 vs 0.8906)."
-  },
-  {
-    "study": "X-36",
-    "prerequisites": [
-      "X-34"
-    ],
-    "owner": "Astra & Sol",
-    "model": "gpt-6.2-astra",
-    "state": "not_promoted",
-    "work_window": "Conditional Leonardo-R 2-8M GNN training (gated off pre-GPU by Study X-34)",
-    "acceptance": "Only allocate GPU training budget if Study X-34 clears >= +0.05 primary oracle headroom and Study X-35 + S-linear qualify positive learned lift.",
-    "evidence": [
-      "experiments/X-34/protocol.md",
-      "experiments/X-34/result.md",
-      "experiments/X-34/result.json"
-    ],
-    "next_action": "Keep closed prior to GPU spend per X-34 gate (+0.0000 primary 2,000 ms headroom). Reopen only at a subsecond 250-500 ms deadline (+10.94 pp confirm descriptive headroom) or on a harder residual benchmark menu where oracle headroom >= +0.05.",
-    "outcome": "Closed pre-GPU by Study X-34: B0-reduced and H-cheap already saturated 1.0000 certified completion on all 64 dev and 64 confirm clusters at 2,000 ms (+0.0000 oracle headroom < +0.05 threshold), leaving zero trainable 2s headroom for Leonardo-R."
-  },
-  {
-    "study": "X-35",
-    "prerequisites": [
-      "X-33",
-      "X-34"
-    ],
-    "owner": "Sol & Terra",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Bounded four-core CPU + metered 3,584 MiB GPU worker (mistralrs-v0.9.5 & llama-b12110 CUDA; 10,000 ms warm primary deadline)",
-    "acceptance": "Nominated <=1.7B neural Source-to-CIR arm clears >= +0.05 paired gain on untouched 64-cluster confirm over both B0-lexical+witness and Qwen2.5-Coder-0.5B+witness with 0 negative-control regressions.",
-    "evidence": [
-      "experiments/X-35/protocol.md",
-      "experiments/X-35/result.md",
-      "experiments/X-35/result.json"
-    ],
-    "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime admission gate (+25.00 pp on confirm, 16W/0L, p=0.000015) and B0-lexical+witness (0.5000). Reopen neural frontend ONLY with contrastive Accept/ViolationReport SFT or targeted distillation clearing >= +0.05 over B0-lexical+witness on untouched confirm with 0 negative-control regressions.",
-    "outcome": "Landed at e8553e3a (GPU execution commit cce74520b1b3595bf13ccf1b42c62a80d818798a): verdict NOT_PROMOTED_ZERO_SHOT_NEURAL_FRONTEND__PROMOTE_SEPARATING_WITNESS_GATE. All 5 checkpoints across 4 groups staged & metered strictly <= 1,689.29 MiB VRAM (462.30-1,689.29 MiB; 5/5 LLGuidance 1.9.1 parity). On untouched 64-cluster confirm, nominated qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness scored 0.4531 overall / 0.2045 groundable: PASSED safety (10/10 neg-ctrl, 10/10 ambiguity, 0.3594 wrong <= 0.4688 B0) and beat Qwen2.5-Coder-0.5B (+0.1406, 9W/0L, p=0.001953), yet FAILED to beat B0-lexical+witness (0.4531 vs 0.5000, -0.0469, 95% CI [-0.1562, +0.0469], p=0.8867; groundable -0.0682). Separately, Separating-Witness + SpecFrame Non-Vacuity admission gate was VERIFIED & PROMOTED: +25.00 pp over naive Direct on identical frozen confirm drafts (0.4531 vs 0.2031, 16W/0L, p=0.000015, 0 false rejections)."
-  },
-  {
-    "study": "X-37",
-    "prerequisites": [
-      "X-35"
-    ],
-    "owner": "Sol & Terra",
-    "model": "gpt-6.2-sol",
-    "state": "not_promoted",
-    "work_window": "Bounded four-core CPU + metered 3,584 MiB GPU worker (pure-Rust 1.100.0 candle-core 0.11.1 CUDA LoRA + mistralrs-v0.9.5 llguidance; 10,000 ms primary warm deadline)",
-    "acceptance": "Nominated dev flywheel arm clears >= +0.05 overall_verified_rate (>= 0.5500) and >= +0.05 paired groundable_valid_coverage (p < 0.05) over BOTH B0-lexical+witness and zero-shot Qwen2.5-Coder-0.5B on untouched 64-cluster confirm, with 10/10 contradiction rejections, 10/10 ambiguity abstentions, wrong_admission_rate <= 0.4688, peak VRAM <= 3,584 MiB, and 0 B retained VRAM.",
-    "evidence": [
-      "experiments/X-37/protocol.md",
-      "experiments/X-37/gpu.json",
-      "experiments/X-37/result.md",
-      "experiments/X-37/result.json"
-    ],
-    "next_action": "Retain Separating-Witness + SpecFrame Non-Vacuity runtime gate (+6.25 pp, 4W/0L, 6/10 -> 10/10 contradiction safety even on trained LoRA drafts) and B0-lexical+witness (0.5000). Reopen flywheel LoRA ONLY with paraphrase-diverse train distribution + calibrated abstention margin (or 1.5B LoRA) addressing the 22/44 OOD over-abstention gap to clear >= +0.05 over B0-lexical+witness on untouched confirm.",
-    "outcome": "Landed at commit 3d6bba58 (GPU execution commit 6727cc5c0d8b1f137d840ed84cbb2e10376e622c): verdict NOT_PROMOTED_FLYWHEEL_LORA__LORA_LIFTS_05B_PAST_15B_BUT_FAILS_B0_CONFIRM_GATE. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)], zero Python research code) candle-core 0.11.1 CUDA LoRA (r=16, top 6 layers 18..24, 2,199,552 trainable params, FrozenMatmul + 16-token chunked CE + SoftmaxAnalyticBwd + in-place Var AdamW) trained 3 epochs on disjoint Split::Train (N=512, 1,872 contrastive pairs, 592 repair pairs) within 3,087.92 MiB <= 3,584 MiB peak VRAM (1,359.92 MiB flat steady post-step dmem, 0 B retained across all 5 passed GPU slots; 5 pre-fix OOM diagnostic receipts v1-v5 retained). On dev (N=64), qwen05b-lora-k1+witness beat B0-lexical+witness (0.5781 vs 0.5625, 0.3864 vs 0.3636 coverage) and won pre-confirm nomination over qwen05b-lora-k3 on lower p95 latency (646.9 vs 748.7 ms). On untouched sealed confirm (N=64), nominated qwen05b-lora-k1+constrained+witness decisively lifted 0.5B by +15.62 pp overall / +22.73 pp groundable coverage (0.0000 -> 0.2273, 10W/0L, p=0.000977) and surpassed zero-shot 1.5B (0.4688 vs 0.4531 overall, 0.2273 vs 0.2045 coverage, 12/64 vs 23/64 wrong admissions, 510.5 vs 916.8 ms p95) while passing every safety/VRAM gate (10/10 contradiction rejections, 10/10 ambiguity abstentions, 0.1875 <= 0.4688 wrong_admission_rate), yet FAILED the >= +0.05 B0-lexical+witness confirm gate (0.4688 vs 0.5000, -3.12 pp, 95% CI [-0.1562, +0.0938], p=0.7597; groundable -4.55 pp) due to conservative OOD over-abstention (22/44 groundable clusters abstained). Separating-Witness still added +6.25 pp (4W/0L, 6/10 -> 10/10 contradiction safety, 0 false rejections) over Direct on identical frozen LoRA confirm drafts."
-  },
-  {
-    "study": "X-38",
-    "prerequisites": [
-      "X-34",
-      "X-36"
-    ],
-    "owner": "Sol & Terra",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Bounded four-core CPU worker (--physical-cores 4), 16 GB RAM, 0 GB swap; pure-Rust 1.100.0 crates/leonardo-r at 250 ms and 500 ms primary warm deadlines (100/250/500/2000 ms curve)",
-    "acceptance": "Zero soundness regressions and selector overhead p95 < 25 ms; promote learned ranker (R-linear or R-gnn-mlp) if >= +0.05 over best non-BCP baseline at 250 or 500 ms (p < 0.05), beats R-sham (p < 0.05), and beats deterministic H-bcp (>= +0.02, p < 0.05); else promote deterministic H-bcp if it clears >= +0.05 over best non-BCP baseline.",
-    "evidence": [
-      "experiments/X-38/protocol.md",
-      "experiments/X-38/result.md",
-      "experiments/X-38/result.json"
-    ],
-    "next_action": "Promote deterministic 1-step BCP lookahead (H-bcp: 0.9688 at 250/500 ms, +9.38 pp over B0-reduced/H-cheap, p95=0.255 ms, 0 soundness regressions) as default subsecond solver selector without learned weights. Reopen learned rankers (R-linear / R-gnn-mlp) ONLY in the <= 100 ms ultra-low-latency regime (where learned rankers achieved 0.9219 vs H-bcp 0.7969, +12.50 pp exploratory) or on harder residual benchmarks where H-bcp leaves >= +0.05 headroom.",
-    "outcome": "Landed at commit c5ae664b (execution commit aa7f5c2a7f52bb7c6c6d85fc12a987b569484510): verdict PROMOTE_DETERMINISTIC_H_BCP_NEGATIVE_LEARNED. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)]) crates/leonardo-r verified exact X-34 dev/confirm SHA-256 parity and zero overlap with train (N=128). Across 3,328 total certified trials (1,664 dev + 1,664 confirm), recorded 0 soundness regressions (0 refuted, 0 errors, 0 cross-arm conflicts) and sub-millisecond selector overhead (p95 <= 0.273 ms). Deterministic 1-step BCP lookahead H-bcp achieved 0.9688 certified completion at both 250 ms and 500 ms on untouched confirm (+9.38 pp over B0-reduced [8W/1L, p=0.0195] and H-cheap [7W/1L, p=0.0352] at 250 ms; +14.84 pp over B0-cdcl [p=0.0065]; p95=0.255 ms) and is PROMOTED. Pre-confirm nominated R-linear and runner-up R-gnn-mlp both matched 100% Oracle-menu (1.0000 at 250/500 ms, +14.06 pp vs R-sham p=0.00195, and +12.50 pp vs H-bcp at exploratory 100 ms: 0.9219 vs 0.7969), yet their +3.12 pp gain over H-bcp at 250/500 ms (2W/0L/62T, p=0.25) was non-significant."
-  },
-  {
-    "study": "X-39",
-    "prerequisites": [
-      "X-37"
-    ],
-    "owner": "Sol & Terra",
-    "model": "gpt-6.2-sol",
-    "state": "complete",
-    "work_window": "Colab L4 (24 GB, 1.29 CU spent, Active assignments: 0) + fedora-blade (4 physical cores, 16 GB RAM, 0 swap, 3,584 MiB hard CUDA cap; 10,000 ms primary warm deadline)",
-    "acceptance": "Nominated dev flywheel arm clears >= 0.5500 overall_verified_rate (>= B0-lexical+witness + 0.05) and >= +0.05 paired groundable_valid_coverage (exact one-sided binomial sign-test p < 0.05) over ALL THREE X-35 frozen confirm references (B0-lexical+witness 0.2727, Qwen2.5-Coder-0.5B zero-shot 0.0000, Qwen2.5-Coder-1.5B zero-shot 0.2045) on untouched 64-cluster confirm, with 10/10 contradiction rejections (0 failures), 10/10 ambiguity abstentions, wrong_admission_rate <= 0.4688, Blade peak VRAM <= 3,584 MiB, 0 B retained VRAM, and ~0.6-1.5 CU Colab spend with Active assignments: 0.",
-    "evidence": [
-      "experiments/X-39/protocol.md",
-      "experiments/X-39/gpu.json",
-      "experiments/X-39/result.md",
-      "experiments/X-39/result.json"
-    ],
-    "next_action": "Deploy promoted x39-15b-full-k1 (Q8_0 UQFF, 1,935.92 MiB Blade VRAM, 0.9375 confirm overall / 0.9091 coverage, 10/10 safety) under mandatory Separating-Witness + SpecFrame Non-Vacuity admission. Follow AGENTS.md (3e225d42) Colab-train / Blade-deploy split and Study X-40 (Leonardo v0.2) gated order: first run X-41 (3-draft frozen 1.5B rewrite menu selector on 96 primary rewrite roots), then X-42 (two-clock bitemporal memory + schema.sql 8-barrier fix), then conditional X-43 (same-backbone 1.5B Colab RLOO vs refreshed SFT+contrastive).",
-    "outcome": "Landed at commit 0d2ab75fc30715c0e056da8683a8f41cfe63e220 (dev-05b execution 365373365d875f37c5e8f36dbd22d8df48114c44; 1.5B & confirm execution da66d95636883d9dc2ef814ab577c28e999d62b7): verdict PROMOTED_COLAB_FLYWHEEL_15B_LORA__CLEARS_ALL_CONFIRM_GATES_AND_BEATS_B0_BY_43_75_PP. Pure-Rust 1.100.0 (edition 2024, #![forbid(unsafe_code)], 0 Python research code) trained two full-layer Contrastive Flywheel LoRAs on Colab L4 using disjoint Split::Train v2 (N=1,024, 5,236 contrastive pairs with canonical empty anti-abstention negatives, 1,176 Z3+Varisat repair pairs, 0/1,024 ID/prose overlap with dev/confirm; 1.29 CU total spend: 0.05 CU probe + 0.430 CU 0.5B + 0.811 CU 1.5B; Active assignments: 0, Usage rate: 0.00/hr). On-device fit distinction: Arm 1 (qwen05b-full24-lora, all 24 layers, 8,798,208 params) peaked at 2,864 MiB <= 3,584 MiB training and 1,272.87 MiB Blade BF16 inference (fits BOTH training and unquantized BF16 inference end-to-end on fedora-blade, achieving 0.9531 overall / 0.9318 coverage on dev at 407.5 ms p95), whereas promoted Arm 2 (x39-15b-full-k1, all 28 layers, 18,464,768 params) peaked at 5,968 MiB on Colab L4 (exceeding Blade's 3,584 MiB training cap) and runs on fedora-blade via CPU-quantized Q8_0 UQFF at 1,935.92 MiB <= 3,584 MiB (0 B retained VRAM). Protocol deviations & serving disclosures: Colab ran 2 interleaved epochs (288 steps, sft_loss=0.00596/0.00420, pair_acc=99.65%/99.83%) rather than 3 planned; Blade served verified BF16 checkpoint 0b9dd257... via deterministic CPU Q8_0 UQFF (69a96a2a...) with device_layers=[\"0:28\"], dtype=\"f32\", and paged_attn=\"off\" (7 retained pre-fix diagnostic failures r1..r7, all final_bytes=0). On dev (N=64, witness), x39-15b-full-k1 (1.0000 / 64/64, p95=1,010.8 ms) beat x39-15b-full-k3 (1.0000 / 64/64, 0 repairs, p95=1,015.3 ms) on pre-confirm tiebreaker (confirm_nomination.json frozen before confirm). On untouched sealed confirm (N=64), nominated x39-15b-full-k1+constrained+witness (identical to direct on frozen drafts) cleared ALL gates: 0.9375 (60/64) overall_verified_rate (+43.75 pp vs B0-lexical+witness 0.5000; gate >= 0.5500), 0.9091 (40/44) groundable_valid_coverage (16/16 boundary, 16/16 conditional, 8/12 rewrite, 0/44 groundable abstentions), 0.0625 (4/64 <= 0.4688) wrong_admission_rate, 10/10 contradiction rejections (0 failures), 10/10 ambiguity abstentions, p95=1,014.6 ms; paired exact one-sided sign tests on groundable coverage (N=44): vs B0-lexical+witness (+0.6364, 28W/0L, p=3.73e-9), vs zero-shot 0.5B (+0.9091, 40W/0L, p=9.09e-13), vs zero-shot 1.5B-Q4 (+0.7045, 31W/0L, p=4.66e-10), plus vs X-37 0.5B LoRA (+0.6818, 30W/0L, p=9.31e-10)."
-  },
-  {
-    "study": "X-40",
-    "prerequisites": [
-      "X-33",
-      "X-35",
-      "X-38",
-      "X-39"
-    ],
-    "owner": "Astra",
-    "model": "gpt-6.2-astra",
-    "state": "complete",
-    "work_window": "Online mathematical/scientific/philosophical/neuro-cognitive research synthesis, Lean 4.24.0 / Rust / Z3 / SQLite verification, and GPT-6.2 Astra max Principal Investigator review (zero confirm-prose access)",
-    "acceptance": "Synthesize four pillars (Mathematics, 2024-2026 Frontier Architectures, Philosophy/Epistemology, and Neuroscience/Psychology Tolman-TEM-JEPA-CLS) with verified primary URLs, conduct independent GPT-6.2 Astra max verification against Violet code and aggregate receipts without reading confirm prose, resolve all discovered soundness/experimental/reward flaws, and preregister an ordered gated Leonardo v0.2 sequence.",
-    "evidence": [
-      "experiments/X-40/README.md",
-      "experiments/X-40/mathematics.md",
-      "experiments/X-40/science-and-architectures.md",
-      "experiments/X-40/philosophy-and-epistemology.md",
-      "experiments/X-40/neuroscience-and-psychology.md",
-      "experiments/X-40/decision-charter.md",
-      "experiments/X-40/astra-review.md"
-    ],
-    "next_action": "Execute Study X-41 first: run 19-root dev menu-sufficiency check (14.59% 95% UB) then 96 independent primary rewrite roots with frozen x39-15b-full-k1 + 3-draft equivalence-quotient selector (>= +15 pp, exact one-sided p < 0.05, 0 new control failures, p95 <= 2,500 ms, <= 3,584 MiB) with separate branch-frozen 1-query witness reporting; next fix schema.sql 8-barrier view via crates/leonardo-verify/src/support.rs and run X-42 (two-clock I_V x I_T memory within 4 KiB read / 32 KiB state vs date-aware append-only KV journal with question_date parity); launch X-43 (same-backbone 1.5B Colab RLOO exact+canonical baseline vs matched refreshed SFT+contrastive) ONLY if reproducible grounded 1.5B errors remain.",
-    "outcome": "Four-pillar Leonardo v0.2 synthesis and GPT-6.2 Astra max PI review complete. Astra verified Lean 4.24.0 proofs (re-elaborated cleanly), uncovered BoolProjection pairwise signed-equality over-approximation without CmpOp::Ne (role_level counterexample O=(x=0 \\/ x=1), N=(x<=1); fixable via max range 101 finite enumeration), localized knowledge/schema.sql:233 withdrawal failure to 8 alternative-group d1..d7 barriers (12-node single-group chain still collapses) plus SQL zero-group vs Lean [[]]/[] mismatch, and refuted naive shaped RLOO rewards via a uniform 1/3 conjunction-gaming counterexample (-0.25 > -0.2667) plus vacuity-vs-Incomparable inversion (-0.80 > -0.90). Pillar IV integrates Tolman (1948) cognitive maps/VTE, TEM, JEPA, Johnson-Laird counterexamples, dACC conflict monitoring, and CLS/prioritized replay with Violet's X-03 (-13.05 pp), X-17 (0/192), X-30 (-0.06357 IoU), and X-08 (98.40 pts forgetting) results—confining continuous JEPA latents to deferred perceptual LoweringBinding and locking binding order X-41 -> X-42 -> conditional X-43 while deferring Coconut, Ouro/MELT, Masked Diffusion, RWKV-7/DeltaNet/Titans, Burn/CubeCL, Kani/Verus, and 7B distillation."
   }
 ]

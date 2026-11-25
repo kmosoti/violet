@@ -44,8 +44,8 @@ def references(value):
     return [] if value in (None, "", "none") else value.split(";")
 
 
-def validate_workbook(graph):
-    with ZipFile(SOURCE / NAMES["post-ar-knowledge-graph.xlsx"]) as book:
+def validate_workbook(graph, source=SOURCE):
+    with ZipFile(Path(source) / NAMES["post-ar-knowledge-graph.xlsx"]) as book:
         def xml(path):
             return ET.fromstring(book.read(path))
 
@@ -80,29 +80,30 @@ def validate_workbook(graph):
             require(by_id(actual) == by_id(expected), f"Workbook detail mismatch in {name}")
 
 
-def reconcile():
-    manifest = json.loads((SOURCE / "Post-AR Manifest.json").read_text())
+def reconcile(source=SOURCE):
+    src = Path(source)
+    manifest = json.loads((src / "Post-AR Manifest.json").read_text())
     require(manifest["files"].keys() == NAMES.keys(), "Manifest membership mismatch")
     for key, filename in NAMES.items():
-        data = (SOURCE / filename).read_bytes()
+        data = (src / filename).read_bytes()
         require(manifest["files"][key] == {"bytes": len(data), "sha256": sha256(data).hexdigest()},
                 f"Digest or size mismatch in {filename}")
-    graph = json.loads((SOURCE / NAMES["post-ar-kb.json"]).read_text())
+    graph = json.loads((src / NAMES["post-ar-kb.json"]).read_text())
     for name, count in manifest["counts"].items():
         require(len(graph["source_registry" if name == "sources" else name]) == count, f"Count for {name}")
     nodes, edges = by_id(graph["nodes"]), by_id(graph["edges"])
     require(nodes.keys().isdisjoint(edges), "Overlapping node and edge IDs")
     for name in ("nodes", "edges"):
-        lines = (SOURCE / NAMES[f"post-ar-{name}.jsonl"]).read_text().splitlines()
+        lines = (src / NAMES[f"post-ar-{name}.jsonl"]).read_text().splitlines()
         require(by_id([json.loads(line) for line in lines]) == by_id(graph[name]), f"{name} JSONL mismatch")
-    xml_graph = ET.parse(SOURCE / NAMES["post-ar-kb.graphml"]).find("{*}graph")
+    xml_graph = ET.parse(src / NAMES["post-ar-kb.graphml"]).find("{*}graph")
     require(xml_graph.get("edgedefault") == "directed", "GraphML direction mismatch")
     for tag in ("node", "edge"):
         projected = [element.attrib | {d.get("key"): d.text for d in element.findall("{*}data")}
                      for element in xml_graph.findall("{*}" + tag)]
         expected = [{k: v for k, v in r.items() if v is not None} for r in graph[tag + "s"]]
         require(by_id(projected) == by_id(expected), f"{tag} GraphML mismatch")
-    validate_workbook(graph)
+    validate_workbook(graph, src)
     for name, kind in DETAIL_TYPES.items():
         require(by_id(graph[name]).keys() == {i for i in nodes if nodes[i]["type"] == kind},
                 f"Detail rows do not match {kind} nodes")
@@ -129,7 +130,7 @@ def reconcile():
             require(Counter(targets) == Counter(required) and set(required) <= deps.keys(), f"Prerequisites {record}")
         list(TopologicalSorter(deps).static_order())
         dependency_sets[table] = deps
-    plan = (SOURCE / NAMES["post-ar-experiment-plan.md"]).read_text()
+    plan = (src / NAMES["post-ar-experiment-plan.md"]).read_text()
     cards = re.findall(r"^### (X-\d+) [^\n]+\n\n[^\n]+\*\*Dependencies:\*\* `([^`]+)`", plan, re.M)
     work = re.findall(r"^### (W-\d+) [^\n]+\n[^\n]+\n\*\*Prerequisite:\*\* ([^.]+)\.", plan, re.M)
     for table, rows in (("experiments", cards), ("roadmap", work)):

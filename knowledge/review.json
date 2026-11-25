@@ -21,7 +21,7 @@
     },
     {
       "id": "V-H2",
-      "title": "Harness\u00b2: Recursive Agent Harnessing for an Open World",
+      "title": "Harness²: Recursive Agent Harnessing for an Open World",
       "url": "https://arxiv.org/abs/2610.14224v1",
       "kind": "primary_paper",
       "scope": "Task-level refinement and cross-task experience with a frozen model.",
@@ -30,7 +30,7 @@
     },
     {
       "id": "V-H2-CODE",
-      "title": "Google Research Harness\u00b2 implementation",
+      "title": "Google Research Harness² implementation",
       "url": "https://github.com/google-research/harness2",
       "kind": "project_repo",
       "scope": "Reference implementation for the two recursion levels.",
@@ -394,7 +394,7 @@
       "url": "https://rikiyat.github.io/blog/weight-space-programming/",
       "kind": "research_report",
       "scope": "Experiment 8 edits an existing Qwen3.5-0.8B checkpoint after limited practice forward passes. A change to two MLP output projections reduced repeated generation.",
-      "caveat": "Reported benchmark gains depend on the thinking and decoding configuration and the original model\u2019s high rate of hitting the token limit.",
+      "caveat": "Reported benchmark gains depend on the thinking and decoding configuration and the original model’s high rate of hitting the token limit.",
       "year": 2026
     },
     {
@@ -403,7 +403,7 @@
       "url": "https://arxiv.org/html/2611.09382v1",
       "kind": "preprint",
       "scope": "Section 8 describes a one-column intervention in a final MLP projection constructed from token readout contrasts.",
-      "caveat": "The paper evaluates Qwen3.5 models. Search outcomes varied, and the small model\u2019s strongest math result did not transfer to SciCode.",
+      "caveat": "The paper evaluates Qwen3.5 models. Search outcomes varied, and the small model’s strongest math result did not transfer to SciCode.",
       "year": 2026
     },
     {
@@ -1572,7 +1572,7 @@
       "title": "Room-history study receipts",
       "url": "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-compiled-result.json",
       "kind": "signed research evidence",
-      "scope": "Paired endpoint, minimum basis, diagnostic probes, pinned score and FabricO11y records 2331\u20132337.",
+      "scope": "Paired endpoint, minimum basis, diagnostic probes, pinned score and FabricO11y records 2331–2337.",
       "caveat": "Full independent referee and its source inputs retain restricted custody.",
       "year": 2026
     },
@@ -2079,6 +2079,177 @@
       "scope": "Verbatim GPT-6.2 Astra (reasoning effort max) audit including Lean 4.24.0 re-elaboration, Z3 BoolProjection counterexample, in-memory SQLite 8-barrier test, RLOO reward refutation, and binding X-41..X-43 decisions.",
       "caveat": "Read-only sandbox verification on repository commit 3e225d42 plus Study X-40 synthesis files.",
       "year": 2026
+    },
+    {
+      "id": "V-X00-V3-GATE",
+      "title": "Study X-00 Fedora 620.70.06 workstation v3 qualification gate (hard_mib=3584)",
+      "url": "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json",
+      "kind": "local qualification gate receipt",
+      "scope": "Current-boot qualification receipt binding policy_sha256, driver 620.70.06, hard_mib=3584 kernel dmem ceiling, and violet-research.service cgroup.",
+      "caveat": "Applies to the verified Fedora Linux boot and cgroup; re-qualification is required after reboot, driver change, or cgroup move.",
+      "year": 2026
+    },
+    {
+      "id": "V-X01-BACKEND-SELECTION",
+      "title": "Study X-01 blocked backend-selection v2 benchmark comparing Candle vs Burn",
+      "url": "experiments/X-01/runs/fedora-r620-backend-selection-v2/comparison.json",
+      "kind": "local measured comparison receipt",
+      "scope": "Order-blocked Candle vs Burn/CubeCL CUDA measurements under the shared v2 stack recording warmed 16-update trial medians and memory peaks.",
+      "caveat": "Timing numbers reflect warmed 16-update trial blocks on GTX/RTX 3060 Laptop rather than single gradient steps.",
+      "year": 2026
+    },
+    {
+      "id": "V-X02-CAPACITY-AUDIT",
+      "title": "Study X-02 capacity-matched world dataset audit across 6,548 traces",
+      "url": "experiments/X-02/runs/capacity-matched-v1/audit.json",
+      "kind": "local dataset audit receipt",
+      "scope": "Audits 6,548 disjoint normalized traces (23,464 steps) and 864 exhaustive 1-step transitions with zero canonical cross-split collisions.",
+      "caveat": "Bounded finite-capacity state-world benchmark; does not establish open-world transfer.",
+      "year": 2026
+    },
+    {
+      "id": "V-X03-X04-HELDOUT-SCORE",
+      "title": "Studies X-03 and X-04 capacity-matched held-out paired comparison scores",
+      "url": "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json",
+      "kind": "local aggregate score receipt",
+      "scope": "Holds aggregate held-out planning (latent planner vs tabular control) and editing (masked diffusion vs grammar at 1 ms deadline) summary metrics.",
+      "caveat": "Distinct planning and editing endpoints share one aggregate score file.",
+      "year": 2026
+    },
+    {
+      "id": "V-X03-X04-HELDOUT-VERIFICATION",
+      "title": "Independent byte-identical replay verification of capacity-matched-heldout-v1 score.json",
+      "url": "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md",
+      "kind": "independent verification receipt",
+      "scope": "Recomputes held-out scores in memory from private manifest and archived timing, confirming byte-identical match to score.json.",
+      "caveat": "Verifies scoring arithmetic and manifest integrity without rerunning training.",
+      "year": 2026
+    },
+    {
+      "id": "V-X04-VALIDATION-TIMING",
+      "title": "Study X-04 per-sample held-out validation timing archive (1 ms deadline enforcement)",
+      "url": "experiments/model-comparisons/runs/capacity-matched-heldout-v1/validation-timing.json",
+      "kind": "local timing witness",
+      "scope": "Records per-sample duration_ns timings used to enforce the 1,000,000 ns equal-deadline editing endpoint in X-04.",
+      "caveat": "Hardware-dependent timing on the qualifying local host profile.",
+      "year": 2026
+    },
+    {
+      "id": "V-X09-SCOPED-VERDICTS",
+      "title": "Study X-09 four-state scoped verdict classification receipt (Proved/Refuted/Tested/Unknown)",
+      "url": "experiments/X-09/runs/scoped-verdicts-v1/report.json",
+      "kind": "local verification receipt",
+      "scope": "Documents 216 exhaustive reservoir transitions (Proved), unit-motion counterexample (Refuted), 6/54 rotor groups (Tested), and capacity 9 (Unknown).",
+      "caveat": "Verdicts are scoped to explicit finite abstractions and checker bounds.",
+      "year": 2026
+    },
+    {
+      "id": "V-X10-CAUSAL-LOSS",
+      "title": "Study X-10 causal observability loss evaluation across arrival-order, indexed, and scoped arms",
+      "url": "experiments/X-10/runs/causal-loss-v1/report.json",
+      "kind": "local controlled evaluation receipt",
+      "scope": "Compares arrival-order vs indexed vs scoped causal inference across 1,134 synthetic cases, measuring 222 vs 0 false causal claims at 486 accepted.",
+      "caveat": "Synthetic causal trace benchmark isolating clock/arrival-order confounds.",
+      "year": 2026
+    },
+    {
+      "id": "V-X11-INCOMPLETE-OBS",
+      "title": "Study X-11 incomplete-observation and lost-acknowledgement reconciliation summary",
+      "url": "experiments/X-11/runs/incomplete-observations-v1/summary.json",
+      "kind": "local simulation receipt",
+      "scope": "Compares basic vs guarded execution across 72 simulated runs, recording 0 vs 130 indeterminate requests, 0 vs 35 unsafe applies, and 12/12 lost-ack recoveries.",
+      "caveat": "Simulated reconciliation testbed rather than production distributed host actuation.",
+      "year": 2026
+    },
+    {
+      "id": "V-X15-DEV-RECEIPT",
+      "title": "Study X-15 campaign-v1 recurrent reachability development comparison receipt",
+      "url": "experiments/X-15/runs/campaign-v1/development.json",
+      "kind": "local development comparison receipt",
+      "scope": "Compares alternating (236/256) and synchronous (237/256) recurrent models against exact BFS (256/256) with sealed confirmation.",
+      "caveat": "Development cohort comparison only; confirmation remained sealed after dev failure.",
+      "year": 2026
+    },
+    {
+      "id": "V-X16-V11-DEV-RECEIPT",
+      "title": "Study X-16 campaign-v1.1 Rust-native unary vs pairwise/nonlinear energy development receipt",
+      "url": "experiments/X-16/runs/campaign-v1.1/development.json",
+      "kind": "local development comparison receipt",
+      "scope": "Records Rust-native v1.1 unary (103/128), pairwise (102/128), and nonlinear (99/128) development pass@1 metrics excluding the superseded prototype cohort.",
+      "caveat": "Development-stage Rust benchmark replacing earlier Python prototype charges.",
+      "year": 2026
+    },
+    {
+      "id": "V-X22-MULTIPLE-INDEPENDENT",
+      "title": "Study X-22 MultiPL-E external adapter independent verification report",
+      "url": "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md",
+      "kind": "independent verification report",
+      "scope": "Independently verifies DuckDB Parquet extraction and 16/16 MultiPL-E Rust classification agreements across OK/Exception/SyntaxError/Timeout.",
+      "caveat": "Adapter classification parity check on staged public HumanEval Rust subsets.",
+      "year": 2026
+    },
+    {
+      "id": "V-X23-COMPOSITE-DEV",
+      "title": "Study X-23 composite grammar/retriever/Luna-Low development block comparison",
+      "url": "experiments/composite/runs/development-20261119/result.json",
+      "kind": "local development comparison receipt",
+      "scope": "Compares standalone grammar-8-unary (28/32) vs composite mixes (28/32 max) and Luna Low (5/32) across two reused development blocks.",
+      "caveat": "Reused development blocks only; confirmation split left unspent after zero net gain.",
+      "year": 2026
+    },
+    {
+      "id": "V-X24-RUST-TUNE-RESULT",
+      "title": "Study X-24 Qwen final RMS norm weight surgery held-out comparison",
+      "url": "experiments/public-models/rust-tune/result-01.json",
+      "kind": "local controlled experiment receipt",
+      "scope": "Verifies logit margin shifts within 2.74e-6 while native Rust test pass ties at 31/37 across baseline, tuned, and sham arms.",
+      "caveat": "Single-parameter BF16 intervention on public Rust operator completion tasks.",
+      "year": 2026
+    },
+    {
+      "id": "V-X26-MODULES-RESULT",
+      "title": "Study X-26 native intelligence-modules survey and FabricO11y replay receipt",
+      "url": "experiments/intelligence-modules/result-01.json",
+      "kind": "local module survey receipt",
+      "scope": "Records FabricO11y canonical exact readback across 39 modules, 14 bundles (2,686 tensors), 644 typed replies, and XSum grounded factuality results.",
+      "caveat": "Completed native pilot; open-ended NCM XSum missed grounded factuality.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-KB-ABLATION",
+      "title": "Study X-40 pure-Rust Knowledge DB epistemic curation and 6-experiment ablation audit",
+      "url": "experiments/X-40/kb-ablation-audit.md",
+      "kind": "local verification audit",
+      "scope": "Documents full structural, retrieval, stress, counterfactual SPOF/diamond, and contract replay measurements across baseline vs curated Violet KB.",
+      "caveat": "Deterministic audit generated offline by xtask kb-audit against immutable KB inputs.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-ASTRA-KB-COLLOQUIUM",
+      "title": "Study X-40 GPT-6.2 Astra xhigh scholarly KB curation colloquium record",
+      "url": "experiments/X-40/astra-kb-colloquium.md",
+      "kind": "independent principal investigator review",
+      "scope": "Verbatim GPT-6.2 Astra xhigh Round 1 specification, Round 2 verification and required revisions, and subsequent colloquium rounds covering all 52 withdrawals, 41-study sequence, closure semantics, and grounding rules.",
+      "caveat": "Read-only sandbox verification with zero holdout prose access.",
+      "year": 2026
+    },
+    {
+      "id": "V-POLICY-V3",
+      "title": "Pinned Fedora workstation resource policy v3 (fedora-shared-v3 with historical v1 revision)",
+      "url": "knowledge/policy-v3.json",
+      "kind": "pinned current resource policy",
+      "scope": "Active fedora-shared-v3 envelope (16 GB RAM, 4 GB policy VRAM, 3,584 MiB dmem operating cap, 0 B swap, current-boot X-00 gate) plus preserved historical v1 revision.",
+      "caveat": "Immutable pinned snapshot of fedora-shared-v3 (distinct from mutable workflow/policy.json, which also retains fedora-shared-v1 under additional_revisions).",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-KB-ABLATION-R1-FAILED",
+      "title": "Retained Round 1 failed Study X-40 KB audit run rejected in Astra Round 2 review",
+      "url": "experiments/X-40/runs/kb-ablation-audit-r1-failed.json",
+      "kind": "local negative verification audit",
+      "scope": "Preserves the exact Round 1 kb-audit JSON output withheld by GPT-6.2 Astra xhigh in Round 2 (missing Experiment C gate enforcement, unsplit multi-endpoint propositions, SQL 4096 depth cutoff, and premature approval labels).",
+      "caveat": "Superseded failed verification run preserved for audit provenance.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -2263,7 +2434,7 @@
         "X-14",
         "P-MET"
       ],
-      "statement": "Harness\u00b2 proposes and probes harness edits with a frozen model and retains lessons across tasks.",
+      "statement": "Harness² proposes and probes harness edits with a frozen model and retains lessons across tasks.",
       "limitation": "The evaluation must count probe cost and isolate held-out grading and persistent memory.",
       "as_of": "2026-11-17"
     },
@@ -2437,7 +2608,7 @@
         "X-14"
       ],
       "statement": "Across ten fresh structured queries in eight subject families, typed traversal gave 8/10 correct conclusions with sufficient cited evidence and BM25 gave 4/10. Both used the same frozen records and eight-record cap.",
-      "limitation": "One small correlated set, an explicit structured query, and zero model calls. The earlier question set overlapped worked examples. The new result establishes neither a general ranking nor a Harness\u00b2 effect."
+      "limitation": "One small correlated set, an explicit structured query, and zero model calls. The earlier question set overlapped worked examples. The new result establishes neither a general ranking nor a Harness² effect."
     },
     {
       "id": "F-25",
@@ -2676,7 +2847,7 @@
       "subjects": [
         "X-26"
       ],
-      "statement": "NCM exactly reproduced its native XSum outputs on all 16 public articles. ROUGE-L F1\u00d7100 was 23.77 for NCM, 10.90 for the first sentence, and 27.01 for hosted Luna Low. A strict source-prefix audit found 1, 16, and 10 fully supported outputs respectively. NCM missed the frozen factuality gate.",
+      "statement": "NCM exactly reproduced its native XSum outputs on all 16 public articles. ROUGE-L F1×100 was 23.77 for NCM, 10.90 for the first sentence, and 27.01 for hosted Luna Low. A strict source-prefix audit found 1, 16, and 10 fully supported outputs respectively. NCM missed the frozen factuality gate.",
       "limitation": "One unblinded auditor and a small fixed sample. Four Luna outputs expand plausible names from outside the visible text. Extracted fragments can be supported and still offer poor summaries."
     },
     {
@@ -2702,7 +2873,7 @@
       "subjects": [
         "X-26"
       ],
-      "statement": "On four public XSum articles and three fixed prefix lengths, two width-four Mamba repeats gained 24\u201327% in forward throughput and 18\u201319% end to end. GPT-2 width-four forward throughput fell about 4%. Both adapters met the declared numerical tolerance.",
+      "statement": "On four public XSum articles and three fixed prefix lengths, two width-four Mamba repeats gained 24–27% in forward throughput and 18–19% end to end. GPT-2 width-four forward throughput fell about 4%. Both adapters met the declared numerical tolerance.",
       "limitation": "One CPU and two paired repeats per checkpoint. Mamba worker peak memory increased from roughly 0.54 to 0.98 GB."
     },
     {
@@ -2926,7 +3097,7 @@
       "subjects": [
         "X-30"
       ],
-      "statement": "On 32 held PushT starts, LeWM SVG selected actions with mean terminal overlap 0.262 versus 0.321 for the matched pixel policy. The paired gap was \u22120.059 with 95% interval [\u22120.103, \u22120.019]. Privileged exact search reached 0.336 at 76 ms p95 for four cold branches.",
+      "statement": "On 32 held PushT starts, LeWM SVG selected actions with mean terminal overlap 0.262 versus 0.321 for the matched pixel policy. The paired gap was −0.059 with 95% interval [−0.103, −0.019]. Privileged exact search reached 0.336 at 76 ms p95 for four cold branches.",
       "limitation": "Applies to the frozen checkpoint, candidate bank, pinned simulator, wall-time boundaries and CPU worker."
     },
     {
@@ -4333,7 +4504,7 @@
     {
       "id": "F-164",
       "basis": "prospectively registered frozen-score replication on four fresh strata",
-      "statement": "The unchanged geometry calibration achieved mean terminal IoU 0.2736 on 128 fresh starts, against 0.2679 for fixed pixel geometry. Its mean gain was 0.0057 with stratified paired 95% interval [\u22120.0015,+0.0148], so it missed the full advancement gate.",
+      "statement": "The unchanged geometry calibration achieved mean terminal IoU 0.2736 on 128 fresh starts, against 0.2679 for fixed pixel geometry. Its mean gain was 0.0057 with stratified paired 95% interval [−0.0015,+0.0148], so it missed the full advancement gate.",
       "limitation": "The point gain and four positive stratum means allow a modest benefit, with uncertainty on this prescribed simulator menu.",
       "as_of": "2026-11-22",
       "subjects": [
@@ -4506,8 +4677,8 @@
     },
     {
       "id": "F-176",
-      "basis": "frozen SciFact selector trial on 209 held pairs in 164 claim\u2013paper components",
-      "statement": "At three sentences BM25 retrieved a complete annotated rationale in 166/209 pairs, distinct term coverage in 165/209 and the best contiguous window in 142/209. Coverage missed its gate with a \u22120.48-point paired difference and 95% interval [\u22122.56,+1.51].",
+      "basis": "frozen SciFact selector trial on 209 held pairs in 164 claim–paper components",
+      "statement": "At three sentences BM25 retrieved a complete annotated rationale in 166/209 pairs, distinct term coverage in 165/209 and the best contiguous window in 142/209. Coverage missed its gate with a −0.48-point paired difference and 95% interval [−2.56,+1.51].",
       "limitation": "Fixed known abstract. The endpoint is published rationale recovery.",
       "as_of": "2026-11-22",
       "subjects": [
@@ -4613,6 +4784,95 @@
         "V-X40-NEUROPSYCH",
         "V-X40-CHARTER"
       ]
+    },
+    {
+      "id": "F-183",
+      "as_of": "2026-11-25",
+      "basis": "verified workstation policy v3, gate.json (hard_mib=3584), and unattended GPU qualification matrix",
+      "statement": "Under the active fedora-shared-v3 policy, one Violet worker operates with 16,000,000,000 B host RAM, 0 B swap, 4,000,000,000 B policy VRAM capped at 3,584 MiB kernel dmem.max, 0 B retained VRAM on exit, and a mandatory current-boot X-00 qualification gate.",
+      "limitation": "Supersedes Phase-0 F-20 and V-POLICY (4 GB RAM / 2 GB VRAM) for current policy authority while keeping historical v1 measurement records F-17, F-18, F-21, F-22, and F-26 as dated evidence; GPU admission still requires current-boot X-00 verification.",
+      "subjects": [
+        "X-00",
+        "HW-CPU",
+        "HW-GPU"
+      ],
+      "sources": [
+        "V-POLICY-V3",
+        "V-FEDORA-UNATTENDED-GPU",
+        "V-X00-V3-GATE",
+        "V-USE"
+      ]
+    },
+    {
+      "id": "F-185",
+      "as_of": "2026-11-25",
+      "basis": "independent semantic disagreement counterexamples in CleanUp transfer (F-143) and X-32 video claims (F-169)",
+      "statement": "An admitted candidate passing surface structural or time-span checks can still disagree with an independent semantic reference checker, demonstrating that structural or time-span admission alone is insufficient for semantic support.",
+      "limitation": "Existential cross-domain insufficiency counterexample: either CleanUp distinguishing histories (F-143) or X-32 video time-span contradictions (F-169) suffices to refute structural/time-span-only admission without claiming universal failure rates.",
+      "subjects": [
+        "X-13",
+        "X-32"
+      ],
+      "sources": [
+        "V-X13-CLEANUP-TRANSFER",
+        "V-X32-CLAIM-BOUNDARY-RESULT"
+      ]
+    },
+    {
+      "id": "F-184",
+      "as_of": "2026-11-25",
+      "basis": "D-002 clause continuity binding S-U01, Tesseract README (S-R01), and Metron architecture (S-R02)",
+      "statement": "Tesseract/Leonardo designates the trainable model, memory, and formal-grounded synthesis track, kept architecturally separate from Metron tool orchestration and worker scheduling (carrying forward the operative clause of retired D-002).",
+      "limitation": "Identifies project and architectural scope boundary without claiming open-ended capability beyond verified X-33..X-39 baselines.",
+      "subjects": [
+        "P-TES",
+        "P-MET"
+      ],
+      "sources": [
+        "S-U01",
+        "S-R01",
+        "S-R02"
+      ]
+    },
+    {
+      "id": "F-186",
+      "as_of": "2026-11-25",
+      "basis": "D-007 clause continuity binding AssuranceReport interface specification (I-ASSR), Nomos specification (S-R05), X-33 specification (V-X33-README), X-09 scoped verdicts, and formal soundness boundaries (S-P08, S-P09)",
+      "statement": "Assurance outputs must report four-valued scoped verdicts (Proved, Refuted, Tested, Unknown) qualified by exact property, finite abstraction bounds, and trusted checker identity (carrying forward the operative clause of retired D-007).",
+      "limitation": "A Proved or Tested verdict never certifies unstated properties or unbounded domains outside its checked scope.",
+      "subjects": [
+        "X-09",
+        "I-ASSR",
+        "M-EXACT"
+      ],
+      "sources": [
+        "V-X09-SCOPED-VERDICTS",
+        "S-P08",
+        "S-P09",
+        "S-R05",
+        "V-X33-README"
+      ]
+    },
+    {
+      "id": "F-187",
+      "as_of": "2026-11-25",
+      "basis": "D-008 clause continuity binding X-10 causal observability, X-11 reconciliation, FabricO11y, and Nomos specifications",
+      "statement": "Telemetry and environment observations remain scoped to source coverage, represent incomplete/indeterminate evidence explicitly as Unknown, and never authorize host actuation or causal inference from arrival order alone (carrying forward retired D-008).",
+      "limitation": "Operational non-actuation and causality invariant governed by Nomos and FabricO11y contracts.",
+      "subjects": [
+        "X-10",
+        "X-11",
+        "I-EVID",
+        "M-STREAM",
+        "P-FAB",
+        "P-NOM"
+      ],
+      "sources": [
+        "V-X10-CAUSAL-LOSS",
+        "V-X11-INCOMPLETE-OBS",
+        "S-R03",
+        "S-R05"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -4672,7 +4932,24 @@
     "experiments/X-32/video/evidence-selection-result.json": "6a08b2f93337f677a96f1fb4968a177f27fa005a853b6c4f684b43c7fe4083ad",
     "experiments/X-37/result.json": "fd636629ce3c7790dbb0242f8b43bbd2af444f4aa630599a2b27723446d78c29",
     "experiments/X-38/result.json": "fffe0065dbcc8148139eb02633ee00c1b85b2ca725b697db0650aa6cfb26f8a5",
-    "experiments/X-39/result.json": "065dd79d645d036b8ac2e2e3037144a5a97fa7060d14a33774a1669c7697c66e"
+    "experiments/X-39/result.json": "065dd79d645d036b8ac2e2e3037144a5a97fa7060d14a33774a1669c7697c66e",
+    "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json": "4faf1bf02ddcd3c12c20ac624840d1386f7a238aa338269f0e1f826bdeaef19e",
+    "experiments/X-01/runs/fedora-r620-backend-selection-v2/comparison.json": "9704e4c68436ade376e1e03d088ac4c40add3cb1d95da38598925fde43ddfb40",
+    "experiments/X-02/runs/capacity-matched-v1/audit.json": "82225ab3bcef7dac889b3a57e088401b7efcc8ccad31f4f65312a1ce1a9ed538",
+    "experiments/model-comparisons/runs/capacity-matched-heldout-v1/score.json": "5dfd8bfaaacca95c316b6a65685d56640349e903f12d5a2b7ad3e61df732dd57",
+    "experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md": "1bdbb57f7a18f38211d4233bc3ccbccfbb1d667775e1a7f789d4c80035c81250",
+    "experiments/model-comparisons/runs/capacity-matched-heldout-v1/validation-timing.json": "1e816505a8f4eb92bfd1f3b52e69907ec07af9fc232cc4cbb98ba502220531f0",
+    "experiments/X-09/runs/scoped-verdicts-v1/report.json": "fbc247159341d9c3113f399f684eb0c0d18a5abeb971756873a099d8a9b7bf02",
+    "experiments/X-10/runs/causal-loss-v1/report.json": "b3d0ceedbeef3d4dbaa36d2b15577668406ea83a2a06f5a74c1a04a425efb9ae",
+    "experiments/X-11/runs/incomplete-observations-v1/summary.json": "051f259fa4767013e2171014478b9580510440f3d3c85cd85c2773787ca98e65",
+    "experiments/X-15/runs/campaign-v1/development.json": "4652b416bcf98fa260c2072b57dcb51a466ed5d93b42a7a470fb10362a5076e8",
+    "experiments/X-16/runs/campaign-v1.1/development.json": "0642351f8cf92f73b8122c3e811217fb95ff59d7553d42a1a8edf9589ff19032",
+    "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md": "25eba38cb2c674a18155038217a57dbc571531a7eb94c06d47518c7985b6ea6e",
+    "experiments/composite/runs/development-20261119/result.json": "de00c3157b3b4ccefb1be4753a5894c9b03854201a0795f258d24dded2818c24",
+    "experiments/public-models/rust-tune/result-01.json": "5fb15aa0415cca4c3177f13fd7d967d35faef8bc69b4fb12a042001aeb03a826",
+    "experiments/intelligence-modules/result-01.json": "f9f7a84231a7ef2a9d30e0bf46f231ee881a4b55f3a4ec45ed299632f16c459c",
+    "experiments/X-40/runs/kb-ablation-audit-r1-failed.json": "7a6685bfd7c37a71b941e85c3b1eac7eacdbf92e690151119820b3569ab3f8e7",
+    "knowledge/policy-v3.json": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9"
   },
   "experiments": [
     {
@@ -4953,7 +5230,7 @@
       "experiment": {
         "id": "X-25",
         "family": "Mechanistic interpretability",
-        "question": "Does programming one output column in Qwen\u2019s last MLP help it complete Rust operators on a separate collection of exercises?",
+        "question": "Does programming one output column in Qwen’s last MLP help it complete Rust operators on a separate collection of exercises?",
         "baseline": "Pinned public Qwen2.5-Coder-0.5B-Instruct with its original BF16 parameters.",
         "treatment": "Choose one of 58,368 realized BF16 single-column edits using 73 HumanEvalPack calibration functions. Save and reload the winning checkpoint.",
         "controls": "Parent and same-column equal-norm orthogonal direction. Freeze all predictions before a separate evaluator runs published Exercism native tests.",
@@ -4982,7 +5259,7 @@
         "treatment": "Use frozen pretrained checkpoints through typed model-specific adapters and compare on original public task contracts.",
         "controls": "Blind independent public test projection, same task-specific inputs, immutable results, matched prompts or disclosure, separate synthetic controls for quantifiers and interface failures.",
         "metrics": "Native task endpoints, XSum ROUGE-1/2/L and grounded factuality, adapter parity, resources, case counts, independent replay and feasibility.",
-        "decision_gate": "Require native validity and adapter conformance; apply the frozen XSum follow-up rule and retain each other module\u2019s task-specific scope.",
+        "decision_gate": "Require native validity and adapter conformance; apply the frozen XSum follow-up rule and retain each other module’s task-specific scope.",
         "falsifier": "Typed and direct results disagree under matched parameters, the grader lacks source identity, or behavior fails the declared role and comparator.",
         "device": "One shared CPU worker; qualified GPU only if measured. Hosted provider accounted separately.",
         "dependencies": "X-21",
@@ -5003,7 +5280,7 @@
       "experiment": {
         "id": "X-27",
         "family": "Capability mapping across checkpoint designs",
-        "question": "Which components influence a checkpoint\u2019s native output, which changes affect its task score, and when does combining distinct concerns beat the best constituent?",
+        "question": "Which components influence a checkpoint’s native output, which changes affect its task score, and when does combining distinct concerns beat the best constituent?",
         "baseline": "Pinned released checkpoints, native isolated inference and public task-specific controls; hosted Luna Low on the same visible XSum inputs.",
         "treatment": "Pair candidate edits, signal ablations, restoration and structurally matched controls across all 14 released bundles; audit trained task instances separately.",
         "controls": "Exact source IDs, held-aside references, matched shams and restorations where supported, public benchmark lineage, independent paired readback, stronger standalone and deterministic baselines.",
@@ -5399,7 +5676,10 @@
         "V-X40-PHILOSOPHY",
         "V-X40-NEUROPSYCH",
         "V-X40-CHARTER",
-        "V-X40-ASTRA-REVIEW"
+        "V-X40-ASTRA-REVIEW",
+        "V-X40-KB-ABLATION",
+        "V-X40-ASTRA-KB-COLLOQUIUM",
+        "V-X40-KB-ABLATION-R1-FAILED"
       ]
     }
   ],
@@ -5559,7 +5839,9 @@
       "findings": [
         "F-164",
         "F-165",
-        "F-166"
+        "F-166",
+        "F-155",
+        "F-159"
       ],
       "sources": [
         "V-X30-GEOMETRY-REPLICATION",
@@ -5696,6 +5978,116 @@
         "pivot_trigger": "Trigger X-43 if X-41 leaves reproducible grounded 1.5B errors; reopen deferred latent/diffusion/linear-state or 7B paths only when X-41..X-43 miss their explicit triggers and X-00 Blade limits verify.",
         "status": "active"
       }
+    }
+  ],
+  "edges": [
+    {
+      "id": "V-EDGE-ATT-X00-V3",
+      "source": "V-FEDORA-UNATTENDED-GPU",
+      "predicate": "attests_result",
+      "target": "X-00",
+      "rationale": "Attests the unattended v3 synchronous and pooled CUDA dmem peak-and-release qualification matrix for X-00.",
+      "source_ids": "V-FEDORA-UNATTENDED-GPU",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X13-CLEANUP",
+      "source": "V-X13-CLEANUP-COMPILED-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "V-D-CLEANUP-COMPILE",
+      "rationale": "Registered local protocol governing the compiled-room-history audit evidence policy.",
+      "source_ids": "V-X13-CLEANUP-COMPILED-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-WEIGHTS-RULE",
+      "source": "V-WEIGHTS-RULE-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "V-D-WEIGHTS-RETAIN-NATIVE",
+      "rationale": "Sealed research protocol governing the frozen Qwen rule-head vs native-retrieval decision.",
+      "source_ids": "V-WEIGHTS-RULE-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X30-ACTION",
+      "source": "V-X30-ACTION-DIAGNOSTIC-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "X-30",
+      "rationale": "Local retrospective protocol governing the PushT action-conditioned visual diagnostic.",
+      "source_ids": "V-X30-ACTION-DIAGNOSTIC-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X30-GOAL",
+      "source": "V-X30-GOAL-READOUT-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "X-30",
+      "rationale": "Registered local protocol governing the X-30 goal-readout comparison.",
+      "source_ids": "V-X30-GOAL-READOUT-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X30-PAIR",
+      "source": "V-X30-PAIR-READOUT-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "X-30",
+      "rationale": "Registered local protocol governing the X-30 pair-readout placement comparison.",
+      "source_ids": "V-X30-PAIR-READOUT-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X30-GEOM",
+      "source": "V-X30-GEOMETRY-REPLICATION-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "V-D-PUSHT-FIXED-GEOMETRY",
+      "rationale": "Registered protocol governing prospective geometry replication underlying V-D-PUSHT-FIXED-GEOMETRY.",
+      "source_ids": "V-X30-GEOMETRY-REPLICATION-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X32-LUNA",
+      "source": "V-X32-CLAIM-LUNA-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+      "rationale": "Preregistered same-input diagnostic protocol governing hosted vs local slot extraction comparison.",
+      "source_ids": "V-X32-CLAIM-LUNA-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-GOV-X32-EVID",
+      "source": "V-X32-EVIDENCE-SELECTION-PROTOCOL",
+      "predicate": "governs_protocol",
+      "target": "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+      "rationale": "Registered evidence selection protocol governing BM25 vs full-context evidence preservation.",
+      "source_ids": "V-X32-EVIDENCE-SELECTION-PROTOCOL",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-CF-D002",
+      "source": "S-R01",
+      "predicate": "carries_forward",
+      "target": "P-TES",
+      "rationale": "Carries forward the surviving D-002 Tesseract model/runtime identity clause via F-184 and S-R01.",
+      "source_ids": "S-R01",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-CF-D007",
+      "source": "V-X09-SCOPED-VERDICTS",
+      "predicate": "carries_forward",
+      "target": "I-ASSR",
+      "rationale": "Carries forward the surviving D-007 four-valued scoped assurance clause via F-186 and X-09.",
+      "source_ids": "V-X09-SCOPED-VERDICTS",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-CF-D008",
+      "source": "V-X11-INCOMPLETE-OBS",
+      "predicate": "carries_forward",
+      "target": "I-EVID",
+      "rationale": "Carries forward the surviving D-008 scoped completeness and Unknown non-actuation clause via F-187 and X-10/X-11.",
+      "source_ids": "V-X11-INCOMPLETE-OBS",
+      "epistemic": "evidence_based"
     }
   ]
 }

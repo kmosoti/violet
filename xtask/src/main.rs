@@ -3,6 +3,7 @@
 mod atlas;
 mod boundaries;
 mod colab_build;
+mod kb_audit;
 mod probe;
 mod x34_arms;
 mod x34_eval;
@@ -88,6 +89,19 @@ enum Cmd {
         #[arg(long)]
         jobs: Option<usize>,
     },
+    /// Run pure-Rust KB epistemic audit, structural/counterfactual ablations, & contract replay.
+    KbAudit {
+        #[arg(long, default_value = "knowledge/violet.sqlite3")]
+        db: PathBuf,
+        #[arg(long, default_value = "/data/violet/audit-fixtures/violet-baseline-442bd025.sqlite3")]
+        baseline_db: PathBuf,
+        #[arg(long, default_value = "experiments/X-40/kb-ablation-audit.md")]
+        md_out: PathBuf,
+        #[arg(long, default_value = "experiments/X-40/kb-ablation-audit.json")]
+        json_out: PathBuf,
+        #[arg(long)]
+        check: bool,
+    },
 }
 
 fn main() -> ExitCode {
@@ -124,6 +138,13 @@ fn main() -> ExitCode {
             out,
             jobs,
         } => colab_build::run(&package, &features, &compute_cap, bundle.as_deref(), &out, jobs),
+        Cmd::KbAudit {
+            db,
+            baseline_db,
+            md_out,
+            json_out,
+            check,
+        } => kb_audit::run(&db, &baseline_db, &md_out, &json_out, check),
     };
     match res {
         Ok(()) => ExitCode::SUCCESS,
