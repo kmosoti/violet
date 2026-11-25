@@ -146,9 +146,11 @@ pub(crate) fn render_atlas_html(
   <div class=\"kpis\" id=\"kpi-grid\"></div>\n\
 </header>\n\
 <nav class=\"controls\">\n\
-  <input type=\"search\" id=\"atlas-search\" placeholder=\"Filter studies, Obsidian notes, wikilinks, tags, dead ends, lineage...\">\n\
-  <label class=\"toggle\"><input type=\"checkbox\" id=\"toggle-superseded\"> Include superseded / collapsed</label>\n\
-  <div class=\"tabs\" id=\"tab-bar\"></div>\n\
+  <div class=\"controls-row\">\n\
+    <input type=\"search\" id=\"atlas-search\" aria-label=\"Filter Atlas entries\" placeholder=\"Filter studies, Obsidian notes, wikilinks, tags, dead ends, lineage...\">\n\
+    <label class=\"toggle\"><input type=\"checkbox\" id=\"toggle-superseded\"> Include superseded / collapsed</label>\n\
+  </div>\n\
+  <div class=\"tabs\" id=\"tab-bar\" role=\"tablist\" focusgroup=\"tablist nomemory\" aria-label=\"Knowledge Atlas views\"></div>\n\
 </nav>\n\
 <main id=\"atlas-main\"></main>\n\
 <script id=\"atlas-data\" type=\"application/json\">{safe_json}</script>\n\

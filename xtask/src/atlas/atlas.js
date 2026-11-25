@@ -57,10 +57,19 @@
     ? "Home.md"
     : ((data.obsidian && data.obsidian.notes[0] && data.obsidian.notes[0].path) || null);
 
-  function setTab(id) {
+  function setTab(id, moveFocus) {
     activeTab = id;
-    for (const btn of tabBar.querySelectorAll("button.tab")) {
-      btn.classList.toggle("active", btn.dataset.tab === id);
+    let selectedBtn = null;
+    for (const btn of tabBar.querySelectorAll('button[role="tab"]')) {
+      const isSelected = btn.dataset.tab === id;
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+      btn.toggleAttribute("focusgroupstart", isSelected);
+      btn.tabIndex = isSelected ? 0 : -1;
+      if (isSelected) selectedBtn = btn;
+    }
+    if (selectedBtn) {
+      selectedBtn.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+      if (moveFocus) selectedBtn.focus();
     }
     render();
   }
@@ -81,22 +90,37 @@
     }
   }
 
-  function makeTable(headers, rows, renderCell) {
+  function makeTable(headers, rows, renderCell, regionLabel) {
     if (!rows.length) return el("div", "empty", "No matching entries.");
+    const wrapper = el("div", "table-wrapper");
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute("role", "region");
+    wrapper.setAttribute("aria-label", regionLabel || "Data table");
     const tbl = el("table");
     const thead = el("thead");
     const hr = el("tr");
-    for (const h of headers) hr.appendChild(el("th", null, h));
+    for (const h of headers) {
+      const th = el("th", null, h);
+      th.scope = "col";
+      hr.appendChild(th);
+    }
     thead.appendChild(hr);
     tbl.appendChild(thead);
     const tbody = el("tbody");
     for (const row of rows) {
       const tr = el("tr");
       renderCell(tr, row);
+      const cells = tr.children;
+      for (let idx = 0; idx < cells.length && idx < headers.length; idx++) {
+        if (cells[idx].tagName === "TD") {
+          cells[idx].dataset.label = headers[idx];
+        }
+      }
       tbody.appendChild(tr);
     }
     tbl.appendChild(tbody);
-    return tbl;
+    wrapper.appendChild(tbl);
+    return wrapper;
   }
 
   function matchQuery(obj, q) {
@@ -237,10 +261,14 @@
           rows.push(parseRow(lines[i]));
           i++;
         }
+        const wrapper = el("div", "table-wrapper");
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", "Note table");
         const tbl = el("table");
         const thead = el("thead");
         const hr = el("tr");
-        for (const h of headers) { const th = el("th"); renderInline(th, h, wikilinkIndex); hr.appendChild(th); }
+        for (const h of headers) { const th = el("th"); th.scope = "col"; renderInline(th, h, wikilinkIndex); hr.appendChild(th); }
         thead.appendChild(hr);
         tbl.appendChild(thead);
         const tbody = el("tbody");
@@ -248,13 +276,15 @@
           const tr = el("tr");
           for (let c = 0; c < headers.length; c++) {
             const td = el("td");
+            td.dataset.label = headers[c];
             renderInline(td, r[c] || "", wikilinkIndex);
             tr.appendChild(td);
           }
           tbody.appendChild(tr);
         }
         tbl.appendChild(tbody);
-        container.appendChild(tbl);
+        wrapper.appendChild(tbl);
+        container.appendChild(wrapper);
         continue;
       }
 
@@ -342,15 +372,16 @@
 
     const layout = el("div", "obs-layout");
     const list = el("div", "obs-list");
-    for (const n of filtered) {
-      const item = el("button", "obs-item" + (n.path === current.path ? " selected" : ""));
+    filtered.forEach((n, idx) => {
+      const cls = "obs-item" + (n.path === current.path ? " selected" : "") + (idx >= 12 ? " obs-item-deferred" : "");
+      const item = el("button", cls);
       item.type = "button";
       item.appendChild(el("div", "obs-item-title", n.title));
       item.appendChild(el("div", "obs-item-path", n.path));
       if (n.excerpt) item.appendChild(el("div", "obs-item-excerpt", n.excerpt));
       item.addEventListener("click", () => { selectedNotePath = n.path; render(); });
       list.appendChild(item);
-    }
+    });
 
     const reader = el("article", "obs-reader");
     const head = el("div", "obs-head");
@@ -414,6 +445,8 @@
     const showSup = supToggle.checked;
     mainEl.replaceChildren();
     const sec = el("section", "view active");
+    sec.setAttribute("role", "tabpanel");
+    sec.setAttribute("aria-labelledby", "tab-" + activeTab);
 
     if (activeTab === "obsidian") {
       renderObsidian(sec, q);
@@ -538,13 +571,34 @@
     mainEl.appendChild(sec);
   }
 
-  for (const [id, label] of tabs) {
-    const btn = el("button", "tab" + (id === activeTab ? " active" : ""), label);
+  tabs.forEach(([id, label], idx) => {
+    const isSelected = id === activeTab;
+    const btn = el("button", "tab", label);
     btn.type = "button";
+    btn.id = "tab-" + id;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+    btn.toggleAttribute("focusgroupstart", isSelected);
+    btn.tabIndex = isSelected ? 0 : -1;
     btn.dataset.tab = id;
-    btn.addEventListener("click", () => setTab(id));
+    btn.addEventListener("click", () => setTab(id, false));
+    btn.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        setTab(tabs[(idx + 1) % tabs.length][0], true);
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        setTab(tabs[(idx - 1 + tabs.length) % tabs.length][0], true);
+      } else if (ev.key === "Home") {
+        ev.preventDefault();
+        setTab(tabs[0][0], true);
+      } else if (ev.key === "End") {
+        ev.preventDefault();
+        setTab(tabs[tabs.length - 1][0], true);
+      }
+    });
     tabBar.appendChild(btn);
-  }
+  });
   searchInput.addEventListener("input", render);
   supToggle.addEventListener("change", render);
   render();
