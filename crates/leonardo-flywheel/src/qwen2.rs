@@ -282,6 +282,49 @@ impl Qwen2Model {
         Ok(candle_nn::loss::cross_entropy(&logits, &targets)?.neg()?)
     }
 
+    /// Memory-bounded chunked cross-entropy: computes exact scalar `mean_logprob` and exact
+    /// autograd `GradStore` without materializing `[resp_len, vocab]` inside Candle's graph.
+    pub fn sequence_mean_logprob_and_grads(
+        &self,
+        ids: &[u32],
+        resp_start: usize,
+        chunk_tokens: usize,
+    ) -> Result<(f64, candle_core::backprop::GradStore)> {
+        if resp_start == 0 || resp_start >= ids.len() {
+            bail!("invalid resp_start {resp_start} for seq len {}", ids.len());
+        }
+        let resp_len = ids.len() - resp_start;
+        let h = self.forward_hidden(ids)?;
+        let h_slice = h
+            .narrow(1, resp_start - 1, resp_len)?
+            .reshape((resp_len, self.cfg.hidden_size))?;
+        let h_det = h_slice.detach();
+        let lm_t_t = self.lm_head_t.t()?;
+        let scale = 1.0 / (resp_len as f64);
+        let step = chunk_tokens.max(1);
+
+        let mut lp_sum = 0.0f64;
+        let mut grad_chunks: Vec<Tensor> = Vec::with_capacity(resp_len.div_ceil(step));
+        let mut offset = 0usize;
+        while offset < resp_len {
+            let c = (resp_len - offset).min(step);
+            let hc = h_det.narrow(0, offset, c)?;
+            let logits = hc.matmul(&self.lm_head_t)?.to_dtype(DType::F32)?;
+            let log_p = candle_nn::ops::log_softmax(&logits, D::Minus1)?;
+            let tgt = Tensor::from_slice(&ids[resp_start + offset..resp_start + offset + c], (c, 1), &self.device)?;
+            lp_sum += log_p.gather(&tgt, 1)?.sum_all()?.to_scalar::<f32>()? as f64;
+            let ones = Tensor::ones((c, 1), DType::F32, &self.device)?;
+            let g_z = (log_p.exp()?.neg()?.scatter_add(&tgt, &ones, 1)? * scale)?;
+            let g_h = g_z.to_dtype(hc.dtype())?.matmul(&lm_t_t)?.detach();
+            grad_chunks.push(g_h);
+            offset += c;
+        }
+        let grad_h = Tensor::cat(&grad_chunks, 0)?.detach();
+        let surrogate = (h_slice * grad_h)?.sum_all()?;
+        let grads = surrogate.backward()?;
+        Ok((lp_sum * scale, grads))
+    }
+
     pub fn save_merged_safetensors(
         &self,
         orig_st_path: &Path,

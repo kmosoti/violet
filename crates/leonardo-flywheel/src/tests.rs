@@ -121,15 +121,9 @@ fn tiny_qwen2_forward_and_finite_difference_lora_gradient() {
         -sp + cw * ml
     };
 
-    // Analytical chain-rule gradient (exact algorithm used in train.rs)
-    let sp_t = model.sequence_mean_logprob(&pos_ids, resp_start).unwrap();
-    let sp = sp_t.to_scalar::<f32>().unwrap() as f64;
-    let gp = sp_t.backward().unwrap();
-    drop(sp_t);
-    let sn_t = model.sequence_mean_logprob(&neg_ids, resp_start).unwrap();
-    let sn = sn_t.to_scalar::<f32>().unwrap() as f64;
-    let gn = sn_t.backward().unwrap();
-    drop(sn_t);
+    // Analytical chain-rule gradient using the chunked cross-entropy surrogate (chunk=2 on resp_len=3)
+    let (sp, gp) = model.sequence_mean_logprob_and_grads(&pos_ids, resp_start, 2).unwrap();
+    let (sn, gn) = model.sequence_mean_logprob_and_grads(&neg_ids, resp_start, 2).unwrap();
     let (_, p_err) = margin_loss_and_weight(sp, sn, beta, gamma);
     let w_pos = -(1.0 + cw * beta * p_err);
     let w_neg = cw * beta * p_err;

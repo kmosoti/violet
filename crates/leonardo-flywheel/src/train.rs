@@ -117,7 +117,13 @@ pub fn run_train_lora(
         let model = Qwen2Model::load_safetensors(base_dir, spec, &device, &mut rng)?;
         let mut opt = LoraAdamW::new(model.trainable_vars(), 0.01, 1.0)?;
         let trainable_params = opt.trainable_param_count();
+        device.synchronize()?;
         check_vram(&mut peak_dmem)?;
+        eprintln!(
+            "[x37 rust train] loaded model: trainable_params={} dmem={:.1} MiB",
+            trainable_params,
+            peak_dmem as f64 / MIB as f64
+        );
 
         let epochs = 4usize;
         let grad_accum = 8usize;
@@ -163,22 +169,18 @@ pub fn run_train_lora(
                 let remaining = sched.len() - (idx - accum_cnt);
                 let denom = grad_accum.min(remaining) as f64;
 
-                let s_pos_t = model.sequence_mean_logprob(p_ids, *p_st)?;
-                let s_pos = s_pos_t.to_scalar::<f32>()? as f64;
-                let g_pos_raw = s_pos_t.backward()?;
-                drop(s_pos_t);
-                // Extract ONLY the small LoRA Var gradients (~17 MiB) and drop the entire GradStore immediately!
+                let (s_pos, g_pos_raw) = model.sequence_mean_logprob_and_grads(p_ids, *p_st, 16)?;
                 let g_pos = opt.extract_var_grads(&g_pos_raw)?;
                 drop(g_pos_raw);
+                device.synchronize()?;
                 sft_sum += -s_pos;
 
                 if let Some((n_ids, n_st)) = neg_opt {
-                    let s_neg_t = model.sequence_mean_logprob(n_ids, *n_st)?;
-                    let s_neg = s_neg_t.to_scalar::<f32>()? as f64;
-                    let g_neg_raw = s_neg_t.backward()?;
-                    drop(s_neg_t);
+                    let (s_neg, g_neg_raw) =
+                        model.sequence_mean_logprob_and_grads(n_ids, *n_st, 16)?;
                     let g_neg = opt.extract_var_grads(&g_neg_raw)?;
                     drop(g_neg_raw);
+                    device.synchronize()?;
 
                     let (mloss, p_err) = margin_loss_and_weight(s_pos, s_neg, beta, gamma);
                     margin_sum += mloss;
