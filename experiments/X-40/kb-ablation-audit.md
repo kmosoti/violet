@@ -1,10 +1,13 @@
 # Study X-40 Knowledge DB Epistemic Curation & Ablation Audit (`xtask kb-audit`)
 
-- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76`
-- **KB Inputs SHA-256:** `081d9dc5cd886bc8a98da804bc69a77e1d4be937ac80bd5f91e2c19641c119eb` | **Code SHA-256:** `c0f70ec23581d64c3807a1326027841b260afb446845df92f0e50ea96cad7d25` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
-- **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_sql_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
+- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `2e3ed0142fd16023aa9683ebe9a888ad6271d701`
+- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `c0202a077b31eeeaf703df3d3610d7029ac6114c3675f219ff998951a3c20169`
+- **KB Inputs SHA-256:** `1ac5fc158e435442279d96949c07a787999c7179ef0a78eecd1b52b224dd965d` | **Code SHA-256:** `657fc7c8634d8638dbab017a742cccf1e36072afda53089c1c266880a85ce3b2` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
+- **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_sql_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `diamonds_ok=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `null_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
 
 ## Experiment A — 9-Stage Structural Ablation Ladder
+
+- Overlay body diffs (`search != historical_search`): `36` | Overlays preserve closure (`Stage 8 == Stage 9`): `true` | FTS count parity: `true`.
 
 | Stage | Total | Live | Collapsed | Collapsed Ordinary Edges | Delta vs Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -15,8 +18,8 @@
 | `5_endpoint_closure_only` | 914 | 893 | 21 | 2 | 2 |
 | `6_section1_52_plus_endpoints` | 914 | 763 | 151 | 80 | 132 |
 | `7_corrected_support_only` | 914 | 893 | 21 | 2 | 2 |
-| `8_search_body_overlays_only` | 914 | 895 | 19 | 0 | 0 |
-| `9_curated_final_state` | 1032 | 880 | 152 | 80 | 133 |
+| `8_curated_graph_raw_bodies` | 1032 | 880 | 152 | 80 | 133 |
+| `9_curated_final_with_overlays` | 1032 | 880 | 152 | 80 | 133 |
 
 ### Epistemic Strata (`epistemic_strata`)
 
@@ -35,18 +38,27 @@
 | `bounded_proof` | 7 | 7 |
 | `open_hypothesis` | 6 | 6 |
 
-## Experiment B & D — Exact-ID, Successors, 2x2 Search Factorial & Corpus Stats
+## Experiment B & D — Exact-ID, Sentinels, 2x2 Factorials & Corpus Stats
 
-- Original IDs (`914`): historical rank-1 `914/914`, live rank-1 `763/763`, withdrawn active leaks `0`, successor-navigated withdrawals `52/52`.
+- Original IDs (`914`): historical rank-1 `914/914`, live rank-1 `763/763`, withdrawn active leaks `0`, withdrawing-only successor nav `52/52`, `scoped_only` leaks `0`.
+- Sentinels verified (`6`): `F-168`, `F-169`, `F-173`, `C-002`, `C-006`, `V-D-WEIGHTS-READOUT` all passed=`true`.
+- Active-ID shift (`baseline 895` vs `curated 880`): shared `763`, removed `132`, added `117`, changed overlay bodies `36`.
 - Stress & integrity: `>200` withdrawn (`live_found=true`, `suppressed_count=250`), `AN-X28 n/a=true`, `AN-X04 CI n/a=true`, `"C-002 confirmed" live=0` (`hist_preserved=true`), `X-17 control=sparse_16_probe`, `X-30 control=fixed_pixel_geometry`, `X-21 free of 2.116=true`, `"4096 MiB" obsolete_live=0`, `"No implementation" obsolete_live=0`.
 - Corpus stats: curated full `docs=1032` (avg tokens `42.3`), curated active `docs=880` (avg tokens `45.3`), baseline active `docs=895` (avg tokens `42.0`).
 
-| 2x2 Factorial Arm | Filter Before LIMIT | Curated Bodies | Mean Suff Recall@5 | Obsolete Hits@5 |
+| Full Curation 2x2 Arm | Filter Before LIMIT | Curated Bodies | Mean Suff Recall@5 | Obsolete Hits@5 |
 | --- | --- | --- | ---: | ---: |
 | `baseline_after_limit200` | `false` | `false` | 0.4167 | 14 |
 | `baseline_before_limit` | `true` | `false` | 0.4167 | 14 |
 | `curated_after_limit200` | `false` | `true` | 0.6667 | 0 |
 | `curated_before_limit` | `true` | `true` | 0.6667 | 0 |
+
+| Controlled Fixed-Corpus 2x2 (1032 docs / 880 active fixed) | Filter Before LIMIT | Overlay Bodies | Mean Suff Recall@5 | Obsolete Hits@5 |
+| --- | --- | --- | ---: | ---: |
+| `curated_raw_bodies_after_limit200` | `false` | `false` | 0.5833 | 0 |
+| `curated_raw_bodies_before_limit` | `true` | `false` | 0.5833 | 0 |
+| `curated_effective_bodies_after_limit200` | `false` | `true` | 0.6667 | 0 |
+| `curated_effective_bodies_before_limit` | `true` | `true` | 0.6667 | 0 |
 
 ## Experiment C — 36-Query Retrieval Ablation Across 4 Arms (`12 Intents`, `10` Negative-Control Intents)
 
@@ -122,5 +134,5 @@
 ## Experiment F — Direct-Write Triggers, `>4,096` Cascade, & Consumer Replay
 
 - 64-barrier match: `true` | `4,200`-barrier (`>4,096`) SQL vs Rust match: `true` | Shuffled parity: `true`
-- Direct-write constraints rejected: support+edge=`true`, lineage=`true`, sup_sg_update=`true`, deferred_fk=`true`, newline_id=`true` | `test_04` SQL/CLI/Atlas ID parity: `true` | `F-168` rollback check: `true`
+- Direct-write constraints rejected: support+edge=`true`, lineage=`true`, sup_sg_update=`true`, deferred_fk=`true`, newline_id=`true`, null_id=`true` | `test_04` SQL/CLI/Atlas ID parity: `true` | `F-168` rollback check: `true`
 - Prerequisites (`54` edges, backward=`0`) | Study plan: `41` | `bounded_proof`: `7` | Obsidian false wikilinks: `0`.

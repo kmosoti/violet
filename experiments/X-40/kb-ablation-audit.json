@@ -1,10 +1,13 @@
 {
-  "schema": "violet/x40-kb-ablation-audit/v2",
+  "schema": "violet/x40-kb-ablation-audit/v3",
   "review_date": "2026-11-25",
   "sqlite_version": "3.54.1",
+  "baseline_git_commit": "442bd0258dda0c5ffdb96ea263705ec8b80e5ce5",
+  "source_git_commit": "2e3ed0142fd16023aa9683ebe9a888ad6271d701",
   "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
-  "inputs_sha256": "081d9dc5cd886bc8a98da804bc69a77e1d4be937ac80bd5f91e2c19641c119eb",
-  "code_sha256": "c0f70ec23581d64c3807a1326027841b260afb446845df92f0e50ea96cad7d25",
+  "curated_db_logical_sha256": "c0202a077b31eeeaf703df3d3610d7029ac6114c3675f219ff998951a3c20169",
+  "inputs_sha256": "1ac5fc158e435442279d96949c07a787999c7179ef0a78eecd1b52b224dd965d",
+  "code_sha256": "657fc7c8634d8638dbab017a742cccf1e36072afda53089c1c266880a85ce3b2",
   "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6",
   "gates": {
     "sql_rust_closure_parity": true,
@@ -16,6 +19,7 @@
     "zero_orphan_sources": true,
     "zero_unresolved_needs_review": true,
     "x32_diamond_bug_repaired": true,
+    "diamond_and_shared_root_cuts_ok": true,
     "fts_over_200_suppressed_passes": true,
     "active_overlays_consistent": true,
     "all_54_prerequisites_topological": true,
@@ -23,6 +27,7 @@
     "exp_e_oracle_and_provenance_ok": true,
     "sql_direct_write_cycles_rejected": true,
     "sql_newline_ids_rejected": true,
+    "sql_null_ids_rejected": true,
     "sql_cascade_over_4096_passes": true,
     "direct_write_f168_rollback_ok": true,
     "retrieval_gate_passed": true,
@@ -328,22 +333,156 @@
         ]
       },
       {
-        "stage": "8_search_body_overlays_only",
-        "total_records": 914,
-        "live_records": 895,
-        "collapsed_records": 19,
-        "collapsed_ordinary_edges": 0,
+        "stage": "8_curated_graph_raw_bodies",
+        "total_records": 1032,
+        "live_records": 880,
+        "collapsed_records": 152,
+        "collapsed_ordinary_edges": 80,
         "live_by_kind": {
-          "analysis": 57,
-          "edge": 209,
-          "finding": 182,
-          "lineage": 35,
-          "node": 412
+          "analysis": 66,
+          "edge": 141,
+          "finding": 186,
+          "lineage": 107,
+          "node": 380
         },
-        "collapsed_delta_vs_baseline": []
+        "collapsed_delta_vs_baseline": [
+          "AN-X40-KB-ABLATION-R1-FAILED",
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-013",
+          "C-014",
+          "C-015",
+          "C-016",
+          "D-001",
+          "D-002",
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006",
+          "D-007",
+          "D-008",
+          "D-009",
+          "D-010",
+          "F-20",
+          "G-001",
+          "G-002",
+          "G-003",
+          "G-004",
+          "G-005",
+          "G-006",
+          "G-007",
+          "G-008",
+          "G-009",
+          "G-010",
+          "G-011",
+          "G-012",
+          "G-013",
+          "G-014",
+          "G-015",
+          "G-016",
+          "G-017",
+          "G-020",
+          "G-021",
+          "G-047",
+          "G-053",
+          "G-055",
+          "G-056",
+          "G-057",
+          "G-059",
+          "G-060",
+          "G-061",
+          "G-062",
+          "G-063",
+          "G-064",
+          "G-065",
+          "G-077",
+          "G-078",
+          "G-079",
+          "G-080",
+          "G-081",
+          "G-083",
+          "G-100",
+          "G-125",
+          "G-126",
+          "G-127",
+          "G-128",
+          "G-129",
+          "G-130",
+          "G-131",
+          "G-132",
+          "G-133",
+          "G-134",
+          "G-135",
+          "G-136",
+          "G-137",
+          "G-138",
+          "G-139",
+          "G-140",
+          "G-142",
+          "G-143",
+          "G-144",
+          "G-145",
+          "G-146",
+          "G-147",
+          "G-148",
+          "G-149",
+          "G-150",
+          "G-151",
+          "G-152",
+          "G-153",
+          "G-154",
+          "G-157",
+          "G-158",
+          "G-159",
+          "G-160",
+          "G-161",
+          "G-162",
+          "G-163",
+          "G-164",
+          "G-165",
+          "G-166",
+          "G-167",
+          "H-001",
+          "H-002",
+          "H-003",
+          "H-010",
+          "HW-BACKEND",
+          "HW-BUDGET",
+          "HW-DEVICE-Q",
+          "HW-ENFORCE",
+          "HW-GRAD",
+          "HW-RAM",
+          "LAB",
+          "R-4GIB",
+          "R-GPU-PRIMARY",
+          "R-MONOREPO",
+          "R-NO-CODE",
+          "V-POLICY",
+          "V-REQ-X-36-X-34",
+          "V-REQ-X-38-X-36",
+          "W-00",
+          "W-01",
+          "W-02",
+          "W-03",
+          "W-04",
+          "W-05",
+          "W-06",
+          "W-07",
+          "W-08",
+          "W-09",
+          "W-10"
+        ]
       },
       {
-        "stage": "9_curated_final_state",
+        "stage": "9_curated_final_with_overlays",
         "total_records": 1032,
         "live_records": 880,
         "collapsed_records": 152,
@@ -581,6 +720,8 @@
         "live": 15
       }
     ],
+    "overlay_body_diffs": 36,
+    "overlays_preserve_closure": true,
     "fts_count_matches_records": true,
     "sql_rust_atlas_cli_parity": true
   },
@@ -591,40 +732,116 @@
     "active_live_rank1_hits": 763,
     "withdrawn_returned_active": 0,
     "withdrawn_with_successor_nav": 52,
+    "scoped_only_in_successor_nav": 0,
     "total_withdrawn_checked": 52,
     "sentinels": [
       {
         "id": "C-002",
+        "record_kind": "node",
         "expected_live": false,
         "active_hit_rank": null,
         "historical_hit_rank": 1,
+        "withdrawal_dispositions": [
+          "falsified"
+        ],
+        "historical_mentions": [
+          "EL-018:lineage",
+          "G-139:edge",
+          "EL-1002:lineage",
+          "AN-X30-LEWM-C002:analysis"
+        ],
+        "active_mentions": [
+          "EL-018:lineage",
+          "EL-1002:lineage",
+          "F-05:finding",
+          "AN-X03-PLANNER:analysis",
+          "AN-X30-LEWM-C002:analysis"
+        ],
         "mentioning_distinguished": true,
         "successor_ids": [
-          "AN-X30-LEWM-C002",
           "F-05"
         ]
       },
       {
+        "id": "C-006",
+        "record_kind": "node",
+        "expected_live": false,
+        "active_hit_rank": null,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [
+          "falsified"
+        ],
+        "historical_mentions": [
+          "G-144:edge",
+          "G-145:edge",
+          "EL-1005:lineage",
+          "EL-008:lineage"
+        ],
+        "active_mentions": [
+          "EL-1005:lineage",
+          "EL-008:lineage",
+          "EL-020:lineage"
+        ],
+        "mentioning_distinguished": true,
+        "successor_ids": [
+          "AN-X33-FORMAL-AND-KB"
+        ]
+      },
+      {
         "id": "F-168",
+        "record_kind": "finding",
         "expected_live": true,
         "active_hit_rank": 1,
         "historical_hit_rank": 1,
+        "withdrawal_dispositions": [],
+        "historical_mentions": [],
+        "active_mentions": [],
+        "mentioning_distinguished": true,
+        "successor_ids": []
+      },
+      {
+        "id": "F-169",
+        "record_kind": "finding",
+        "expected_live": true,
+        "active_hit_rank": 1,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [],
+        "historical_mentions": [
+          "F-185:finding"
+        ],
+        "active_mentions": [
+          "F-185:finding"
+        ],
         "mentioning_distinguished": true,
         "successor_ids": []
       },
       {
         "id": "F-173",
+        "record_kind": "finding",
         "expected_live": true,
         "active_hit_rank": 1,
         "historical_hit_rank": 1,
+        "withdrawal_dispositions": [],
+        "historical_mentions": [],
+        "active_mentions": [],
         "mentioning_distinguished": true,
         "successor_ids": []
       },
       {
         "id": "V-D-WEIGHTS-READOUT",
+        "record_kind": "node",
         "expected_live": false,
         "active_hit_rank": null,
         "historical_hit_rank": 1,
+        "withdrawal_dispositions": [
+          "superseded"
+        ],
+        "historical_mentions": [
+          "EL-001:lineage"
+        ],
+        "active_mentions": [
+          "EL-001:lineage"
+        ],
         "mentioning_distinguished": true,
         "successor_ids": [
           "V-D-WEIGHTS-RETAIN-NATIVE"
@@ -2803,6 +3020,70 @@
         "obsolete_hits5": 0
       }
     ],
+    "controlled_body_cells": [
+      {
+        "arm": "curated_raw_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.5833333333333334,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_raw_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.5833333333333334,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.6666666666666666,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.6666666666666666,
+        "obsolete_hits5": 0
+      }
+    ],
+    "conjunctive_controlled_body_cells": [
+      {
+        "arm": "curated_raw_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.3888888888888889,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_raw_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.3888888888888889,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.5,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.5,
+        "obsolete_hits5": 0
+      }
+    ],
+    "shared_active_ids": 763,
+    "removed_baseline_active_ids": 132,
+    "added_curated_active_ids": 117,
+    "changed_overlay_bodies": 36,
     "synthetic_250_suppressed_live_found": true,
     "synthetic_250_suppressed_count": 250,
     "an_x28_null_rendered_na": true,
@@ -3508,6 +3789,7 @@
     "sql_sup_sg_update_cycle_rejected": true,
     "sql_deferred_fk_cycle_rejected": true,
     "sql_newline_id_rejected": true,
+    "sql_null_id_rejected": true,
     "direct_write_test04_cli_atlas_parity": true,
     "direct_write_f168_rollback_ok": true,
     "shuffled_insertion_match": true,

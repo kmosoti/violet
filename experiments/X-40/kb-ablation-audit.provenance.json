@@ -1,0 +1,14 @@
+{
+  "schema": "violet/x40-kb-ablation-provenance/v1",
+  "baseline_git_commit": "442bd0258dda0c5ffdb96ea263705ec8b80e5ce5",
+  "source_git_commit": "2e3ed0142fd16023aa9683ebe9a888ad6271d701",
+  "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
+  "curated_db_file_sha256": "e17ae5eef750a71eced49e097455f0e970085973ead792c4dc3af57fa2f72bcb",
+  "curated_db_bytes": 6008832,
+  "curated_db_logical_sha256": "c0202a077b31eeeaf703df3d3610d7029ac6114c3675f219ff998951a3c20169",
+  "kb_audit_md_sha256": "f034912ee2db71b15478b7e0ff2fbc872373bffa04ec17c0757afc056527d57a",
+  "kb_audit_json_sha256": "1095821101fb33b2ba7f1bcb6b77b775988589cff008df8f2d441daeb11e79f3",
+  "inputs_sha256": "1ac5fc158e435442279d96949c07a787999c7179ef0a78eecd1b52b224dd965d",
+  "code_sha256": "657fc7c8634d8638dbab017a742cccf1e36072afda53089c1c266880a85ce3b2",
+  "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6"
+}
