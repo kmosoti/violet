@@ -68,6 +68,11 @@ impl MistralServer {
             model_dir.to_path_buf()
         };
 
+        let paged_section = if from_uqff.is_some() {
+            "[paged_attn]\nmode = \"off\"\n".to_string()
+        } else {
+            format!("[paged_attn]\nmode = \"auto\"\nkv_cache = \"{kv_tokens}tokens\"\n")
+        };
         let mut toml = format!(
             "command = \"serve\"\n\
              [server]\n\
@@ -77,9 +82,7 @@ impl MistralServer {
              [runtime]\n\
              max_seqs = 1\n\
              prefix_cache_n = 0\n\
-             [paged_attn]\n\
-             mode = \"auto\"\n\
-             kv_cache = \"{kv_tokens}tokens\"\n\
+             {paged_section}\
              [[models]]\n\
              model_id = \"{}\"\n",
             serve_dir.display()
