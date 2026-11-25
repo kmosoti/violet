@@ -97,8 +97,8 @@ pub fn run_train_lora(
         Ok(())
     };
 
-    // Top 12 transformer layers (12..24) with F32 LoRA (r=16, alpha=32); layers 0..12 detached!
-    let lora_start = 12usize;
+    // Top 6 transformer layers (18..24) with F32 LoRA (r=16, alpha=32); layers 0..18 detached!
+    let lora_start = 18usize;
     let lora_r = 16usize;
     let lora_alpha = 32.0f64;
     let mut rng = Rng64::new(42);
@@ -173,6 +173,15 @@ pub fn run_train_lora(
                 let g_pos = opt.extract_var_grads(&g_pos_raw)?;
                 drop(g_pos_raw);
                 device.synchronize()?;
+                if ep == 0 && idx == 0 {
+                    check_vram(&mut peak_dmem)?;
+                    eprintln!(
+                        "[x37 rust train] step 0 pos ok (seq={}, resp={}) dmem={:.1} MiB",
+                        p_ids.len(),
+                        p_ids.len() - *p_st,
+                        peak_dmem as f64 / MIB as f64
+                    );
+                }
                 sft_sum += -s_pos;
 
                 if let Some((n_ids, n_st)) = neg_opt {

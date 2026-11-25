@@ -262,8 +262,11 @@ impl Qwen2Model {
         for (idx, layer) in self.layers.iter().enumerate() {
             if idx == self.lora_start_layer && self.lora_start_layer > 0 {
                 h = h.detach();
+                self.device.synchronize()?;
             }
-            h = layer.forward(&h, &cos, &sin, &mask)?;
+            h = layer
+                .forward(&h, &cos, &sin, &mask)
+                .with_context(|| format!("forward layer {idx} (seq={seq})"))?;
         }
         Ok(rms_norm_slow(&h, &self.norm_weight, self.cfg.rms_norm_eps as f32)?)
     }
@@ -321,7 +324,9 @@ impl Qwen2Model {
         }
         let grad_h = Tensor::cat(&grad_chunks, 0)?.detach();
         let surrogate = (h_slice * grad_h)?.sum_all()?;
-        let grads = surrogate.backward()?;
+        let grads = surrogate
+            .backward()
+            .with_context(|| format!("surrogate backward (seq={}, resp={resp_len})", ids.len()))?;
         Ok((lp_sum * scale, grads))
     }
 

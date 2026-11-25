@@ -8,7 +8,7 @@
     "confirm"
   ],
   "binary": "/data/violet/x37-runs/bin/leonardo-flywheel",
-  "binary_sha256": "e3db78576a93cf16f181edd09a38ed0ecaf36a83ad509e5d447f53c91aa02d80",
+  "binary_sha256": "3dcc02c862f24c2f06b79b1df7d9e3aa10d751d0f7cb2504b0dd7d519e721efe",
   "prompts_sha256": {
     "dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
     "confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"

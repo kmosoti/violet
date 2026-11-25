@@ -132,11 +132,13 @@ impl LoraLinear {
         }
         if let Some(lora) = &self.lora {
             let out_dt = out.dtype();
-            let x_f = x2.to_dtype(DType::F32)?;
-            let a_t = lora.a.as_tensor().t()?;
-            let b_t = lora.b.as_tensor().t()?;
-            let delta = (x_f.matmul(&a_t)?.matmul(&b_t)? * lora.scale)?;
-            out = (out + delta.to_dtype(out_dt)?)?;
+            // Cast small LoRA matrices (r x in, out x r) to activation dtype and scale in rank-r space
+            // so [seq, intermediate] activations stay half-precision (~4x lower backward VRAM!).
+            let a_t = lora.a.as_tensor().to_dtype(out_dt)?.t()?;
+            let b_t = lora.b.as_tensor().to_dtype(out_dt)?.t()?;
+            let low_rank = (x2.matmul(&a_t)? * lora.scale)?;
+            let delta = low_rank.matmul(&b_t)?;
+            out = (out + delta)?;
         }
         let mut out_dims = dims[..dims.len() - 1].to_vec();
         out_dims.push(self.out_features);
