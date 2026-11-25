@@ -582,6 +582,87 @@ class AdmissionTest(unittest.TestCase):
                                                       str(x39_root / "confirm-x39")],
                                              physical_cores=4, gpu={}))
 
+    def test_x41_menu_pins_slots_uqff_and_binary(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            x41_dir = root / "experiments/X-41"
+            x41_dir.mkdir(parents=True)
+            manifest = x41_dir / "gpu.json"
+            protocol = x41_dir / "protocol.md"
+            protocol.write_text("# X-41\n")
+            rust_bin = root / "leonardo-flywheel"
+            rust_bin.write_bytes(b"rust-x41-elf")
+            engine_bin = root / "mistralrs"
+            engine_bin.write_bytes(b"mistralrs")
+            x41_root = root / "x41-runs"
+            x35_root = root / "x35-runs"
+            x41_root.mkdir()
+            x35_root.mkdir()
+            p_dev = x41_root / "prompts_x41_dev.json"
+            p_confirm = x41_root / "prompts_x41_confirm.json"
+            p_legacy = x35_root / "prompts_dev.json"
+            p_dev.write_text('{"split":"x41_dev"}\n')
+            p_confirm.write_text('{"split":"x41_confirm"}\n')
+            p_legacy.write_text('{"split":"dev"}\n')
+            model_dir = x41_root / "model"
+            model_dir.mkdir()
+            (model_dir / "model.safetensors").write_bytes(b"weights")
+            uqff = x41_root / "q8_0-0.uqff"
+            uqff.write_bytes(b"uqff")
+            profile = {
+                "schema": "violet-x41-menu-gpu-v1",
+                "slots": ["x41-smoke", "x41-dev", "x41-legacy-dev", "x41-confirm"],
+                "binary": str(rust_bin),
+                "binary_sha256": gpu.digest(rust_bin),
+                "deadline_ms": 2500,
+                "max_seqs": 4,
+                "prefix_cache_n": 16,
+                "kv_tokens": 2048,
+                "engine_bin": str(engine_bin),
+                "engine_sha256": gpu.digest(engine_bin),
+                "model_id": "x39-15b-full-k1-q8_0",
+                "model_dir": str(model_dir),
+                "merged_weights_sha256": gpu.digest(model_dir / "model.safetensors"),
+                "uqff_file": str(uqff),
+                "uqff_sha256": gpu.digest(uqff),
+                "prompts_paths": {
+                    "x41_dev": str(p_dev),
+                    "x41_confirm": str(p_confirm),
+                    "legacy_dev": str(p_legacy),
+                },
+                "prompts_sha256": {
+                    "x41_dev": gpu.digest(p_dev),
+                    "x41_confirm": gpu.digest(p_confirm),
+                    "legacy_dev": gpu.digest(p_legacy),
+                },
+            }
+            manifest.write_text(json.dumps(profile))
+            tracked = {p: p.read_bytes() for p in (manifest, protocol)}
+            with (patch.object(gpu, "ROOT", root), patch.object(gpu, "X41_ROOT", x41_root),
+                  patch.object(gpu, "reviewed_bytes", side_effect=tracked.__getitem__)):
+                for slot, proj in (("x41-smoke", gpu.digest(p_dev)),
+                                   ("x41-dev", gpu.digest(p_dev)),
+                                   ("x41-legacy-dev", gpu.digest(p_legacy)),
+                                   ("x41-confirm", gpu.digest(p_confirm))):
+                    cmd = [str(rust_bin), "run-slot", slot, str(x41_root / slot)]
+                    record = dict(build_receipt=manifest, command=cmd, physical_cores=4, gpu={})
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["profile"], "x41-menu")
+                    self.assertEqual(record["gpu"]["x41_slot"], slot)
+                    self.assertEqual(record["gpu"]["vision_projection_sha256"], proj)
+                uqff.write_bytes(b"tampered-uqff")
+                with self.assertRaisesRegex(ValueError, "UQFF file differs"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(rust_bin), "run-slot", "x41-confirm",
+                                                      str(x41_root / "x41-confirm")],
+                                             physical_cores=4, gpu={}))
+                rust_bin.write_bytes(b"tampered-rust")
+                with self.assertRaisesRegex(ValueError, "Rust binary differs"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(rust_bin), "run-slot", "x41-dev",
+                                                      str(x41_root / "x41-dev")],
+                                             physical_cores=4, gpu={}))
+
 
 class DirectedFilmTest(unittest.TestCase):
     @classmethod
