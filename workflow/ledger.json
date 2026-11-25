@@ -49,7 +49,7 @@
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     },
-    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights. Candle was selected for sustained training after CPU-parity-valid paired trials. Warmed medians were 5.72–6.03 ms for Candle and 29.67–30.17 ms for Burn. Burn used less memory and finished the short end-to-end invocations sooner."
+    "outcome": "Both CUDA 13.5 v2 backends passed the independent CPU FP32 comparison for one cold and ten warmed steps each, including forward values, loss, gradients and SGD weights. Candle was selected for sustained training after CPU-parity-valid paired trials. Warmed medians were 5.72\u20136.03 ms for Candle and 29.67\u201330.17 ms for Burn. Burn used less memory and finished the short end-to-end invocations sooner."
   },
   {
     "study": "X-02",
@@ -110,7 +110,7 @@
       "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md"
     ],
     "next_action": "Any downstream capability transfer requires a separately qualified candidate and a frozen, independently verified downstream acceptance check.",
-    "outcome": "Pinned MultiPL-E Rust original IDs 1–4 passed all 16 local and upstream control classifications. The independent verifier separately decoded the source and replayed all 16 classifications. The qualified scope is the selected evaluator fixtures. The earlier CLRS-Text and Bytes controls remain scoped adapter evidence."
+    "outcome": "Pinned MultiPL-E Rust original IDs 1\u20134 passed all 16 local and upstream control classifications. The independent verifier separately decoded the source and replayed all 16 classifications. The qualified scope is the selected evaluator fixtures. The earlier CLRS-Text and Bytes controls remain scoped adapter evidence."
   },
   {
     "study": "X-03",
@@ -135,7 +135,7 @@
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     },
-    "outcome": "Across five paired seeds and 697 held-out cases, the latent planner trailed the frozen lookup-table control by 13.05 percentage points. The paired 95% interval was −14.84 to −11.26 points. Neural training was matched within 0.53% on dense forward multiply-accumulates. The observed result applies to these tasks and the frozen search budget."
+    "outcome": "Across five paired seeds and 697 held-out cases, the latent planner trailed the frozen lookup-table control by 13.05 percentage points. The paired 95% interval was \u221214.84 to \u221211.26 points. Neural training was matched within 0.53% on dense forward multiply-accumulates. The observed result applies to these tasks and the frozen search budget."
   },
   {
     "study": "X-04",
@@ -161,7 +161,7 @@
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     },
-    "outcome": "Across five paired seeds and 123 held-out cases, the masked model trailed the frozen grammar fixer by 12.43 percentage points. The paired 95% interval was −13.40 to −11.26 points. At the common 1 ms proposal and validation deadline its measured deficit was 13.34 points."
+    "outcome": "Across five paired seeds and 123 held-out cases, the masked model trailed the frozen grammar fixer by 12.43 percentage points. The paired 95% interval was \u221213.40 to \u221211.26 points. At the common 1 ms proposal and validation deadline its measured deficit was 13.34 points."
   },
   {
     "study": "X-05",
@@ -172,7 +172,7 @@
     "model": "gpt-6.2-sol",
     "state": "not_promoted",
     "work_window": "Shared CPU first",
-    "acceptance": "Discrete flow improves the correctness–latency frontier without stability loss on the same edits.",
+    "acceptance": "Discrete flow improves the correctness\u2013latency frontier without stability loss on the same edits.",
     "evidence": [
       "experiments/model-comparisons/release-schedules-protocol.md",
       "experiments/model-comparisons/release-schedules-result.md",
@@ -237,7 +237,7 @@
       "experiments/model-comparisons/repair-handoff-result.json"
     ],
     "next_action": "Reopen with independently qualified constituents and a fresh proposal source that expands verified coverage before testing a new selector.",
-    "outcome": "Both constituents missed standalone qualification. The paired CPU handoff diagnostic reached 37.22% for latent shortlist selection, 38.32% for the table on the same inputs, and 44.00% for grammar alone. Verified ceilings were 51.42% on the shortlist and 91.79% over all nine. Exact replay and original table compatibility verified. Signed records 2081–2085 were read back.",
+    "outcome": "Both constituents missed standalone qualification. The paired CPU handoff diagnostic reached 37.22% for latent shortlist selection, 38.32% for the table on the same inputs, and 44.00% for grammar alone. Verified ceilings were 51.42% on the shortlist and 91.79% over all nine. Exact replay and original table compatibility verified. Signed records 2081\u20132085 were read back.",
     "active_card": {
       "device": "GPU worker qualified under the active resource policy"
     }
@@ -459,7 +459,7 @@
       "experiments/public-models/wsp-rust/README.md"
     ],
     "next_action": "Investigate an identifiable, repeatable failure affecting generated programs. Choose a fresh function-level benchmark and record cases that would expose collateral harm before selecting new weights.",
-    "outcome": "An edit to 895 parameters in column 247 reproduced the model’s measured margins across all 73 calibration inputs. All three checkpoints passed 22/30 fresh Exercism native cases. The target fixed Dominoes and broke Minesweeper, with exact one-sided p=0.75 against parent and sham. On the previously seen 37-function panel, baseline, target and sham passed 31, 30 and 32 respectively. Retain the original checkpoint."
+    "outcome": "An edit to 895 parameters in column 247 reproduced the model\u2019s measured margins across all 73 calibration inputs. All three checkpoints passed 22/30 fresh Exercism native cases. The target fixed Dominoes and broke Minesweeper, with exact one-sided p=0.75 against parent and sham. On the previously seen 37-function panel, baseline, target and sham passed 31, 30 and 32 respectively. Retain the original checkpoint."
   },
   {
     "study": "X-26",
@@ -493,7 +493,7 @@
       "experiments/composite/operator-critic/example/result.json"
     ],
     "next_action": "Preregister fresh update-budget comparisons for TRM and HRM, and a larger matched CODI feedback ablation. Retain the exact-task controls and require gains over each constituent before promoting any composition.",
-    "outcome": "The 14 released bundles cover 22 checkpoint files and 2,686 stored tensors/buffers. FabricO11y canonical row 710 links 314 verified records. Two CPU cohorts demonstrated simultaneous forwards with 2.02 and 4.80 GB peak. The typed interchange replayed 644 replies. Native NCM XSum missed its factuality gate. The independent reviewers confirmed recursive depth improvements on the small puzzle panels and four CODI-only arithmetic successes over its zero-feedback control. On the i7-10750H, four-item Mamba batches raised forward throughput by 24–27%; GPT-2 singletons remained faster for these article lengths. The pure coordinator routed two distinct Rust model adapters through the same typed operator question."
+    "outcome": "The 14 released bundles cover 22 checkpoint files and 2,686 stored tensors/buffers. FabricO11y canonical row 710 links 314 verified records. Two CPU cohorts demonstrated simultaneous forwards with 2.02 and 4.80 GB peak. The typed interchange replayed 644 replies. Native NCM XSum missed its factuality gate. The independent reviewers confirmed recursive depth improvements on the small puzzle panels and four CODI-only arithmetic successes over its zero-feedback control. On the i7-10750H, four-item Mamba batches raised forward throughput by 24\u201327%; GPT-2 singletons remained faster for these article lengths. The pure coordinator routed two distinct Rust model adapters through the same typed operator question."
   },
   {
     "study": "X-27",
@@ -967,10 +967,12 @@
       "experiments/X-40/runs/kb-ablation-audit-r5-failed.md",
       "experiments/X-40/runs/kb-ablation-audit-r5-failed.json",
       "experiments/X-40/runs/kb-ablation-audit-r6-failed.md",
-      "experiments/X-40/runs/kb-ablation-audit-r6-failed.json"
+      "experiments/X-40/runs/kb-ablation-audit-r6-failed.json",
+      "experiments/X-40/orthogonal-substrate-brief.md",
+      "experiments/X-40/orthogonal-substrate-pi.md"
     ],
     "next_action": "Execute Study X-41 first: run 19-root dev menu-sufficiency check (14.59% 95% UB) then 96 independent primary rewrite roots with frozen x39-15b-full-k1 + 3-draft equivalence-quotient selector (>= +15 pp, exact one-sided p < 0.05, 0 new control failures, p95 <= 2,500 ms, <= 3,584 MiB) with separate branch-frozen 1-query witness reporting; next fix schema.sql 8-barrier view via crates/leonardo-verify/src/support.rs and run X-42 (two-clock I_V x I_T memory within 4 KiB read / 32 KiB state vs date-aware append-only KV journal with question_date parity); launch X-43 (same-backbone 1.5B Colab RLOO exact+canonical baseline vs matched refreshed SFT+contrastive) ONLY if reproducible grounded 1.5B errors remain.",
-    "outcome": "Four-pillar Leonardo v0.2 synthesis and GPT-6.2 Astra max PI review complete. Astra verified Lean 4.24.0 proofs (re-elaborated cleanly), uncovered BoolProjection pairwise signed-equality over-approximation without CmpOp::Ne (role_level counterexample O=(x=0 \\/ x=1), N=(x<=1); fixable via max range 101 finite enumeration), localized knowledge/schema.sql:233 withdrawal failure to 8 alternative-group d1..d7 barriers (12-node single-group chain still collapses) plus SQL zero-group vs Lean [[]]/[] mismatch, and refuted naive shaped RLOO rewards via a uniform 1/3 conjunction-gaming counterexample (-0.25 > -0.2667) plus vacuity-vs-Incomparable inversion (-0.80 > -0.90). Pillar IV integrates Tolman (1948) cognitive maps/VTE, TEM, JEPA, Johnson-Laird counterexamples, dACC conflict monitoring, and CLS/prioritized replay with Violet's X-03 (-13.05 pp), X-17 (0/192), X-30 (-0.06357 IoU), and X-08 (98.40 pts forgetting) results—confining continuous JEPA latents to deferred perceptual LoweringBinding and locking binding order X-41 -> X-42 -> conditional X-43 while deferring Coconut, Ouro/MELT, Masked Diffusion, RWKV-7/DeltaNet/Titans, Burn/CubeCL, Kani/Verus, and 7B distillation. In subsequent scholarly colloquium Rounds 1-8 with GPT-6.2 Astra (xhigh), Violet's full Knowledge DB (914 baseline -> 1,032 curated records, 52 Section-1 withdrawals, 54 topological prerequisites across 41 studies, unbounded arbitrary-depth SQL vs Rust O(V+E) closure, stock SQLite direct-write guards across all 36 hardened fields, 36-query retrieval ablation lifting sufficient recall@5 from 0.4167 to 0.6667 while cutting obsolete top-5 hits 14 -> 0, 9/9 unmodified X-33 tests, and out-of-checkout CLI/Atlas parity) earned Astra's Round 8 PI verdict 'SIGNED OFF' (session 01a21490-a6bf-7002-bec0-676bf99aa211; 21/21 xtask kb-audit gates passing; AN-X40-KB-EPISTEMIC-ABLATION promoted)."
+    "outcome": "Four-pillar Leonardo v0.2 synthesis and GPT-6.2 Astra max PI review complete. Astra verified Lean 4.24.0 proofs (re-elaborated cleanly), uncovered BoolProjection pairwise signed-equality over-approximation without CmpOp::Ne (role_level counterexample O=(x=0 \\/ x=1), N=(x<=1); fixable via max range 101 finite enumeration), localized knowledge/schema.sql:233 withdrawal failure to 8 alternative-group d1..d7 barriers (12-node single-group chain still collapses) plus SQL zero-group vs Lean [[]]/[] mismatch, and refuted naive shaped RLOO rewards via a uniform 1/3 conjunction-gaming counterexample (-0.25 > -0.2667) plus vacuity-vs-Incomparable inversion (-0.80 > -0.90). Pillar IV integrates Tolman (1948) cognitive maps/VTE, TEM, JEPA, Johnson-Laird counterexamples, dACC conflict monitoring, and CLS/prioritized replay with Violet's X-03 (-13.05 pp), X-17 (0/192), X-30 (-0.06357 IoU), and X-08 (98.40 pts forgetting) results\u2014confining continuous JEPA latents to deferred perceptual LoweringBinding and locking binding order X-41 -> X-42 -> conditional X-43 while deferring Coconut, Ouro/MELT, Masked Diffusion, RWKV-7/DeltaNet/Titans, Burn/CubeCL, Kani/Verus, and 7B distillation. In subsequent scholarly colloquium Rounds 1-8 with GPT-6.2 Astra (xhigh), Violet's full Knowledge DB (914 baseline -> 1,032 curated records, 52 Section-1 withdrawals, 54 topological prerequisites across 41 studies, unbounded arbitrary-depth SQL vs Rust O(V+E) closure, stock SQLite direct-write guards across all 36 hardened fields, 36-query retrieval ablation lifting sufficient recall@5 from 0.4167 to 0.6667 while cutting obsolete top-5 hits 14 -> 0, 9/9 unmodified X-33 tests, and out-of-checkout CLI/Atlas parity) earned Astra's Round 8 PI verdict 'SIGNED OFF' (session 01a21490-a6bf-7002-bec0-676bf99aa211; 21/21 xtask kb-audit gates passing; AN-X40-KB-EPISTEMIC-ABLATION promoted)."
   },
   {
     "study": "X-14",
@@ -1071,5 +1073,58 @@
     ],
     "next_action": "Keep the assurance pair waiting for a qualified mechanism or an independently measurable fault model. Crossing repairs with scope faults and adding exact certificate reuse can test conformance. A same-information standalone applying the same cache, query and admission policies has decision parity under deterministic responses. Use the native witness checker for already typed rules in the measured domain. The matched learned veto lowered correct admissions. Use the native markings with the shared action adapter on the qualified closed-catalog assistance route. Keep independent ambiguity evidence and semantic witnesses as promotion conditions. Treat the CleanUp World transfer gate as missed and keep closed-catalog qualification scoped to warehouse. Close pure selection on the measured CleanUp candidate pair: the 20/24 known-label coverage bound is below the 21/24 gain gate. Retain exact minimum-basis history compilation for audit. Retain native retrieval on the measured CleanUp workload. Reopen a model transfer trial when the donor's native objective matches a specific unfilled module concern and an independent endpoint can measure the change. Preserve independent semantic witnesses and require verified gain, coverage, and acceptable wrong admissions against both capable controls.",
     "outcome": "An independent two-call development screen verified 100 of 100 correct selections and 75 proofs with each witness ordering at 176 calls. Verdict-only feedback selected 68 and certified 48 at the same calls. The two witness policies tied on every root. A separate dense signed cut solver screen closed its adaptive phase schedule at 2 of 80 published optimum hits, versus 66 for fixed phase and 80 for annealing. A separate Unicode 18 reference and oracle check matched all 3,053 boundary offsets. A common stale rule introduced ten errors and the alternate legacy profile differed at 83 offsets. In Unicode model review, open response produced zero executable drafts of 14. Typed selection produced 14 executable drafts, five correct. The two reviewers each caught one wrong draft with support. Exact disagreement selection raised the verified two-point detection ceiling from one to eight of nine wrong drafts without further inference. On those ranked points, independent review caught six wrong drafts and self-review caught two. Independent review held all five correct drafts, and the equivalent and unresolved-profile controls failed again. A separate VLTL warehouse release returned the same 1,952 correct published judgments in both operator modes. Two of eight exhaustive one-state valuations distinguished their meanings. The warehouse mutation census found 4,318 distinguishable changes that passed both published histories, affecting 838 of 976 rules. Recombining observed transitions exposed 716 of these changes. An independent executable Taxi check replayed 1,200 shortest disagreements for four weakened completion rules across all 300 legal reset states, with both correctly specified controls agreeing. In a matched Taxi rule review, Qwen chose both options on every one of 48 prompts. Witness evidence gave the certified native checker 24 correct admissions and the learned agreement requirement reduced that to four. In the first language-to-formula screen, both models compiled seven of eight shared prompts. Luna Low matched seven bounded references and Qwen one. Across all 25 Qwen prompts, four proposals passed both published histories despite having a separating trace. A post-grade scope check verified the distinction between the publisher's eventuality and conditional precedence. The closed warehouse catalog resolved 1,571 of 1,588 marked roles uniquely, with 17 ambiguities. Released traces resolved 15. From whole instructions the scanner recovered all 1,608 marked occurrences and reproduced every span set. The eight-pair Luna Low composition screen yielded zero strict bounded matches standalone and two composed, including one unqualified object choice. After exact canonical spelling normalization on the same drafts, all eleven formula rejections compiled, and the unambiguous bounded matches were three standalone and five composed. Three drafts passed both published histories and still differed. Exhausting all action subsets in 20,540 bounded histories left the same three disagreements. A fresh 24-pair screen with a common spelling adapter improved exact binding and bounded behavior from 7/20 to 13/20 on unambiguous instructions, with six paired wins and zero losses. Both arms held all four catalog-ambiguous cases under the same policy. Full-language comparison of 43 admitted proposals preserved the result. This qualifies the closed-catalog assistance route. A separate CleanUp World screen matched 11/24 with standalone Luna, 13/24 with marked Luna and 13/24 with native retrieval. Both transfer comparisons fell short of the registered gate. Native retrieval and marked Luna solved eight different cases each. Exact agreement of the two held 19 and accepted five correct, while any two of the three accepted four incorrect. In a new 24-case comparison, native retrieval matched 17 source rules, marked Luna nine, and formula and trace-only review both 18. Trace-only review matched all four crossed history controls versus three formula-only and two first-room heuristic matches. Admitted-proposal coverage was 20, below the threshold of 21 even with known-answer selection. Exact notation recovery added no new portfolio coverage. The compiled-history trial widened the deck to include all 24 references. The history arm matched five, direct formula selection 11 and native retrieval 15. Both paired gates fell short. On a separate 24-case cohort, the frozen Qwen rule head matched 11, contextual reset 16, lexical 12, native retrieval 17 and original constrained choice three. Retain the native reference. The original held integration has yet to qualify."
+  },
+  {
+    "study": "X-41",
+    "prerequisites": [
+      "X-40"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "not_promoted",
+    "work_window": "Single Blade worker, 0 CU",
+    "acceptance": "Frozen three-draft selector versus x39-15b-full-k1. Prespecified 19-root opportunity screen; 96 fresh independent primary roots if open. Gain >=15 pp, exact one-sided p<0.05, zero new control failures, no increase in wrong admissions, warm end-to-end p95 <=2500 ms, kernel dmem <=3584 MiB and zero retained VRAM.",
+    "evidence": [
+      "experiments/X-40/decision-charter.md",
+      "experiments/X-40/astra-review.md",
+      "experiments/X-41/protocol.md",
+      "experiments/X-41/gpu.json",
+      "experiments/X-41/result.md"
+    ],
+    "next_action": "Retired before x41-confirm under the Phase-1 early-stop rule (prerequisite waived for independent X-42 via EL-1076). Open Gate 2 (X-42) and retain unseen-rewrite recoverability failure as input to conditional X-43 dataset/training design.",
+    "outcome": "RETIRED AT PHASE-1 EARLY-STOP GATE (x41-confirm untouched). On legacy Split::Dev (N=64), k1_greedy reproduced X-39 exactly at 64/64 (100.0%, 44/44 groundable, 12/12 equivalent_rewrite, 20/20 controls, p95=930.2 ms). On disjoint unseen Split::X41Dev (N=31: 19 primary rewrites + 6 contra + 6 ambig), k1_greedy scored 5/19 (26.3%) groundable (12 wrong admissions, 6/6 contra, 6/6 ambig, p95=1,271.4 ms). After Attempt 1 (max_seqs=4, prefix_cache_n=16; peak 3,569.92 MiB) hit transient CUDA OOM errors on batched arms, clean zero-OOM r2 (max_seqs=3, prefix_cache_n=0; 2,351.92 MiB <= 3,584 MiB peak VRAM, 0 B final, 0 server errors) confirmed 0/14 recoverable K1 failures anywhere in menu3 (14.59% one-sided 95% Clopper-Pearson upper bound; 13/19 [68.4%] wrong unanimity/singletons, q>=2 on 1/19 with neither class gold, Z3/Varisat disagree=0, unknown=0) and menu3 p95=3,552.1 ms > 2,500 ms (all menu/dialogic arms tied at 5/19 = +0.0 pp, p=1.0; free_greedy=5/19 with 8 malformed; delayed_mask=2/19 with 11 timeouts)."
+  },
+  {
+    "study": "X-42",
+    "prerequisites": [
+      "X-41"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Single worker after X-41 disposition",
+    "acceptance": "Version assertions and support memberships on valid and transaction time. Match question_date, <=4096 visible read bytes and <=32768 durable bytes against the date-aware bitemporal KV journal. All finite intervention and historical controls correct, incremental/restart/recompute parity, >=5 pp paired gain at p<0.05 per claimed native endpoint, registered read deadline.",
+    "evidence": [
+      "experiments/X-40/decision-charter.md",
+      "experiments/X-40/astra-review.md"
+    ],
+    "next_action": "Bind crates/leonardo-verify/src/support.rs static closure to two-clock (I_V x I_T) versioned assertions and support links, replace knowledge/schema.sql:233 8-barrier view, freeze matched bitemporal KV journal vs support graph under 4 KiB / 32 KiB caps, and score raw vs typed observations separately."
+  },
+  {
+    "study": "X-43",
+    "prerequisites": [
+      "X-42"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Conditional bounded Split::Train Colab allocation and single-worker Blade evaluation",
+    "acceptance": "For an eligible grounded residual, same-initialization 1.5B direct RLOO versus strongest matched refreshed SFT plus contrastive. Gain >=5 pp at p<0.05, prior-stratum loss <=1 pp, zero new control failures, no increase in wrong admissions, matched Q8_0 Blade deployment with <=3584 MiB and zero retained VRAM.",
+    "evidence": [
+      "experiments/X-40/decision-charter.md",
+      "experiments/X-40/astra-review.md",
+      "experiments/X-41/result.md"
+    ],
+    "next_action": "After X-42 disposition, verify whether adding diversified unseen rewrite archetypes into Split::Train closes the 5/19 X41Dev OOD generator residual under refreshed SFT+contrastive vs exact-terminal-reward direct RLOO; freeze terminal rewards and verify Active assignments: 0 if Colab opens."
   }
 ]
