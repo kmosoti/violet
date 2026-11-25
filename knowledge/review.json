@@ -2016,6 +2016,69 @@
       "scope": "SHA-256 dataset/binary/weight/UQFF/receipt pins, Colab epoch logs, Blade GPU slot footprints, r1..r7 retained diagnostic causes, dev & confirm metrics, deadline curves, and paired exact sign tests.",
       "caveat": "dev-05b executed at 365373365d875f37c5e8f36dbd22d8df48114c44; 1.5B dev & confirm executed at da66d95636883d9dc2ef814ab577c28e999d62b7; landed at 0d2ab75fc30715c0e056da8683a8f41cfe63e220.",
       "year": 2026
+    },
+    {
+      "id": "V-X40-SYNTHESIS",
+      "title": "Study X-40 roadmap: Mathematical, Scientific, Philosophical & Neuro-Cognitive Synthesis (Leonardo v0.2)",
+      "url": "experiments/X-40/README.md",
+      "kind": "research synthesis",
+      "scope": "Four-pillar Leonardo v0.2 synthesis uniting Pillars I-IV with X-03..X-39 aggregate receipts under GPT-6.2 Astra max adjudication.",
+      "caveat": "Zero prompts_confirm.json or per-item confirm prose accessed; defers architectural pivots pending X-41 and X-42 outcomes.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-MATH",
+      "title": "Study X-40 Pillar I: Witness-guided verification mathematics, BoolProjection audit, DiffLattice & bitemporal provenance",
+      "url": "experiments/X-40/mathematics.md",
+      "kind": "research synthesis",
+      "scope": "Galois connections, Astra BoolProjection signed-equality counterexample (max range 101 fix), 9-status meet-semilattice & eval/mod.rs boundary, causality limits on X-39 +68.18 pp, and schema.sql 8-barrier boundary vs support.rs.",
+      "caveat": "General Dung, AGM contraction, and dual-indeterminate semirings are deferred beyond X-42's two-clock I_V x I_T extension.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-SCIENCE",
+      "title": "Study X-40 Pillar II: 2024-2026 architectures under Blade 3,584 MiB roofline, multi-draft consensus & RLOO analysis",
+      "url": "experiments/X-40/science-and-architectures.md",
+      "kind": "research synthesis",
+      "scope": "GAD/GCD vs X-35/X-39, X-41 3-draft frozen 1.5B selector with z3_adapter subprocess timing & correlated-error guard, Blade Q8_0/BF16 arithmetic, explicit deferral of Coconut/Ouro/Diffusion/RWKV-7/Burn, and Astra RLOO conjunction-gaming refutation.",
+      "caveat": "X-43 online 1.5B RLOO is conditional on reproducible grounded errors remaining after X-41; 7B teacher requires train oracle headroom first.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-PHILOSOPHY",
+      "title": "Study X-40 Pillar III: Symbol grounding, Tarskian coherence vs world-grounding, Quine-Duhem & scoped Dialogic Witness",
+      "url": "experiments/X-40/philosophy-and-epistemology.md",
+      "kind": "research synthesis",
+      "scope": "Harnad/Sellars diagnosis of X-29 (4/16 CoGenT, 0/32 ConceptARC, 1/60 LongMemEval) and X-32 (2/24 transfer, 2/7 quotation support), double-fault cancellation & matched source interventions, and four preconditions + branch-frozen custody for 1-bit Dialogic Witness.",
+      "caveat": "Separates autonomous 0-query menu accuracy from branch-frozen 1-query witness recovery compared against equal-budget controls.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-NEUROPSYCH",
+      "title": "Study X-40 Pillar IV: Tolman (1948) cognitive maps, VTE, TEM & JEPA vs Violet empirical boundaries + CLS replay",
+      "url": "experiments/X-40/neuroscience-and-psychology.md",
+      "kind": "research synthesis",
+      "scope": "Synthesizes Tolman (1948), Redish (2016) VTE, TEM (Whittington 2020), LeCun JEPA (I-JEPA/V-JEPA/V-JEPA 2), Johnson-Laird counterexamples, dACC conflict monitoring, and CLS/prioritized replay with X-03 (-13.05 pp), X-17 (0/192), X-30 (-0.06357 IoU), and X-08 (98.40 pts).",
+      "caveat": "Empirical Violet evidence confines continuous JEPA latents to deferred perceptual LoweringBinding rather than discrete guard verification.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-CHARTER",
+      "title": "Study X-40 preregistered research charter (Leonardo v0.2): ordered X-41 -> X-42 -> conditional X-43 gates",
+      "url": "experiments/X-40/decision-charter.md",
+      "kind": "preregistered research charter",
+      "scope": "Gated execution plan replacing parallel branches with X-41 (96 primary rewrite roots + 19-root dev gate), X-42 (I_V x I_T within 4 KiB/32 KiB + schema.sql fix via support.rs), and conditional X-43 (1.5B RLOO exact+canonical baseline).",
+      "caveat": "Explicitly defers Coconut, Ouro/MELT, Masked Diffusion, RWKV-7/DeltaNet/Titans, JEPA, Burn/CubeCL, Kani/Verus, Dung/AGM, and 7B distillation.",
+      "year": 2026
+    },
+    {
+      "id": "V-X40-ASTRA-REVIEW",
+      "title": "Study X-40 GPT-6.2 Astra max Principal Investigator independent audit and binding disposition",
+      "url": "experiments/X-40/astra-review.md",
+      "kind": "independent principal investigator review",
+      "scope": "Verbatim GPT-6.2 Astra (reasoning effort max) audit including Lean 4.24.0 re-elaboration, Z3 BoolProjection counterexample, in-memory SQLite 8-barrier test, RLOO reward refutation, and binding X-41..X-43 decisions.",
+      "caveat": "Read-only sandbox verification on repository commit 3e225d42 plus Study X-40 synthesis files.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -4500,6 +4563,56 @@
         "V-X32-EVIDENCE-SELECTION-RESULT",
         "V-X32-EVIDENCE-SELECTION-PINS"
       ]
+    },
+    {
+      "id": "F-180",
+      "as_of": "2026-11-25",
+      "basis": "independent Z3 & SQLite verification in Study X-40 PI review",
+      "statement": "BoolProjection::compile pairwise checks over-approximate scalar constraints even without CmpOp::Ne via negated equality wires (role_level O=(x=0 \\/ x=1), N=(x<=1)), and knowledge/schema.sql:233 d1..d7 fails to propagate past 7 alternative-support-group barriers while collapsing 12-node single-group chains.",
+      "limitation": "BoolProjection fixable via per-variable finite bit-pattern enumeration (max range 101); schema.sql 8-barrier & zero-group vs Lean [[]]/[] mismatch must be resolved via crates/leonardo-verify/src/support.rs before relying on SQLite KB provenance in X-42.",
+      "subjects": [
+        "X-33",
+        "X-35",
+        "X-40"
+      ],
+      "sources": [
+        "V-X40-MATH",
+        "V-X40-ASTRA-REVIEW"
+      ]
+    },
+    {
+      "id": "F-181",
+      "as_of": "2026-11-25",
+      "basis": "arithmetic counterexample & code audit in Study X-40 PI review",
+      "statement": "Naive shaped (Q+, Q-) RL rewards assigning -0.25 to StrictRefinement, -0.80 to vacuous rules, and -0.90 to Incomparable allow uniform-1/3 conjunction gaming (-0.25 > -0.2667) and rank vacuity above genuine Incomparable errors; z3_adapter.rs/eval/mod.rs also discards Varisat equivalence outputs and scores solver timeouts as control successes.",
+      "limitation": "Conditional X-43 RLOO must benchmark pure exact+canonical-control baseline rewards first, separate timeout/malformed/wrong_admission/abstention counts, and beat matched refreshed SFT+contrastive on same-backbone 1.5B before any 7B escalation.",
+      "subjects": [
+        "X-35",
+        "X-39",
+        "X-40"
+      ],
+      "sources": [
+        "V-X40-SCIENCE",
+        "V-X40-ASTRA-REVIEW"
+      ]
+    },
+    {
+      "id": "F-182",
+      "as_of": "2026-11-25",
+      "basis": "literature synthesis bridged with Violet X-03, X-08, X-17, X-29, and X-30 receipts",
+      "statement": "Across controlled Violet evaluations, continuous latent/JEPA-style objectives trailed exact symbolic/geometric baselines on planning (X-03 -13.05 pp), program equivalence (X-17 0/192), and push-manipulation (X-30 -0.06357 IoU), while sequential neural updates suffered 98.40 pts forgetting without replay (X-08).",
+      "limitation": "Supports TEM/CLS separation: assign choice-point VTE multi-draft rollout to X-41, fast two-clock episodic state to X-42 (<= 32 KiB symbolic storage), and offline replay consolidation to X-39/X-43, while deferring continuous JEPA to raw perceptual LoweringBinding.",
+      "subjects": [
+        "X-03",
+        "X-08",
+        "X-17",
+        "X-30",
+        "X-40"
+      ],
+      "sources": [
+        "V-X40-NEUROPSYCH",
+        "V-X40-CHARTER"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -5260,6 +5373,34 @@
         "V-X39-RESULT",
         "V-X39-RESULT-PINS"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-40",
+        "family": "Leonardo v0.2 four-pillar synthesis and Astra max PI charter",
+        "question": "Synthesizing mathematics, 2024-2026 architectures, philosophy, and Tolman/JEPA/CLS neuroscience with X-03..X-39 evidence and GPT-6.2 Astra max verification, what ordered, falsifiable research program resolves X-39's 4/12 equivalent_rewrite gap and X-29 H3 temporal/perceptual bottlenecks within Colab-train / Blade 3,584 MiB deployment bounds?",
+        "baseline": "Promoted x39-15b-full-k1 (0.9375 confirm overall, 0.9091 coverage, 8/12 rewrite, 1,935.92 MiB Blade Q8_0 UQFF), X-29 H3 LongMemEval/bitemporal baselines, and unrevised naive lattice/ATMS/JEPA proposals.",
+        "treatment": "Four-pillar literature synthesis (Pillar I Galois/DiffLattice/ATMS/semirings, Pillar II GAD/multi-draft/RLOO/post-AR rooflines, Pillar III Harnad/Sellars/Quine-Duhem/Brandom/CHT/Witness, Pillar IV Tolman 1948/TEM/JEPA/Johnson-Laird/dACC/CLS) + GPT-6.2 Astra max code, Lean 4.24.0, Z3, SQLite, and arithmetic audit producing binding X-41 -> X-42 -> conditional X-43 gates.",
+        "controls": "Strict zero access to prompts_confirm.json or confirm prose; independent Astra max verification of Lean proofs, BoolProjection, schema.sql, and RLOO reward math; verified primary DOIs and Violet receipts only.",
+        "metrics": "Preregistered statistical sample sizes and stopping/promotion criteria across X-41 (19-root dev gate + 96 primary rewrite roots), X-42 (4 KiB read / 32 KiB state + question_date parity), and conditional X-43 (matched refreshed SFT+contrastive control + legacy stratum non-regression).",
+        "decision_gate": "Complete synthesis with verified primary references, integrate all Astra max audit revisions and binding X-41 -> X-42 -> conditional X-43 sequence, and record explicit deferrals (Coconut, Ouro/MELT, Masked Diffusion, RWKV-7/DeltaNet/Titans, JEPA, Burn/CubeCL, Kani/Verus, heavy Dung/AGM, and 7B distillation).",
+        "falsifier": "Audit refuted pairwise Helly exactness for negated equalities without !=, localized schema.sql's 8-barrier alternative-group failure, and proved naive shaped RLOO reward conjunction gaming—prompting charter revision and ordered gating.",
+        "device": "Read-only Local Lean 4.24.0 / SQLite / Z3 verification + GPT-6.2 Astra max PI review (0 CU Colab spend).",
+        "dependencies": "X-33;X-35;X-38;X-39",
+        "priority": "Wave 5 Leonardo v0.2 planning and architectural gatekeeper",
+        "phase": "complete_decided (charter preregistered under GPT-6.2 Astra max review)",
+        "status": "complete"
+      },
+      "origin": "experiments/X-40/decision-charter.md",
+      "sources": [
+        "V-X40-SYNTHESIS",
+        "V-X40-MATH",
+        "V-X40-SCIENCE",
+        "V-X40-PHILOSOPHY",
+        "V-X40-NEUROPSYCH",
+        "V-X40-CHARTER",
+        "V-X40-ASTRA-REVIEW"
+      ]
     }
   ],
   "decisions": [
@@ -5531,6 +5672,28 @@
         "alternative": "Replace BM25 with greedy distinct-term coverage or use an exact quote as the sole source packet.",
         "rationale": "Coverage missed the held public gate. A fresh paired review of archived media recovered two claims with full context for 1,094 additional report bytes.",
         "pivot_trigger": "Test fresh independently frozen source bundles with distributed units and conditions before automatic admission. Compare a separately qualified selector against BM25 and full admissible context at practical context budgets.",
+        "status": "active"
+      }
+    },
+    {
+      "as_of": "2026-11-25",
+      "findings": [
+        "F-180",
+        "F-181",
+        "F-182"
+      ],
+      "sources": [
+        "V-X40-ASTRA-REVIEW",
+        "V-X40-CHARTER",
+        "V-X40-NEUROPSYCH"
+      ],
+      "decision": {
+        "id": "V-D-X40-ASTRA-CHARTER",
+        "topic": "Order Leonardo v0.2 strictly as X-41 -> X-42 -> conditional X-43 with explicit deferrals",
+        "preferred": "Execute X-41 first (frozen x39-15b-full-k1 + 3-draft menu selector on 96 primary rewrite roots + 19-root dev gate), fix schema.sql 8-barrier & zero-group mismatch via crates/leonardo-verify/src/support.rs before trusting KB provenance in X-42 (I_V x I_T within 4 KiB read / 32 KiB state vs append-only KV journal), and run conditional X-43 (1.5B RLOO exact+canonical baseline vs matched refreshed SFT+contrastive) only if reproducible grounded errors persist.",
+        "alternative": "Immediately pivot backbones (Coconut, Ouro-1.4B/MELT, Masked AST Diffusion, RWKV-7/DeltaNet/Titans, continuous JEPA), adopt unablated -0.25/-0.80 shaped RL rewards, or escalate immediately to a 7B teacher.",
+        "rationale": "Astra's verification and Violet's empirical history (X-03, X-17, X-30, X-39) show inference-time multi-draft quotient selection could solve X-39's 4/12 rewrite errors on frozen 1.5B without new weights or Blade OOM risk, while naive shaped RLOO rewards are gameable (-0.25 > -0.2667) and continuous JEPA latents blur discrete guard boundaries.",
+        "pivot_trigger": "Trigger X-43 if X-41 leaves reproducible grounded 1.5B errors; reopen deferred latent/diffusion/linear-state or 7B paths only when X-41..X-43 miss their explicit triggers and X-00 Blade limits verify.",
         "status": "active"
       }
     }
