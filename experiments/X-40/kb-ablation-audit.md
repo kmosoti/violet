@@ -1,8 +1,8 @@
 # Study X-40 Knowledge DB Epistemic Curation & Ablation Audit (`xtask kb-audit`)
 
-- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `949573186c3962786520c2015cf3baf523ad6748`
-- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `9925c9ead324bf22f155454307f1b7fa563369e15a38f2fa4ae037d9f05cb2e7`
-- **KB Inputs SHA-256:** `c3523d03f73f0bc3e97594e3c0656923b085ebfb61fafb23b152436af34d5412` | **Code SHA-256:** `842fb7d10abc021d5db07dc089c71ea73d666881fcba8f7dfcedbe1e91aa15ca` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
+- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `4e2f9add46a0d3cb061067c65822a138af690592`
+- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `1db1f0b7bdccdf2c9421bcb160de00a6fcef3c7a8d40e9d0ad036645d06fd432`
+- **KB Inputs SHA-256:** `58058d4a1db227d7fbc48c9309c016468c82bd04bf83318c0edac6d76dd4f708` | **Code SHA-256:** `fdca3184f0bca29fa902c14a3d1d793240055f38594f3481edf463c68bc0deb4` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
 - **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_id_and_brief_count_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `diamonds_ok=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `null_and_blank_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
 
 ## Experiment A — 9-Stage Structural Ablation Ladder
