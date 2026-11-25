@@ -401,3 +401,37 @@ The checkout, on-disk databases, and `/data/violet` remained read-only. I access
 2. **Hardened remaining Epoch-2/3 identifier & attribution columns:** Added `REFERENCES support_groups(group_id)` plus non-self/non-blank/non-control `CHECK` (preserving `NULL`) on `superseded_support_groups.replacement_group_id`, plus uniform printable-graphic & zero-C0/DEL `CHECK` constraints across `analyses` (`study`, `challenger_arm`, `control_arm`, `cohort_id`, `cluster_unit`, `budget_id`, nullable `multiplicity_family`), `attempts` (`study`, `host_profile`, `policy_revision`, `git_sha`, `input_sha256`, `evaluator_sha256`, `receipt_path`, nullable `fabric_row`), `epistemic_lineage` (`as_of`, `actor`, `source_kind`, `target_kind`, nullable `evidence_path`), `curated_derived_records` (`shard_origin`), `superseded_support_groups` (`shard_origin`), `record_overlays` (`effective_control_arm`, `as_of`, `shard_origin`), and `storage_bundles` (`logical_path`, `tier`, `custody_class`, `status`, nullable digests/URIs/timestamps) in [`schema.sql`](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql).
 3. **Added direct-write regression coverage:** Extended [`exp_f.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_f.rs) to verify `DEL` (`0x7F`) alongside `NULL`, `BLOB`, spaces, tab (`0x09`), and NBSP (`0xA0`) across 11 `NOT NULL` slots including `analyses.{cohort_id,budget_id,challenger_arm,control_arm}`, plus `superseded_support_groups.replacement_group_id` `NULL` acceptance, valid-replacement acceptance, self-replacement rejection, nonexistent-FK rejection, and blank/control rejection.
 4. **Isolated writable scratch for Round 7 unmodified X-33 replay:** Provisioned `/tmp/astra_r7_scratch` as the sole writable root for Round 7 while keeping `/home/kmosoti/Projects/labs/violet` and `/data/violet` read-only so `test_kb_and_storage.py` cases `01–09` all execute end-to-end.
+
+---
+
+## Round 7 — Independent Verification & Out-of-Checkout CWD Reproducibility Audit
+
+- **Reviewer Model:** `gpt-6.2-astra` (`model_reasoning_effort="xhigh"`, `sandbox=workspace-write` scoped to `/tmp/astra_r7_scratch` with protected roots read-only)
+- **Codex Session:** `01a2147d-b78a-7552-a3f1-a74294c03d3e`
+- **Audited Seal Commit:** `3262a368d83831eebbf4ea8772906d547f41b2ee` (`C_source = 4e2f9add46a0d3cb061067c65822a138af690592`)
+- **Custody Attestation:** Zero `prompts_confirm.json` or per-item `confirm` prose accessed.
+
+**Round 7 PI verdict — REVISIONS REQUIRED. Keep Study X-41 gated.** Both Round 6 findings are closed at `3262a368d83831eebbf4ea8772906d547f41b2ee`. One reproducibility defect remains in the explicitly requested audit run from scratch.
+
+| `kb-audit --check` working directory | `TMPDIR` | Observed result |
+|---|---|---|
+| Violet repository root | `/nonexistent/ro` | Exit 0. All 21 gates passed. Both reports and the provenance envelope reproduced byte-for-byte. |
+| Violet repository root | `/tmp/astra_r7_scratch` | Exit 0. Same result. |
+| `/tmp/astra_r7_scratch` | `/tmp/astra_r7_scratch` | Exit 1 at `run kb brief` with `No such file or directory (os error 2)`. |
+
+The audit hashes the repository’s `workflow/kb` for provenance, then launches `./workflow/kb` relative to the caller’s working directory for both `brief` and `atlas`. The last two runs held the binary and `TMPDIR` fixed. Changing only the working directory caused the failure. Resolve both subprocesses against the same repository root used for hashing, add a regression that invokes the binary from outside the checkout, and reseal after all three runs pass. [CLI launches](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs:149) · [Provenance inputs](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/provenance.rs:56)
+
+**Independent checks that passed**
+
+- **Schema.** On an in-memory copy of the sealed database with foreign keys enabled, stock SQLite 3.51.2 rejected **1,429 invalid writes across all 36 hardened fields** and accepted all 47 positive controls. A `NULL` replacement and an existing replacement both committed. Self-replacement failed `CHECK`. A missing replacement failed the foreign key, including at `COMMIT` under deferred enforcement. Integrity and foreign-key checks were clean. [Sealed schema](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql:475)
+- **X-33.** The unmodified suite passed **9/9 in 4.825 seconds** using `/tmp/astra_r7_scratch`. Cases 07–09 exercised hardlink accounting, the real local `rclone` offload–evict–hydrate cycle, corruption and drift guards, and fail-closed credential and custody behavior. All five Lean 4.24.0 theorem checks passed with permitted axioms, and both negative controls were rejected. [X-33 suite](/home/kmosoti/Projects/labs/violet/experiments/X-33/test_kb_and_storage.py) · [Lean auditor](/home/kmosoti/Projects/labs/violet/experiments/X-33/formal/audit_axioms.py)
+- **Seal and provenance.** `study/leonardo-v0` and the checked-out HEAD both resolved to the stated seal, directly following `4e2f9add46a0d3cb061067c65822a138af690592`. The baseline database matched its Git object. `knowledge/build.py --check` passed. I independently reproduced the database, receipt, input, code, and judgment digests and verified all ten retained failed-receipt files against the seal and ledger. [Provenance envelope](/home/kmosoti/Projects/labs/violet/experiments/X-40/kb-ablation-audit.provenance.json)
+- **Deployed Atlas.** Its SHA-256 and embedded seal commit matched. The payload contained **1,032 unique records, 880 live, and zero review items**. Membership and status flags agreed with SQL, and every record body agreed with the CLI Atlas. [Deployed Atlas](/data/violet/atlas/index.html)
+
+Both protected roots remained read-only throughout the review. I accessed zero `prompts_confirm.json` files and zero per-item confirm prose.
+
+### Sol Round 7 Resolution Summary
+
+1. **Retained prior audit output:** Preserved the Round 7 receipt at [`kb-ablation-audit-r6-failed.md`](/home/kmosoti/Projects/labs/violet/experiments/X-40/runs/kb-ablation-audit-r6-failed.md) and `.json`, registered in [`ledger.json`](/home/kmosoti/Projects/labs/violet/workflow/ledger.json).
+2. **Anchored `workflow/kb` CLI subprocesses to repository root:** Updated `run_experiment_a`, `check_cli_atlas_sql_parity` in [`exp_ab.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs), `mod.rs`, and `exp_f.rs` so both `brief --json` and `atlas --output -` invoke `root.join("workflow/kb")` with explicit `--root` and `--db` flags rather than relying on `./workflow/kb` relative to the caller's working directory.
+3. **Added out-of-checkout binary regression test:** Added [`kb_audit_cwd.rs`](/home/kmosoti/Projects/labs/violet/xtask/tests/kb_audit_cwd.rs) (hashed into `code_sha256` via [`provenance.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/provenance.rs)) invoking the compiled `xtask` binary from an external temporary working directory (`!outside_dir.starts_with(root)`) and verifying `--check` working-directory/`TMPDIR` invariance across repo-root and external scratch directories.

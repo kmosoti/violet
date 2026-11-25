@@ -52,6 +52,7 @@ fn bounded_baseline_compat(rev: &BTreeSet<String>, groups: &[SupportGroupSpec]) 
 /// Runs the 9-stage structural ablation ladder and SQL/Rust/CLI/Atlas parity checks.
 #[allow(clippy::too_many_arguments)]
 pub fn run_experiment_a(
+    root: &Path,
     cur_conn: &Connection,
     cur_db_path: &Path,
     base: &BaselineSnapshot,
@@ -95,7 +96,7 @@ pub fn run_experiment_a(
     let r_cnt = cur_conn.query_row("SELECT count(*) FROM records", [], |r| r.get::<_, i64>(0)).map_err(|e| e.to_string())? as usize;
     let s_cnt = cur_conn.query_row("SELECT count(*) FROM search", [], |r| r.get::<_, i64>(0)).map_err(|e| e.to_string())? as usize;
     let hs_cnt = cur_conn.query_row("SELECT count(*) FROM historical_search", [], |r| r.get::<_, i64>(0)).map_err(|e| e.to_string())? as usize;
-    let parity = check_cli_atlas_sql_parity(cur_conn, Some(cur_db_path))?;
+    let parity = check_cli_atlas_sql_parity(root, cur_conn, Some(cur_db_path))?;
 
     Ok(ExperimentAReport {
         stages,
@@ -130,7 +131,7 @@ pub struct SqlProjectionSets {
 }
 
 /// Verifies SQL/Rust Atlas/CLI `atlas` duplicate-free ID-set parity and CLI `brief` count/review parity.
-pub fn check_cli_atlas_sql_parity(conn: &Connection, db_path: Option<&Path>) -> Result<bool, String> {
+pub fn check_cli_atlas_sql_parity(root: &Path, conn: &Connection, db_path: Option<&Path>) -> Result<bool, String> {
     let sql_sets = load_sql_projection_sets(conn)?;
     let atlas = load_kb_from_conn(conn)?;
     let at_all: BTreeSet<String> = atlas.records.iter().map(|r| r.id.clone()).collect();
@@ -145,12 +146,14 @@ pub fn check_cli_atlas_sql_parity(conn: &Connection, db_path: Option<&Path>) -> 
         && sql_sets.needs_review == at_rev;
 
     if let Some(p) = db_path {
+        let kb_bin = root.join("workflow/kb");
+        let root_str = root.display().to_string();
         let p_str = p.display().to_string();
-        let brief_out = Command::new("./workflow/kb").args(["--db", &p_str, "brief", "--json"]).output().map_err(|e| format!("run kb brief: {e}"))?;
+        let brief_out = Command::new(&kb_bin).args(["--root", &root_str, "--db", &p_str, "brief", "--json"]).output().map_err(|e| format!("run kb brief: {e}"))?;
         if !brief_out.status.success() {
             return Err(format!("kb brief failed: {}", String::from_utf8_lossy(&brief_out.stderr)));
         }
-        let atlas_out = Command::new("./workflow/kb").args(["--db", &p_str, "atlas", "--output", "-"]).output().map_err(|e| format!("run kb atlas: {e}"))?;
+        let atlas_out = Command::new(&kb_bin).args(["--root", &root_str, "--db", &p_str, "atlas", "--output", "-"]).output().map_err(|e| format!("run kb atlas: {e}"))?;
         if !atlas_out.status.success() {
             return Err(format!("kb atlas failed: {}", String::from_utf8_lossy(&atlas_out.stderr)));
         }

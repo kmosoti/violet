@@ -233,7 +233,7 @@ fn verify_direct_write_test04(root: &Path, db_path: &Path) -> Result<(bool, bool
 fn run_dw_replay(root: &Path, db_path: &Path, c: &Connection, disk_path: Option<&Path>) -> Result<(bool, bool, bool), String> {
     c.execute_batch(DW_TEST04_SQL).map_err(|e| e.to_string())?;
     let dw_v_alt: String = c.query_row("SELECT support_status FROM needs_review WHERE record_id = 'DW-V'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
-    let mut par = check_cli_atlas_sql_parity(c, disk_path)?;
+    let mut par = check_cli_atlas_sql_parity(root, c, disk_path)?;
     if disk_path.is_none() {
         par = par && verify_cli_in_memory_py(root, db_path, c)?;
     }

@@ -82,7 +82,7 @@ pub fn run(
     let sql_collapsed = load_set(&conn, "SELECT id FROM collapsed_records")?;
     let curr_decisions = load_set(&conn, "SELECT id FROM current_decisions")?;
 
-    let exp_a = run_experiment_a(&conn, &db_path, &baseline, &record_kinds, &revoked, &sql_collapsed, &groups, &edges, &curated_derived)?;
+    let exp_a = run_experiment_a(&root, &conn, &db_path, &baseline, &record_kinds, &revoked, &sql_collapsed, &groups, &edges, &curated_derived)?;
     let exp_b = run_experiment_b(&conn, &baseline, &record_kinds, &sql_collapsed)?;
     let exp_c = run_experiment_c(&base_conn, &conn)?;
     let exp_d = run_experiment_d(&base_conn, &conn)?;

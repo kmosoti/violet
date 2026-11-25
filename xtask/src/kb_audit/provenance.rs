@@ -67,6 +67,7 @@ pub fn compute_code_sha256(root: &Path) -> Result<String, String> {
         "xtask/src/kb_audit/exp_f.rs",
         "xtask/src/kb_audit/report.rs",
         "xtask/src/kb_audit/render.rs",
+        "xtask/tests/kb_audit_cwd.rs",
     ] {
         h.update(rel.as_bytes());
         h.update(b"\0");
