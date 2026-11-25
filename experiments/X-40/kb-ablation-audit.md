@@ -1,9 +1,9 @@
 # Study X-40 Knowledge DB Epistemic Curation & Ablation Audit (`xtask kb-audit`)
 
-- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `2e3ed0142fd16023aa9683ebe9a888ad6271d701`
-- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `c0202a077b31eeeaf703df3d3610d7029ac6114c3675f219ff998951a3c20169`
-- **KB Inputs SHA-256:** `1ac5fc158e435442279d96949c07a787999c7179ef0a78eecd1b52b224dd965d` | **Code SHA-256:** `657fc7c8634d8638dbab017a742cccf1e36072afda53089c1c266880a85ce3b2` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
-- **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_sql_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `diamonds_ok=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `null_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
+- **Review Date:** `2026-11-25` | **SQLite:** `3.54.1` | **Baseline Commit:** `442bd0258dda0c5ffdb96ea263705ec8b80e5ce5` | **Source Commit:** `949573186c3962786520c2015cf3baf523ad6748`
+- **Baseline DB SHA-256:** `ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76` | **Curated Logical DB SHA-256:** `9925c9ead324bf22f155454307f1b7fa563369e15a38f2fa4ae037d9f05cb2e7`
+- **KB Inputs SHA-256:** `c3523d03f73f0bc3e97594e3c0656923b085ebfb61fafb23b152436af34d5412` | **Code SHA-256:** `842fb7d10abc021d5db07dc089c71ea73d666881fcba8f7dfcedbe1e91aa15ca` | **Judgments SHA-256:** `3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6`
+- **All Gates Passed:** `true` (`sql_rust_parity=true`, `cli_atlas_id_and_brief_count_parity=true`, `retrieval_gate=true`, `exact_id_gate=true`, `overlays_ok=true`, `exp_e_ok=true`, `zero_orphan_sources=true`, `zero_unresolved_review=true`, `x32_repaired=true`, `diamonds_ok=true`, `sql_cycles_rejected=true`, `newline_ids_rejected=true`, `null_and_blank_ids_rejected=true`, `sql_gt_4096_passes=true`, `f168_rollback_ok=true`)
 
 ## Experiment A — 9-Stage Structural Ablation Ladder
 
@@ -40,7 +40,7 @@
 
 ## Experiment B & D — Exact-ID, Sentinels, 2x2 Factorials & Corpus Stats
 
-- Original IDs (`914`): historical rank-1 `914/914`, live rank-1 `763/763`, withdrawn active leaks `0`, withdrawing-only successor nav `52/52`, `scoped_only` leaks `0`.
+- Original IDs (`914`): historical rank-1 `914/914`, live rank-1 `763/763`, withdrawn active leaks `0`, live withdrawing successor nav `52/52`, `scoped_only` leaks `0`, nonexistent/collapsed nav `0`.
 - Sentinels verified (`6`): `F-168`, `F-169`, `F-173`, `C-002`, `C-006`, `V-D-WEIGHTS-READOUT` all passed=`true`.
 - Active-ID shift (`baseline 895` vs `curated 880`): shared `763`, removed `132`, added `117`, changed overlay bodies `36`.
 - Stress & integrity: `>200` withdrawn (`live_found=true`, `suppressed_count=250`), `AN-X28 n/a=true`, `AN-X04 CI n/a=true`, `"C-002 confirmed" live=0` (`hist_preserved=true`), `X-17 control=sparse_16_probe`, `X-30 control=fixed_pixel_geometry`, `X-21 free of 2.116=true`, `"4096 MiB" obsolete_live=0`, `"No implementation" obsolete_live=0`.
@@ -134,5 +134,5 @@
 ## Experiment F — Direct-Write Triggers, `>4,096` Cascade, & Consumer Replay
 
 - 64-barrier match: `true` | `4,200`-barrier (`>4,096`) SQL vs Rust match: `true` | Shuffled parity: `true`
-- Direct-write constraints rejected: support+edge=`true`, lineage=`true`, sup_sg_update=`true`, deferred_fk=`true`, newline_id=`true`, null_id=`true` | `test_04` SQL/CLI/Atlas ID parity: `true` | `F-168` rollback check: `true`
+- Direct-write constraints rejected: support+edge=`true`, lineage=`true`, sup_sg_update=`true`, deferred_fk=`true`, newline_id=`true`, null_and_blank_id=`true`, absent_successor_excluded=`true` | `test_04` SQL/Rust+CLI `atlas` ID-set & `brief` count/review parity: `true` | `F-168` rollback check: `true`
 - Prerequisites (`54` edges, backward=`0`) | Study plan: `41` | `bounded_proof`: `7` | Obsidian false wikilinks: `0`.

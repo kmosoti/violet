@@ -3,11 +3,11 @@
   "review_date": "2026-11-25",
   "sqlite_version": "3.54.1",
   "baseline_git_commit": "442bd0258dda0c5ffdb96ea263705ec8b80e5ce5",
-  "source_git_commit": "2e3ed0142fd16023aa9683ebe9a888ad6271d701",
+  "source_git_commit": "949573186c3962786520c2015cf3baf523ad6748",
   "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
-  "curated_db_logical_sha256": "c0202a077b31eeeaf703df3d3610d7029ac6114c3675f219ff998951a3c20169",
-  "inputs_sha256": "1ac5fc158e435442279d96949c07a787999c7179ef0a78eecd1b52b224dd965d",
-  "code_sha256": "657fc7c8634d8638dbab017a742cccf1e36072afda53089c1c266880a85ce3b2",
+  "curated_db_logical_sha256": "9925c9ead324bf22f155454307f1b7fa563369e15a38f2fa4ae037d9f05cb2e7",
+  "inputs_sha256": "c3523d03f73f0bc3e97594e3c0656923b085ebfb61fafb23b152436af34d5412",
+  "code_sha256": "842fb7d10abc021d5db07dc089c71ea73d666881fcba8f7dfcedbe1e91aa15ca",
   "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6",
   "gates": {
     "sql_rust_closure_parity": true,
@@ -733,6 +733,7 @@
     "withdrawn_returned_active": 0,
     "withdrawn_with_successor_nav": 52,
     "scoped_only_in_successor_nav": 0,
+    "nonexistent_or_collapsed_in_successor_nav": 0,
     "total_withdrawn_checked": 52,
     "sentinels": [
       {
@@ -3790,6 +3791,7 @@
     "sql_deferred_fk_cycle_rejected": true,
     "sql_newline_id_rejected": true,
     "sql_null_id_rejected": true,
+    "absent_successor_source_excluded": true,
     "direct_write_test04_cli_atlas_parity": true,
     "direct_write_f168_rollback_ok": true,
     "shuffled_insertion_match": true,
