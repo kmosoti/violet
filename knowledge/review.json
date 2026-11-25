@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-22",
+  "as_of": "2026-11-25",
   "sources": [
     {
       "id": "V-HOST",
@@ -1988,6 +1988,33 @@
       "kind": "signed experimental evidence",
       "scope": "SHA-256 cohort/weight/worker receipt pins, dev and confirm 100/250/500/2000 ms completion curves, stratum breakdowns, block-flip diagnostics, selector overhead stats, and all 56 paired comparisons.",
       "caveat": "Executed at commit aa7f5c2a7f52bb7c6c6d85fc12a987b569484510 and landed at c5ae664b.",
+      "year": 2026
+    },
+    {
+      "id": "V-X39-PROTOCOL",
+      "title": "Study X-39 protocol: Colab L4 pure-Rust contrastive flywheel scaling (1.5B + 0.5B full-layer LoRA with Split::Train v2)",
+      "url": "experiments/X-39/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "Pure-Rust 1.100.0 candle-core 0.11.1 CUDA sm_89 Colab L4 full-layer LoRA + mistralrs-v0.9.5 llguidance on paraphrase-diverse Split::Train v2 (N=1,024), X-35 dev (N=64), and untouched sealed X-35 confirm (N=64).",
+      "caveat": "Actual Colab L4 runs used 2 interleaved epochs (288 steps) rather than 3 planned in protocol.md, and 1.5B Blade inference served verified BF16 weights via CPU-quantized Q8_0 UQFF with explicit device_layers=[\"0:28\"], dtype=\"f32\", paged_attn=\"off\".",
+      "year": 2026
+    },
+    {
+      "id": "V-X39-RESULT",
+      "title": "Study X-39 results: PROMOTED x39-15b-full-k1 (0.9375 confirm overall, +43.75 pp vs B0, p=3.73e-9) + 0.5B end-to-end on-device fit",
+      "url": "experiments/X-39/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Colab L4 training receipts (1.29 CU total, Active assignments: 0), on-device fit distinction (0.5B fits Blade train 2,864 MiB + BF16 eval 1,272.87 MiB; 1.5B Colab train 5,968 MiB + Blade Q8_0 UQFF eval 1,935.92 MiB), 7 retained diagnostic failures (r1..r7), 3-arm dev sweep, frozen confirm nomination, untouched confirm paired sign tests.",
+      "caveat": "1.5B training (5,968 MiB) exceeded fedora-blade's 3,584 MiB cap and used Colab L4 (1.29 CU); remaining 4/12 confirm errors are all in equivalent_rewrite.",
+      "year": 2026
+    },
+    {
+      "id": "V-X39-RESULT-PINS",
+      "title": "Study X-39 complete structured result archive and Colab/Blade receipt pins",
+      "url": "experiments/X-39/result.json",
+      "kind": "signed experimental evidence",
+      "scope": "SHA-256 dataset/binary/weight/UQFF/receipt pins, Colab epoch logs, Blade GPU slot footprints, r1..r7 retained diagnostic causes, dev & confirm metrics, deadline curves, and paired exact sign tests.",
+      "caveat": "dev-05b executed at 365373365d875f37c5e8f36dbd22d8df48114c44; 1.5B dev & confirm executed at da66d95636883d9dc2ef814ab577c28e999d62b7; landed at 0d2ab75fc30715c0e056da8683a8f41cfe63e220.",
       "year": 2026
     }
   ],
@@ -4531,7 +4558,8 @@
     "experiments/X-32/video/claim-luna-result.json": "2c0d18c8771cd1bc414bce8135d8e36c68a0a843e0dc91abdb346c256933d0c8",
     "experiments/X-32/video/evidence-selection-result.json": "6a08b2f93337f677a96f1fb4968a177f27fa005a853b6c4f684b43c7fe4083ad",
     "experiments/X-37/result.json": "fd636629ce3c7790dbb0242f8b43bbd2af444f4aa630599a2b27723446d78c29",
-    "experiments/X-38/result.json": "fffe0065dbcc8148139eb02633ee00c1b85b2ca725b697db0650aa6cfb26f8a5"
+    "experiments/X-38/result.json": "fffe0065dbcc8148139eb02633ee00c1b85b2ca725b697db0650aa6cfb26f8a5",
+    "experiments/X-39/result.json": "065dd79d645d036b8ac2e2e3037144a5a97fa7060d14a33774a1669c7697c66e"
   },
   "experiments": [
     {
@@ -5207,6 +5235,30 @@
         "V-X38-PROTOCOL",
         "V-X38-RESULT",
         "V-X38-RESULT-PINS"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-39",
+        "family": "Contrastive flywheel LoRA scaling with paraphrase-diverse Split::Train v2",
+        "question": "Can pure-Rust Candle CUDA full-layer contrastive LoRA trained on paraphrase-diverse Split::Train v2 (N=1,024) with canonical anti-abstention negatives across Qwen2.5-Coder-0.5B (all 24 layers; fits Blade train+eval <= 3,584 MiB) and 1.5B (all 28 layers; Colab L4 train + Blade Q8_0 UQFF eval <= 3,584 MiB) eliminate X-37's 22/44 OOD over-abstention bottleneck and clear all untouched 64-cluster confirm promotion gates with 10/10 safety?",
+        "baseline": "X-35 frozen confirm references (B0-lexical+witness 0.5000/0.2727, Qwen2.5-Coder-0.5B zero-shot 0.3125/0.0000, Qwen2.5-Coder-1.5B-Q4 zero-shot 0.4531/0.2045), X-37 0.5B top-6 LoRA (0.4688/0.2273), and Direct admission on identical frozen confirm drafts.",
+        "treatment": "Pure-Rust 1.100.0 (crates/leonardo-lexical + crates/leonardo-colab-train + crates/leonardo-flywheel, #![forbid(unsafe_code)], 0 Python research code): Arm 1 qwen05b-full24-lora (all 24 layers, 8.80M params, 2,864 MiB Colab L4 train, 1,272.87 MiB Blade BF16 inference) and Arm 2 qwen15b-full-lora (all 28 layers, 18.46M params, 5,968 MiB Colab L4 train, 1,935.92 MiB Blade Q8_0 UQFF inference with device_layers=[\"0:28\"], dtype=\"f32\", paged_attn=\"off\"); 2 interleaved epochs (288 steps).",
+        "controls": "Strict 0/1,024 ID and prose overlap across Split::Train v2 (N=1,024) vs bit-identical X-35 dev (N=64) and untouched sealed confirm (N=64), pre-confirm frozen nomination (confirm_nomination.json), 10 contradiction & 10 ambiguity controls, 7 retained Blade diagnostic failures (r1..r7, final_bytes=0), and Direct vs Witness ablation on identical frozen drafts.",
+        "metrics": "Overall verified rate, groundable valid coverage, semantic accuracy, syntax validity, wrong admissions, neg-control rejections, ambiguity abstentions, 250/500/2000/10000 ms curve, Colab L4 train VRAM/CU spend (1.29 CU, Active assignments: 0), Blade peak/final CUDA VRAM, and paired bootstrap CI / exact one-sided sign tests.",
+        "decision_gate": "Confirm nominated arm clears >= 0.5500 overall (+0.05 vs B0-lexical+witness), >= +0.05 paired coverage gain (exact one-sided sign-test p < 0.05) vs ALL THREE X-35 confirm references (B0-lexical+witness, zero-shot 0.5B, zero-shot 1.5B-Q4), 10/10 contradiction & ambiguity safety, wrong_admission_rate <= 0.4688, Blade peak VRAM <= 3,584 MiB, 0 B retained VRAM, and ~0.6-1.5 CU Colab hygiene.",
+        "falsifier": "PROMOTED_COLAB_FLYWHEEL_15B_LORA__CLEARS_ALL_CONFIRM_GATES_AND_BEATS_B0_BY_43_75_PP: nominated x39-15b-full-k1 scored 0.9375 (60/64) overall and 0.9091 (40/44) coverage on confirm (+43.75 pp over B0, 28W/0L coverage p=3.73e-9; +0.9091 vs 0.5B p=9.09e-13; +0.7045 vs 1.5B-Q4 p=4.66e-10; 10/10 safety, 0.0625 wrong, 1,935.92 MiB peak, 0 B final). Arm 1 qwen05b-full24-lora independently verified end-to-end on-device Blade fit (2,864 MiB train / 1,272.87 MiB BF16 inference <= 3,584 MiB; 0.9531 dev).",
+        "device": "Colab L4 (24 GB sm_89, 1.29 CU spent, Active assignments: 0) for full-layer LoRA training + fedora-blade (4 physical cores, 16 GB RAM, RTX 3060 under current-boot X-00 3,584 MiB hard CUDA cap) for UQFF quantization & all scored dev/confirm inference.",
+        "dependencies": "X-37",
+        "priority": "Wave 4 grounded compilation flywheel scaling",
+        "phase": "complete_decided (landed at 0d2ab75f, dev-05b at 36537336, 1.5B & confirm at da66d956)",
+        "status": "complete"
+      },
+      "origin": "experiments/X-39/protocol.md",
+      "sources": [
+        "V-X39-PROTOCOL",
+        "V-X39-RESULT",
+        "V-X39-RESULT-PINS"
       ]
     }
   ],
