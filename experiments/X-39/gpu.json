@@ -7,7 +7,7 @@
     "confirm-x39"
   ],
   "binary": "/data/violet/x39-runs/bin/leonardo-flywheel",
-  "binary_sha256": "f5e1dd330d1373c8fd59a6b05f53afceb50ab6c8f6d01f5ba974b15f512d9395",
+  "binary_sha256": "26a0fa8421a1443359d246141c4c9303e0fafc7abb3310c9902cfb5e437fa91f",
   "prompts_sha256": {
     "dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
     "confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"
@@ -24,8 +24,8 @@
       "weights_sha256": "0b9dd25710f01ffb0468a9537b641e4b54cee5d05de2d8d9608f51cc698e976c",
       "train_receipt_sha256": "10b459ede0d9595992152e22bfa1ac0a1c72e4aef8752ff04138ff4a5b494d86",
       "in_situ_quant": "Q8_0",
-      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0-bf16/q8_0-0.uqff",
-      "uqff_sha256": "bc3aecd2afe860666fbfcf67e370dcaba417fcb80ab19c019cea364e9bb88f03"
+      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "69a96a2a26611020e2facf2f72bb73ed6daa6cb6b1603187933732cbceda627a"
     }
   },
   "engines": {

@@ -101,7 +101,8 @@ impl MistralServer {
                 .and_then(|v| v.as_u64())
                 .context("UQFF config.json missing num_hidden_layers")?;
             toml.push_str(&format!(
-                "[models.device]\n\
+                "dtype = \"f32\"\n\
+                 [models.device]\n\
                  device_layers = [\"0:{n_layers}\"]\n\
                  [models.quantization]\n\
                  from_uqff = \"{uqff}\"\n"
