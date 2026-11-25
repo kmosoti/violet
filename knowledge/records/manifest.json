@@ -41,6 +41,11 @@
       "path": "knowledge/records/wave5_x40_orthogonal_consultation.json",
       "sha256": "ac489917b7c9de23a7f627395e7bbb4758754352505e19017d12a5fb821602c4",
       "bytes": 8235
+    },
+    {
+      "path": "knowledge/records/wave5_x42_bitemporal.json",
+      "sha256": "b226803cc83be4e9c9b2e35e278fbaa23e3c46eca78faeb7b773eb3d8b2a585f",
+      "bytes": 6309
     }
   ]
 }

@@ -1101,14 +1101,17 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Single worker after X-41 disposition",
+    "state": "complete",
+    "work_window": "fedora-blade CPU worker, 0 CU Colab",
     "acceptance": "Version assertions and support memberships on valid and transaction time. Match question_date, <=4096 visible read bytes and <=32768 durable bytes against the date-aware bitemporal KV journal. All finite intervention and historical controls correct, incremental/restart/recompute parity, >=5 pp paired gain at p<0.05 per claimed native endpoint, registered read deadline.",
     "evidence": [
       "experiments/X-40/decision-charter.md",
-      "experiments/X-40/astra-review.md"
+      "experiments/X-40/astra-review.md",
+      "experiments/X-42/protocol.md",
+      "experiments/X-42/result.md"
     ],
-    "next_action": "Bind crates/leonardo-verify/src/support.rs static closure to two-clock (I_V x I_T) versioned assertions and support links, replace knowledge/schema.sql:233 8-barrier view, freeze matched bitemporal KV journal vs support graph under 4 KiB / 32 KiB caps, and score raw vs typed observations separately."
+    "next_action": "Retain BitemporalKvJournal for flat single-relation and LongMemEval conversational memory; retain/deploy TwoClockStore for multi-premise and disjunctive bitemporal support provenance & KB closure; open conditional Gate 3 (X-43) via plan mode before Colab allocation.",
+    "outcome": "COMPLETE WITH SCOPED PROMOTION at commit 09cfe533 (binary d52ea94d, 0 CU Colab). DirectOneRelation (confirm N=96+96, Typed & Raw): KV & Graph tie at 96/96 (100.0%) primary & 96/96 (100.0%) control (+0.00 pp, p=1.0, read<=172 B, durable<=3,078 B, NaiveRawTail4KiB=48/96), KV p95=9-10 us vs Graph 224-225 us -> BitemporalKvJournal retained. SupportDependencyDag (confirm N=96+96, Typed & Raw): TwoClockStore achieves 96/96 (100.0%) primary & 96/96 (100.0%) control (p95=176-186 us <= 5,000 us, read<=155 B, durable<=2,849 B, 0 parity errors) vs KV 48/96 (50.0%) primary & 72/96 (75.0%) control (+50.00 pp, p=7.105e-15, 48W/0L/48T), plus barrier12/20 SQL=Rust parity and [[]]/[] foundation parity -> TwoClockStore promoted for support provenance. LongMemEval-Dev (N=6, generic TF-IDF + relative dates): KV & Graph tie at 5/6 session hits (4/6 all-sessions, 3/6 span hits vs 1/6 raw 4 KiB tail, read<=3,605 B, durable<=9,339 B) -> KV retained; misses on dev-003/dev-005 localize to lexical retrieval."
   },
   {
     "study": "X-43",
@@ -1123,8 +1126,9 @@
     "evidence": [
       "experiments/X-40/decision-charter.md",
       "experiments/X-40/astra-review.md",
-      "experiments/X-41/result.md"
+      "experiments/X-41/result.md",
+      "experiments/X-42/result.md"
     ],
-    "next_action": "After X-42 disposition, verify whether adding diversified unseen rewrite archetypes into Split::Train closes the 5/19 X41Dev OOD generator residual under refreshed SFT+contrastive vs exact-terminal-reward direct RLOO; freeze terminal rewards and verify Active assignments: 0 if Colab opens."
+    "next_action": "With X-41 retired and X-42 complete, verify whether diversifying unseen rewrite archetypes in Split::Train closes the 5/19 X41Dev OOD generator residual on Colab GPU (refreshed SFT+contrastive vs exact-terminal-reward RLOO); plan via enter_plan_mode before allocating Colab Compute Units."
   }
 ]

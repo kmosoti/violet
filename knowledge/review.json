@@ -2286,6 +2286,24 @@
       "scope": "Clean zero-OOM x41-dev r2 (N=31, max_seqs=3, prefix_cache_n=0, 2,351.92 MiB peak, 0 B final), retained Attempt-1 OOM run, x41-legacy-dev (N=64, 64/64 k1_greedy parity), and sealed early-stop retirement without touching x41-confirm.",
       "caveat": "Frozen x39-15b-full-k1 dropped to 5/19 (26.3%) on unseen rewrite roots with 0/14 recoverable K1 failures in menu3 (13/19 wrong unanimity/singleton collapse; menu3 p95=3,552.1 ms > 2,500 ms).",
       "year": 2026
+    },
+    {
+      "id": "V-X42-PROTOCOL",
+      "title": "Study X-42 protocol: Two-clock (I_V x I_T) support DAG vs date-aware bitemporal KV journal",
+      "url": "experiments/X-42/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "Matched admission (Imagined/authority/idempotent gates), question_date clamping, <= 4,096 B visible read and <= 32,768 B durable state caps, read p95 <= 5,000 us, and SQL/Rust/restart/duplicate/recompute parity across DirectOneRelation, SupportDependencyDag, and generic LongMemEval-Dev.",
+      "caveat": "Retains BitemporalKvJournal on endpoints where DAG ties KV; promotes TwoClockStore strictly on multi-premise/disjunctive endpoints clearing all 5 gates (>= +5 pp, p < 0.05).",
+      "year": 2026
+    },
+    {
+      "id": "V-X42-RESULT",
+      "title": "Study X-42 results: Scoped promotion (KV journal retained for direct & conversational state; TwoClockStore promoted for DAG provenance, +50.00 pp, p=7.105e-15)",
+      "url": "experiments/X-42/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Confirm DirectOneRelation (N=96+96, Typed/Raw tie 96/96, p95=9-10 us KV vs 224-225 us Graph, tail=48/96), Confirm SupportDependencyDag (N=96+96, TwoClockStore 96/96 vs KV 48/96 primary, +50.00 pp, p=7.105e-15, p95=176-186 us, 0 parity errors including 12/20-barrier SQL/Rust parity), and LongMemEval-Dev (N=6, 5/6 session hits tie, 0 CU Colab).",
+      "caveat": "LongMemEval-Dev misses on dev-003/dev-005 localize to generic lexical TF-IDF recall and 260 B turn clipping rather than DAG provenance.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5755,19 +5773,21 @@
         "controls": "1 backdated correction, swap/restore/irrelevant-edit invariance checks, independent raw vs typed observation streams, LongMemEval question_date parity, and restart/duplicate-delivery/full-recompute parity.",
         "metrics": "Historical, current, and as_of < tau_corr control accuracy; LongMemEval / bounded-relation paired endpoints; read payload <= 4,096 B; durable state <= 32,768 B; latency.",
         "decision_gate": "Require 100% finite historical/current/no-future and intervention controls, incremental/restart/recompute parity, and >= +5 pp paired gain (p < 0.05) over the date-aware KV journal; retire provenance graph in favor of the KV journal if tied.",
-        "falsifier": "Unopened waiting study card per Study X-40 Decision Charter Gate 2.",
+        "falsifier": "SCOPED_PROMOTION_COMPLETE: DirectOneRelation (N=96+96) & LongMemEval-Dev (N=6) tie BitemporalKvJournal (96/96 and 5/6, +0.00 pp, p=1.0; KV p95=9-10 us), retaining KV for flat state; SupportDependencyDag (N=96+96) promotes TwoClockStore at 96/96 primary & 96/96 ctrl vs KV 48/96 & 72/96 (+50.00 pp, p=7.105e-15, p95=176-186 us, 0 parity errors across 12/20 barriers & SQLite WAL restart).",
         "device": "fedora-blade CPU worker (0 CU Colab).",
         "dependencies": "X-41",
         "priority": "Wave 5 Leonardo v0.2 Gate 2 (unblocked via EL-1076)",
-        "phase": "waiting",
-        "status": "waiting"
+        "phase": "complete (scoped promotion at 09cfe533; KV retained for flat state, TwoClockStore promoted for DAG provenance)",
+        "status": "complete"
       },
-      "origin": "experiments/X-40/decision-charter.md",
+      "origin": "experiments/X-42/protocol.md",
       "sources": [
         "V-X40-CHARTER",
         "V-X40-ASTRA-REVIEW",
         "V-X40-ORTHO-PI",
-        "V-X41-RESULT"
+        "V-X41-RESULT",
+        "V-X42-PROTOCOL",
+        "V-X42-RESULT"
       ]
     },
     {
@@ -5784,7 +5804,7 @@
         "device": "Colab GPU bounded Split::Train + fedora-blade Q8_0 verification.",
         "dependencies": "X-42",
         "priority": "Wave 5 Leonardo v0.2 Conditional Gate 3",
-        "phase": "waiting",
+        "phase": "ready_to_plan",
         "status": "waiting"
       },
       "origin": "experiments/X-40/decision-charter.md",
@@ -5792,7 +5812,8 @@
         "V-X40-CHARTER",
         "V-X40-ASTRA-REVIEW",
         "V-X40-ORTHO-PI",
-        "V-X41-RESULT"
+        "V-X41-RESULT",
+        "V-X42-RESULT"
       ]
     }
   ],
