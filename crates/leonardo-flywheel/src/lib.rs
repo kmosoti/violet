@@ -10,9 +10,12 @@ mod qwen2_merge;
 pub mod runner;
 mod runner_assets;
 pub mod runner_x39;
+pub mod runner_x41;
 pub mod sys_metrics;
 pub mod train;
 pub mod train_data;
+pub mod x41_manifest;
+pub mod x41_srv;
 
 #[cfg(test)]
 mod tests;

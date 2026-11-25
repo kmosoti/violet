@@ -47,7 +47,7 @@ pub(crate) struct ExportedPromptsDoc {
     pub cases: Vec<ExportedCaseDoc>,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub(crate) struct ExportedCaseDoc {
     #[serde(flatten)]
     pub public: PublicPromptCase,

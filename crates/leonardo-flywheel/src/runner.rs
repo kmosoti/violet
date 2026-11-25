@@ -22,6 +22,9 @@ use crate::sys_metrics::{current_cgroup_dir, sha256_bytes, sha256_file};
 use crate::train::run_train_lora;
 
 pub fn run_slot(slot: &str, out_dir: &Path) -> Result<()> {
+    if slot.starts_with("x41-") {
+        return crate::runner_x41::run_x41_slot(slot, out_dir);
+    }
     if slot.starts_with("dev-x39-") || slot == "confirm-x39" {
         return crate::runner_x39::run_x39_slot(slot, out_dir);
     }

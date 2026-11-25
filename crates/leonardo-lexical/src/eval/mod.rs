@@ -118,9 +118,8 @@ pub fn check_semantic_equivalence(
         }
     };
     if diff == DiffClass::Equivalent {
-        // Cross-check with Varisat Boolean projection when both use the exact same atom signatures.
         let proj = BoolProjection::compile(gold, cand);
-        let _ = DifferentialEngine::verify_boolean_diff(
+        let bool_ok = DifferentialEngine::verify_boolean_diff(
             FrameVersion::v1(1),
             gold.content_digest(),
             cand.content_digest(),
@@ -128,8 +127,19 @@ pub fn check_semantic_equivalence(
             &proj.o_circuit,
             &proj.n_circuit,
             None,
-        );
-        (true, DiffClass::Equivalent)
+        )
+        .is_ok_and(|r| r.non_vacuous && r.diff_class == DiffClass::Equivalent);
+        if bool_ok {
+            (true, DiffClass::Equivalent)
+        } else {
+            (
+                false,
+                DiffClass::Partial {
+                    newly_admitted: QueryOutcome::Unknown,
+                    newly_excluded: QueryOutcome::Unknown,
+                },
+            )
+        }
     } else {
         (false, diff)
     }

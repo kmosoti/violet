@@ -20,7 +20,7 @@ fn extract_source_numbers(prose: &str) -> BTreeSet<i64> {
     nums
 }
 
-pub(super) fn check_numeric_grounding(prose: &str, proposal: &CirProposal) -> Option<String> {
+pub fn check_numeric_grounding(prose: &str, proposal: &CirProposal) -> Option<String> {
     let source_nums = extract_source_numbers(prose);
     let all_atoms = proposal
         .precondition
@@ -60,7 +60,7 @@ pub(super) fn check_numeric_grounding(prose: &str, proposal: &CirProposal) -> Op
 }
 
 /// Extract explicit surface atoms from raw prose for purely source-local contradiction / scope checks.
-fn extract_surface_atoms_for_audit(prose: &str) -> Vec<CirAtom> {
+pub(crate) fn extract_surface_atoms_for_audit(prose: &str) -> Vec<CirAtom> {
     let lower = prose.to_ascii_lowercase();
     let words: Vec<&str> = lower
         .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -200,11 +200,9 @@ pub(super) fn check_source_contradiction(prose: &str, z3: &Z3Adapter) -> Option<
     None
 }
 
-/// Detect unparenthesized flat `A or B and C` / `A and B or C` scope ambiguity and produce a
-/// concrete replayed public separating witness `u*` via Z3 `verify_diff` + Varisat `DifferentialEngine`.
-pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Option<String> {
+/// Builds competing syntactic groupings `(P1, P2)` if prose has unparenthesized `or`/`and` ambiguity.
+pub fn find_scope_ambiguity_pair(prose: &str) -> Option<(CirProposal, CirProposal)> {
     let lower = prose.to_ascii_lowercase();
-    // Must have BOTH " or " and " and ", without explicit disambiguators ("either", "both", "neither", "(", ",", ";").
     if !lower.contains(" or ") || !lower.contains(" and ") {
         return None;
     }
@@ -217,7 +215,6 @@ pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Opti
     {
         return None;
     }
-
     let atoms = extract_surface_atoms_for_audit(prose);
     if atoms.len() != 3 {
         return None;
@@ -225,23 +222,23 @@ pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Opti
     let or_pos = lower.find(" or ")?;
     let and_pos = lower.find(" and ")?;
     let (a, b, c) = (atoms[0], atoms[1], atoms[2]);
-
-    // Build the two competing syntactic groupings P1 and P2:
-    let (p1, p2) = if or_pos < and_pos {
-        // "A or B and C": P1 = A || (B && C), P2 = (A || B) && C = (A && C) || (B && C)
+    Some(if or_pos < and_pos {
         (
             CirProposal::ground(vec![], vec![vec![a], vec![b, c]]),
             CirProposal::ground(vec![], vec![vec![a, c], vec![b, c]]),
         )
     } else {
-        // "A and B or C": P1 = (A && B) || C, P2 = A && (B || C) = (A && B) || (A && C)
         (
             CirProposal::ground(vec![], vec![vec![a, b], vec![c]]),
             CirProposal::ground(vec![], vec![vec![a, b], vec![a, c]]),
         )
-    };
+    })
+}
 
-    // Run Z3 separating-witness query Q+ / Q- with independent Rust replay!
+/// Detect unparenthesized flat `A or B and C` / `A and B or C` scope ambiguity and produce a
+/// concrete replayed public separating witness `u*` via Z3 `verify_diff` + Varisat `DifferentialEngine`.
+pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Option<String> {
+    let (p1, p2) = find_scope_ambiguity_pair(prose)?;
     let spec = build_diff_smt_spec(&p1, &p2);
     let report = z3
         .verify_diff(
@@ -253,8 +250,6 @@ pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Opti
             |obs| p2.eval_spec(obs),
         )
         .ok()?;
-
-    // Also cross-check via Varisat `DifferentialEngine::verify_boolean_diff`!
     let proj = BoolProjection::compile(&p1, &p2);
     let _varisat_rep = DifferentialEngine::verify_boolean_diff(
         FrameVersion::v1(1),
@@ -266,7 +261,6 @@ pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Opti
         None,
     )
     .ok()?;
-
     if report.diff_class == DiffClass::Equivalent {
         return None;
     }
@@ -277,8 +271,5 @@ pub(super) fn check_scope_ambiguity_witness(prose: &str, z3: &Z3Adapter) -> Opti
         }
         _ => format!("{:?}", report.diff_class),
     };
-    Some(format!(
-        "AmbiguityWitness(diff={:?}, u*={witness_str})",
-        report.diff_class
-    ))
+    Some(format!("AmbiguityWitness(diff={:?}, u*={witness_str})", report.diff_class))
 }

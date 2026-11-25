@@ -1,15 +1,16 @@
 //! Definitional Boolean-circuit projection for Varisat + varisat-checker differential queries.
 
+use std::collections::BTreeSet;
+
 use leonardo_verify::circuit::{BoolCircuit, GateOp};
 
 use super::{CirAtom, CirProposal, CmpOp, VarName};
 
-/// Boolean circuits `(D, O, N)` for `leonardo_verify::ceremony::DifferentialEngine` (Varisat + varisat-checker).
+/// Exact per-scalar finite-domain Boolean circuits `(D, O, N)` for `DifferentialEngine`.
 ///
-/// Each unique Boolean/threshold atom becomes a public wire, and `D` encodes exact mutual-implication
-/// consistency axioms between threshold atoms over the same integer variable (e.g., `x < 30 => x <= 40`
-/// and `!(x > 85 && x <= 70)`), ensuring Varisat's proof-checked `Q+` and `Q-` faithfully reflect
-/// integer ordering semantics!
+/// Groups all atoms belonging to the same integer `VarName` (`|domain| <= 101`) and disjoins all
+/// attainable scalar bit-patterns `v in lo..=hi`, guaranteeing
+/// `D_bool(b) <=> exists u in D(u), tau(u) = b` even under `==` / `!=` punctured intervals.
 pub struct BoolProjection {
     pub atoms: Vec<CirAtom>,
     pub d_circuit: BoolCircuit,
@@ -47,58 +48,32 @@ impl BoolProjection {
         }
         let num_public = atoms.len();
 
-        // Build domain consistency circuit D encoding exact pairwise integer/bool interval relations.
+        // Build exact per-variable finite-domain bit-pattern projection D_bool(b).
         let mut d_gates: Vec<GateOp> = Vec::new();
         let mut conj_wire = push_gate(&mut d_gates, GateOp::Const(true));
-        for (i, &ai) in atoms.iter().enumerate() {
-            let (lo, hi) = ai.var.domain_bounds();
-            let sat_i = (lo..=hi).any(|v| eval_scalar(ai, v));
-            let fals_i = (lo..=hi).any(|v| !eval_scalar(ai, v));
-            if !sat_i {
-                let wi = push_gate(&mut d_gates, GateOp::Input { public_idx: i });
-                let nwi = push_gate(&mut d_gates, GateOp::Not(wi));
-                conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, nwi));
+        for var in VarName::ALL {
+            if var.is_bool() {
+                continue;
             }
-            if !fals_i {
-                let wi = push_gate(&mut d_gates, GateOp::Input { public_idx: i });
-                conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, wi));
+            let idxs: Vec<usize> = atoms
+                .iter()
+                .enumerate()
+                .filter(|(_, a)| a.var == var)
+                .map(|(i, _)| i)
+                .collect();
+            if idxs.is_empty() {
+                continue;
             }
-            for (j, &aj) in atoms.iter().enumerate().skip(i + 1) {
-                if ai.var != aj.var {
-                    continue;
-                }
-                let mut tt = false;
-                let mut tf = false;
-                let mut ft = false;
-                let mut ff = false;
-                for v in lo..=hi {
-                    match (eval_scalar(ai, v), eval_scalar(aj, v)) {
-                        (true, true) => tt = true,
-                        (true, false) => tf = true,
-                        (false, true) => ft = true,
-                        (false, false) => ff = true,
-                    }
-                }
-                let wi = push_gate(&mut d_gates, GateOp::Input { public_idx: i });
-                let wj = push_gate(&mut d_gates, GateOp::Input { public_idx: j });
-                if !tt {
-                    let both = push_gate(&mut d_gates, GateOp::And(wi, wj));
-                    let ok = push_gate(&mut d_gates, GateOp::Not(both));
-                    conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, ok));
-                }
-                if !tf {
-                    let ok = push_gate(&mut d_gates, GateOp::Implies(wi, wj));
-                    conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, ok));
-                }
-                if !ft {
-                    let ok = push_gate(&mut d_gates, GateOp::Implies(wj, wi));
-                    conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, ok));
-                }
-                if !ff {
-                    let ok = push_gate(&mut d_gates, GateOp::Or(wi, wj));
-                    conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, ok));
-                }
+            let (lo, hi) = var.domain_bounds();
+            let mut patterns: BTreeSet<Vec<bool>> = BTreeSet::new();
+            for v in lo..=hi {
+                patterns.insert(idxs.iter().map(|&idx| eval_scalar(atoms[idx], v)).collect());
             }
+            if idxs.len() == 1 && patterns.len() == 2 {
+                continue;
+            }
+            let var_wire = compile_attainable_patterns(&mut d_gates, &idxs, &patterns);
+            conj_wire = push_gate(&mut d_gates, GateOp::And(conj_wire, var_wire));
         }
         let d_circuit = BoolCircuit {
             num_public,
@@ -114,6 +89,31 @@ impl BoolProjection {
             n_circuit,
         }
     }
+}
+
+fn compile_attainable_patterns(
+    gates: &mut Vec<GateOp>,
+    idxs: &[usize],
+    patterns: &BTreeSet<Vec<bool>>,
+) -> usize {
+    let mut disj: Option<usize> = None;
+    for pat in patterns {
+        let mut term: Option<usize> = None;
+        for (&pub_idx, &bit) in idxs.iter().zip(pat.iter()) {
+            let w = push_gate(gates, GateOp::Input { public_idx: pub_idx });
+            let lit = if bit { w } else { push_gate(gates, GateOp::Not(w)) };
+            term = Some(match term {
+                None => lit,
+                Some(acc) => push_gate(gates, GateOp::And(acc, lit)),
+            });
+        }
+        let clause = term.unwrap_or_else(|| push_gate(gates, GateOp::Const(true)));
+        disj = Some(match disj {
+            None => clause,
+            Some(acc) => push_gate(gates, GateOp::Or(acc, clause)),
+        });
+    }
+    disj.unwrap_or_else(|| push_gate(gates, GateOp::Const(false)))
 }
 
 fn normalize_atom_for_bool(a: CirAtom) -> CirAtom {

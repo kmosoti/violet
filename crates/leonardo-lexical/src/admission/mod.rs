@@ -5,7 +5,10 @@
 //! Both admission modes accept ONLY `&PublicPromptCase` and `&FrozenDraft`.
 //! They have zero access to `BenchmarkCluster::gold` or `BenchmarkCluster::stratum`.
 
-mod source_audit;
+mod pooled;
+pub mod source_audit;
+
+pub use pooled::admit_draft_session;
 
 use std::time::Instant;
 

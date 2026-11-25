@@ -10,6 +10,7 @@ use leonardo_core::{
     ViolationReport, canonical::{CANONICAL_ENCODING_VERSION, CanonicalHasher},
     classify_diff_outcomes,
 };
+use serde::{Deserialize, Serialize};
 
 use crate::{VerifyError, VerifyResult};
 
@@ -19,7 +20,7 @@ pub enum SmtSort {
     Bool,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum SmtVal {
     Int(i64),
     Bool(bool),
@@ -130,7 +131,7 @@ impl Z3Adapter {
         })
     }
 
-    fn build_diff_script(&self, spec: &SmtSpec, newly_admitted: bool) -> String {
+    pub(crate) fn build_diff_script(&self, spec: &SmtSpec, newly_admitted: bool) -> String {
         let mut s = String::new();
         for v in &spec.public_vars {
             s.push_str(&format!("(declare-const {} {})\n", v.name, sort_str(v.sort)));
@@ -235,14 +236,14 @@ impl Z3Adapter {
     }
 }
 
-fn sort_str(s: SmtSort) -> &'static str {
+pub(crate) fn sort_str(s: SmtSort) -> &'static str {
     match s {
         SmtSort::Int => "Int",
         SmtSort::Bool => "Bool",
     }
 }
 
-fn parse_get_value(raw: &str, vars: &[SmtVar]) -> VerifyResult<BTreeMap<String, SmtVal>> {
+pub(crate) fn parse_get_value(raw: &str, vars: &[SmtVar]) -> VerifyResult<BTreeMap<String, SmtVal>> {
     let mut out = BTreeMap::new();
     let norm = raw.replace('(', " ( ").replace(')', " ) ");
     let tokens: Vec<&str> = norm.split_whitespace().collect();
@@ -285,7 +286,7 @@ fn parse_smt_token_value(toks: &[&str], sort: SmtSort) -> Option<SmtVal> {
     }
 }
 
-fn hash_str(s: &str) -> ContentDigest {
+pub(crate) fn hash_str(s: &str) -> ContentDigest {
     let mut h = CanonicalHasher::new("leonardo.smt2", CANONICAL_ENCODING_VERSION);
     h.update_str(s);
     h.finish()

@@ -35,6 +35,18 @@ pub struct MistralServer {
 }
 
 impl MistralServer {
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
+    pub fn served_model(&self) -> &str {
+        &self.served_model
+    }
+
+    pub fn constrained_style(&self) -> &str {
+        &self.constrained_style
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn start(
         engine_bin: &Path,
@@ -46,6 +58,35 @@ impl MistralServer {
         cir_schema: &Value,
         log_path: &Path,
         cg_dir: Option<PathBuf>,
+    ) -> Result<Self> {
+        Self::start_configured(
+            engine_bin,
+            model_dir,
+            gguf_file,
+            in_situ_quant,
+            from_uqff,
+            kv_tokens,
+            cir_schema,
+            log_path,
+            cg_dir,
+            1,
+            0,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn start_configured(
+        engine_bin: &Path,
+        model_dir: &Path,
+        gguf_file: Option<&Path>,
+        in_situ_quant: Option<&str>,
+        from_uqff: Option<&str>,
+        kv_tokens: usize,
+        cir_schema: &Value,
+        log_path: &Path,
+        cg_dir: Option<PathBuf>,
+        max_seqs: usize,
+        prefix_cache_n: usize,
     ) -> Result<Self> {
         let port = pick_free_port()?;
         let pid = std::process::id();
@@ -80,8 +121,8 @@ impl MistralServer {
              port = {port}\n\
              no_ui = true\n\
              [runtime]\n\
-             max_seqs = 1\n\
-             prefix_cache_n = 0\n\
+             max_seqs = {max_seqs}\n\
+             prefix_cache_n = {prefix_cache_n}\n\
              {paged_section}\
              [[models]]\n\
              model_id = \"{}\"\n",
@@ -247,53 +288,7 @@ impl MistralServer {
         let res = http_post_json(self.port, "/v1/chat/completions", &payload, Duration::from_secs(25));
         let lat_ms = t0.elapsed().as_secs_f64() * 1000.0;
         self.update_peaks();
-
-        match res {
-            Ok((200, Ok(val))) => {
-                let raw_output = val
-                    .get("choices")
-                    .and_then(|c| c.as_array())
-                    .and_then(|a| a.first())
-                    .and_then(|c| c.get("message"))
-                    .and_then(|m| m.get("content"))
-                    .and_then(|s| s.as_str())
-                    .unwrap_or("")
-                    .to_string();
-                let usage = val.get("usage");
-                let prompt_tokens = usage.and_then(|u| u.get("prompt_tokens")).and_then(|v| v.as_u64());
-                let completion_tokens = usage
-                    .and_then(|u| u.get("completion_tokens"))
-                    .and_then(|v| v.as_u64());
-                ChatReply {
-                    raw_output,
-                    latency_ms: lat_ms,
-                    prompt_tokens,
-                    completion_tokens,
-                    error: None,
-                }
-            }
-            Ok((code, Err(body))) => ChatReply {
-                raw_output: String::new(),
-                latency_ms: lat_ms,
-                prompt_tokens: None,
-                completion_tokens: None,
-                error: Some(format!("http_{code}: {}", &body[..body.len().min(240)])),
-            },
-            Ok((code, Ok(val))) => ChatReply {
-                raw_output: String::new(),
-                latency_ms: lat_ms,
-                prompt_tokens: None,
-                completion_tokens: None,
-                error: Some(format!("http_{code}: {}", &val.to_string()[..val.to_string().len().min(240)])),
-            },
-            Err(e) => ChatReply {
-                raw_output: String::new(),
-                latency_ms: lat_ms,
-                prompt_tokens: None,
-                completion_tokens: None,
-                error: Some(format!("http_err: {e}")),
-            },
-        }
+        crate::x41_srv::parse_http_chat_reply(res, lat_ms)
     }
 
     pub fn shutdown(mut self) -> u64 {

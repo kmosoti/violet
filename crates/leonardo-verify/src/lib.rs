@@ -9,6 +9,7 @@ pub mod sat_checker;
 pub mod store;
 pub mod support;
 pub mod z3_adapter;
+pub mod z3_pool;
 
 use std::fmt;
 

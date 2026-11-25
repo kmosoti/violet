@@ -3,6 +3,7 @@
 
 mod cli_ops;
 mod cli_x37;
+mod cli_x41;
 
 use std::path::PathBuf;
 
@@ -16,6 +17,8 @@ enum CliSplit {
     Train,
     Dev,
     Confirm,
+    X41Dev,
+    X41Confirm,
 }
 
 impl From<CliSplit> for Split {
@@ -24,6 +27,8 @@ impl From<CliSplit> for Split {
             CliSplit::Train => Split::Train,
             CliSplit::Dev => Split::Dev,
             CliSplit::Confirm => Split::Confirm,
+            CliSplit::X41Dev => Split::X41Dev,
+            CliSplit::X41Confirm => Split::X41Confirm,
         }
     }
 }
@@ -119,6 +124,17 @@ enum Cmd {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+    /// Score frozen Study X-41 single-shot, quotient-menu, and branch-frozen dialogic runs.
+    ScoreX41 {
+        #[arg(long, value_enum)]
+        split: CliSplit,
+        #[arg(long)]
+        runs_dir: PathBuf,
+        #[arg(long, default_value_t = 2_500)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -153,5 +169,11 @@ fn main() -> Result<()> {
             baseline,
             out,
         } => cli_ops::cmd_compare(challenger, baseline, out),
+        Cmd::ScoreX41 {
+            split,
+            runs_dir,
+            deadline_ms,
+            out_dir,
+        } => cli_x41::cmd_score_x41(split.into(), runs_dir, deadline_ms, out_dir),
     }
 }

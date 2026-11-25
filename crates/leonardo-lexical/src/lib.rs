@@ -9,6 +9,7 @@ pub mod cir;
 pub mod eval;
 pub mod flywheel;
 pub mod grammar_parity;
+pub mod x41;
 
 #[cfg(test)]
 mod flywheel_tests;

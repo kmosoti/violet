@@ -18,6 +18,9 @@ mod train_ctrl;
 mod train_v2;
 mod train_v2_ctrl;
 mod train_v2_phrases;
+mod x41_confirm;
+mod x41_controls;
+mod x41_dev;
 
 pub use train_v2_ctrl::generate_train_v2;
 
@@ -27,6 +30,8 @@ pub enum Split {
     Train,
     Dev,
     Confirm,
+    X41Dev,
+    X41Confirm,
 }
 
 impl Split {
@@ -35,6 +40,8 @@ impl Split {
             Self::Train => "train",
             Self::Dev => "dev",
             Self::Confirm => "confirm",
+            Self::X41Dev => "x41_dev",
+            Self::X41Confirm => "x41_confirm",
         }
     }
 }
@@ -160,10 +167,16 @@ pub fn generate_split(split: Split) -> Vec<BenchmarkCluster> {
     if split == Split::Train {
         return train_ctrl::generate_train();
     }
+    if split == Split::X41Dev {
+        return x41_dev::generate_x41_dev();
+    }
+    if split == Split::X41Confirm {
+        return x41_confirm::generate_x41_confirm();
+    }
     let mut rng = match split {
         Split::Dev => Rng::new(0x5835_0000_0001_D3E7),
         Split::Confirm => Rng::new(0x5835_FFFF_0002_C0AF),
-        Split::Train => unreachable!(),
+        Split::Train | Split::X41Dev | Split::X41Confirm => unreachable!(),
     };
     let is_confirm = split == Split::Confirm;
 

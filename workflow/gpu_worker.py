@@ -38,6 +38,7 @@ CROP_ROOT = Path("/data/violet/x30-small-object-crop-v1")
 X35_ROOT = Path("/data/violet/x35-runs")
 X37_ROOT = Path("/data/violet/x37-runs")
 X39_ROOT = Path("/data/violet/x39-runs")
+X41_ROOT = Path("/data/violet/x41-runs")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -290,6 +291,9 @@ def admit_candidate(record):
     if manifest == x39_manifest():
         admit_x39(record, manifest)
         return
+    if manifest == x41_manifest():
+        admit_x41(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -362,6 +366,72 @@ def x37_manifest():
 
 def x39_manifest():
     return ROOT / "experiments/X-39/gpu.json"
+
+
+def x41_manifest():
+    return ROOT / "experiments/X-41/gpu.json"
+
+
+def admit_x41(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    required_keys = {
+        "schema", "slots", "binary", "binary_sha256",
+        "deadline_ms", "max_seqs", "prefix_cache_n", "kv_tokens",
+        "engine_bin", "engine_sha256", "model_id", "model_dir",
+        "merged_weights_sha256", "uqff_file", "uqff_sha256",
+        "prompts_paths", "prompts_sha256",
+    }
+    hex_keys = ("binary_sha256", "engine_sha256", "merged_weights_sha256", "uqff_sha256")
+    prompt_keys = {"x41_dev", "x41_confirm", "legacy_dev"}
+    if (not isinstance(profile, dict)
+            or set(profile) != required_keys
+            or profile["schema"] != "violet-x41-menu-gpu-v1"
+            or not isinstance(profile["slots"], list) or not profile["slots"]
+            or any(not isinstance(slot, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", slot) for slot in profile["slots"])
+            or any(type(profile[k]) is not int or profile[k] < 0 for k in ("deadline_ms", "max_seqs", "prefix_cache_n", "kv_tokens"))
+            or any(not isinstance(profile[k], str) for k in ("binary", "engine_bin", "model_id", "model_dir", "uqff_file"))
+            or any(not isinstance(profile[k], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[k]) for k in hex_keys)
+            or not isinstance(profile["prompts_paths"], dict) or set(profile["prompts_paths"]) != prompt_keys
+            or not isinstance(profile["prompts_sha256"], dict) or set(profile["prompts_sha256"]) != prompt_keys
+            or any(not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{64}", v) for v in profile["prompts_sha256"].values())):
+        raise ValueError("invalid X-41 menu registration")
+    binary = Path(profile["binary"]).resolve(strict=True)
+    if digest(binary) != profile["binary_sha256"]:
+        raise ValueError("X-41 Rust binary differs from the committed registration")
+    args = record["command"]
+    slot = args[2] if len(args) == 4 else None
+    if slot not in profile["slots"]:
+        raise ValueError("X-41 requires its exact reviewed Rust binary invocation on four physical CPU cores")
+    output = X41_ROOT / slot
+    expected = [str(binary), "run-slot", slot, str(output)]
+    if args != expected or record.get("physical_cores") != 4:
+        raise ValueError("X-41 requires its exact reviewed Rust binary invocation on four physical CPU cores")
+    prompts_key = "legacy_dev" if slot == "x41-legacy-dev" else ("x41_confirm" if slot == "x41-confirm" else "x41_dev")
+    prompts_path = Path(profile["prompts_paths"][prompts_key])
+    if digest(prompts_path) != profile["prompts_sha256"][prompts_key]:
+        raise ValueError("X-41 prompts input differs from the committed registration")
+    if digest(Path(profile["engine_bin"])) != profile["engine_sha256"]:
+        raise ValueError("X-41 engine binary differs from registration")
+    if digest(Path(profile["model_dir"]) / "model.safetensors") != profile["merged_weights_sha256"]:
+        raise ValueError("X-41 model weights differ from registration")
+    if digest(Path(profile["uqff_file"])) != profile["uqff_sha256"]:
+        raise ValueError("X-41 UQFF file differs from registration")
+    fingerprints = {
+        str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
+        for path in (manifest, manifest.with_name("protocol.md"))
+    }
+    record["gpu"].update(
+        profile="x41-menu",
+        x41_slot=slot,
+        candidate_sha256=profile["binary_sha256"],
+        uqff_sha256=profile["uqff_sha256"],
+        weights_sha256=profile["merged_weights_sha256"],
+        vision_output=str(output),
+        source_sha256=fingerprints,
+        vision_registration_sha256=sha256(raw).hexdigest(),
+        vision_projection_sha256=profile["prompts_sha256"][prompts_key],
+    )
 
 
 def admit_x39(record, manifest):
