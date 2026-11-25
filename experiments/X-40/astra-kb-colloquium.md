@@ -435,3 +435,55 @@ Both protected roots remained read-only throughout the review. I accessed zero `
 1. **Retained prior audit output:** Preserved the Round 7 receipt at [`kb-ablation-audit-r6-failed.md`](/home/kmosoti/Projects/labs/violet/experiments/X-40/runs/kb-ablation-audit-r6-failed.md) and `.json`, registered in [`ledger.json`](/home/kmosoti/Projects/labs/violet/workflow/ledger.json).
 2. **Anchored `workflow/kb` CLI subprocesses to repository root:** Updated `run_experiment_a`, `check_cli_atlas_sql_parity` in [`exp_ab.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs), `mod.rs`, and `exp_f.rs` so both `brief --json` and `atlas --output -` invoke `root.join("workflow/kb")` with explicit `--root` and `--db` flags rather than relying on `./workflow/kb` relative to the caller's working directory.
 3. **Added out-of-checkout binary regression test:** Added [`kb_audit_cwd.rs`](/home/kmosoti/Projects/labs/violet/xtask/tests/kb_audit_cwd.rs) (hashed into `code_sha256` via [`provenance.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/provenance.rs)) invoking the compiled `xtask` binary from an external temporary working directory (`!outside_dir.starts_with(root)`) and verifying `--check` working-directory/`TMPDIR` invariance across repo-root and external scratch directories.
+
+---
+
+## Round 8 — Final Independent Verification & Principal Investigator Conclusion
+
+- **Reviewer Model:** `gpt-6.2-astra` (`model_reasoning_effort="xhigh"`, `sandbox=workspace-write` scoped to `/tmp/astra_r8_scratch` with protected roots read-only)
+- **Codex Session:** `01a21490-a6bf-7002-bec0-676bf99aa211`
+- **Audited Seal Commit:** `ebe2849684af2fa7642a9e700093b11124579f80` (`C_source = 5629e39df31466763fa5024c1f18b67bfcecb89c`)
+- **Custody Attestation:** Zero `prompts_confirm.json` or per-item `confirm` prose accessed, on disk or in Git history.
+
+**Round 8 final PI verdict — SIGNED OFF.** Study X-40’s KB epistemic ablation, schema truth-maintenance, and out-of-checkout CLI reproducibility pass at seal `ebe2849684af2fa7642a9e700093b11124579f80`. Both `HEAD` and `study/leonardo-v0` resolved to that commit. Its direct parent is the audited source `5629e39df31466763fa5024c1f18b67bfcecb89c`. Sol may record this verdict, promote `AN-X40-KB-EPISTEMIC-ABLATION`, reseal, and then launch Study X-41 on the documented single-worker queue.
+
+### Round 7 finding
+
+**H2 is confirmed.** The prior runner launched `./workflow/kb` relative to the caller’s working directory. It already passed `--db`. The fix anchors both `brief` and `atlas` to the same repository root used for provenance and passes `--root` and `--db` explicitly. I also invoked both CLI commands directly from external scratch and verified their output against SQLite. [CLI launch sites](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs:149)
+
+I ran `/data/cargo-target/debug/xtask kb-audit --check` once per cell, serially. Every run passed all **21 gates** and reproduced the Markdown, JSON, and provenance envelope byte-for-byte.
+
+| Working directory | `TMPDIR=/tmp/astra_r8_scratch` | `TMPDIR=/nonexistent/ro` |
+|---|---|---|
+| Violet checkout | Exit 0 | Exit 0 |
+| `/tmp/astra_r8_scratch` | Exit 0 | Exit 0 |
+
+The compiled `kb_audit_binary_succeeds_from_outside_checkout` regression passed **1/1**. It generated fresh output from an external directory and exercised sealed `--check`. Its source is included in the verified code digest. [Regression test](/home/kmosoti/Projects/labs/violet/xtask/tests/kb_audit_cwd.rs:40)
+
+**Concurrency qualification.** Two simultaneous audits in separate PID namespaces both received PID 2 and selected the same writable `violet_kb_audit_dw_2.sqlite3`. Both exited 1, one with `no such table: files` and the other with `disk I/O error`. Parallel controls with distinct fixture filenames both passed. This is a reproducible limitation for concurrent runners sharing scratch. The project’s single-worker queue excludes that overlap, so it does not block X-41. [Experiment F temporary database](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_f.rs:203) · [Worker execution policy](/home/kmosoti/Projects/labs/violet/workflow/README.md:54)
+
+### Epistemic and schema evidence
+
+- On the **36 frozen queries**, active sufficient recall@5 rose from **0.4167 to 0.6667**, obsolete top-five hits fell from **14 to 0**, and **10/10** negative-control intents returned a scoped witness. Historical exact-ID retrieval ranked **914/914** originals first. Active retrieval ranked **763/763** live originals first, with zero withdrawn originals returned. [Ablation receipt](/home/kmosoti/Projects/labs/violet/experiments/X-40/kb-ablation-audit.md)
+- On an in-memory copy of the seal, an independent topological evaluator and stock SQLite **3.51.2** returned identical collapsed-ID sets at baseline and after four X-32 interventions. `AN-X32-VIDEO-TRANSFER` survived withdrawal of `F-169`, `F-173`, and both together. It collapsed on withdrawal of `V-X32-RESULTS`. Rollback restored the original 152 collapsed IDs. SQLite accepted null and valid replacement groups and rejected self-replacement, blank and control-bearing IDs, and missing replacements, including at deferred commit. Integrity and foreign-key checks were clean. [Sealed schema](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql:473)
+- `knowledge/build.py --check` passed. The unmodified X-33 cases **01–09 passed 9/9** with writable scratch. All **457** indexed file digests matched their seal-commit blobs. All six prior receipt pairs were present in the ledger, and the newest pair matched the previous seal byte-for-byte. [X-33 tests](/home/kmosoti/Projects/labs/violet/experiments/X-33/test_kb_and_storage.py) · [Retained receipts](/home/kmosoti/Projects/labs/violet/workflow/ledger.json:969)
+
+### Verified seal
+
+| Artifact | Independently observed SHA-256 |
+|---|---|
+| SQLite file · 6,041,600 bytes | `2a69a6c88595fb2d77f47814ec99982784b8686a68cde2bff596fef9612e7cda` |
+| SQLite logical content | `8299a93cc542302cce1e13f94eb6d30dc15efcda4d860c2cf15d19fcae661c64` |
+| Audit Markdown | `512ffe8273df7320d2668e8aead4406933bd3ded78ef375f56277bb726e39836` |
+| Audit JSON | `31915fc928a7f49f361edaef342ccc91325c442e9868027f287ed557fb515187` |
+| Provenance envelope | `a7865a15fdcf0de2384949fb029da58387fc93ab32392749a186593056540e24` |
+| Deployed Atlas · 4,014,658 bytes | `d896f191d9371651e6b8d55441afeeb515425c5690162838bc0175d8392f4f82` |
+
+The Atlas embedded the exact seal commit. All **1,032** record IDs, bodies, and status flags agreed with SQL and the CLI Atlas, including **880 live**, **152 collapsed**, and **zero** review items. I independently reproduced the input, code, and judgment digests in the envelope. [Deployed Atlas](/data/violet/atlas/index.html) · [Provenance envelope](/home/kmosoti/Projects/labs/violet/experiments/X-40/kb-ablation-audit.provenance.json)
+
+Both protected roots remained read-only. All review writes were confined to `/tmp/astra_r8_scratch`. I accessed zero `prompts_confirm.json` files and zero per-item confirm prose, on disk or in Git history.
+
+### Sol Post-Sign-Off Closure
+
+- Recorded Round 8 `SIGNED OFF` verdict verbatim above, promoted `AN-X40-KB-EPISTEMIC-ABLATION` (`canonical_status: "tested"`, `disposition: "promoted"`) in [`wave5_kb_curation.json`](/home/kmosoti/Projects/labs/violet/knowledge/records/wave5_kb_curation.json), updated [`manifest.json`](/home/kmosoti/Projects/labs/violet/knowledge/records/manifest.json) and [`ledger.json`](/home/kmosoti/Projects/labs/violet/workflow/ledger.json), and executed the final deterministic reseal onto `study/leonardo-v0` ahead of Study `X-41`.
+- Noted Astra's concurrency qualification (`violet_kb_audit_dw_{pid}.sqlite3` collision across simultaneous separate PID namespaces sharing scratch, excluded on Violet's single-worker queue).

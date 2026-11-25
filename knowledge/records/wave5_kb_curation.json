@@ -73,8 +73,8 @@
       "ci95_high": null,
       "p_value": null,
       "multiplicity_family": "x40-astra-kb-audit",
-      "canonical_status": "bounded",
-      "disposition": "scoped_only"
+      "canonical_status": "tested",
+      "disposition": "promoted"
     },
     {
       "analysis_id": "AN-X40-KB-ABLATION-R1-FAILED",
