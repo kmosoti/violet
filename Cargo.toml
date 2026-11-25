@@ -4,6 +4,7 @@ members = [
     "crates/leonardo-verify",
     "crates/leonardo-lexical",
     "crates/leonardo-flywheel",
+    "crates/leonardo-colab-train",
     "crates/leonardo-r",
     "xtask",
 ]
@@ -34,3 +35,8 @@ anyhow = "=1.0.104"
 [workspace.lints.rust]
 unsafe_code = "forbid"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[profile.colab]
+inherits = "release"
+strip = "symbols"
+lto = false

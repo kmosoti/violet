@@ -493,6 +493,83 @@ class AdmissionTest(unittest.TestCase):
                                                       str(x37_root / "confirm")],
                                              physical_cores=4, gpu={}))
 
+    def test_x39_colab_eval_pins_checkpoints_slots_and_binary(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            x39_dir = root / "experiments/X-39"
+            x39_dir.mkdir(parents=True)
+            manifest = x39_dir / "gpu.json"
+            protocol = x39_dir / "protocol.md"
+            protocol.write_text("# X-39\n")
+            rust_bin = root / "leonardo-flywheel"
+            rust_bin.write_bytes(b"rust-x39-elf")
+            engine_bin = root / "engine-bin"
+            engine_bin.write_bytes(b"mistralrs")
+            x35_root = root / "x35-runs"
+            x39_root = root / "x39-runs"
+            x35_root.mkdir()
+            x39_root.mkdir()
+            prompts_dev = x35_root / "prompts_dev.json"
+            prompts_confirm = x35_root / "prompts_confirm.json"
+            train_v2 = x39_root / "train_flywheel_v2.json"
+            prompts_dev.write_text('{"split":"dev"}\n')
+            prompts_confirm.write_text('{"split":"confirm"}\n')
+            train_v2.write_text('{"split":"train_v2"}\n')
+            ckpt05 = x39_root / "ckpt05"
+            ckpt15 = x39_root / "ckpt15"
+            ckpt05.mkdir()
+            ckpt15.mkdir()
+            (ckpt05 / "model.safetensors").write_bytes(b"w05")
+            (ckpt15 / "model.safetensors").write_bytes(b"w15")
+            profile = {
+                "schema": "violet-x39-colab-eval-rust-gpu-v1",
+                "slots": ["dev-x39-05b-full24-k1", "dev-x39-15b-full-k1", "confirm-x39"],
+                "binary": str(rust_bin),
+                "binary_sha256": gpu.digest(rust_bin),
+                "prompts_sha256": {
+                    "dev": gpu.digest(prompts_dev),
+                    "confirm": gpu.digest(prompts_confirm),
+                },
+                "train_flywheel_v2_sha256": gpu.digest(train_v2),
+                "colab_checkpoints": {
+                    "qwen05b-full24-lora": {
+                        "dir": str(ckpt05),
+                        "weights_sha256": gpu.digest(ckpt05 / "model.safetensors"),
+                        "train_receipt_sha256": "a" * 64,
+                    },
+                    "qwen15b-full-lora": {
+                        "dir": str(ckpt15),
+                        "weights_sha256": gpu.digest(ckpt15 / "model.safetensors"),
+                        "train_receipt_sha256": "b" * 64,
+                        "in_situ_quant": "Q8_0",
+                    },
+                },
+                "engines": {
+                    "mistralrs-v0.9.5": {"binary": str(engine_bin), "sha256": gpu.digest(engine_bin)},
+                },
+            }
+            manifest.write_text(json.dumps(profile))
+            tracked = {p: p.read_bytes() for p in (manifest, protocol)}
+            with (patch.object(gpu, "ROOT", root), patch.object(gpu, "X35_ROOT", x35_root),
+                  patch.object(gpu, "X39_ROOT", x39_root),
+                  patch.object(gpu, "reviewed_bytes", side_effect=tracked.__getitem__)):
+                for slot, proj in (("dev-x39-05b-full24-k1", gpu.digest(prompts_dev)),
+                                   ("confirm-x39", gpu.digest(prompts_confirm))):
+                    cmd = [str(rust_bin), "run-slot", slot, str(x39_root / slot)]
+                    record = dict(build_receipt=manifest, command=cmd, physical_cores=4, gpu={})
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["profile"], "x39-colab-eval")
+                    self.assertEqual(record["gpu"]["x39_slot"], slot)
+                    self.assertEqual(record["gpu"]["vision_projection_sha256"], proj)
+                    self.assertEqual(record["gpu"]["colab_checkpoint_sha256"]["qwen15b-full-lora"],
+                                     gpu.digest(ckpt15 / "model.safetensors"))
+                (ckpt15 / "model.safetensors").write_bytes(b"tampered-w15")
+                with self.assertRaisesRegex(ValueError, "checkpoint weights differ"):
+                    gpu.admit_candidate(dict(build_receipt=manifest,
+                                             command=[str(rust_bin), "run-slot", "confirm-x39",
+                                                      str(x39_root / "confirm-x39")],
+                                             physical_cores=4, gpu={}))
+
 
 class DirectedFilmTest(unittest.TestCase):
     @classmethod

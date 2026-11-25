@@ -9,6 +9,7 @@ pub mod qwen2;
 mod qwen2_merge;
 pub mod runner;
 mod runner_assets;
+pub mod runner_x39;
 pub mod sys_metrics;
 pub mod train;
 pub mod train_data;

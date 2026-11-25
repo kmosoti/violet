@@ -22,6 +22,9 @@ use crate::sys_metrics::{current_cgroup_dir, sha256_bytes, sha256_file};
 use crate::train::run_train_lora;
 
 pub fn run_slot(slot: &str, out_dir: &Path) -> Result<()> {
+    if slot.starts_with("dev-x39-") || slot == "confirm-x39" {
+        return crate::runner_x39::run_x39_slot(slot, out_dir);
+    }
     fs::create_dir_all(out_dir)?;
     let reg_path = Path::new(REPO_ROOT).join("experiments/X-37/gpu.json");
     let reg: GpuManifest = serde_json::from_str(&fs::read_to_string(&reg_path)?)?;
@@ -99,6 +102,7 @@ pub fn run_slot(slot: &str, out_dir: &Path) -> Result<()> {
         engine_bin,
         &arm.model_dir,
         arm.gguf_file.as_deref(),
+        None,
         kv_tokens,
         &prompts.cir_json_schema,
         &log_path,

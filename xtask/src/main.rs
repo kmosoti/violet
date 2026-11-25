@@ -2,6 +2,7 @@
 
 mod atlas;
 mod boundaries;
+mod colab_build;
 mod probe;
 mod x34_arms;
 mod x34_eval;
@@ -72,6 +73,21 @@ enum Cmd {
         #[arg(long)]
         smoke: bool,
     },
+    /// Cross-build a Colab Ubuntu 24.04 CUDA 13.0 binary locally via rootless `youki` (0 CU) + ELF ABI gate.
+    ColabBuild {
+        #[arg(long, default_value = "leonardo-colab-train")]
+        package: String,
+        #[arg(long, default_value = "cuda")]
+        features: String,
+        #[arg(long, default_value = "89")]
+        compute_cap: String,
+        #[arg(long)]
+        bundle: Option<PathBuf>,
+        #[arg(long, default_value = "/data/violet/x39-runs/bin/leonardo-colab-train-sm89")]
+        out: PathBuf,
+        #[arg(long)]
+        jobs: Option<usize>,
+    },
 }
 
 fn main() -> ExitCode {
@@ -100,6 +116,14 @@ fn main() -> ExitCode {
             runs_dir,
             smoke,
         } => x34_eval::run(&out_dir, &runs_dir, smoke),
+        Cmd::ColabBuild {
+            package,
+            features,
+            compute_cap,
+            bundle,
+            out,
+            jobs,
+        } => colab_build::run(&package, &features, &compute_cap, bundle.as_deref(), &out, jobs),
     };
     match res {
         Ok(()) => ExitCode::SUCCESS,

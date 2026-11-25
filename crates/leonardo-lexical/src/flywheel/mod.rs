@@ -6,11 +6,13 @@
 //! 2. Strictly disjoint `Split::Train` (`N = 512`) flywheel dataset synthesis (`build_train_flywheel`).
 
 mod dataset;
+mod dataset_v2;
 
 pub use dataset::{
     FlywheelAcceptExample, FlywheelContrastivePair, OverlapAudit, TrainFlywheelDataset,
     build_train_flywheel,
 };
+pub use dataset_v2::build_train_flywheel_v2;
 
 use leonardo_verify::z3_adapter::Z3Adapter;
 use serde::{Deserialize, Serialize};

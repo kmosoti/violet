@@ -15,6 +15,11 @@ mod conditional;
 mod rewrite_contra;
 mod train;
 mod train_ctrl;
+mod train_v2;
+mod train_v2_ctrl;
+mod train_v2_phrases;
+
+pub use train_v2_ctrl::generate_train_v2;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

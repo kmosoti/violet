@@ -35,10 +35,12 @@ pub struct MistralServer {
 }
 
 impl MistralServer {
+    #[allow(clippy::too_many_arguments)]
     pub fn start(
         engine_bin: &Path,
         model_dir: &Path,
         gguf_file: Option<&Path>,
+        in_situ_quant: Option<&str>,
         kv_tokens: usize,
         cir_schema: &Value,
         log_path: &Path,
@@ -87,6 +89,12 @@ impl MistralServer {
                 "max_model_len = {kv_tokens}\n\
                  [models.format]\n\
                  quantized_file = \"{fname}\"\n"
+            ));
+        } else if let Some(isq) = in_situ_quant {
+            toml.push_str(&format!(
+                "max_model_len = {kv_tokens}\n\
+                 [models.quantization]\n\
+                 in_situ_quant = \"{isq}\"\n"
             ));
         }
         let toml_path = tmp_dir.join("mistral.toml");

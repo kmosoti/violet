@@ -9,10 +9,13 @@ use sha2::{Digest, Sha256};
 use crate::admission::AdmissionStatus;
 use crate::b0_lexical::{FrozenDraft, TickTrace};
 use crate::benchmark::{
-    PublicPromptCase, Split, Stratum, generate_split, system_prompt, user_prompt,
+    PublicPromptCase, Split, Stratum, generate_split, generate_train_v2, system_prompt,
+    user_prompt,
 };
 use crate::cir::{CirAtom, CirProposal, CmpOp, VarName, cir_json_schema};
-use crate::flywheel::{build_train_flywheel, format_repair_prompt, gate_check_proposal};
+use crate::flywheel::{
+    build_train_flywheel, build_train_flywheel_v2, format_repair_prompt, gate_check_proposal,
+};
 
 #[derive(Serialize)]
 struct ExportedPromptsTest {
@@ -165,4 +168,55 @@ fn build_train_flywheel_verifies_all_512_clusters_and_repairs() {
     assert!(ds.contrastive_pairs.iter().any(|p| p.violation_report.code == "REJECTED_NON_VACUITY_VACUOUS_RULE"));
     // Verify a valid atom check helper exists
     let _ = CirAtom::new(VarName::RiskScore, CmpOp::Lt, 25);
+}
+
+#[test]
+fn train_v2_is_1024_paraphrase_diverse_and_disjoint_from_dev_and_confirm() {
+    let train = generate_train_v2();
+    let dev = generate_split(Split::Dev);
+    let confirm = generate_split(Split::Confirm);
+
+    assert_eq!(train.len(), 1024);
+    assert_eq!(train.first().unwrap().cluster_id, "train-2000");
+    assert_eq!(train.last().unwrap().cluster_id, "train-3023");
+
+    let train_ids: BTreeSet<&str> = train.iter().map(|c| c.cluster_id.as_str()).collect();
+    let dev_ids: BTreeSet<&str> = dev.iter().map(|c| c.cluster_id.as_str()).collect();
+    let conf_ids: BTreeSet<&str> = confirm.iter().map(|c| c.cluster_id.as_str()).collect();
+    assert_eq!(train_ids.len(), 1024);
+    assert!(train_ids.is_disjoint(&dev_ids));
+    assert!(train_ids.is_disjoint(&conf_ids));
+
+    let train_prose: BTreeSet<&str> = train.iter().map(|c| c.source_prose.as_str()).collect();
+    let dev_prose: BTreeSet<&str> = dev.iter().map(|c| c.source_prose.as_str()).collect();
+    let conf_prose: BTreeSet<&str> = confirm.iter().map(|c| c.source_prose.as_str()).collect();
+    assert_eq!(train_prose.len(), 1024, "all 1024 train v2 source_prose must be distinct");
+    assert!(train_prose.is_disjoint(&dev_prose));
+    assert!(train_prose.is_disjoint(&conf_prose));
+
+    let mut counts: BTreeMap<Stratum, usize> = BTreeMap::new();
+    for c in &train {
+        *counts.entry(c.stratum).or_insert(0) += 1;
+    }
+    assert_eq!(counts[&Stratum::BoundaryStrictInclusive], 256);
+    assert_eq!(counts[&Stratum::ConditionalPrecondition], 256);
+    assert_eq!(counts[&Stratum::EquivalentRewrite], 208);
+    assert_eq!(counts[&Stratum::ContradictionNegative], 152);
+    assert_eq!(counts[&Stratum::AmbiguousUnderspecified], 152);
+}
+
+#[test]
+fn build_train_flywheel_v2_verifies_all_1024_clusters_and_anti_abstention_pairs() {
+    let z3 = Z3Adapter::default();
+    let ds = build_train_flywheel_v2(&z3).expect("train flywheel v2 must build cleanly");
+    assert_eq!(ds.schema, "violet-x39-train-flywheel-v2");
+    assert_eq!(ds.accept_examples.len(), 1024);
+    assert!(ds.accept_examples.iter().all(|e| e.gate_verified));
+    assert!(ds.contrastive_pairs.len() >= 3000);
+    let repairs = ds.contrastive_pairs.iter().filter(|p| p.is_gate_repair).count();
+    assert!(repairs >= 900, "expected >= 900 live gate-rejected repair pairs, got {repairs}");
+    assert!(ds.contrastive_pairs.iter().any(|p| p.negative_kind == "false_abstain_ambiguous"));
+    assert!(ds.contrastive_pairs.iter().any(|p| p.negative_kind == "false_abstain_contradiction"));
+    assert!(ds.contrastive_pairs.iter().any(|p| p.violation_report.code == "UNKNOWN_AMBIGUITY_SCOPE_WITNESS"));
+    assert!(ds.contrastive_pairs.iter().any(|p| p.violation_report.code == "REJECTED_CONTRADICTION_WITNESS"));
 }
