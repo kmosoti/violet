@@ -22,6 +22,7 @@ use obsidian::{ObsidianVaultSnapshot, load_obsidian_vault};
 
 const ATLAS_CSS: &str = include_str!("atlas.css");
 const GRAPH_JS: &str = include_str!("graph.js");
+const GRAPH3D_JS: &str = include_str!("graph3d.bundle.js");
 const ATLAS_JS: &str = include_str!("atlas.js");
 
 #[derive(Debug, Serialize)]
@@ -165,6 +166,7 @@ pub(crate) fn render_atlas_html(
 <main id=\"atlas-main\"></main>\n\
 <script id=\"atlas-data\" type=\"application/json\">{safe_json}</script>\n\
 <script>\n{GRAPH_JS}\n</script>\n\
+<script>\n{GRAPH3D_JS}\n</script>\n\
 <script>\n{ATLAS_JS}\n</script>\n\
 </body>\n\
 </html>\n"

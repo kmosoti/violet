@@ -92,6 +92,7 @@
   ];
   let activeTab = "graph";
   let activeGraphScope = "connected";
+  let activeGraphMode = "3d";
   let showMiniGraph = true;
   let activeFolder = "ALL";
   let selectedNotePath = notesByPath.has("Home.md")
@@ -525,6 +526,14 @@
       btn.addEventListener("click", () => { activeGraphScope = key; render(); });
       toolbar.appendChild(btn);
     }
+    const mode3dBtn = el("button", "pill" + (activeGraphMode === "3d" ? " active" : ""), "3D (Three.js)");
+    mode3dBtn.type = "button";
+    mode3dBtn.addEventListener("click", () => { activeGraphMode = "3d"; render(); });
+    const mode2dBtn = el("button", "pill" + (activeGraphMode === "2d" ? " active" : ""), "2D (Flat)");
+    mode2dBtn.type = "button";
+    mode2dBtn.addEventListener("click", () => { activeGraphMode = "2d"; render(); });
+    toolbar.appendChild(mode3dBtn);
+    toolbar.appendChild(mode2dBtn);
     sec.appendChild(toolbar);
 
     const legend = el("div", "graph-legend");
@@ -588,12 +597,20 @@
     layout.appendChild(inspector);
     sec.appendChild(layout);
 
-    activeGraphInstance = window.VioletAtlasGraph.mountGraph(canvasHost, graph, {
-      height: 540,
-      ariaLabel: "Interactive force-directed Violet and Obsidian knowledge graph",
-      onSelect: updateInspector,
-      onActivate: updateInspector,
-    });
+    const use3d = activeGraphMode === "3d" && window.VioletAtlasGraph3D;
+    activeGraphInstance = use3d
+      ? window.VioletAtlasGraph3D.mountGraph3D(canvasHost, graph, {
+          height: 560,
+          ariaLabel: "Interactive Three.js 3D Violet and Obsidian knowledge graph",
+          onSelect: updateInspector,
+          onActivate: updateInspector,
+        })
+      : window.VioletAtlasGraph.mountGraph(canvasHost, graph, {
+          height: 540,
+          ariaLabel: "Interactive 2D Violet and Obsidian knowledge graph",
+          onSelect: updateInspector,
+          onActivate: updateInspector,
+        });
   }
 
   function render() {
