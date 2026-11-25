@@ -1,44 +1,56 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE files (
-    path TEXT NOT NULL PRIMARY KEY CHECK (typeof(path) = 'text' AND length(trim(path)) > 0),
+    path TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(path) = 'text' AND path GLOB '*[!-~]*'
+        AND NOT (path GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(path, char(0)) = 0
+    ),
     bytes INTEGER NOT NULL,
     sha256 TEXT NOT NULL
 );
 CREATE TABLE records (
     id TEXT NOT NULL PRIMARY KEY CHECK (
-        typeof(id) = 'text'
-        AND length(trim(id)) > 0
-        AND instr(id, char(10)) = 0
-        AND instr(id, char(13)) = 0
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(id, char(0)) = 0
     ),
-    kind TEXT NOT NULL CHECK (typeof(kind) = 'text' AND length(trim(kind)) > 0),
-    origin TEXT NOT NULL CHECK (typeof(origin) = 'text') REFERENCES files
+    kind TEXT NOT NULL CHECK (
+        typeof(kind) = 'text' AND kind GLOB '*[!-~]*'
+        AND NOT (kind GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(kind, char(0)) = 0
+    ),
+    origin TEXT NOT NULL CHECK (
+        typeof(origin) = 'text' AND origin GLOB '*[!-~]*'
+        AND NOT (origin GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(origin, char(0)) = 0
+    ) REFERENCES files
 );
 CREATE TABLE nodes (
     id TEXT NOT NULL PRIMARY KEY REFERENCES records CHECK (
-        typeof(id) = 'text'
-        AND length(trim(id)) > 0
-        AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
     ),
     type TEXT, title TEXT, domain TEXT,
     epistemic TEXT, summary TEXT, source_ids TEXT, priority TEXT, status TEXT
 );
 CREATE TABLE edges (
     id TEXT NOT NULL PRIMARY KEY REFERENCES records CHECK (
-        typeof(id) = 'text'
-        AND length(trim(id)) > 0
-        AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
     ),
     source TEXT NOT NULL REFERENCES nodes CHECK (
-        typeof(source) = 'text' AND length(trim(source)) > 0
-        AND instr(source, char(10)) = 0 AND instr(source, char(13)) = 0 AND instr(source, char(0)) = 0
+        typeof(source) = 'text' AND source GLOB '*[!-~]*'
+        AND NOT (source GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(source, char(0)) = 0
     ),
     predicate TEXT NOT NULL,
     target TEXT NOT NULL REFERENCES nodes CHECK (
-        typeof(target) = 'text' AND length(trim(target)) > 0
-        AND instr(target, char(10)) = 0 AND instr(target, char(13)) = 0 AND instr(target, char(0)) = 0
+        typeof(target) = 'text' AND target GLOB '*[!-~]*'
+        AND NOT (target GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(target, char(0)) = 0
     ),
     rationale TEXT, source_ids TEXT, epistemic TEXT
 );
@@ -47,52 +59,95 @@ CREATE INDEX incoming ON edges(target, predicate);
 CREATE INDEX idx_edges_src ON edges(source);
 CREATE INDEX idx_edges_tgt ON edges(target);
 CREATE TABLE claims (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES nodes,
     statement TEXT, verdict TEXT NOT NULL,
     assessment TEXT NOT NULL, source_ids TEXT, implication TEXT
 );
 CREATE TABLE experiments (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES nodes,
     family TEXT, question TEXT, baseline TEXT,
     treatment TEXT, controls TEXT, metrics TEXT, decision_gate TEXT, falsifier TEXT,
     device TEXT, dependencies TEXT, priority TEXT, phase TEXT, status TEXT
 );
 CREATE TABLE roadmap (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES nodes,
     phase TEXT, workstream TEXT, deliverable TEXT,
     entry TEXT, exit_gate TEXT, dependencies TEXT, priority TEXT, status TEXT
 );
 CREATE TABLE hardware (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES nodes,
     item TEXT, assumption TEXT,
     design_requirement TEXT, verification TEXT, status TEXT, source_ids TEXT
 );
 CREATE TABLE decisions (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES nodes,
     topic TEXT, preferred TEXT, alternative TEXT,
     rationale TEXT, pivot_trigger TEXT, status TEXT
 );
 CREATE TABLE sources (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES nodes,
     title TEXT, url TEXT, kind TEXT,
     year INTEGER, scope TEXT, caveat TEXT
 );
 CREATE TABLE findings (
     id TEXT NOT NULL PRIMARY KEY REFERENCES records CHECK (
-        typeof(id) = 'text' AND length(trim(id)) > 0
-        AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
     ),
     as_of TEXT NOT NULL, basis TEXT NOT NULL,
     statement TEXT NOT NULL, limitation TEXT NOT NULL
 );
 CREATE TABLE decision_ledger (
-    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES decisions,
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text' AND id GLOB '*[!-~]*'
+        AND NOT (id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(id, char(0)) = 0
+    ) REFERENCES decisions,
     as_of TEXT NOT NULL,
-    supersedes TEXT UNIQUE REFERENCES decisions
+    supersedes TEXT UNIQUE REFERENCES decisions CHECK (
+        supersedes IS NULL OR (
+            typeof(supersedes) = 'text' AND supersedes GLOB '*[!-~]*'
+            AND NOT (supersedes GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+            AND instr(supersedes, char(0)) = 0
+        )
+    )
 );
 CREATE TABLE decision_findings (
-    decision_id TEXT NOT NULL CHECK (typeof(decision_id) = 'text') REFERENCES decision_ledger,
-    finding_id TEXT NOT NULL CHECK (typeof(finding_id) = 'text') REFERENCES findings,
+    decision_id TEXT NOT NULL CHECK (
+        typeof(decision_id) = 'text' AND decision_id GLOB '*[!-~]*'
+        AND NOT (decision_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(decision_id, char(0)) = 0
+    ) REFERENCES decision_ledger,
+    finding_id TEXT NOT NULL CHECK (
+        typeof(finding_id) = 'text' AND finding_id GLOB '*[!-~]*'
+        AND NOT (finding_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(finding_id, char(0)) = 0
+    ) REFERENCES findings,
     PRIMARY KEY(decision_id, finding_id)
 );
 CREATE VIEW current_decisions AS
@@ -101,40 +156,80 @@ CREATE VIEW current_decisions AS
     WHERE NOT EXISTS (SELECT 1 FROM decision_ledger newer WHERE newer.supersedes = l.id)
       AND d.id NOT IN (SELECT id FROM collapsed_records);
 CREATE TABLE citations (
-    record_id TEXT NOT NULL CHECK (typeof(record_id) = 'text') REFERENCES records,
-    source_id TEXT NOT NULL CHECK (typeof(source_id) = 'text') REFERENCES sources,
+    record_id TEXT NOT NULL CHECK (
+        typeof(record_id) = 'text' AND record_id GLOB '*[!-~]*'
+        AND NOT (record_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(record_id, char(0)) = 0
+    ) REFERENCES records,
+    source_id TEXT NOT NULL CHECK (
+        typeof(source_id) = 'text' AND source_id GLOB '*[!-~]*'
+        AND NOT (source_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(source_id, char(0)) = 0
+    ) REFERENCES sources,
     PRIMARY KEY(record_id, source_id)
 );
 CREATE TABLE finding_subjects (
-    finding_id TEXT NOT NULL CHECK (typeof(finding_id) = 'text') REFERENCES findings,
-    subject_id TEXT NOT NULL CHECK (typeof(subject_id) = 'text') REFERENCES nodes,
+    finding_id TEXT NOT NULL CHECK (
+        typeof(finding_id) = 'text' AND finding_id GLOB '*[!-~]*'
+        AND NOT (finding_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(finding_id, char(0)) = 0
+    ) REFERENCES findings,
+    subject_id TEXT NOT NULL CHECK (
+        typeof(subject_id) = 'text' AND subject_id GLOB '*[!-~]*'
+        AND NOT (subject_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(subject_id, char(0)) = 0
+    ) REFERENCES nodes,
     PRIMARY KEY(finding_id, subject_id)
 );
 CREATE TABLE resource_policy (
-    revision TEXT NOT NULL PRIMARY KEY CHECK (typeof(revision) = 'text' AND length(trim(revision)) > 0),
+    revision TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(revision) = 'text' AND revision GLOB '*[!-~]*'
+        AND NOT (revision GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(revision, char(0)) = 0
+    ),
     effective_date TEXT NOT NULL, ram_bytes INTEGER NOT NULL,
     vram_bytes INTEGER NOT NULL, swap_bytes INTEGER NOT NULL, cpu_quota TEXT,
     max_workers INTEGER NOT NULL, gpu_qualification TEXT NOT NULL
 );
 CREATE TABLE queue (
     position INTEGER NOT NULL PRIMARY KEY,
-    study TEXT UNIQUE NOT NULL CHECK (typeof(study) = 'text' AND length(trim(study)) > 0) REFERENCES experiments,
+    study TEXT UNIQUE NOT NULL CHECK (
+        typeof(study) = 'text' AND study GLOB '*[!-~]*'
+        AND NOT (study GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(study, char(0)) = 0
+    ) REFERENCES experiments,
     work_window TEXT NOT NULL, current_position TEXT NOT NULL, next_decision TEXT NOT NULL,
     owner TEXT NOT NULL, model TEXT NOT NULL, acceptance TEXT NOT NULL,
     question TEXT, baseline TEXT, metrics TEXT, falsifier TEXT, device TEXT, outcome TEXT,
     policy_revision TEXT NOT NULL DEFAULT 'fedora-shared-v3' REFERENCES resource_policy(revision)
 );
 CREATE TABLE study_evidence (
-    study TEXT NOT NULL CHECK (typeof(study) = 'text') REFERENCES queue(study),
-    path TEXT NOT NULL CHECK (typeof(path) = 'text') REFERENCES files(path),
+    study TEXT NOT NULL CHECK (
+        typeof(study) = 'text' AND study GLOB '*[!-~]*'
+        AND NOT (study GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(study, char(0)) = 0
+    ) REFERENCES queue(study),
+    path TEXT NOT NULL CHECK (
+        typeof(path) = 'text' AND path GLOB '*[!-~]*'
+        AND NOT (path GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(path, char(0)) = 0
+    ) REFERENCES files(path),
     PRIMARY KEY(study, path)
 );
 CREATE TABLE documents (
-    path TEXT NOT NULL PRIMARY KEY CHECK (typeof(path) = 'text') REFERENCES files,
+    path TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(path) = 'text' AND path GLOB '*[!-~]*'
+        AND NOT (path GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(path, char(0)) = 0
+    ) REFERENCES files,
     content TEXT NOT NULL
 );
 CREATE TABLE metadata (
-    key TEXT NOT NULL PRIMARY KEY CHECK (typeof(key) = 'text' AND length(trim(key)) > 0),
+    key TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(key) = 'text' AND key GLOB '*[!-~]*'
+        AND NOT (key GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(key, char(0)) = 0
+    ),
     value TEXT NOT NULL
 );
 CREATE VIRTUAL TABLE search USING fts5(id UNINDEXED, kind UNINDEXED, body);
@@ -143,9 +238,8 @@ CREATE VIRTUAL TABLE historical_search USING fts5(id UNINDEXED, kind UNINDEXED, 
 -- Epoch 2 STRICT tables (SQLite 3.51.2)
 CREATE TABLE attempts (
     attempt_id TEXT NOT NULL PRIMARY KEY CHECK (
-        length(trim(attempt_id)) > 0
-        AND instr(attempt_id, char(10)) = 0
-        AND instr(attempt_id, char(13)) = 0
+        attempt_id GLOB '*[!-~]*'
+        AND NOT (attempt_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(attempt_id, char(0)) = 0
     ),
     study TEXT NOT NULL REFERENCES experiments(id),
@@ -154,20 +248,38 @@ CREATE TABLE attempts (
     git_sha TEXT NOT NULL,
     input_sha256 TEXT NOT NULL,
     evaluator_sha256 TEXT NOT NULL,
-    terminal_status TEXT NOT NULL CHECK (length(trim(terminal_status)) > 0),
+    terminal_status TEXT NOT NULL CHECK (
+        terminal_status GLOB '*[!-~]*'
+        AND NOT (terminal_status GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(terminal_status, char(0)) = 0
+    ),
     receipt_path TEXT NOT NULL,
     fabric_row TEXT
 ) STRICT;
 CREATE INDEX idx_attempts_study ON attempts(study);
 
 CREATE TABLE metric_cells (
-    attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),
-    arm_id TEXT NOT NULL,
-    fit_id TEXT NOT NULL,
-    cohort_id TEXT NOT NULL,
-    stratum_id TEXT NOT NULL,
-    budget_id TEXT NOT NULL,
-    metric_id TEXT NOT NULL,
+    attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id) CHECK (
+        attempt_id GLOB '*[!-~]*' AND NOT (attempt_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(attempt_id, char(0)) = 0
+    ),
+    arm_id TEXT NOT NULL CHECK (
+        arm_id GLOB '*[!-~]*' AND NOT (arm_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(arm_id, char(0)) = 0
+    ),
+    fit_id TEXT NOT NULL CHECK (
+        fit_id GLOB '*[!-~]*' AND NOT (fit_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(fit_id, char(0)) = 0
+    ),
+    cohort_id TEXT NOT NULL CHECK (
+        cohort_id GLOB '*[!-~]*' AND NOT (cohort_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(cohort_id, char(0)) = 0
+    ),
+    stratum_id TEXT NOT NULL CHECK (
+        stratum_id GLOB '*[!-~]*' AND NOT (stratum_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(stratum_id, char(0)) = 0
+    ),
+    budget_id TEXT NOT NULL CHECK (
+        budget_id GLOB '*[!-~]*' AND NOT (budget_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(budget_id, char(0)) = 0
+    ),
+    metric_id TEXT NOT NULL CHECK (
+        metric_id GLOB '*[!-~]*' AND NOT (metric_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(metric_id, char(0)) = 0
+    ),
     value REAL NOT NULL,
     denominator INTEGER CHECK (denominator IS NULL OR denominator >= 0),
     PRIMARY KEY (attempt_id, arm_id, fit_id, cohort_id, stratum_id, budget_id, metric_id)
@@ -175,9 +287,8 @@ CREATE TABLE metric_cells (
 
 CREATE TABLE analyses (
     analysis_id TEXT NOT NULL PRIMARY KEY CHECK (
-        length(trim(analysis_id)) > 0
-        AND instr(analysis_id, char(10)) = 0
-        AND instr(analysis_id, char(13)) = 0
+        analysis_id GLOB '*[!-~]*'
+        AND NOT (analysis_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(analysis_id, char(0)) = 0
     ),
     study TEXT NOT NULL REFERENCES experiments(id),
@@ -205,23 +316,26 @@ CREATE INDEX idx_analyses_study ON analyses(study);
 
 CREATE TABLE epistemic_lineage (
     edge_id TEXT NOT NULL PRIMARY KEY CHECK (
-        length(trim(edge_id)) > 0
-        AND instr(edge_id, char(10)) = 0 AND instr(edge_id, char(13)) = 0 AND instr(edge_id, char(0)) = 0
+        edge_id GLOB '*[!-~]*'
+        AND NOT (edge_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(edge_id, char(0)) = 0
     ),
     seq_order INTEGER NOT NULL UNIQUE,
     as_of TEXT NOT NULL,
     actor TEXT NOT NULL,
     source_id TEXT NOT NULL CHECK (
-        length(trim(source_id)) > 0
-        AND instr(source_id, char(10)) = 0 AND instr(source_id, char(13)) = 0 AND instr(source_id, char(0)) = 0
+        source_id GLOB '*[!-~]*'
+        AND NOT (source_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(source_id, char(0)) = 0
     ),
     source_kind TEXT NOT NULL,
     relation TEXT NOT NULL CHECK (relation IN (
         'supersedes', 'invalidates', 'falsifies', 'refines', 'contradicts', 'waives_prerequisite'
     )),
     target_id TEXT NOT NULL CHECK (
-        length(trim(target_id)) > 0
-        AND instr(target_id, char(10)) = 0 AND instr(target_id, char(13)) = 0 AND instr(target_id, char(0)) = 0
+        target_id GLOB '*[!-~]*'
+        AND NOT (target_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(target_id, char(0)) = 0
     ),
     target_kind TEXT NOT NULL,
     target_disposition TEXT NOT NULL CHECK (target_disposition IN (
@@ -236,11 +350,14 @@ CREATE INDEX idx_lineage_source ON epistemic_lineage(source_id);
 
 CREATE TABLE support_groups (
     group_id TEXT NOT NULL PRIMARY KEY CHECK (
-        length(trim(group_id)) > 0
-        AND instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
+        group_id GLOB '*[!-~]*'
+        AND NOT (group_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(group_id, char(0)) = 0
     ),
     record_id TEXT NOT NULL REFERENCES records(id) CHECK (
-        instr(record_id, char(10)) = 0 AND instr(record_id, char(13)) = 0 AND instr(record_id, char(0)) = 0
+        record_id GLOB '*[!-~]*'
+        AND NOT (record_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(record_id, char(0)) = 0
     ),
     rationale TEXT NOT NULL
 ) STRICT, WITHOUT ROWID;
@@ -248,17 +365,25 @@ CREATE INDEX idx_support_groups_record ON support_groups(record_id);
 
 CREATE TABLE support_group_members (
     group_id TEXT NOT NULL REFERENCES support_groups(group_id) CHECK (
-        instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
+        group_id GLOB '*[!-~]*'
+        AND NOT (group_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(group_id, char(0)) = 0
     ),
     premise_id TEXT NOT NULL REFERENCES records(id) CHECK (
-        instr(premise_id, char(10)) = 0 AND instr(premise_id, char(13)) = 0 AND instr(premise_id, char(0)) = 0
+        premise_id GLOB '*[!-~]*'
+        AND NOT (premise_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(premise_id, char(0)) = 0
     ),
     PRIMARY KEY (group_id, premise_id)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX idx_support_members_premise ON support_group_members(premise_id);
 
 CREATE TABLE storage_bundles (
-    bundle_id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(bundle_id)) > 0),
+    bundle_id TEXT NOT NULL PRIMARY KEY CHECK (
+        bundle_id GLOB '*[!-~]*'
+        AND NOT (bundle_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(bundle_id, char(0)) = 0
+    ),
     logical_path TEXT NOT NULL,
     tier TEXT NOT NULL,
     custody_class TEXT NOT NULL,
@@ -275,13 +400,19 @@ CREATE TABLE storage_bundles (
 CREATE INDEX idx_storage_bundles_status ON storage_bundles(status);
 
 CREATE TABLE curated_derived_records (
-    record_id TEXT NOT NULL PRIMARY KEY REFERENCES records(id),
+    record_id TEXT NOT NULL PRIMARY KEY REFERENCES records(id) CHECK (
+        record_id GLOB '*[!-~]*'
+        AND NOT (record_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(record_id, char(0)) = 0
+    ),
     shard_origin TEXT NOT NULL
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE superseded_support_groups (
     group_id TEXT NOT NULL PRIMARY KEY REFERENCES support_groups(group_id) CHECK (
-        length(trim(group_id)) > 0 AND instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
+        group_id GLOB '*[!-~]*'
+        AND NOT (group_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(group_id, char(0)) = 0
     ),
     replacement_group_id TEXT,
     reason TEXT NOT NULL,
@@ -289,7 +420,11 @@ CREATE TABLE superseded_support_groups (
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE record_overlays (
-    record_id TEXT NOT NULL PRIMARY KEY REFERENCES records(id),
+    record_id TEXT NOT NULL PRIMARY KEY REFERENCES records(id) CHECK (
+        record_id GLOB '*[!-~]*'
+        AND NOT (record_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+        AND instr(record_id, char(0)) = 0
+    ),
     scoped_note TEXT NOT NULL,
     effective_summary TEXT,
     effective_control_arm TEXT,

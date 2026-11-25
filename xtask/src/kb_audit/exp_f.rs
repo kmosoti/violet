@@ -6,12 +6,14 @@ use std::path::Path;
 use std::process::Command;
 
 use leonardo_verify::kb_ablation::{EdgeSpec, SupportGroupSpec, compute_kb_closure};
+use rusqlite::types::Value;
 use rusqlite::{Connection, OpenFlags};
 
 use crate::atlas::obsidian_parse::extract_wikilinks;
 
 use super::exp_ab::{
-    check_cli_atlas_sql_parity, load_sql_projection_sets, verify_cli_brief_and_atlas_html,
+    SUCCESSOR_NAV_SQL, check_cli_atlas_sql_parity, load_sql_projection_sets,
+    verify_cli_brief_and_atlas_html,
 };
 use super::report::ExperimentFReport;
 
@@ -94,7 +96,7 @@ pub fn run_experiment_f(root: &Path, conn: &Connection, db_path: &Path) -> Resul
     let shuf_64 = compute_kb_closure(&rev, &rev_b64, &[], &cur);
 
     let (sup_cyc_err, lin_cyc_err, sup_upd_err, def_fk_err, newline_err, null_id_err) = verify_direct_write_guards()?;
-    let (dw_parity, f168_rollback_ok) = verify_direct_write_test04(root, db_path)?;
+    let (dw_parity, abs_excl_ok, f168_rollback_ok) = verify_direct_write_test04(root, db_path)?;
     let math_links = extract_wikilinks("Note [[dir/page|alias]], `$[[\\,]]$`, `[[1,2],[-1,0]]`, \\[[esc]]");
     let (tot_p, back_p): (i64, i64) = conn.query_row(
         "SELECT count(*), COALESCE(sum(CASE WHEN qp.position >= qs.position THEN 1 ELSE 0 END), 0) \
@@ -113,6 +115,7 @@ pub fn run_experiment_f(root: &Path, conn: &Connection, db_path: &Path) -> Resul
         sql_deferred_fk_cycle_rejected: def_fk_err,
         sql_newline_id_rejected: newline_err,
         sql_null_id_rejected: null_id_err,
+        absent_successor_source_excluded: abs_excl_ok,
         direct_write_test04_cli_atlas_parity: dw_parity,
         direct_write_f168_rollback_ok: f168_rollback_ok,
         shuffled_insertion_match: rust_64 == shuf_64,
@@ -152,26 +155,34 @@ fn verify_direct_write_guards() -> Result<(bool, bool, bool, bool, bool, bool), 
     let nl_rec_err = mem.execute("INSERT INTO records VALUES ('BAD\nID', 'finding', 'f')", []).is_err();
     let nl_lin_err = mem.execute("INSERT INTO epistemic_lineage VALUES ('EL-NL', 4, '2026-11-25', 'T', 'S', 'finding', 'falsifies', 'x\ny', 'finding', 'falsified', 'r', NULL, NULL)", []).is_err();
 
-    let null_err = [
-        "INSERT INTO records VALUES (NULL, 'finding', 'f')",
-        "INSERT INTO records VALUES (X'0102', 'finding', 'f')",
-        "INSERT INTO records VALUES ('   ', 'finding', 'f')",
-        "INSERT INTO nodes(id) VALUES (NULL)",
-        "INSERT INTO analyses VALUES (NULL, 'X-00', 'a', 'b', 'c', 'u', 1, 'bg', 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
-        "INSERT INTO epistemic_lineage VALUES (NULL, 999, '2026-11-25', 'T', 'A', 'finding', 'falsifies', 'B', 'finding', 'falsified', 'r', NULL, NULL)",
-        "INSERT INTO attempts VALUES (NULL, 'X-00', 'h', 'fedora-shared-v3', '00', '00', '00', 'ok', 'p', NULL)",
-    ]
-    .iter()
-    .all(|stmt| {
-        mem.execute(stmt, []).err().is_some_and(|e| {
-            let msg = e.to_string();
-            msg.contains("NOT NULL") || msg.contains("CHECK")
+    let bad_vals = [
+        Value::Null,
+        Value::Blob(vec![1, 2]),
+        Value::Text("   ".into()),
+        Value::Text("\t\t".into()),
+        Value::Text("\u{00a0}".into()),
+    ];
+    let bad_stmts = [
+        "INSERT INTO records VALUES (?, 'finding', 'f')",
+        "INSERT INTO nodes(id) VALUES (?)",
+        "INSERT INTO analyses VALUES (?, 'X-00', 'a', 'b', 'c', 'u', 1, 'bg', 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
+        "INSERT INTO epistemic_lineage VALUES (?, 999, '2026-11-25', 'T', 'A', 'finding', 'falsifies', 'B', 'finding', 'falsified', 'r', NULL, NULL)",
+        "INSERT INTO epistemic_lineage VALUES ('EL-BS', 999, '2026-11-25', 'T', ?, 'finding', 'falsifies', 'B', 'finding', 'falsified', 'r', NULL, NULL)",
+        "INSERT INTO epistemic_lineage VALUES ('EL-BT', 999, '2026-11-25', 'T', 'A', 'finding', 'falsifies', ?, 'finding', 'falsified', 'r', NULL, NULL)",
+        "INSERT INTO attempts VALUES (?, 'X-00', 'h', 'fedora-shared-v3', '00', '00', '00', 'ok', 'p', NULL)",
+    ];
+    let null_err = bad_stmts.iter().all(|stmt| {
+        bad_vals.iter().all(|val| {
+            mem.execute(stmt, [val]).err().is_some_and(|e| {
+                let msg = e.to_string();
+                msg.contains("NOT NULL") || msg.contains("CHECK") || msg.contains("cannot store BLOB")
+            })
         })
     });
     Ok((sup_cyc_err, lin_cyc_err, sup_upd_err && sup_upd_rep_err && sup_rowid_rep_err, def_fk_err, nl_rec_err && nl_lin_err, null_err))
 }
 
-fn verify_direct_write_test04(root: &Path, db_path: &Path) -> Result<(bool, bool), String> {
+fn verify_direct_write_test04(root: &Path, db_path: &Path) -> Result<(bool, bool, bool), String> {
     let tmp_path = std::env::temp_dir().join(format!("violet_kb_audit_dw_{}.sqlite3", std::process::id()));
     let can_file = fs::copy(db_path, &tmp_path).is_ok() && Connection::open(&tmp_path).is_ok();
     if can_file {
@@ -202,7 +213,7 @@ fn verify_direct_write_test04(root: &Path, db_path: &Path) -> Result<(bool, bool
     run_dw_replay(root, db_path, &mem, None)
 }
 
-fn run_dw_replay(root: &Path, db_path: &Path, c: &Connection, disk_path: Option<&Path>) -> Result<(bool, bool), String> {
+fn run_dw_replay(root: &Path, db_path: &Path, c: &Connection, disk_path: Option<&Path>) -> Result<(bool, bool, bool), String> {
     c.execute_batch(DW_TEST04_SQL).map_err(|e| e.to_string())?;
     let dw_v_alt: String = c.query_row("SELECT support_status FROM needs_review WHERE record_id = 'DW-V'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
     let mut par = check_cli_atlas_sql_parity(c, disk_path)?;
@@ -210,13 +221,23 @@ fn run_dw_replay(root: &Path, db_path: &Path, c: &Connection, disk_path: Option<
         par = par && verify_cli_in_memory_py(root, db_path, c)?;
     }
 
+    let dw_pa_nav: Vec<String> = c.prepare(SUCCESSOR_NAV_SQL).map_err(|e| e.to_string())?.query_map(["DW-PA"], |r| r.get(0)).map_err(|e| e.to_string())?.collect::<Result<_, _>>().map_err(|e| e.to_string())?;
+    let dw_el1_cnt: i64 = c.query_row("SELECT count(*) FROM epistemic_lineage WHERE edge_id='DW-EL1'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
+    let dw_pa_col: i64 = c.query_row("SELECT count(*) FROM collapsed_records WHERE id='DW-PA'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
+
+    c.execute_batch("SAVEPOINT abs_succ_test; INSERT INTO epistemic_lineage VALUES ('DW-ABS-C001',9904,'2026-11-25','A','R5-ABSENT','finding','falsifies','C-001','claim','falsified','absent src',NULL,NULL);").map_err(|e| e.to_string())?;
+    let c001_nav: Vec<String> = c.prepare(SUCCESSOR_NAV_SQL).map_err(|e| e.to_string())?.query_map(["C-001"], |r| r.get(0)).map_err(|e| e.to_string())?.collect::<Result<_, _>>().map_err(|e| e.to_string())?;
+    let abs_ev_cnt: i64 = c.query_row("SELECT count(*) FROM epistemic_lineage WHERE edge_id='DW-ABS-C001'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
+    c.execute_batch("ROLLBACK TO SAVEPOINT abs_succ_test; RELEASE SAVEPOINT abs_succ_test;").map_err(|e| e.to_string())?;
+    let abs_ok = dw_pa_nav.is_empty() && dw_el1_cnt == 1 && dw_pa_col == 1 && c001_nav == vec!["F-01"] && abs_ev_cnt == 1;
+
     c.execute_batch("SAVEPOINT f168_test; INSERT INTO epistemic_lineage VALUES ('DW-F168-SUP',9902,'2026-11-25','A','F-168-NEW','finding','supersedes','F-168','finding','superseded','test f168',NULL,NULL);").map_err(|e| e.to_string())?;
     let f168_col: i64 = c.query_row("SELECT count(*) FROM collapsed_records WHERE id='F-168'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
     let x32_col: i64 = c.query_row("SELECT count(*) FROM collapsed_records WHERE id IN ('AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE','AN-X32-VIDEO-TRANSFER')", [], |r| r.get(0)).map_err(|e| e.to_string())?;
     let cyc_err = c.execute("INSERT INTO epistemic_lineage VALUES ('DW-F168-CYC',9903,'2026-11-25','A','F-168','finding','supersedes','F-168-NEW','finding','superseded','cyc',NULL,NULL)", []).err().is_some_and(|e| e.to_string().contains("cycle rejected"));
     c.execute_batch("ROLLBACK TO SAVEPOINT f168_test; RELEASE SAVEPOINT f168_test;").map_err(|e| e.to_string())?;
     let f168_rest: i64 = c.query_row("SELECT count(*) FROM collapsed_records WHERE id='F-168'", [], |r| r.get(0)).map_err(|e| e.to_string())?;
-    Ok((par && dw_v_alt == "surviving_alternate", f168_col == 1 && x32_col == 0 && cyc_err && f168_rest == 0))
+    Ok((par && dw_v_alt == "surviving_alternate", abs_ok, f168_col == 1 && x32_col == 0 && cyc_err && f168_rest == 0))
 }
 
 fn verify_cli_in_memory_py(root: &Path, db_path: &Path, conn: &Connection) -> Result<bool, String> {

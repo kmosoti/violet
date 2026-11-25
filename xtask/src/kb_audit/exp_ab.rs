@@ -121,20 +121,28 @@ fn make_stage(stage: &str, total: usize, kinds: &BTreeMap<String, String>, close
     StructuralStageRow { stage: stage.into(), total_records: total, live_records: total - col_cnt, collapsed_records: col_cnt, collapsed_ordinary_edges: edge_cnt, live_by_kind, collapsed_delta_vs_baseline: delta }
 }
 
+pub const SUCCESSOR_NAV_SQL: &str = "SELECT DISTINCT el.source_id FROM epistemic_lineage el JOIN live_records lr ON lr.id = el.source_id WHERE el.target_id = ? AND el.relation IN ('supersedes','invalidates','falsifies') AND el.target_disposition IN ('superseded','falsified','invalidated_methodology','retracted') ORDER BY el.source_id";
+
 pub struct SqlProjectionSets {
     pub all_records: BTreeSet<String>,
     pub live_records: BTreeSet<String>,
     pub needs_review: BTreeSet<(String, String)>,
 }
 
-/// Verifies exact ID-set and `needs_review` parity across SQL views, Rust Atlas loader, and CLI `brief` + `atlas`.
+/// Verifies SQL/Rust Atlas/CLI `atlas` duplicate-free ID-set parity and CLI `brief` count/review parity.
 pub fn check_cli_atlas_sql_parity(conn: &Connection, db_path: Option<&Path>) -> Result<bool, String> {
     let sql_sets = load_sql_projection_sets(conn)?;
     let atlas = load_kb_from_conn(conn)?;
     let at_all: BTreeSet<String> = atlas.records.iter().map(|r| r.id.clone()).collect();
     let at_live: BTreeSet<String> = atlas.records.iter().filter(|r| r.is_live).map(|r| r.id.clone()).collect();
     let at_rev: BTreeSet<(String, String)> = atlas.needs_review.iter().map(|r| (r.record_id.clone(), r.support_status.clone())).collect();
-    let mut ok = sql_sets.all_records == at_all && sql_sets.live_records == at_live && sql_sets.needs_review == at_rev;
+    let mut ok = atlas.records.len() == at_all.len()
+        && atlas.records.len() == sql_sets.all_records.len()
+        && atlas.needs_review.len() == at_rev.len()
+        && atlas.needs_review.len() == sql_sets.needs_review.len()
+        && sql_sets.all_records == at_all
+        && sql_sets.live_records == at_live
+        && sql_sets.needs_review == at_rev;
 
     if let Some(p) = db_path {
         let p_str = p.display().to_string();
@@ -200,12 +208,17 @@ pub fn verify_cli_brief_and_atlas_html(
     Ok(brief_ok && atlas_ok)
 }
 
-/// Runs exact-ID retrieval, non-tautological sentinel checks, and withdrawing-only successor navigation.
-pub fn run_experiment_b(conn: &Connection, base: &BaselineSnapshot, cur_collapsed: &BTreeSet<String>) -> Result<ExperimentBReport, String> {
+/// Runs exact-ID retrieval, non-tautological sentinel checks, and live-record successor navigation.
+pub fn run_experiment_b(
+    conn: &Connection,
+    base: &BaselineSnapshot,
+    cur_kinds: &BTreeMap<String, String>,
+    cur_collapsed: &BTreeSet<String>,
+) -> Result<ExperimentBReport, String> {
     let (mut hist_hits, mut live_count, mut active_hits, mut leaked) = (0usize, 0usize, 0usize, 0usize);
     let mut q_hist = conn.prepare("SELECT s.id, r.kind FROM historical_search s JOIN records r ON r.id=s.id WHERE historical_search MATCH ? ORDER BY CASE WHEN lower(s.id)=lower(?) THEN 0 ELSE 1 END, bm25(historical_search), s.id LIMIT 5").map_err(|e| e.to_string())?;
     let mut q_act = conn.prepare("SELECT s.id, r.kind FROM search s JOIN live_records lr ON lr.id = s.id JOIN records r ON r.id=s.id WHERE search MATCH ? ORDER BY CASE WHEN lower(s.id)=lower(?) THEN 0 ELSE 1 END, bm25(search), s.id LIMIT 5").map_err(|e| e.to_string())?;
-    let mut q_succ = conn.prepare("SELECT DISTINCT source_id FROM epistemic_lineage WHERE target_id = ? AND relation IN ('supersedes','invalidates','falsifies') AND target_disposition IN ('superseded','falsified','invalidated_methodology','retracted') AND source_id NOT IN (SELECT id FROM collapsed_records) ORDER BY source_id").map_err(|e| e.to_string())?;
+    let mut q_succ = conn.prepare(SUCCESSOR_NAV_SQL).map_err(|e| e.to_string())?;
     let mut q_wdisp = conn.prepare("SELECT DISTINCT target_disposition FROM epistemic_lineage WHERE target_id = ? AND relation IN ('supersedes','invalidates','falsifies') AND target_disposition IN ('superseded','falsified','invalidated_methodology','retracted') ORDER BY target_disposition").map_err(|e| e.to_string())?;
 
     let sentinel_set = ["F-168", "F-169", "F-173", "C-002", "C-006", "V-D-WEIGHTS-READOUT"];
@@ -225,7 +238,7 @@ pub fn run_experiment_b(conn: &Connection, base: &BaselineSnapshot, cur_collapse
             leaked += 1;
         }
         if sentinel_set.contains(&id.as_str()) {
-            let rec_kind = base.record_kinds.get(id).cloned().unwrap_or_default();
+            let rec_kind = cur_kinds.get(id).cloned().unwrap_or_default();
             let w_disps: Vec<String> = q_wdisp.query_map([id], |r| r.get(0)).map_err(|e| e.to_string())?.collect::<Result<_, _>>().map_err(|e| e.to_string())?;
             let succs: Vec<String> = q_succ.query_map([id], |r| r.get(0)).map_err(|e| e.to_string())?.collect::<Result<_, _>>().map_err(|e| e.to_string())?;
             let h_mentions: Vec<String> = h_pairs.iter().filter(|(x, _)| x != id).map(|(x, k)| format!("{x}:{k}")).collect();
@@ -235,15 +248,16 @@ pub fn run_experiment_b(conn: &Connection, base: &BaselineSnapshot, cur_collapse
         }
     }
 
-    let mut q_non_with = conn.prepare("SELECT DISTINCT source_id FROM epistemic_lineage WHERE target_id = ? AND source_id NOT IN (SELECT id FROM collapsed_records) AND NOT (relation IN ('supersedes','invalidates','falsifies') AND target_disposition IN ('superseded','falsified','invalidated_methodology','retracted'))").map_err(|e| e.to_string())?;
-    let (mut nav_ok, mut scoped_leak) = (0usize, 0usize);
+    let mut q_non_with = conn.prepare("SELECT DISTINCT source_id FROM epistemic_lineage WHERE target_id = ? AND source_id IN (SELECT id FROM live_records) AND NOT (relation IN ('supersedes','invalidates','falsifies') AND target_disposition IN ('superseded','falsified','invalidated_methodology','retracted'))").map_err(|e| e.to_string())?;
+    let (mut nav_ok, mut scoped_leak, mut absent_or_col_leak) = (0usize, 0usize, 0usize);
     for (wid, exp_succ) in EXPECTED_SUCCESSORS {
         let succs: Vec<String> = q_succ.query_map([*wid], |r| r.get(0)).map_err(|e| e.to_string())?.collect::<Result<_, _>>().map_err(|e| e.to_string())?;
         if succs.iter().any(|s| s == exp_succ) { nav_ok += 1; }
         let non_w: BTreeSet<String> = q_non_with.query_map([*wid], |r| r.get(0)).map_err(|e| e.to_string())?.collect::<Result<_, _>>().map_err(|e| e.to_string())?;
         scoped_leak += succs.iter().filter(|s| non_w.contains(*s) && !w_has_edge(conn, wid, s)).count();
+        absent_or_col_leak += succs.iter().filter(|s| conn.query_row("SELECT count(*) FROM live_records WHERE id=?", [*s], |r| r.get::<_, i64>(0)).unwrap_or(0) != 1).count();
     }
-    Ok(ExperimentBReport { original_id_count: base.records.len(), historical_rank1_hits: hist_hits, live_original_count: live_count, active_live_rank1_hits: active_hits, withdrawn_returned_active: leaked, withdrawn_with_successor_nav: nav_ok, scoped_only_in_successor_nav: scoped_leak, total_withdrawn_checked: EXPECTED_SUCCESSORS.len(), sentinels })
+    Ok(ExperimentBReport { original_id_count: base.records.len(), historical_rank1_hits: hist_hits, live_original_count: live_count, active_live_rank1_hits: active_hits, withdrawn_returned_active: leaked, withdrawn_with_successor_nav: nav_ok, scoped_only_in_successor_nav: scoped_leak, nonexistent_or_collapsed_in_successor_nav: absent_or_col_leak, total_withdrawn_checked: EXPECTED_SUCCESSORS.len(), sentinels })
 }
 
 fn w_has_edge(conn: &Connection, wid: &str, succ: &str) -> bool {
@@ -254,7 +268,7 @@ fn w_has_edge(conn: &Connection, wid: &str, succ: &str) -> bool {
 fn verify_sentinel(id: &str, kind: &str, is_live: bool, h_rank: Option<usize>, a_rank: Option<usize>, w_disps: &[String], succs: &[String], h_m: &[String], a_m: &[String]) -> bool {
     if h_rank != Some(1) || (is_live != (a_rank == Some(1))) { return false; }
     match id {
-        "F-168" | "F-173" => is_live && kind == "finding" && w_disps.is_empty() && succs.is_empty(),
+        "F-168" | "F-173" => is_live && kind == "finding" && w_disps.is_empty() && succs.is_empty() && h_m.is_empty() && a_m.is_empty(),
         "F-169" => is_live && kind == "finding" && w_disps.is_empty() && succs.is_empty() && h_m == ["F-185:finding"] && a_m == ["F-185:finding"],
         "C-002" => !is_live && kind == "node" && w_disps == ["falsified"] && succs == ["F-05"] && h_m == ["EL-018:lineage", "G-139:edge", "EL-1002:lineage", "AN-X30-LEWM-C002:analysis"] && a_m == ["EL-018:lineage", "EL-1002:lineage", "F-05:finding", "AN-X03-PLANNER:analysis", "AN-X30-LEWM-C002:analysis"],
         "C-006" => !is_live && kind == "node" && w_disps == ["falsified"] && succs == ["AN-X33-FORMAL-AND-KB"] && h_m == ["G-144:edge", "G-145:edge", "EL-1005:lineage", "EL-008:lineage"] && a_m == ["EL-1005:lineage", "EL-008:lineage", "EL-020:lineage"],

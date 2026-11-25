@@ -83,7 +83,7 @@ pub fn run(
     let curr_decisions = load_set(&conn, "SELECT id FROM current_decisions")?;
 
     let exp_a = run_experiment_a(&conn, &db_path, &baseline, &record_kinds, &revoked, &sql_collapsed, &groups, &edges, &curated_derived)?;
-    let exp_b = run_experiment_b(&conn, &baseline, &sql_collapsed)?;
+    let exp_b = run_experiment_b(&conn, &baseline, &record_kinds, &sql_collapsed)?;
     let exp_c = run_experiment_c(&base_conn, &conn)?;
     let exp_d = run_experiment_d(&base_conn, &conn)?;
     let exp_e = run_experiment_e(&base_conn, &conn, &record_kinds, &revoked, &sql_collapsed, &groups, &edges, &curated_derived, &curr_decisions)?;
@@ -147,7 +147,9 @@ fn evaluate_gates(
     let orphan_src = query_usize(conn, "SELECT count(*) FROM sources s WHERE s.url IS NOT NULL AND s.url NOT LIKE 'https://%' AND NOT EXISTS (SELECT 1 FROM edges e WHERE e.source = s.id OR e.target = s.id) AND NOT EXISTS (SELECT 1 FROM citations c WHERE c.record_id = s.id OR c.source_id = s.id) AND NOT EXISTS (SELECT 1 FROM finding_subjects fs WHERE fs.subject_id = s.id) AND NOT EXISTS (SELECT 1 FROM epistemic_lineage l WHERE l.source_id = s.id OR l.target_id = s.id) AND NOT EXISTS (SELECT 1 FROM support_group_members m WHERE m.premise_id = s.id)")?;
     let dangling = edges.iter().filter(|e| !sql_col.contains(&e.edge_id) && (sql_col.contains(&e.source) || sql_col.contains(&e.target))).count();
     let exact_ok = exp_b.withdrawn_with_successor_nav == exp_b.total_withdrawn_checked
-        && exp_b.scoped_only_in_successor_nav == 0 && exp_b.withdrawn_returned_active == 0
+        && exp_b.scoped_only_in_successor_nav == 0 && exp_b.nonexistent_or_collapsed_in_successor_nav == 0
+        && exp_f.absent_successor_source_excluded
+        && exp_b.withdrawn_returned_active == 0
         && exp_b.historical_rank1_hits == exp_b.original_id_count && exp_b.active_live_rank1_hits == exp_b.live_original_count
         && exp_b.sentinels.len() == 6 && exp_b.sentinels.iter().all(|s| s.mentioning_distinguished);
     let ctrl_ok = verify_controlled_factorial(exp_d);

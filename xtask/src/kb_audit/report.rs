@@ -103,6 +103,7 @@ pub struct ExperimentBReport {
     pub withdrawn_returned_active: usize,
     pub withdrawn_with_successor_nav: usize,
     pub scoped_only_in_successor_nav: usize,
+    pub nonexistent_or_collapsed_in_successor_nav: usize,
     pub total_withdrawn_checked: usize,
     pub sentinels: Vec<SentinelCheckRow>,
 }
@@ -262,6 +263,7 @@ pub struct ExperimentFReport {
     pub sql_deferred_fk_cycle_rejected: bool,
     pub sql_newline_id_rejected: bool,
     pub sql_null_id_rejected: bool,
+    pub absent_successor_source_excluded: bool,
     pub direct_write_test04_cli_atlas_parity: bool,
     pub direct_write_f168_rollback_ok: bool,
     pub shuffled_insertion_match: bool,

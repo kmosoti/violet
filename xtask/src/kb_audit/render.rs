@@ -25,7 +25,7 @@ pub fn render_markdown(r: &AuditReport) -> String {
     );
     let _ = writeln!(
         s,
-        "- **All Gates Passed:** `{}` (`sql_rust_parity={}`, `cli_atlas_sql_parity={}`, `retrieval_gate={}`, `exact_id_gate={}`, `overlays_ok={}`, `exp_e_ok={}`, `zero_orphan_sources={}`, `zero_unresolved_review={}`, `x32_repaired={}`, `diamonds_ok={}`, `sql_cycles_rejected={}`, `newline_ids_rejected={}`, `null_ids_rejected={}`, `sql_gt_4096_passes={}`, `f168_rollback_ok={}`)\n",
+        "- **All Gates Passed:** `{}` (`sql_rust_parity={}`, `cli_atlas_id_and_brief_count_parity={}`, `retrieval_gate={}`, `exact_id_gate={}`, `overlays_ok={}`, `exp_e_ok={}`, `zero_orphan_sources={}`, `zero_unresolved_review={}`, `x32_repaired={}`, `diamonds_ok={}`, `sql_cycles_rejected={}`, `newline_ids_rejected={}`, `null_and_blank_ids_rejected={}`, `sql_gt_4096_passes={}`, `f168_rollback_ok={}`)\n",
         r.gates.all_passed,
         r.gates.sql_rust_closure_parity,
         r.gates.cli_atlas_sql_parity,
@@ -69,10 +69,11 @@ pub fn render_markdown(r: &AuditReport) -> String {
     s.push_str("\n## Experiment B & D — Exact-ID, Sentinels, 2x2 Factorials & Corpus Stats\n\n");
     let _ = writeln!(
         s,
-        "- Original IDs (`{}`): historical rank-1 `{}/{}`, live rank-1 `{}/{}`, withdrawn active leaks `{}`, withdrawing-only successor nav `{}/{}`, `scoped_only` leaks `{}`.",
+        "- Original IDs (`{}`): historical rank-1 `{}/{}`, live rank-1 `{}/{}`, withdrawn active leaks `{}`, live withdrawing successor nav `{}/{}`, `scoped_only` leaks `{}`, nonexistent/collapsed nav `{}`.",
         r.experiment_b.original_id_count, r.experiment_b.historical_rank1_hits, r.experiment_b.original_id_count,
         r.experiment_b.active_live_rank1_hits, r.experiment_b.live_original_count, r.experiment_b.withdrawn_returned_active,
-        r.experiment_b.withdrawn_with_successor_nav, r.experiment_b.total_withdrawn_checked, r.experiment_b.scoped_only_in_successor_nav
+        r.experiment_b.withdrawn_with_successor_nav, r.experiment_b.total_withdrawn_checked, r.experiment_b.scoped_only_in_successor_nav,
+        r.experiment_b.nonexistent_or_collapsed_in_successor_nav
     );
     let _ = writeln!(
         s,
@@ -168,7 +169,7 @@ pub fn render_markdown(r: &AuditReport) -> String {
 
     s.push_str("\n## Experiment F — Direct-Write Triggers, `>4,096` Cascade, & Consumer Replay\n\n");
     let _ = writeln!(s, "- 64-barrier match: `{}` | `4,200`-barrier (`>4,096`) SQL vs Rust match: `{}` | Shuffled parity: `{}`", r.experiment_f.sql_rust_barrier_64_match, r.experiment_f.sql_cascade_4200_over_4096_match, r.experiment_f.shuffled_insertion_match);
-    let _ = writeln!(s, "- Direct-write constraints rejected: support+edge=`{}`, lineage=`{}`, sup_sg_update=`{}`, deferred_fk=`{}`, newline_id=`{}`, null_id=`{}` | `test_04` SQL/CLI/Atlas ID parity: `{}` | `F-168` rollback check: `{}`", r.experiment_f.sql_support_cycle_rejected, r.experiment_f.sql_lineage_cycle_rejected, r.experiment_f.sql_sup_sg_update_cycle_rejected, r.experiment_f.sql_deferred_fk_cycle_rejected, r.experiment_f.sql_newline_id_rejected, r.experiment_f.sql_null_id_rejected, r.experiment_f.direct_write_test04_cli_atlas_parity, r.experiment_f.direct_write_f168_rollback_ok);
+    let _ = writeln!(s, "- Direct-write constraints rejected: support+edge=`{}`, lineage=`{}`, sup_sg_update=`{}`, deferred_fk=`{}`, newline_id=`{}`, null_and_blank_id=`{}`, absent_successor_excluded=`{}` | `test_04` SQL/Rust+CLI `atlas` ID-set & `brief` count/review parity: `{}` | `F-168` rollback check: `{}`", r.experiment_f.sql_support_cycle_rejected, r.experiment_f.sql_lineage_cycle_rejected, r.experiment_f.sql_sup_sg_update_cycle_rejected, r.experiment_f.sql_deferred_fk_cycle_rejected, r.experiment_f.sql_newline_id_rejected, r.experiment_f.sql_null_id_rejected, r.experiment_f.absent_successor_source_excluded, r.experiment_f.direct_write_test04_cli_atlas_parity, r.experiment_f.direct_write_f168_rollback_ok);
     let _ = writeln!(s, "- Prerequisites (`{}` edges, backward=`{}`) | Study plan: `{}` | `bounded_proof`: `{}` | Obsidian false wikilinks: `{}`.", r.experiment_f.prerequisites_total, r.experiment_f.backward_prerequisites_in_order, r.experiment_f.study_plan_rows, r.experiment_f.bounded_proof_count, r.experiment_f.obsidian_false_wikilinks);
     s
 }
