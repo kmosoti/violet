@@ -21,6 +21,7 @@ use kb_types::{KbCounts, KbSnapshot};
 use obsidian::{ObsidianVaultSnapshot, load_obsidian_vault};
 
 const ATLAS_CSS: &str = include_str!("atlas.css");
+const GRAPH_JS: &str = include_str!("graph.js");
 const ATLAS_JS: &str = include_str!("atlas.js");
 
 #[derive(Debug, Serialize)]
@@ -132,6 +133,8 @@ pub(crate) fn render_atlas_html(
 <head>\n\
 <meta charset=\"utf-8\">\n\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
+<meta name=\"color-scheme\" content=\"light dark\">\n\
+<script>try{{document.querySelector('meta[name=\"color-scheme\"]').content=localStorage.getItem('color-scheme')||'light';}}catch(_){{document.querySelector('meta[name=\"color-scheme\"]').content='light';}}</script>\n\
 <title>{esc_title}</title>\n\
 <style>\n{ATLAS_CSS}\n</style>\n\
 </head>\n\
@@ -139,8 +142,15 @@ pub(crate) fn render_atlas_html(
 <header>\n\
   <div class=\"title-row\">\n\
     <h1>Violet Epistemic &amp; Obsidian Knowledge Atlas</h1>\n\
-    <div class=\"meta-line\" data-git-sha=\"{esc_sha}\" data-review-date=\"{esc_rev}\" data-generated-at=\"{esc_gen}\">\n\
-      git_sha={esc_sha} | review_date={esc_rev} | generated_at={esc_gen}\n\
+    <div class=\"header-right\">\n\
+      <div class=\"theme-switch\" role=\"group\" aria-label=\"Color theme\">\n\
+        <button type=\"button\" class=\"theme-btn\" data-theme=\"light\">Warm Paper</button>\n\
+        <button type=\"button\" class=\"theme-btn\" data-theme=\"dark\">Soft Dark</button>\n\
+        <button type=\"button\" class=\"theme-btn\" data-theme=\"system\">System</button>\n\
+      </div>\n\
+      <div class=\"meta-line\" data-git-sha=\"{esc_sha}\" data-review-date=\"{esc_rev}\" data-generated-at=\"{esc_gen}\">\n\
+        git_sha={esc_sha} | review_date={esc_rev} | generated_at={esc_gen}\n\
+      </div>\n\
     </div>\n\
   </div>\n\
   <div class=\"kpis\" id=\"kpi-grid\"></div>\n\
@@ -154,6 +164,7 @@ pub(crate) fn render_atlas_html(
 </nav>\n\
 <main id=\"atlas-main\"></main>\n\
 <script id=\"atlas-data\" type=\"application/json\">{safe_json}</script>\n\
+<script>\n{GRAPH_JS}\n</script>\n\
 <script>\n{ATLAS_JS}\n</script>\n\
 </body>\n\
 </html>\n"

@@ -6,6 +6,44 @@
   const mainEl = document.getElementById("atlas-main");
   const searchInput = document.getElementById("atlas-search");
   const supToggle = document.getElementById("toggle-superseded");
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeBtns = Array.from(document.querySelectorAll("button.theme-btn"));
+
+  let activeGraphInstance = null;
+
+  function applyTheme(choice, persist) {
+    const metaVal = choice === "system" ? "light dark" : choice;
+    if (schemeMeta) schemeMeta.content = metaVal;
+    if (persist) {
+      try {
+        if (choice === "system") localStorage.removeItem("color-scheme");
+        else localStorage.setItem("color-scheme", choice);
+      } catch (_) {}
+    }
+    const stored = (() => {
+      try { return localStorage.getItem("color-scheme"); } catch (_) { return null; }
+    })();
+    const activeChoice = choice || stored || (schemeMeta && schemeMeta.content === "light dark" ? "system" : "light");
+    for (const btn of themeBtns) {
+      btn.setAttribute("aria-pressed", btn.dataset.theme === activeChoice ? "true" : "false");
+    }
+    window.dispatchEvent(new CustomEvent("atlas-theme-change"));
+  }
+
+  for (const btn of themeBtns) {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.theme, true));
+  }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "color-scheme") {
+      applyTheme(ev.newValue || "system", false);
+    }
+  });
+  applyTheme(
+    (() => {
+      try { return localStorage.getItem("color-scheme") || "light"; } catch (_) { return "light"; }
+    })(),
+    false
+  );
 
   const notesByPath = new Map();
   for (const n of (data.obsidian && data.obsidian.notes) || []) {
@@ -42,8 +80,9 @@
   }
 
   const tabs = [
-    ["frontier", "Frontier & Plan"],
+    ["graph", "Knowledge Graph"],
     ["obsidian", "Obsidian Notes (" + obsCount + ")"],
+    ["frontier", "Frontier & Plan"],
     ["review", "Needs Review"],
     ["deadends", "Dead-End Registry"],
     ["analyses", "Analyses & Comparisons"],
@@ -51,7 +90,9 @@
     ["storage", "Storage Tiering"],
     ["records", "Records Index"],
   ];
-  let activeTab = "frontier";
+  let activeTab = "graph";
+  let activeGraphScope = "connected";
+  let showMiniGraph = true;
   let activeFolder = "ALL";
   let selectedNotePath = notesByPath.has("Home.md")
     ? "Home.md"
@@ -390,6 +431,10 @@
 
     const chips = el("div", "obs-chips");
     chips.appendChild(badge(current.folder, "b-accent"));
+    const graphToggleBtn = el("button", "chip-btn", showMiniGraph ? "Hide local graph" : "Show local graph");
+    graphToggleBtn.type = "button";
+    graphToggleBtn.addEventListener("click", () => { showMiniGraph = !showMiniGraph; render(); });
+    chips.appendChild(graphToggleBtn);
     for (const tag of current.tags || []) {
       chips.appendChild(badge("#" + tag, "b-info"));
     }
@@ -414,6 +459,29 @@
       head.appendChild(fmGrid);
     }
     reader.appendChild(head);
+
+    if (showMiniGraph && window.VioletAtlasGraph) {
+      const localGraph = window.VioletAtlasGraph.buildUnifiedGraph(data, {
+        scope: "local",
+        centerPath: current.path,
+      });
+      if (localGraph.nodes.length > 1) {
+        const miniHost = el("div", "mini-graph-box");
+        reader.appendChild(miniHost);
+        activeGraphInstance = window.VioletAtlasGraph.mountGraph(miniHost, localGraph, {
+          height: 250,
+          centerId: "note:" + current.path,
+          ariaLabel: "Local wiki neighborhood graph for " + current.title,
+          onActivate: (nd) => {
+            if (nd.kind === "note" && nd.meta && nd.meta.path && nd.meta.path !== current.path) {
+              openObsidianNote(nd.meta.path);
+            } else if (nd.kind === "study" && nd.meta && nd.meta.id) {
+              openStudy(nd.meta.id);
+            }
+          },
+        });
+      }
+    }
 
     const bodyDiv = el("div", "md-body");
     renderMarkdown(bodyDiv, current);
@@ -440,7 +508,99 @@
     sec.appendChild(layout);
   }
 
+  function renderKnowledgeGraph(sec, q) {
+    if (!window.VioletAtlasGraph) {
+      sec.appendChild(el("div", "empty", "Graph renderer unavailable."));
+      return;
+    }
+    const toolbar = el("div", "obs-toolbar");
+    const scopes = [
+      ["connected", "All Connected (Wiki + Studies)"],
+      ["wiki", "Obsidian Wiki Links"],
+      ["studies", "Violet Studies & Lineage"],
+    ];
+    for (const [key, label] of scopes) {
+      const btn = el("button", "pill" + (activeGraphScope === key ? " active" : ""), label);
+      btn.type = "button";
+      btn.addEventListener("click", () => { activeGraphScope = key; render(); });
+      toolbar.appendChild(btn);
+    }
+    sec.appendChild(toolbar);
+
+    const legend = el("div", "graph-legend");
+    const legendItems = [
+      ["#4f46a8", "Root / Home"],
+      ["#2563eb", "Projects"],
+      ["#1e7a48", "Notes"],
+      ["#8b5cf6", "Violet Sources"],
+      ["#b45309", "Violet Studies (X-00..X-38)"],
+    ];
+    for (const [color, lbl] of legendItems) {
+      const sp = el("span");
+      const dot = el("span", "legend-dot");
+      dot.style.backgroundColor = color;
+      sp.appendChild(dot);
+      sp.appendChild(document.createTextNode(lbl));
+      legend.appendChild(sp);
+    }
+    sec.appendChild(legend);
+
+    const graph = window.VioletAtlasGraph.buildUnifiedGraph(data, {
+      scope: activeGraphScope,
+      query: q,
+    });
+    if (!graph.nodes.length) {
+      sec.appendChild(el("div", "empty", "No connected graph nodes match the current filter."));
+      return;
+    }
+
+    const layout = el("div", "graph-layout");
+    const canvasHost = el("div");
+    const inspector = el("aside", "graph-inspector");
+    inspector.appendChild(el("h3", null, "Node Inspector"));
+    inspector.appendChild(el("p", "meta-line", "Click any node to inspect connections or open its Obsidian note / Violet study."));
+
+    function updateInspector(nd) {
+      inspector.replaceChildren();
+      inspector.appendChild(el("h3", null, nd.label));
+      const chips = el("div", "obs-chips");
+      chips.appendChild(badge(nd.kind === "study" ? "Violet Study" : "Obsidian Note", nd.kind === "study" ? "b-warn" : "b-accent"));
+      chips.appendChild(badge(nd.degree + " links", "b-info"));
+      inspector.appendChild(chips);
+      if (nd.kind === "note" && nd.meta) {
+        inspector.appendChild(el("p", "obs-item-path", nd.meta.path));
+        if (nd.meta.excerpt) inspector.appendChild(el("p", null, nd.meta.excerpt));
+        const openBtn = el("button", "pill active", "Open Obsidian Note");
+        openBtn.type = "button";
+        openBtn.addEventListener("click", () => openObsidianNote(nd.meta.path));
+        inspector.appendChild(openBtn);
+      } else if (nd.kind === "study" && nd.meta) {
+        if (nd.meta.current_position) inspector.appendChild(el("p", "meta-line", "State: " + nd.meta.current_position));
+        if (nd.meta.question) inspector.appendChild(el("p", null, nd.meta.question));
+        const openBtn = el("button", "pill active", "Inspect Study in Analyses");
+        openBtn.type = "button";
+        openBtn.addEventListener("click", () => openStudy(nd.meta.id));
+        inspector.appendChild(openBtn);
+      }
+    }
+
+    layout.appendChild(canvasHost);
+    layout.appendChild(inspector);
+    sec.appendChild(layout);
+
+    activeGraphInstance = window.VioletAtlasGraph.mountGraph(canvasHost, graph, {
+      height: 540,
+      ariaLabel: "Interactive force-directed Violet and Obsidian knowledge graph",
+      onSelect: updateInspector,
+      onActivate: updateInspector,
+    });
+  }
+
   function render() {
+    if (activeGraphInstance) {
+      activeGraphInstance.destroy();
+      activeGraphInstance = null;
+    }
     const q = searchInput.value.trim().toLowerCase();
     const showSup = supToggle.checked;
     mainEl.replaceChildren();
@@ -448,7 +608,9 @@
     sec.setAttribute("role", "tabpanel");
     sec.setAttribute("aria-labelledby", "tab-" + activeTab);
 
-    if (activeTab === "obsidian") {
+    if (activeTab === "graph") {
+      renderKnowledgeGraph(sec, q);
+    } else if (activeTab === "obsidian") {
       renderObsidian(sec, q);
     } else if (activeTab === "frontier") {
       const rows = data.study_plan.filter(r => matchQuery(r, q));
