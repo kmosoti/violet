@@ -217,6 +217,7 @@ pub fn cmd_score_x41(
             dw,
             dr,
             &dial_traces,
+            deadline_ms,
             &mut z3,
         ))
     } else {
@@ -268,8 +269,9 @@ pub fn cmd_score_x41(
     }
     if let Some(d) = diagnostics {
         println!(
-            "DIAGNOSTICS: k1_fails={} recoverable_in_menu3={} (95%UB_over_N={:.2}%, 95%UB_over_fail={:.2}%) early_stop={} | q>=2: {}/{} | wrong_unanimity={}/{} | dial_queries={} w_elim={:.2} r_elim={:.2}",
+            "DIAGNOSTICS: k1_fails={} eligible_recov={} recoverable_in_menu3={} (95%UB_over_N={:.2}%, 95%UB_over_fail={:.2}%) early_stop={} | q>=2: {}/{} | wrong_unanimity={}/{} | dial_queries={} w_elim={:.2} r_elim={:.2}",
             d.k1_failures,
+            d.menu_union_eligible_recoverable_from_k1_failures,
             d.menu_union_recoverable_from_k1_failures,
             d.clopper_pearson_95_ub_over_n_groundable * 100.0,
             d.clopper_pearson_95_ub_over_k1_failures * 100.0,

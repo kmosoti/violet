@@ -28,6 +28,7 @@ pub struct X41MenuDiagnostics {
     pub n_groundable: usize,
     pub k1_failures: usize,
     pub menu_union_recoverable_from_k1_failures: usize,
+    pub menu_union_eligible_recoverable_from_k1_failures: usize,
     pub menu_union_any_draft_hits_groundable: usize,
     pub clopper_pearson_95_ub_over_n_groundable: f64,
     pub clopper_pearson_95_ub_over_k1_failures: f64,
@@ -99,6 +100,7 @@ pub fn compute_menu_diagnostics(
     dial_w_scores: &[X41ClusterScore],
     dial_r_scores: &[X41ClusterScore],
     dial_traces: &[DialogicTrace],
+    deadline_ms: u64,
     z3: &mut Z3Session,
 ) -> X41MenuDiagnostics {
     let menu_map: BTreeMap<&str, _> = menu.cases.iter().map(|c| (c.cluster_id.as_str(), c)).collect();
@@ -114,6 +116,7 @@ pub fn compute_menu_diagnostics(
     let mut n_groundable = 0_usize;
     let mut k1_failures = 0_usize;
     let mut recoverable = 0_usize;
+    let mut eligible_recoverable = 0_usize;
     let mut any_draft_hits = 0_usize;
     let mut q_ge_2_count = 0_usize;
     let mut q_ge_2_groundable_count = 0_usize;
@@ -163,6 +166,16 @@ pub fn compute_menu_diagnostics(
                         .as_ref()
                         .is_some_and(|p| p.status == ProposalStatus::Ground && check_pair_session(&cl.gold, p, z3).equivalent)
             });
+        let eligible_draft_gold = rec.menu_wall_ms <= deadline_ms as f64
+            && rec.drafts.iter().any(|d| {
+                d.draft.error.is_none()
+                    && d.admission.total_latency_ms <= deadline_ms as f64
+                    && d.admission.admitted
+                    && d.admission
+                        .parsed_proposal
+                        .as_ref()
+                        .is_some_and(|p| p.status == ProposalStatus::Ground && check_pair_session(&cl.gold, p, z3).equivalent)
+            });
         if any_draft_gold {
             any_draft_hits += 1;
         }
@@ -171,6 +184,9 @@ pub fn compute_menu_diagnostics(
             k1_failures += 1;
             if any_draft_gold {
                 recoverable += 1;
+            }
+            if eligible_draft_gold {
+                eligible_recoverable += 1;
             }
         }
         if q.q_ground == 1 && !gold_in_classes && q.abstains.total() == 0 {
@@ -239,10 +255,11 @@ pub fn compute_menu_diagnostics(
         n_groundable,
         k1_failures,
         menu_union_recoverable_from_k1_failures: recoverable,
+        menu_union_eligible_recoverable_from_k1_failures: eligible_recoverable,
         menu_union_any_draft_hits_groundable: any_draft_hits,
-        clopper_pearson_95_ub_over_n_groundable: clopper_pearson_upper_95(recoverable, n_groundable),
-        clopper_pearson_95_ub_over_k1_failures: clopper_pearson_upper_95(recoverable, k1_failures),
-        early_stop_zero_recoverable_triggered: recoverable == 0,
+        clopper_pearson_95_ub_over_n_groundable: clopper_pearson_upper_95(eligible_recoverable, n_groundable),
+        clopper_pearson_95_ub_over_k1_failures: clopper_pearson_upper_95(eligible_recoverable, k1_failures),
+        early_stop_zero_recoverable_triggered: eligible_recoverable == 0,
         q_ge_2_count,
         q_ge_2_rate: if n_total > 0 { q_ge_2_count as f64 / n_total as f64 } else { 0.0 },
         q_ge_2_groundable_count,

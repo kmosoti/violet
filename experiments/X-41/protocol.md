@@ -8,7 +8,7 @@
 
 | Artifact | Path | SHA-256 |
 | --- | --- | --- |
-| `leonardo-lexical` release binary | `/data/violet/x41-runs/bin/leonardo-lexical` | `3e2af03ff53a88e84f34c50de9be1d9e38c101867e950aa791487c638c8b3fd2` |
+| `leonardo-lexical` release binary | `/data/violet/x41-runs/bin/leonardo-lexical` | `cf27abd27b852ea638d420bf5538b15bcd1079f72b00a30bab00e29ad938a9a5` |
 | `leonardo-flywheel` release binary | `/data/violet/x41-runs/bin/leonardo-flywheel` | `42e7e36cfd1cf4e70c41e1792396956e88859527c3c49f3cddfa323800f4b086` |
 | Inference Engine | `/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs` | `9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172` |
 | Frozen Model Weights | `/data/violet/x39-runs/models/violet/x39/qwen15b-full-merged/model.safetensors` | `0b9dd25710f01ffb0468a9537b641e4b54cee5d05de2d8d9608f51cc698e976c` |
@@ -21,7 +21,7 @@
 
 - Served via `mistralrs` `from_uqff` with `[paged_attn] mode = "off"`, `dtype = "f32"`, `device_layers = ["0:28"]`.
 - Initial preregistered batching parameters (`gpu.json`): `max_seqs = 4`, `prefix_cache_n = 16`, `kv_tokens = 2048`.
-- **Fallback tuning rule (smoke-only before `x41-dev`):** If `x41-smoke` errors under `paged_attn = "off"` with `prefix_cache_n = 16` or `max_seqs = 4`, preserve the failed run under a retained attempt directory, lower `prefix_cache_n -> 0` (and `max_seqs -> 3` if needed for VRAM/latency), log the exact failure receipt in this protocol, and re-verify `x41-smoke` before running `x41-dev`.
+- **Fallback tuning applied after Attempt 1 (`2026-11-25`):** Under `max_seqs = 4, prefix_cache_n = 16`, `x41-smoke` passed (`3,151.92 MiB`), but full `x41-dev` (`N = 31`) accumulated prefix buffers up to `3,743,329,760 B` (`3,569.92 MiB` / `3,584 MiB` cap) and suffered transient `CUDA_ERROR_OUT_OF_MEMORY` HTTP `500`/`503` errors (`10` draft errors in `sham_repeat3`, `9` in `menu3` including `x41-dev-rew-08`, `p95 = 4,045.1 ms`). Attempt 1 artifacts and receipt are preserved untouched under `/data/violet/x41-runs/x41-dev-attempt1-oom` (`worker-x41-dev.json`). Per the preregistered fallback rule, `gpu.json` is updated to `max_seqs = 3, prefix_cache_n = 0` (`kv_tokens = 2048`) and re-executed cleanly as `r2` (`worker-x41-dev-r2.json`).
 - Warm deadline per cluster (including inference, `Z3Session` admission + `(Q_+, Q_-)` + `BoolProjection` quotienting, and conditional judge if invoked): **`2,500 ms`**.
 
 ## 3. Experimental Arms & Strict Terminal-State Contract
