@@ -10,7 +10,7 @@ use candle_core::{D, DType, Device, Tensor, Var};
 use candle_nn::ops::{rms_norm_slow, softmax};
 use serde::{Deserialize, Serialize};
 
-use crate::lora::LoraLinear;
+use crate::lora::{FrozenMatmul, LoraLinear};
 use crate::qwen2_merge::{RotaryCache, apply_rope, repeat_kv, write_merged_safetensors};
 use crate::sys_metrics::Rng64;
 
@@ -159,9 +159,10 @@ impl Qwen2Model {
 
         let embed_tokens = take("model.embed_tokens.weight")?;
         let lm_head_t = if let Some(lm) = opt_lm {
-            lm.to_device(device)?.to_dtype(spec.dtype)?.detach().t()?.contiguous()?
+            lm.to_device(device)?.to_dtype(spec.dtype)?.detach().t()?
         } else {
-            embed_tokens.t()?.contiguous()?
+            // Zero-copy tied transpose view of embed_tokens (saves 260 MiB VRAM!).
+            embed_tokens.t()?
         };
         let norm_weight = take("model.norm.weight")?;
 
@@ -227,7 +228,8 @@ impl Qwen2Model {
             &fs::read_to_string(model_dir.join("config.json")).context("reading config.json")?,
         )?;
         let st_path = model_dir.join("model.safetensors");
-        let tensors = candle_core::safetensors::load(&st_path, device)
+        // Load onto CPU first so tensors stream to CUDA one-by-one with zero duplicate VRAM peak!
+        let tensors = candle_core::safetensors::load(&st_path, &Device::Cpu)
             .with_context(|| format!("loading {}", st_path.display()))?;
         Self::from_tensors(cfg, tensors, spec, device, rng)
     }
@@ -275,7 +277,7 @@ impl Qwen2Model {
         let h_slice = h
             .narrow(1, resp_start - 1, resp_len)?
             .reshape((resp_len, self.cfg.hidden_size))?;
-        let logits = h_slice.matmul(&self.lm_head_t)?.to_dtype(DType::F32)?;
+        let logits = FrozenMatmul::apply(&h_slice, &self.lm_head_t)?.to_dtype(DType::F32)?;
         let targets = Tensor::from_slice(&ids[resp_start..], resp_len, &self.device)?;
         Ok(candle_nn::loss::cross_entropy(&logits, &targets)?.neg()?)
     }

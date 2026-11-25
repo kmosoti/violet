@@ -1,9 +1,68 @@
-//! Pure-Rust Candle F32 LoRA adapter over frozen BF16/F32 linear weights and
-//! gradient-accumulating clipped AdamW optimizer.
+//! Pure-Rust Candle F32 LoRA adapter over frozen BF16/F32 linear weights (with zero-rhs-grad
+//! `CustomOp1` frozen matmul) and gradient-accumulating clipped AdamW optimizer.
 
-use candle_core::{DType, Device, Result, Tensor, Var, backprop::GradStore};
+use candle_core::backend::BackendStorage;
+use candle_core::{
+    CpuStorage, CustomOp1, DType, Device, Layout, Result, Shape, Storage, Tensor, Var,
+    backprop::GradStore,
+};
+
+#[cfg(feature = "cuda")]
+use candle_core::CudaStorage;
 
 use crate::sys_metrics::Rng64;
+
+/// Zero-rhs-grad matmul against a frozen detached 2D weight view `weight_t: [in_f, out_f]`.
+/// Avoids Candle 0.11's unconditional `rhs_grad` + `zeros_like` allocation on frozen weights.
+pub struct FrozenMatmul {
+    pub weight_t: Tensor,
+}
+
+impl FrozenMatmul {
+    pub fn apply(x2: &Tensor, weight_t: &Tensor) -> Result<Tensor> {
+        x2.contiguous()?.apply_op1(Self {
+            weight_t: weight_t.clone(),
+        })
+    }
+}
+
+impl CustomOp1 for FrozenMatmul {
+    fn name(&self) -> &'static str {
+        "frozen_matmul"
+    }
+
+    fn cpu_fwd(&self, s: &CpuStorage, l: &Layout) -> Result<(CpuStorage, Shape)> {
+        let (m, k) = l.shape().dims2()?;
+        let (k2, n) = self.weight_t.dims2()?;
+        if k != k2 {
+            candle_core::bail!("FrozenMatmul shape mismatch: ({m},{k}) x ({k2},{n})");
+        }
+        let (rhs_s, rhs_l) = self.weight_t.storage_and_layout();
+        match &*rhs_s {
+            Storage::Cpu(rhs) => Ok((s.matmul(rhs, (1, m, n, k), l, rhs_l)?, Shape::from((m, n)))),
+            _ => candle_core::bail!("FrozenMatmul cpu_fwd expected CPU weight"),
+        }
+    }
+
+    #[cfg(feature = "cuda")]
+    fn cuda_fwd(&self, s: &CudaStorage, l: &Layout) -> Result<(CudaStorage, Shape)> {
+        let (m, k) = l.shape().dims2()?;
+        let (k2, n) = self.weight_t.dims2()?;
+        if k != k2 {
+            candle_core::bail!("FrozenMatmul shape mismatch: ({m},{k}) x ({k2},{n})");
+        }
+        let (rhs_s, rhs_l) = self.weight_t.storage_and_layout();
+        match &*rhs_s {
+            Storage::Cuda(rhs) => Ok((s.matmul(rhs, (1, m, n, k), l, rhs_l)?, Shape::from((m, n)))),
+            _ => candle_core::bail!("FrozenMatmul cuda_fwd expected CUDA weight"),
+        }
+    }
+
+    fn bwd(&self, _arg: &Tensor, _res: &Tensor, grad_res: &Tensor) -> Result<Option<Tensor>> {
+        // Compute ONLY grad_lhs = grad_res @ weight_t.t(); zero frozen rhs_grad allocated!
+        Ok(Some(grad_res.matmul(&self.weight_t.t()?)?))
+    }
+}
 
 #[derive(Clone)]
 pub struct LoraAdapter {
@@ -14,7 +73,7 @@ pub struct LoraAdapter {
 
 #[derive(Clone)]
 pub struct LoraLinear {
-    pub w_t: Tensor,          // [in_features, out_features], frozen
+    pub w_t: Tensor,          // [in_features, out_features], zero-copy transposed frozen view
     pub bias: Option<Tensor>, // [out_features], frozen
     pub in_features: usize,
     pub out_features: usize,
@@ -32,11 +91,11 @@ impl LoraLinear {
     ) -> Result<Self> {
         let (out_features, in_features) = weight.dims2()?;
         let device = weight.device().clone();
-        let w_t = weight.detach().t()?.contiguous()?;
+        // Zero-copy strided transpose view (no duplicate weight allocation in VRAM!).
+        let w_t = weight.detach().t()?;
         let bias = bias.map(|b| b.detach());
 
         let lora = if attach_lora {
-            // Kaiming uniform initialization: bound = 1 / sqrt(in_features)
             let bound = (1.0f32 / (in_features as f32).sqrt()).min(0.1);
             let mut a_data = Vec::with_capacity(r * in_features);
             for _ in 0..(r * in_features) {
@@ -67,7 +126,7 @@ impl LoraLinear {
         let last = *dims.last().unwrap_or(&0);
         let batch_rows: usize = dims[..dims.len() - 1].iter().product();
         let x2 = x.reshape((batch_rows, last))?;
-        let mut out = x2.matmul(&self.w_t)?;
+        let mut out = FrozenMatmul::apply(&x2, &self.w_t)?;
         if let Some(bias) = &self.bias {
             out = out.broadcast_add(bias)?;
         }
@@ -144,10 +203,23 @@ impl LoraAdamW {
         self.vars.iter().map(|v| v.elem_count()).sum()
     }
 
-    pub fn accumulate(&mut self, grads: &GradStore, scale: f64) -> Result<()> {
-        for (i, var) in self.vars.iter().enumerate() {
+    /// Extract ONLY the trainable LoRA gradients so the caller can immediately drop `GradStore`.
+    pub fn extract_var_grads(&self, grads: &GradStore) -> Result<Vec<Option<Tensor>>> {
+        let mut out = Vec::with_capacity(self.vars.len());
+        for var in &self.vars {
             if let Some(g) = grads.get(var) {
-                let g_scaled = (g.detach().to_dtype(DType::F32)? * scale)?;
+                out.push(Some(g.detach().to_dtype(DType::F32)?));
+            } else {
+                out.push(None);
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn accumulate_extracted(&mut self, extracted: &[Option<Tensor>], scale: f64) -> Result<()> {
+        for (i, g_opt) in extracted.iter().enumerate() {
+            if let Some(g) = g_opt {
+                let g_scaled = (g * scale)?;
                 self.accum[i] = match self.accum[i].take() {
                     Some(prev) => Some((prev + g_scaled)?.detach()),
                     None => Some(g_scaled.detach()),
@@ -155,6 +227,11 @@ impl LoraAdamW {
             }
         }
         Ok(())
+    }
+
+    pub fn accumulate(&mut self, grads: &GradStore, scale: f64) -> Result<()> {
+        let ex = self.extract_var_grads(grads)?;
+        self.accumulate_extracted(&ex, scale)
     }
 
     pub fn step(&mut self, lr: f64) -> Result<f64> {

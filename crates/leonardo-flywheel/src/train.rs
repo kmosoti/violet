@@ -165,15 +165,20 @@ pub fn run_train_lora(
 
                 let s_pos_t = model.sequence_mean_logprob(p_ids, *p_st)?;
                 let s_pos = s_pos_t.to_scalar::<f32>()? as f64;
-                let g_pos = s_pos_t.backward()?;
+                let g_pos_raw = s_pos_t.backward()?;
                 drop(s_pos_t);
+                // Extract ONLY the small LoRA Var gradients (~17 MiB) and drop the entire GradStore immediately!
+                let g_pos = opt.extract_var_grads(&g_pos_raw)?;
+                drop(g_pos_raw);
                 sft_sum += -s_pos;
 
                 if let Some((n_ids, n_st)) = neg_opt {
                     let s_neg_t = model.sequence_mean_logprob(n_ids, *n_st)?;
                     let s_neg = s_neg_t.to_scalar::<f32>()? as f64;
-                    let g_neg = s_neg_t.backward()?;
+                    let g_neg_raw = s_neg_t.backward()?;
                     drop(s_neg_t);
+                    let g_neg = opt.extract_var_grads(&g_neg_raw)?;
+                    drop(g_neg_raw);
 
                     let (mloss, p_err) = margin_loss_and_weight(s_pos, s_neg, beta, gamma);
                     margin_sum += mloss;
@@ -182,10 +187,10 @@ pub fn run_train_lora(
 
                     let w_pos = -(1.0 + contrast_w * beta * p_err) / denom;
                     let w_neg = (contrast_w * beta * p_err) / denom;
-                    opt.accumulate(&g_pos, w_pos)?;
-                    opt.accumulate(&g_neg, w_neg)?;
+                    opt.accumulate_extracted(&g_pos, w_pos)?;
+                    opt.accumulate_extracted(&g_neg, w_neg)?;
                 } else {
-                    opt.accumulate(&g_pos, -1.0 / denom)?;
+                    opt.accumulate_extracted(&g_pos, -1.0 / denom)?;
                 }
 
                 accum_cnt += 1;
