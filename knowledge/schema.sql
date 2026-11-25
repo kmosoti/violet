@@ -242,19 +242,35 @@ CREATE TABLE attempts (
         AND NOT (attempt_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(attempt_id, char(0)) = 0
     ),
-    study TEXT NOT NULL REFERENCES experiments(id),
-    host_profile TEXT NOT NULL,
-    policy_revision TEXT NOT NULL REFERENCES resource_policy(revision),
-    git_sha TEXT NOT NULL,
-    input_sha256 TEXT NOT NULL,
-    evaluator_sha256 TEXT NOT NULL,
+    study TEXT NOT NULL REFERENCES experiments(id) CHECK (
+        study GLOB '*[!-~]*' AND NOT (study GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(study, char(0)) = 0
+    ),
+    host_profile TEXT NOT NULL CHECK (
+        host_profile GLOB '*[!-~]*' AND NOT (host_profile GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(host_profile, char(0)) = 0
+    ),
+    policy_revision TEXT NOT NULL REFERENCES resource_policy(revision) CHECK (
+        policy_revision GLOB '*[!-~]*' AND NOT (policy_revision GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(policy_revision, char(0)) = 0
+    ),
+    git_sha TEXT NOT NULL CHECK (
+        git_sha GLOB '*[!-~]*' AND NOT (git_sha GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(git_sha, char(0)) = 0
+    ),
+    input_sha256 TEXT NOT NULL CHECK (
+        input_sha256 GLOB '*[!-~]*' AND NOT (input_sha256 GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(input_sha256, char(0)) = 0
+    ),
+    evaluator_sha256 TEXT NOT NULL CHECK (
+        evaluator_sha256 GLOB '*[!-~]*' AND NOT (evaluator_sha256 GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(evaluator_sha256, char(0)) = 0
+    ),
     terminal_status TEXT NOT NULL CHECK (
         terminal_status GLOB '*[!-~]*'
         AND NOT (terminal_status GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(terminal_status, char(0)) = 0
     ),
-    receipt_path TEXT NOT NULL,
-    fabric_row TEXT
+    receipt_path TEXT NOT NULL CHECK (
+        receipt_path GLOB '*[!-~]*' AND NOT (receipt_path GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(receipt_path, char(0)) = 0
+    ),
+    fabric_row TEXT CHECK (
+        fabric_row IS NULL OR (fabric_row GLOB '*[!-~]*' AND NOT (fabric_row GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(fabric_row, char(0)) = 0)
+    )
 ) STRICT;
 CREATE INDEX idx_attempts_study ON attempts(study);
 
@@ -291,19 +307,33 @@ CREATE TABLE analyses (
         AND NOT (analysis_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(analysis_id, char(0)) = 0
     ),
-    study TEXT NOT NULL REFERENCES experiments(id),
-    challenger_arm TEXT NOT NULL,
-    control_arm TEXT NOT NULL,
-    cohort_id TEXT NOT NULL,
-    cluster_unit TEXT NOT NULL,
+    study TEXT NOT NULL REFERENCES experiments(id) CHECK (
+        study GLOB '*[!-~]*' AND NOT (study GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(study, char(0)) = 0
+    ),
+    challenger_arm TEXT NOT NULL CHECK (
+        challenger_arm GLOB '*[!-~]*' AND NOT (challenger_arm GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(challenger_arm, char(0)) = 0
+    ),
+    control_arm TEXT NOT NULL CHECK (
+        control_arm GLOB '*[!-~]*' AND NOT (control_arm GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(control_arm, char(0)) = 0
+    ),
+    cohort_id TEXT NOT NULL CHECK (
+        cohort_id GLOB '*[!-~]*' AND NOT (cohort_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(cohort_id, char(0)) = 0
+    ),
+    cluster_unit TEXT NOT NULL CHECK (
+        cluster_unit GLOB '*[!-~]*' AND NOT (cluster_unit GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(cluster_unit, char(0)) = 0
+    ),
     n_clusters INTEGER NOT NULL CHECK (n_clusters >= 0),
-    budget_id TEXT NOT NULL,
+    budget_id TEXT NOT NULL CHECK (
+        budget_id GLOB '*[!-~]*' AND NOT (budget_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(budget_id, char(0)) = 0
+    ),
     estimand TEXT NOT NULL,
     point_delta REAL,
     ci95_low REAL,
     ci95_high REAL,
     p_value REAL,
-    multiplicity_family TEXT,
+    multiplicity_family TEXT CHECK (
+        multiplicity_family IS NULL OR (multiplicity_family GLOB '*[!-~]*' AND NOT (multiplicity_family GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(multiplicity_family, char(0)) = 0)
+    ),
     canonical_status TEXT NOT NULL CHECK (canonical_status IN (
         'proved', 'bounded', 'tested', 'refuted', 'unknown', 'stale'
     )),
@@ -321,14 +351,20 @@ CREATE TABLE epistemic_lineage (
         AND instr(edge_id, char(0)) = 0
     ),
     seq_order INTEGER NOT NULL UNIQUE,
-    as_of TEXT NOT NULL,
-    actor TEXT NOT NULL,
+    as_of TEXT NOT NULL CHECK (
+        as_of GLOB '*[!-~]*' AND NOT (as_of GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(as_of, char(0)) = 0
+    ),
+    actor TEXT NOT NULL CHECK (
+        actor GLOB '*[!-~]*' AND NOT (actor GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(actor, char(0)) = 0
+    ),
     source_id TEXT NOT NULL CHECK (
         source_id GLOB '*[!-~]*'
         AND NOT (source_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(source_id, char(0)) = 0
     ),
-    source_kind TEXT NOT NULL,
+    source_kind TEXT NOT NULL CHECK (
+        source_kind GLOB '*[!-~]*' AND NOT (source_kind GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(source_kind, char(0)) = 0
+    ),
     relation TEXT NOT NULL CHECK (relation IN (
         'supersedes', 'invalidates', 'falsifies', 'refines', 'contradicts', 'waives_prerequisite'
     )),
@@ -337,13 +373,17 @@ CREATE TABLE epistemic_lineage (
         AND NOT (target_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(target_id, char(0)) = 0
     ),
-    target_kind TEXT NOT NULL,
+    target_kind TEXT NOT NULL CHECK (
+        target_kind GLOB '*[!-~]*' AND NOT (target_kind GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(target_kind, char(0)) = 0
+    ),
     target_disposition TEXT NOT NULL CHECK (target_disposition IN (
         'superseded', 'falsified', 'invalidated_methodology', 'scoped_only', 'retracted', 'waived'
     )),
     reason TEXT NOT NULL,
     reopen_trigger TEXT,
-    evidence_path TEXT
+    evidence_path TEXT CHECK (
+        evidence_path IS NULL OR (evidence_path GLOB '*[!-~]*' AND NOT (evidence_path GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(evidence_path, char(0)) = 0)
+    )
 ) STRICT;
 CREATE INDEX idx_lineage_target ON epistemic_lineage(target_id);
 CREATE INDEX idx_lineage_source ON epistemic_lineage(source_id);
@@ -384,18 +424,38 @@ CREATE TABLE storage_bundles (
         AND NOT (bundle_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(bundle_id, char(0)) = 0
     ),
-    logical_path TEXT NOT NULL,
-    tier TEXT NOT NULL,
-    custody_class TEXT NOT NULL,
+    logical_path TEXT NOT NULL CHECK (
+        logical_path GLOB '*[!-~]*' AND NOT (logical_path GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(logical_path, char(0)) = 0
+    ),
+    tier TEXT NOT NULL CHECK (
+        tier GLOB '*[!-~]*' AND NOT (tier GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(tier, char(0)) = 0
+    ),
+    custody_class TEXT NOT NULL CHECK (
+        custody_class GLOB '*[!-~]*' AND NOT (custody_class GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(custody_class, char(0)) = 0
+    ),
     exclusive_bytes INTEGER NOT NULL CHECK (exclusive_bytes >= 0),
     shared_hardlink_bytes INTEGER NOT NULL CHECK (shared_hardlink_bytes >= 0),
-    bundle_sha256 TEXT,
-    manifest_sha256 TEXT,
-    remote_uri TEXT,
-    remote_object_id TEXT,
-    restore_verified_at TEXT,
-    evicted_at TEXT,
-    status TEXT NOT NULL
+    bundle_sha256 TEXT CHECK (
+        bundle_sha256 IS NULL OR (bundle_sha256 GLOB '*[!-~]*' AND NOT (bundle_sha256 GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(bundle_sha256, char(0)) = 0)
+    ),
+    manifest_sha256 TEXT CHECK (
+        manifest_sha256 IS NULL OR (manifest_sha256 GLOB '*[!-~]*' AND NOT (manifest_sha256 GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(manifest_sha256, char(0)) = 0)
+    ),
+    remote_uri TEXT CHECK (
+        remote_uri IS NULL OR (remote_uri GLOB '*[!-~]*' AND NOT (remote_uri GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(remote_uri, char(0)) = 0)
+    ),
+    remote_object_id TEXT CHECK (
+        remote_object_id IS NULL OR (remote_object_id GLOB '*[!-~]*' AND NOT (remote_object_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(remote_object_id, char(0)) = 0)
+    ),
+    restore_verified_at TEXT CHECK (
+        restore_verified_at IS NULL OR (restore_verified_at GLOB '*[!-~]*' AND NOT (restore_verified_at GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(restore_verified_at, char(0)) = 0)
+    ),
+    evicted_at TEXT CHECK (
+        evicted_at IS NULL OR (evicted_at GLOB '*[!-~]*' AND NOT (evicted_at GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(evicted_at, char(0)) = 0)
+    ),
+    status TEXT NOT NULL CHECK (
+        status GLOB '*[!-~]*' AND NOT (status GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(status, char(0)) = 0
+    )
 ) STRICT;
 CREATE INDEX idx_storage_bundles_status ON storage_bundles(status);
 
@@ -405,7 +465,9 @@ CREATE TABLE curated_derived_records (
         AND NOT (record_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(record_id, char(0)) = 0
     ),
-    shard_origin TEXT NOT NULL
+    shard_origin TEXT NOT NULL CHECK (
+        shard_origin GLOB '*[!-~]*' AND NOT (shard_origin GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(shard_origin, char(0)) = 0
+    )
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE superseded_support_groups (
@@ -414,9 +476,18 @@ CREATE TABLE superseded_support_groups (
         AND NOT (group_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
         AND instr(group_id, char(0)) = 0
     ),
-    replacement_group_id TEXT,
+    replacement_group_id TEXT REFERENCES support_groups(group_id) CHECK (
+        replacement_group_id IS NULL OR (
+            replacement_group_id != group_id
+            AND replacement_group_id GLOB '*[!-~]*'
+            AND NOT (replacement_group_id GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*')
+            AND instr(replacement_group_id, char(0)) = 0
+        )
+    ),
     reason TEXT NOT NULL,
-    shard_origin TEXT NOT NULL
+    shard_origin TEXT NOT NULL CHECK (
+        shard_origin GLOB '*[!-~]*' AND NOT (shard_origin GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(shard_origin, char(0)) = 0
+    )
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE record_overlays (
@@ -427,7 +498,9 @@ CREATE TABLE record_overlays (
     ),
     scoped_note TEXT NOT NULL,
     effective_summary TEXT,
-    effective_control_arm TEXT,
+    effective_control_arm TEXT CHECK (
+        effective_control_arm IS NULL OR (effective_control_arm GLOB '*[!-~]*' AND NOT (effective_control_arm GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(effective_control_arm, char(0)) = 0)
+    ),
     effective_estimand TEXT,
     effective_canonical_status TEXT CHECK (
         effective_canonical_status IS NULL OR effective_canonical_status IN (
@@ -440,8 +513,12 @@ CREATE TABLE record_overlays (
     effective_ci95_low REAL,
     clear_ci95_high INTEGER NOT NULL DEFAULT 0 CHECK (clear_ci95_high IN (0, 1)),
     effective_ci95_high REAL,
-    as_of TEXT NOT NULL,
-    shard_origin TEXT NOT NULL
+    as_of TEXT NOT NULL CHECK (
+        as_of GLOB '*[!-~]*' AND NOT (as_of GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(as_of, char(0)) = 0
+    ),
+    shard_origin TEXT NOT NULL CHECK (
+        shard_origin GLOB '*[!-~]*' AND NOT (shard_origin GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(shard_origin, char(0)) = 0
+    )
 ) STRICT, WITHOUT ROWID;
 
 CREATE VIEW effective_support_groups AS

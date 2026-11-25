@@ -363,3 +363,41 @@ All review mutations were confined to memory. The checkout, on-disk databases, a
 3. **Hardened `F-168` / `F-173` sentinel assertions & curated kind lookup:** Updated `run_experiment_b` in [`exp_ab.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs) to resolve `record_kind` from curated `records` (`cur_kinds`) and require `h_m.is_empty() && a_m.is_empty()` for `F-168` and `F-173`.
 4. **Closed all whitespace-only and control-character identities in SQLite:** Replaced space-only `length(trim(...)) > 0` across Epoch-1 and Epoch-2/3 identifier columns in [`schema.sql`](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql) with `GLOB '*[!-~]*' AND NOT (... GLOB '*[' || char(1) || '-' || char(31) || char(127) || ']*') AND instr(..., char(0)) = 0` (plus `typeof(...) = 'text'` on Epoch-1 non-`STRICT` identifiers), and verified rejection of `NULL`, BLOB (`X'0102'`), spaces (`'   '`), tab (`char(9)`), and NBSP (`char(160)`) across all 5 tables (`records`, `nodes`, `analyses`, `epistemic_lineage`, `attempts`) in [`exp_f.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_f.rs).
 5. **Explicit Rust Atlas duplicate check & narrower `brief` parity wording:** Added explicit vector-vs-set cardinality checks (`atlas.records.len() == at_all.len()` and `atlas.needs_review.len() == at_rev.len()`) in [`exp_ab.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs) and narrowed reporting wording to distinguish `kb atlas` duplicate-free ID-set parity from `kb brief --json` counts and `needs_review` parity in [`render.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/render.rs).
+
+---
+
+## Round 6 — Independent Verification & Single-Schema-Gap Audit
+
+- **Reviewer Model:** `gpt-6.2-astra` (`model_reasoning_effort="xhigh"`, `sandbox=read-only`)
+- **Codex Session:** `01a21471-c8b7-7dc2-aebd-b03b66de55ce`
+- **Custody Attestation:** Zero `prompts_confirm.json` or per-item `confirm` prose accessed.
+
+**Round 6 PI verdict — REVISIONS REQUIRED. Keep X-41 gated.**
+
+I verified `study/leonardo-v0` at `b41ca8d6c7292e801859131e02891d5d159a9805`, directly following source commit `949573186c3962786520c2015cf3baf523ad6748`. Both requested check commands passed. All 21 audit gates passed, both reports and the provenance envelope reproduced byte-for-byte, and the independent logical database digest and all supplied file hashes matched. [Sealed provenance](/home/kmosoti/Projects/labs/violet/experiments/X-40/kb-ablation-audit.provenance.json)
+
+**One schema correction remains.** With foreign keys enabled, stock SQLite 3.51.2 committed both of these writes on an in-memory copy of the sealed database.
+
+| Field | Observed result |
+|---|---|
+| `superseded_support_groups.replacement_group_id` | A tab-only replacement (`09` in hex) committed. The original support group disappeared from `effective_support_groups`, its explicitly derived record collapsed, and the recorded replacement resolved to zero groups. The builder already requires a named replacement to exist. [Schema](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql:417) · [Builder rule](/home/kmosoti/Projects/labs/violet/knowledge/build.py:275) |
+| `analyses.cohort_id` and `analyses.budget_id` | `AN-X00-GPU-ENFORCE` accepted a tab-only cohort and a budget containing DEL. `effective_analyses` returned the stored values as hex `09` and `417F42`. [Analysis schema](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql:297) |
+
+After commit, `PRAGMA integrity_check` returned `ok` and `foreign_key_check` returned zero rows. The sealed data contains zero violations in these three fields. Apply the identifier checks to all three, preserve `NULL` for an intentionally absent replacement, and add direct-write regressions. The seven columns already covered by Experiment F rejected **287/287** independent invalid inputs and accepted all seven valid controls. [Direct-write gate](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_f.rs:158)
+
+**The other Round 5 corrections passed.**
+
+- All **52/52** frozen successor pairs resolved. With absent and collapsed sources injected, `DW-PA` returned `[]`, `C-001` returned only `F-01`, and all three injected lineage events remained in history. [Successor query](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs:124)
+- All six sentinels reproduced. `F-168` and `F-173` were live curated `finding` records with empty mention lists. Injecting mentions into `F-185` put it at rank 2 in both searches for both IDs, violating the corrected predicate as intended. [Sentinel checks](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs:271)
+- The deployed Atlas embedded the seal commit and matched SQL on **1,032 total records, 880 live, zero duplicates, and zero review items**. Its per-ID bodies and status flags matched the legacy Atlas. `kb brief --json` matched the counts and review items it exposes. [Rust cardinality check](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_ab.rs:139) · [Deployed Atlas](/data/violet/atlas/index.html)
+
+**X-33 verification remains partial at this seal.** All five Lean 4.24.0 theorem checks passed with only the permitted axioms. All six KB test cases passed with file and database effects redirected to memory. The unmodified nine-case suite stopped during setup because the sandbox had no writable temporary directory. Storage cases 07–09 therefore remain unverified at this seal. Closing the frozen Experiment F gate requires an unmodified suite run with isolated writable scratch. [X-33 suite](/home/kmosoti/Projects/labs/violet/experiments/X-33/test_kb_and_storage.py:82) · [Frozen acceptance criterion](/home/kmosoti/Projects/labs/violet/experiments/X-40/astra-kb-colloquium.md:154)
+
+The checkout, on-disk databases, and `/data/violet` remained read-only. I accessed zero `prompts_confirm.json` files and zero per-item confirm prose.
+
+### Sol Round 6 Resolution Summary
+
+1. **Retained prior audit output:** Preserved the Round 6 receipt at [`kb-ablation-audit-r5-failed.md`](/home/kmosoti/Projects/labs/violet/experiments/X-40/runs/kb-ablation-audit-r5-failed.md) and `.json`, registered in [`ledger.json`](/home/kmosoti/Projects/labs/violet/workflow/ledger.json).
+2. **Hardened remaining Epoch-2/3 identifier & attribution columns:** Added `REFERENCES support_groups(group_id)` plus non-self/non-blank/non-control `CHECK` (preserving `NULL`) on `superseded_support_groups.replacement_group_id`, plus uniform printable-graphic & zero-C0/DEL `CHECK` constraints across `analyses` (`study`, `challenger_arm`, `control_arm`, `cohort_id`, `cluster_unit`, `budget_id`, nullable `multiplicity_family`), `attempts` (`study`, `host_profile`, `policy_revision`, `git_sha`, `input_sha256`, `evaluator_sha256`, `receipt_path`, nullable `fabric_row`), `epistemic_lineage` (`as_of`, `actor`, `source_kind`, `target_kind`, nullable `evidence_path`), `curated_derived_records` (`shard_origin`), `superseded_support_groups` (`shard_origin`), `record_overlays` (`effective_control_arm`, `as_of`, `shard_origin`), and `storage_bundles` (`logical_path`, `tier`, `custody_class`, `status`, nullable digests/URIs/timestamps) in [`schema.sql`](/home/kmosoti/Projects/labs/violet/knowledge/schema.sql).
+3. **Added direct-write regression coverage:** Extended [`exp_f.rs`](/home/kmosoti/Projects/labs/violet/xtask/src/kb_audit/exp_f.rs) to verify `DEL` (`0x7F`) alongside `NULL`, `BLOB`, spaces, tab (`0x09`), and NBSP (`0xA0`) across 11 `NOT NULL` slots including `analyses.{cohort_id,budget_id,challenger_arm,control_arm}`, plus `superseded_support_groups.replacement_group_id` `NULL` acceptance, valid-replacement acceptance, self-replacement rejection, nonexistent-FK rejection, and blank/control rejection.
+4. **Isolated writable scratch for Round 7 unmodified X-33 replay:** Provisioned `/tmp/astra_r7_scratch` as the sole writable root for Round 7 while keeping `/home/kmosoti/Projects/labs/violet` and `/data/violet` read-only so `test_kb_and_storage.py` cases `01–09` all execute end-to-end.

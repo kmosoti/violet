@@ -161,17 +161,22 @@ fn verify_direct_write_guards() -> Result<(bool, bool, bool, bool, bool, bool), 
         Value::Text("   ".into()),
         Value::Text("\t\t".into()),
         Value::Text("\u{00a0}".into()),
+        Value::Text("A\x7fB".into()),
     ];
     let bad_stmts = [
         "INSERT INTO records VALUES (?, 'finding', 'f')",
         "INSERT INTO nodes(id) VALUES (?)",
         "INSERT INTO analyses VALUES (?, 'X-00', 'a', 'b', 'c', 'u', 1, 'bg', 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
+        "INSERT INTO analyses VALUES ('AN-CH', 'X-00', ?, 'b', 'c', 'u', 1, 'bg', 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
+        "INSERT INTO analyses VALUES ('AN-CT', 'X-00', 'a', ?, 'c', 'u', 1, 'bg', 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
+        "INSERT INTO analyses VALUES ('AN-CO', 'X-00', 'a', 'b', ?, 'u', 1, 'bg', 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
+        "INSERT INTO analyses VALUES ('AN-BG', 'X-00', 'a', 'b', 'c', 'u', 1, ?, 'e', NULL, NULL, NULL, NULL, NULL, 'tested', 'active')",
         "INSERT INTO epistemic_lineage VALUES (?, 999, '2026-11-25', 'T', 'A', 'finding', 'falsifies', 'B', 'finding', 'falsified', 'r', NULL, NULL)",
         "INSERT INTO epistemic_lineage VALUES ('EL-BS', 999, '2026-11-25', 'T', ?, 'finding', 'falsifies', 'B', 'finding', 'falsified', 'r', NULL, NULL)",
         "INSERT INTO epistemic_lineage VALUES ('EL-BT', 999, '2026-11-25', 'T', 'A', 'finding', 'falsifies', ?, 'finding', 'falsified', 'r', NULL, NULL)",
         "INSERT INTO attempts VALUES (?, 'X-00', 'h', 'fedora-shared-v3', '00', '00', '00', 'ok', 'p', NULL)",
     ];
-    let null_err = bad_stmts.iter().all(|stmt| {
+    let core_bad_ok = bad_stmts.iter().all(|stmt| {
         bad_vals.iter().all(|val| {
             mem.execute(stmt, [val]).err().is_some_and(|e| {
                 let msg = e.to_string();
@@ -179,6 +184,18 @@ fn verify_direct_write_guards() -> Result<(bool, bool, bool, bool, bool, bool), 
             })
         })
     });
+    mem.execute_batch("SAVEPOINT sg_rep_ok; INSERT INTO superseded_support_groups VALUES ('SG-CYC', 'SG-DUMMY', 'valid rep', 'f'); ROLLBACK TO SAVEPOINT sg_rep_ok; RELEASE SAVEPOINT sg_rep_ok;").map_err(|e| e.to_string())?;
+    let rep_fk_err = mem.execute("INSERT INTO superseded_support_groups VALUES ('SG-CYC', 'NO-SUCH-SG', 'fk', 'f')", []).err().is_some_and(|e| e.to_string().contains("FOREIGN KEY"));
+    let rep_self_err = mem.execute("INSERT INTO superseded_support_groups VALUES ('SG-CYC', 'SG-CYC', 'self', 'f')", []).err().is_some_and(|e| e.to_string().contains("CHECK"));
+    let rep_bad_ok = bad_vals[1..].iter().all(|val| {
+        mem.execute("INSERT INTO superseded_support_groups VALUES ('SG-CYC', ?, 'bad rep', 'f')", [val])
+            .err()
+            .is_some_and(|e| {
+                let msg = e.to_string();
+                msg.contains("CHECK") || msg.contains("cannot store BLOB")
+            })
+    });
+    let null_err = core_bad_ok && rep_fk_err && rep_self_err && rep_bad_ok;
     Ok((sup_cyc_err, lin_cyc_err, sup_upd_err && sup_upd_rep_err && sup_rowid_rep_err, def_fk_err, nl_rec_err && nl_lin_err, null_err))
 }
 
