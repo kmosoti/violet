@@ -1,30 +1,45 @@
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE files (path TEXT PRIMARY KEY, bytes INTEGER NOT NULL, sha256 TEXT NOT NULL);
+CREATE TABLE files (
+    path TEXT NOT NULL PRIMARY KEY CHECK (typeof(path) = 'text' AND length(trim(path)) > 0),
+    bytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL
+);
 CREATE TABLE records (
-    id TEXT PRIMARY KEY CHECK (
-        length(trim(id)) > 0
+    id TEXT NOT NULL PRIMARY KEY CHECK (
+        typeof(id) = 'text'
+        AND length(trim(id)) > 0
         AND instr(id, char(10)) = 0
         AND instr(id, char(13)) = 0
         AND instr(id, char(0)) = 0
     ),
-    kind TEXT NOT NULL,
-    origin TEXT NOT NULL REFERENCES files
+    kind TEXT NOT NULL CHECK (typeof(kind) = 'text' AND length(trim(kind)) > 0),
+    origin TEXT NOT NULL CHECK (typeof(origin) = 'text') REFERENCES files
 );
 CREATE TABLE nodes (
-    id TEXT PRIMARY KEY REFERENCES records CHECK (
-        instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+    id TEXT NOT NULL PRIMARY KEY REFERENCES records CHECK (
+        typeof(id) = 'text'
+        AND length(trim(id)) > 0
+        AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
     ),
     type TEXT, title TEXT, domain TEXT,
     epistemic TEXT, summary TEXT, source_ids TEXT, priority TEXT, status TEXT
 );
 CREATE TABLE edges (
-    id TEXT PRIMARY KEY REFERENCES records CHECK (
-        instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+    id TEXT NOT NULL PRIMARY KEY REFERENCES records CHECK (
+        typeof(id) = 'text'
+        AND length(trim(id)) > 0
+        AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
     ),
-    source TEXT NOT NULL REFERENCES nodes CHECK (instr(source, char(10)) = 0 AND instr(source, char(13)) = 0 AND instr(source, char(0)) = 0),
+    source TEXT NOT NULL REFERENCES nodes CHECK (
+        typeof(source) = 'text' AND length(trim(source)) > 0
+        AND instr(source, char(10)) = 0 AND instr(source, char(13)) = 0 AND instr(source, char(0)) = 0
+    ),
     predicate TEXT NOT NULL,
-    target TEXT NOT NULL REFERENCES nodes CHECK (instr(target, char(10)) = 0 AND instr(target, char(13)) = 0 AND instr(target, char(0)) = 0),
+    target TEXT NOT NULL REFERENCES nodes CHECK (
+        typeof(target) = 'text' AND length(trim(target)) > 0
+        AND instr(target, char(10)) = 0 AND instr(target, char(13)) = 0 AND instr(target, char(0)) = 0
+    ),
     rationale TEXT, source_ids TEXT, epistemic TEXT
 );
 CREATE INDEX outgoing ON edges(source, predicate);
@@ -32,45 +47,52 @@ CREATE INDEX incoming ON edges(target, predicate);
 CREATE INDEX idx_edges_src ON edges(source);
 CREATE INDEX idx_edges_tgt ON edges(target);
 CREATE TABLE claims (
-    id TEXT PRIMARY KEY REFERENCES nodes, statement TEXT, verdict TEXT NOT NULL,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    statement TEXT, verdict TEXT NOT NULL,
     assessment TEXT NOT NULL, source_ids TEXT, implication TEXT
 );
 CREATE TABLE experiments (
-    id TEXT PRIMARY KEY REFERENCES nodes, family TEXT, question TEXT, baseline TEXT,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    family TEXT, question TEXT, baseline TEXT,
     treatment TEXT, controls TEXT, metrics TEXT, decision_gate TEXT, falsifier TEXT,
     device TEXT, dependencies TEXT, priority TEXT, phase TEXT, status TEXT
 );
 CREATE TABLE roadmap (
-    id TEXT PRIMARY KEY REFERENCES nodes, phase TEXT, workstream TEXT, deliverable TEXT,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    phase TEXT, workstream TEXT, deliverable TEXT,
     entry TEXT, exit_gate TEXT, dependencies TEXT, priority TEXT, status TEXT
 );
 CREATE TABLE hardware (
-    id TEXT PRIMARY KEY REFERENCES nodes, item TEXT, assumption TEXT,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    item TEXT, assumption TEXT,
     design_requirement TEXT, verification TEXT, status TEXT, source_ids TEXT
 );
 CREATE TABLE decisions (
-    id TEXT PRIMARY KEY REFERENCES nodes, topic TEXT, preferred TEXT, alternative TEXT,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    topic TEXT, preferred TEXT, alternative TEXT,
     rationale TEXT, pivot_trigger TEXT, status TEXT
 );
 CREATE TABLE sources (
-    id TEXT PRIMARY KEY REFERENCES nodes, title TEXT, url TEXT, kind TEXT,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES nodes,
+    title TEXT, url TEXT, kind TEXT,
     year INTEGER, scope TEXT, caveat TEXT
 );
 CREATE TABLE findings (
-    id TEXT PRIMARY KEY REFERENCES records CHECK (
-        length(trim(id)) > 0 AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
+    id TEXT NOT NULL PRIMARY KEY REFERENCES records CHECK (
+        typeof(id) = 'text' AND length(trim(id)) > 0
+        AND instr(id, char(10)) = 0 AND instr(id, char(13)) = 0 AND instr(id, char(0)) = 0
     ),
     as_of TEXT NOT NULL, basis TEXT NOT NULL,
     statement TEXT NOT NULL, limitation TEXT NOT NULL
 );
 CREATE TABLE decision_ledger (
-    id TEXT PRIMARY KEY REFERENCES decisions,
+    id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(trim(id)) > 0) REFERENCES decisions,
     as_of TEXT NOT NULL,
     supersedes TEXT UNIQUE REFERENCES decisions
 );
 CREATE TABLE decision_findings (
-    decision_id TEXT REFERENCES decision_ledger,
-    finding_id TEXT REFERENCES findings,
+    decision_id TEXT NOT NULL CHECK (typeof(decision_id) = 'text') REFERENCES decision_ledger,
+    finding_id TEXT NOT NULL CHECK (typeof(finding_id) = 'text') REFERENCES findings,
     PRIMARY KEY(decision_id, finding_id)
 );
 CREATE VIEW current_decisions AS
@@ -79,37 +101,53 @@ CREATE VIEW current_decisions AS
     WHERE NOT EXISTS (SELECT 1 FROM decision_ledger newer WHERE newer.supersedes = l.id)
       AND d.id NOT IN (SELECT id FROM collapsed_records);
 CREATE TABLE citations (
-    record_id TEXT REFERENCES records, source_id TEXT REFERENCES sources,
+    record_id TEXT NOT NULL CHECK (typeof(record_id) = 'text') REFERENCES records,
+    source_id TEXT NOT NULL CHECK (typeof(source_id) = 'text') REFERENCES sources,
     PRIMARY KEY(record_id, source_id)
 );
 CREATE TABLE finding_subjects (
-    finding_id TEXT REFERENCES findings, subject_id TEXT REFERENCES nodes,
+    finding_id TEXT NOT NULL CHECK (typeof(finding_id) = 'text') REFERENCES findings,
+    subject_id TEXT NOT NULL CHECK (typeof(subject_id) = 'text') REFERENCES nodes,
     PRIMARY KEY(finding_id, subject_id)
 );
 CREATE TABLE resource_policy (
-    revision TEXT PRIMARY KEY, effective_date TEXT NOT NULL, ram_bytes INTEGER NOT NULL,
+    revision TEXT NOT NULL PRIMARY KEY CHECK (typeof(revision) = 'text' AND length(trim(revision)) > 0),
+    effective_date TEXT NOT NULL, ram_bytes INTEGER NOT NULL,
     vram_bytes INTEGER NOT NULL, swap_bytes INTEGER NOT NULL, cpu_quota TEXT,
     max_workers INTEGER NOT NULL, gpu_qualification TEXT NOT NULL
 );
 CREATE TABLE queue (
-    position INTEGER PRIMARY KEY, study TEXT UNIQUE NOT NULL REFERENCES experiments,
+    position INTEGER NOT NULL PRIMARY KEY,
+    study TEXT UNIQUE NOT NULL CHECK (typeof(study) = 'text' AND length(trim(study)) > 0) REFERENCES experiments,
     work_window TEXT NOT NULL, current_position TEXT NOT NULL, next_decision TEXT NOT NULL,
     owner TEXT NOT NULL, model TEXT NOT NULL, acceptance TEXT NOT NULL,
     question TEXT, baseline TEXT, metrics TEXT, falsifier TEXT, device TEXT, outcome TEXT,
     policy_revision TEXT NOT NULL DEFAULT 'fedora-shared-v3' REFERENCES resource_policy(revision)
 );
 CREATE TABLE study_evidence (
-    study TEXT REFERENCES queue(study), path TEXT REFERENCES files(path),
+    study TEXT NOT NULL CHECK (typeof(study) = 'text') REFERENCES queue(study),
+    path TEXT NOT NULL CHECK (typeof(path) = 'text') REFERENCES files(path),
     PRIMARY KEY(study, path)
 );
-CREATE TABLE documents (path TEXT PRIMARY KEY REFERENCES files, content TEXT NOT NULL);
-CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE documents (
+    path TEXT NOT NULL PRIMARY KEY CHECK (typeof(path) = 'text') REFERENCES files,
+    content TEXT NOT NULL
+);
+CREATE TABLE metadata (
+    key TEXT NOT NULL PRIMARY KEY CHECK (typeof(key) = 'text' AND length(trim(key)) > 0),
+    value TEXT NOT NULL
+);
 CREATE VIRTUAL TABLE search USING fts5(id UNINDEXED, kind UNINDEXED, body);
 CREATE VIRTUAL TABLE historical_search USING fts5(id UNINDEXED, kind UNINDEXED, body);
 
 -- Epoch 2 STRICT tables (SQLite 3.51.2)
 CREATE TABLE attempts (
-    attempt_id TEXT PRIMARY KEY,
+    attempt_id TEXT NOT NULL PRIMARY KEY CHECK (
+        length(trim(attempt_id)) > 0
+        AND instr(attempt_id, char(10)) = 0
+        AND instr(attempt_id, char(13)) = 0
+        AND instr(attempt_id, char(0)) = 0
+    ),
     study TEXT NOT NULL REFERENCES experiments(id),
     host_profile TEXT NOT NULL,
     policy_revision TEXT NOT NULL REFERENCES resource_policy(revision),
@@ -136,7 +174,7 @@ CREATE TABLE metric_cells (
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE analyses (
-    analysis_id TEXT PRIMARY KEY CHECK (
+    analysis_id TEXT NOT NULL PRIMARY KEY CHECK (
         length(trim(analysis_id)) > 0
         AND instr(analysis_id, char(10)) = 0
         AND instr(analysis_id, char(13)) = 0
@@ -166,7 +204,7 @@ CREATE TABLE analyses (
 CREATE INDEX idx_analyses_study ON analyses(study);
 
 CREATE TABLE epistemic_lineage (
-    edge_id TEXT PRIMARY KEY CHECK (
+    edge_id TEXT NOT NULL PRIMARY KEY CHECK (
         length(trim(edge_id)) > 0
         AND instr(edge_id, char(10)) = 0 AND instr(edge_id, char(13)) = 0 AND instr(edge_id, char(0)) = 0
     ),
@@ -197,7 +235,7 @@ CREATE INDEX idx_lineage_target ON epistemic_lineage(target_id);
 CREATE INDEX idx_lineage_source ON epistemic_lineage(source_id);
 
 CREATE TABLE support_groups (
-    group_id TEXT PRIMARY KEY CHECK (
+    group_id TEXT NOT NULL PRIMARY KEY CHECK (
         length(trim(group_id)) > 0
         AND instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
     ),
@@ -220,7 +258,7 @@ CREATE TABLE support_group_members (
 CREATE INDEX idx_support_members_premise ON support_group_members(premise_id);
 
 CREATE TABLE storage_bundles (
-    bundle_id TEXT PRIMARY KEY,
+    bundle_id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(bundle_id)) > 0),
     logical_path TEXT NOT NULL,
     tier TEXT NOT NULL,
     custody_class TEXT NOT NULL,
@@ -237,12 +275,12 @@ CREATE TABLE storage_bundles (
 CREATE INDEX idx_storage_bundles_status ON storage_bundles(status);
 
 CREATE TABLE curated_derived_records (
-    record_id TEXT PRIMARY KEY REFERENCES records(id),
+    record_id TEXT NOT NULL PRIMARY KEY REFERENCES records(id),
     shard_origin TEXT NOT NULL
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE superseded_support_groups (
-    group_id TEXT PRIMARY KEY REFERENCES support_groups(group_id) CHECK (
+    group_id TEXT NOT NULL PRIMARY KEY REFERENCES support_groups(group_id) CHECK (
         length(trim(group_id)) > 0 AND instr(group_id, char(10)) = 0 AND instr(group_id, char(13)) = 0 AND instr(group_id, char(0)) = 0
     ),
     replacement_group_id TEXT,
@@ -251,7 +289,7 @@ CREATE TABLE superseded_support_groups (
 ) STRICT, WITHOUT ROWID;
 
 CREATE TABLE record_overlays (
-    record_id TEXT PRIMARY KEY REFERENCES records(id),
+    record_id TEXT NOT NULL PRIMARY KEY REFERENCES records(id),
     scoped_note TEXT NOT NULL,
     effective_summary TEXT,
     effective_control_arm TEXT,

@@ -855,7 +855,8 @@ def cmd_atlas(args: argparse.Namespace) -> int:
     root = _resolve_root(getattr(args, "root", None))
     db_path = _resolve_db(root, getattr(args, "db", None))
     out_arg = getattr(args, "output", None)
-    out_path = Path(out_arg).resolve() if out_arg else DEFAULT_ATLAS_OUTPUT
+    stream_stdout = out_arg == "-"
+    out_path = None if stream_stdout else (Path(out_arg).resolve() if out_arg else DEFAULT_ATLAS_OUTPUT)
     git_sha = getattr(args, "git_sha", None) or _resolve_git_sha_pure(root)
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -918,15 +919,21 @@ def cmd_atlas(args: argparse.Namespace) -> int:
         records_summary = _rows_to_dicts(
             conn.execute(
                 """
-                SELECT r.id, r.kind, r.origin, s.body,
+                SELECT r.id, r.kind, r.origin,
+                       COALESCE(s.body, lr.label, n.summary, f.statement, a.estimand, e.rationale, l.reason, r.id) AS body,
                        CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live,
                        CASE WHEN rr.id IS NOT NULL THEN 1 ELSE 0 END AS is_revoked,
                        CASE WHEN cr.id IS NOT NULL THEN 1 ELSE 0 END AS is_collapsed
                 FROM records r
-                JOIN search s ON s.id = r.id
+                LEFT JOIN search s ON s.id = r.id
                 LEFT JOIN live_records lr ON lr.id = r.id
                 LEFT JOIN revoked_records rr ON rr.id = r.id
                 LEFT JOIN collapsed_records cr ON cr.id = r.id
+                LEFT JOIN effective_nodes n ON n.id = r.id
+                LEFT JOIN findings f ON f.id = r.id
+                LEFT JOIN effective_analyses a ON a.analysis_id = r.id
+                LEFT JOIN edges e ON e.id = r.id
+                LEFT JOIN epistemic_lineage l ON l.edge_id = r.id
                 ORDER BY r.kind, r.id
                 """
             )
@@ -1250,6 +1257,9 @@ def cmd_atlas(args: argparse.Namespace) -> int:
 </body>
 </html>
 """
+    if stream_stdout:
+        sys.stdout.write(html_doc)
+        return 0
     _atomic_write_text(out_path, html_doc)
 
     payload = {

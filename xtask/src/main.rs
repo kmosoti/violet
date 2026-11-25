@@ -101,6 +101,8 @@ enum Cmd {
         json_out: PathBuf,
         #[arg(long)]
         check: bool,
+        #[arg(long)]
+        seal_provenance: bool,
     },
 }
 
@@ -144,7 +146,8 @@ fn main() -> ExitCode {
             md_out,
             json_out,
             check,
-        } => kb_audit::run(&db, &baseline_db, &md_out, &json_out, check),
+            seal_provenance,
+        } => kb_audit::run(&db, &baseline_db, &md_out, &json_out, check, seal_provenance),
     };
     match res {
         Ok(()) => ExitCode::SUCCESS,
