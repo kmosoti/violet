@@ -92,8 +92,18 @@ impl MistralServer {
                  quantized_file = \"{fname}\"\n"
             ));
         } else if let Some(uqff) = from_uqff {
+            let cfg_val: Value = serde_json::from_str(
+                &fs::read_to_string(serve_dir.join("config.json"))
+                    .context("reading UQFF config.json for num_hidden_layers")?,
+            )?;
+            let n_layers = cfg_val
+                .get("num_hidden_layers")
+                .and_then(|v| v.as_u64())
+                .context("UQFF config.json missing num_hidden_layers")?;
             toml.push_str(&format!(
-                "[models.quantization]\n\
+                "[models.device]\n\
+                 device_layers = [\"0:{n_layers}\"]\n\
+                 [models.quantization]\n\
                  from_uqff = \"{uqff}\"\n"
             ));
         } else if let Some(isq) = in_situ_quant {
