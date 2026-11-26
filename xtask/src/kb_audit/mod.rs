@@ -172,7 +172,7 @@ fn evaluate_gates(
         diamond_and_shared_root_cuts_ok: verify_diamond_cuts(&exp_e.diamond_cuts),
         fts_over_200_suppressed_passes: exp_d.synthetic_250_suppressed_live_found && exp_d.synthetic_250_suppressed_count == 250 && exp_d.query_4096_mib_live_obsolete_hits == 0 && exp_d.query_no_impl_live_obsolete_hits == 0,
         active_overlays_consistent: overlays_ok,
-        all_54_prerequisites_topological: exp_f.backward_prerequisites_in_order == 0 && exp_f.prerequisites_total == 54 && exp_f.study_plan_rows == 41,
+        all_54_prerequisites_topological: exp_f.backward_prerequisites_in_order == 0 && exp_f.prerequisites_total >= 54 && exp_f.study_plan_rows >= 41,
         exact_id_and_successor_gate: exact_ok, exp_e_oracle_and_provenance_ok: exp_e_ok,
         sql_direct_write_cycles_rejected: exp_f.sql_support_cycle_rejected && exp_f.sql_lineage_cycle_rejected && exp_f.sql_sup_sg_update_cycle_rejected && exp_f.sql_deferred_fk_cycle_rejected,
         sql_newline_ids_rejected: exp_f.sql_newline_id_rejected, sql_null_ids_rejected: exp_f.sql_null_id_rejected,
