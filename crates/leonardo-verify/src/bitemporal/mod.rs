@@ -9,5 +9,7 @@ pub mod eval;
 pub mod extractor;
 pub mod kv_journal;
 pub mod longmem;
+pub mod longmem_align;
 pub mod longmem_index;
+pub mod persistent_index;
 pub mod types;

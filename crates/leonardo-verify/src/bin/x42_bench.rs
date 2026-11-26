@@ -76,13 +76,20 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
             fs::write(&out_path, serde_json::to_string_pretty(&report)?)?;
             println!(
-                "x42_bench longmem-dev total={} kv_sess={} graph_sess={} kv_all={} graph_all={} kv_span={} graph_span={} rel_ord={}/{} no_qd_ord={} tail={} max_read={} max_dur={}",
+                "x42_bench longmem-dev total={} kv_sess={} graph_sess={} kv_all={} graph_all={} kv_span={} graph_span={} win_span={} rel_ord={}/{} no_qd_ord={} tail={} max_read={} max_dur={} | persistent sess={} all={} pref_span={} win_span={} ord={}/{} max_p_dur={} max_p_qidx={} p_arch_turns={}/{} p_arch_bytes={}/{}",
                 report.total_cases, report.kv_session_hits, report.graph_session_hits,
                 report.kv_all_sessions_hits, report.graph_all_sessions_hits,
                 report.kv_answer_span_hits, report.graph_answer_span_hits,
+                report.baseline_window_span_hits,
                 report.relative_order_preserved, report.relative_order_applicable,
                 report.no_qdate_order_preserved, report.naive_4kib_tail_hits,
-                report.max_graph_read_bytes, report.max_graph_durable_bytes
+                report.max_graph_read_bytes, report.max_graph_durable_bytes,
+                report.persistent_session_hits, report.persistent_all_sessions_hits,
+                report.persistent_prefix_span_hits, report.persistent_window_span_hits,
+                report.persistent_relative_order_preserved, report.relative_order_applicable,
+                report.max_persistent_durable_index_bytes, report.max_persistent_query_index_bytes_touched,
+                report.total_persistent_archive_turns_touched, report.total_legacy_scan_turns,
+                report.total_persistent_archive_bytes_touched, report.total_legacy_scan_bytes
             );
         }
         other => return Err(format!("unknown subcommand: {other}").into()),

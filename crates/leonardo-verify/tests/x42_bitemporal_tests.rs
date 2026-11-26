@@ -9,6 +9,14 @@ use leonardo_verify::bitemporal::benchmark_dag::verify_12_barrier_and_foundation
 use leonardo_verify::bitemporal::engine::TwoClockStore;
 use leonardo_verify::bitemporal::eval::evaluate_split;
 use leonardo_verify::bitemporal::kv_journal::BitemporalKvJournal;
+use leonardo_verify::bitemporal::longmem::check_relative_order_against_expected;
+use leonardo_verify::bitemporal::longmem_index::{
+    MAX_SNIPPET_BYTES, NormItem, RawTurn, SnippetMode, SourceItem, align_session_ids,
+    answer_span_present, parse_longmem_datetime, rank_top_turns,
+};
+use leonardo_verify::bitemporal::persistent_index::{
+    DEFAULT_CANDIDATE_SESSIONS, PersistentLexicalIndex,
+};
 use leonardo_verify::bitemporal::types::{
     AdmissionOutcome, DEFAULT_ENCODER_HASH, EpistemicStatus, EventKind, MAX_DURABLE_STATE_BYTES,
     MAX_VISIBLE_READ_BYTES, MemoryEvent, MemoryQuery, QueryKind,
@@ -156,4 +164,150 @@ fn test_budget_cap_abstains_cleanly_and_dev_cohort_passes() {
         assert!(ep.graph_max_durable_bytes <= MAX_DURABLE_STATE_BYTES);
         assert_eq!(ep.graph_control_correct, ep.control_n);
     }
+}
+
+fn raw_turn(role: &str, content: &str) -> RawTurn { RawTurn { role: role.into(), content: content.into() } }
+
+fn make_source(sessions: &[(&str, &str, Vec<RawTurn>)], q: &str, qdate: &str) -> SourceItem {
+    SourceItem {
+        question: q.into(), question_type: "temporal-reasoning".into(), question_date: qdate.into(),
+        answer: serde_json::Value::String("python webinar".into()),
+        answer_session_ids: vec![sessions[0].0.into(), sessions[1].0.into()],
+        haystack_session_ids: sessions.iter().map(|s| s.0.to_string()).collect(),
+        haystack_dates: sessions.iter().map(|s| s.1.to_string()).collect(),
+        haystack_sessions: sessions.iter().map(|s| s.2.clone()).collect(),
+    }
+}
+
+fn make_norm(id: &str, q: &str, sessions: &[(&str, Vec<RawTurn>)], carried: Vec<String>) -> NormItem {
+    NormItem {
+        question_id: id.into(), question: q.into(),
+        haystack_dates: sessions.iter().map(|s| s.0.to_string()).collect(),
+        haystack_sessions: sessions.iter().map(|s| s.1.clone()).collect(),
+        haystack_session_ids: carried,
+    }
+}
+
+#[test]
+fn test_session_alignment_permutation_invariance_and_carried_ids() {
+    let base = [
+        ("sid_alpha", "2023/05/10 (Wed) 09:00", vec![raw_turn("user", "booked alpha flight")]),
+        ("sid_beta", "2023/05/12 (Fri) 11:30", vec![raw_turn("user", "attended beta workshop")]),
+        ("sid_gamma", "2023/05/14 (Sun) 16:45", vec![raw_turn("user", "finished gamma marathon")]),
+        ("sid_delta", "2023/05/18 (Thu) 20:15", vec![raw_turn("user", "adopted delta kitten")]),
+    ];
+    let pairs: Vec<(&str, Vec<RawTurn>)> = base.iter().map(|s| (s.1, s.2.clone())).collect();
+    let norm = make_norm("perm-001", "Which happened first?", &pairs, Vec::new());
+    let expected: Vec<String> = base.iter().map(|s| s.0.to_string()).collect();
+
+    for perm in [[0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1], [1, 3, 0, 2]] {
+        let shuffled: Vec<_> = perm.into_iter().map(|i| base[i].clone()).collect();
+        let src = make_source(&shuffled, &norm.question, "2023/05/20 (Sat) 12:00");
+        assert_eq!(align_session_ids(&norm, &src).expect("permutation alignment"), expected);
+    }
+
+    let mut carried = make_norm("perm-001", &norm.question, &pairs, expected.clone());
+    let src_rev = make_source(&[base[3].clone(), base[2].clone(), base[1].clone(), base[0].clone()], &norm.question, "2023/05/20 (Sat) 12:00");
+    assert_eq!(align_session_ids(&carried, &src_rev).expect("carried IDs"), expected);
+    carried.haystack_session_ids.swap(0, 1);
+    assert!(matches!(align_session_ids(&carried, &src_rev), Err(VerifyError::InvalidInput(_))));
+}
+
+#[test]
+fn test_session_alignment_duplicate_timestamps_and_ambiguous_rejection() {
+    let dup_ts = "2023/05/24 (Wed) 01:32";
+    let t_a = raw_turn("user", "First topic: astronomy telescope mirror.");
+    let t_b = raw_turn("assistant", "Second reply: parabolic grinding guide.");
+    let src_distinct = make_source(
+        &[("sid_order_ab", dup_ts, vec![t_a.clone(), t_b.clone()]), ("sid_order_ba", dup_ts, vec![t_b.clone(), t_a.clone()])],
+        "telescope?", "2023/05/25 (Thu) 09:00",
+    );
+    let norm_distinct = make_norm("dup-ts-ok", "telescope?", &[(dup_ts, vec![t_b, t_a.clone()]), (dup_ts, vec![t_a.clone(), raw_turn("assistant", "Second reply: parabolic grinding guide.")])], Vec::new());
+    assert_eq!(align_session_ids(&norm_distinct, &src_distinct).unwrap(), vec!["sid_order_ba", "sid_order_ab"]);
+
+    let src_ambig = make_source(&[("sid_dup_1", dup_ts, vec![t_a.clone()]), ("sid_dup_2", dup_ts, vec![t_a.clone()])], "telescope?", "2023/05/25 (Thu) 09:00");
+    let norm_ambig = make_norm("dup-ts-ambig", "telescope?", &[(dup_ts, vec![t_a.clone()]), (dup_ts, vec![t_a])], Vec::new());
+    assert!(matches!(align_session_ids(&norm_ambig, &src_ambig), Err(VerifyError::InvalidInput(_))));
+
+    let norm_unmatched = make_norm("unmatched", "telescope?", &[(dup_ts, vec![raw_turn("user", "never existed")])], Vec::new());
+    assert!(matches!(align_session_ids(&norm_unmatched, &src_distinct), Err(VerifyError::InvalidInput(_))));
+}
+
+#[test]
+fn test_persistent_index_wal_restart_zero_whole_scan_and_windowing() {
+    let db_path = std::env::temp_dir().join("x42_v03_persistent_index_restart.sqlite3");
+    for ext in ["", "sqlite3-wal", "sqlite3-shm"] {
+        let p = if ext.is_empty() { db_path.clone() } else { db_path.with_extension(ext) };
+        let _ = fs::remove_file(p);
+    }
+
+    let mut sessions: Vec<(String, String, Vec<RawTurn>)> = Vec::new();
+    let filler = "routine weekly status check covering garden watering and grocery errands ";
+    for i in 0..58usize {
+        let dt = format!("2023/04/{:02} (Mon) 10:{:02}", 1 + (i % 20), i % 60);
+        let turns = (0..5).map(|t| raw_turn("user", &format!("session {i} turn {t} {}", filler.repeat(4)))).collect();
+        sessions.push((format!("bg_sess_{i:02}"), dt, turns));
+    }
+    let deep_turn = format!(
+        "{} My previous charity 5K run personal best time was 27 minutes and 45 seconds before July.",
+        "Weekly training calendar balances cycling, yoga, swimming, and stretching blocks. ".repeat(6)
+    );
+    sessions.push(("gold_5k_sess".into(), "2023/04/11 (Tue) 13:31".into(), vec![raw_turn("user", &deep_turn)]));
+    sessions.push(("future_decoy_sess".into(), "2023/09/15 (Fri) 18:00".into(), vec![raw_turn("user", "secret future zeppelin telemetry beacon")]));
+
+    let borrowed: Vec<_> = sessions.iter().map(|(id, dt, ts)| (id.clone(), dt.clone(), ts.as_slice())).collect();
+    let mut idx = PersistentLexicalIndex::open(&db_path).expect("open wal index");
+    let stats = idx.ingest_sessions(&borrowed, MAX_DURABLE_STATE_BYTES).expect("ingest");
+    assert!(stats.durable_index_bytes <= MAX_DURABLE_STATE_BYTES);
+    assert_eq!((stats.session_count, stats.turn_count), (60, 292));
+    drop(idx);
+
+    let reopened = PersistentLexicalIndex::open(&db_path).expect("reopen wal index");
+    assert_eq!(reopened.stats().expect("reopened stats"), stats);
+
+    let q_day_end = (parse_longmem_datetime("2023/08/25 (Fri) 05:19").unwrap() / 1440 + 1) * 1440;
+    let q = "What was my previous personal best time for the charity 5K run?";
+    let pref = reopened.query(q, Some(q_day_end), true, DEFAULT_CANDIDATE_SESSIONS, 12, SnippetMode::PrefixClip).unwrap();
+    let win = reopened.query(q, Some(q_day_end), true, DEFAULT_CANDIDATE_SESSIONS, 12, SnippetMode::QueryCenteredWindow).unwrap();
+    assert!(pref.metrics.durable_index_bytes <= MAX_DURABLE_STATE_BYTES);
+    assert!(pref.metrics.visible_read_bytes <= MAX_VISIBLE_READ_BYTES && win.metrics.visible_read_bytes <= MAX_VISIBLE_READ_BYTES);
+    assert!(pref.metrics.query_archive_turns_touched <= 30 && pref.metrics.query_index_bytes_touched < pref.metrics.durable_index_bytes);
+    assert!(win.candidates.iter().all(|c| c.snippet.len() <= MAX_SNIPPET_BYTES));
+    assert!(win.candidates.iter().any(|c| c.session_id == "gold_5k_sess"));
+
+    let pref_txt = pref.candidates.iter().map(|c| c.snippet.as_str()).collect::<Vec<_>>().join("\n");
+    let win_txt = win.candidates.iter().map(|c| c.snippet.as_str()).collect::<Vec<_>>().join("\n");
+    assert!(!answer_span_present(&pref_txt, "27 minutes and 45 seconds"));
+    assert!(answer_span_present(&win_txt, "27 minutes and 45 seconds"));
+
+    let future_q = reopened.query("zeppelin telemetry beacon", Some(q_day_end), true, DEFAULT_CANDIDATE_SESSIONS, 12, SnippetMode::PrefixClip).unwrap();
+    assert!(future_q.candidates.is_empty() && future_q.metrics.query_archive_turns_touched == 0 && future_q.metrics.query_archive_bytes_touched == 0);
+
+    for ext in ["", "sqlite3-wal", "sqlite3-shm"] {
+        let p = if ext.is_empty() { db_path.clone() } else { db_path.with_extension(ext) };
+        let _ = fs::remove_file(p);
+    }
+}
+
+#[test]
+fn test_independent_ground_truth_temporal_ordering_under_shuffled_sessions() {
+    let earlier = ("sess_earlier_event", "2023/05/24 (Wed) 16:55", vec![raw_turn("user", "I attended the Python Data webinar two months ago with my team.")]);
+    let later = ("sess_later_event", "2023/05/24 (Wed) 01:32", vec![raw_turn("user", "I completed the Time Management workshop yesterday afternoon.")]);
+    let distractor = ("sess_distractor", "2023/05/01 (Mon) 08:00", vec![raw_turn("user", "Bought tomatoes and basil for pasta.")]);
+    let q = "Which event did I attend first, the Time Management workshop or the Python Data webinar?";
+    let qdate = "2023/05/24 (Wed) 20:00";
+    let src = make_source(&[distractor.clone(), earlier.clone(), later.clone()], q, qdate);
+    let norm = make_norm("indep-order-001", q, &[(later.1, later.2.clone()), (distractor.1, distractor.2.clone()), (earlier.1, earlier.2.clone())], Vec::new());
+
+    let expected_order = ["sess_earlier_event", "sess_later_event"];
+    let baseline = rank_top_turns(&norm, &src, true, 12).expect("aligned baseline rank");
+    let baseline_pts: Vec<_> = baseline.iter().map(|c| (c.valid_from, c.session_id.clone())).collect();
+    assert!(check_relative_order_against_expected(&expected_order, &baseline_pts));
+
+    let mut pidx = PersistentLexicalIndex::open_in_memory().unwrap();
+    pidx.ingest_longmem_world(&norm, &src, MAX_DURABLE_STATE_BYTES).unwrap();
+    let q_day_end = (parse_longmem_datetime(qdate).unwrap() / 1440 + 1) * 1440;
+    let pres = pidx.query(q, Some(q_day_end), true, DEFAULT_CANDIDATE_SESSIONS, 12, SnippetMode::PrefixClip).unwrap();
+    let persistent_pts: Vec<_> = pres.candidates.iter().map(|c| (c.valid_from, c.session_id.clone())).collect();
+    assert!(check_relative_order_against_expected(&expected_order, &persistent_pts));
 }

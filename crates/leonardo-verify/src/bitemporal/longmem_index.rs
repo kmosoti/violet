@@ -2,45 +2,22 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde::{Deserialize, Serialize};
-
+pub use super::longmem_align::{
+    MAX_SNIPPET_BYTES, NormItem, RawTurn, SnippetMode, SourceItem, align_session_ids,
+    extract_snippet, raw_haystack_turn_bytes,
+};
 use super::types::{DEFAULT_ENCODER_HASH, EpistemicStatus, EventKind, MemoryEvent};
 use crate::{VerifyError, VerifyResult};
 
-#[derive(Deserialize)]
-pub(crate) struct NormItem {
-    pub(crate) question_id: String,
-    pub(crate) question: String,
-    pub(crate) haystack_dates: Vec<String>,
-    pub(crate) haystack_sessions: Vec<Vec<RawTurn>>,
-}
-
-#[derive(Deserialize, Serialize)]
-pub(crate) struct RawTurn {
-    pub(crate) role: String,
-    pub(crate) content: String,
-}
-
-#[derive(Deserialize)]
-pub(crate) struct SourceItem {
-    pub(crate) question: String,
-    pub(crate) question_type: String,
-    pub(crate) question_date: String,
-    pub(crate) answer: serde_json::Value,
-    #[serde(default)]
-    pub(crate) answer_session_ids: Vec<String>,
-    #[serde(default)]
-    pub(crate) haystack_session_ids: Vec<String>,
-}
-
-pub(crate) struct TurnCandidate {
-    pub(crate) subject: String,
-    pub(crate) session_id: String,
-    pub(crate) valid_from: i64,
-    pub(crate) tx_time: i64,
-    pub(crate) role: String,
-    pub(crate) snippet: String,
-    pub(crate) score: f64,
+#[derive(Clone, Debug)]
+pub struct TurnCandidate {
+    pub subject: String,
+    pub session_id: String,
+    pub valid_from: i64,
+    pub tx_time: i64,
+    pub role: String,
+    pub snippet: String,
+    pub score: f64,
 }
 
 pub fn parse_longmem_datetime(raw: &str) -> VerifyResult<i64> {
@@ -65,7 +42,7 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-pub(crate) fn content_tokens(text: &str) -> BTreeSet<String> {
+pub fn content_tokens(text: &str) -> BTreeSet<String> {
     const STOP: &[&str] = &[
         "the", "and", "for", "that", "with", "from", "this", "was", "were", "are", "you", "your",
         "have", "has", "had", "did", "does", "can", "could", "would", "should", "what", "which",
@@ -78,7 +55,7 @@ pub(crate) fn content_tokens(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-pub(crate) fn extract_relative_shift_mins(lower_txt: &str, sess_days: i64) -> i64 {
+pub fn extract_relative_shift_mins(lower_txt: &str, sess_days: i64) -> i64 {
     if lower_txt.contains("yesterday") {
         return -1440;
     }
@@ -113,15 +90,26 @@ fn parse_small_num(tok: &str) -> Option<i64> {
     }
 }
 
-pub(crate) fn rank_top_turns(item: &NormItem, src: &SourceItem, use_dates: bool, top_k: usize) -> Vec<TurnCandidate> {
+pub fn rank_top_turns(item: &NormItem, src: &SourceItem, use_dates: bool, top_k: usize) -> VerifyResult<Vec<TurnCandidate>> {
+    rank_top_turns_with_mode(item, src, use_dates, top_k, SnippetMode::PrefixClip)
+}
+
+pub fn rank_top_turns_with_mode(
+    item: &NormItem,
+    src: &SourceItem,
+    use_dates: bool,
+    top_k: usize,
+    mode: SnippetMode,
+) -> VerifyResult<Vec<TurnCandidate>> {
+    let aligned_sids = align_session_ids(item, src)?;
     let q_toks = content_tokens(&item.question);
     let mut df: BTreeMap<String, usize> = BTreeMap::new();
     let mut total_turns = 0usize;
     let mut parsed_turns = Vec::new();
 
     for (s_idx, (dt, sess)) in item.haystack_dates.iter().zip(&item.haystack_sessions).enumerate() {
-        let Ok(sess_min) = parse_longmem_datetime(dt) else { continue; };
-        let sid = src.haystack_session_ids.get(s_idx).cloned().unwrap_or_else(|| format!("sess_{s_idx}"));
+        let sess_min = parse_longmem_datetime(dt)?;
+        let sid = aligned_sids[s_idx].clone();
         for (t_idx, turn) in sess.iter().enumerate() {
             total_turns += 1;
             let t_toks = content_tokens(&turn.content);
@@ -133,21 +121,18 @@ pub(crate) fn rank_top_turns(item: &NormItem, src: &SourceItem, use_dates: bool,
     }
 
     let n_docs = (total_turns + 1) as f64;
+    let q_weights: BTreeMap<String, f64> = q_toks
+        .iter()
+        .map(|qt| (qt.clone(), (n_docs / ((*df.get(qt).unwrap_or(&0) + 1) as f64)).ln() + 1.0))
+        .collect();
     let mut scored: Vec<TurnCandidate> = parsed_turns
         .into_iter()
         .filter_map(|(s_idx, t_idx, sid, sess_min, turn, t_toks)| {
-            let mut score = 0.0;
-            for qt in &q_toks {
-                if t_toks.contains(qt) {
-                    let idf = (n_docs / ((*df.get(qt).unwrap_or(&0) + 1) as f64)).ln() + 1.0;
-                    score += idf;
-                }
-            }
+            let score: f64 = q_weights.iter().filter(|(qt, _)| t_toks.contains(*qt)).map(|(_, &w)| w).sum();
             if score <= 0.0 { return None; }
             let tx = if use_dates { sess_min + (t_idx as i64) } else { (s_idx as i64) * 100 + (t_idx as i64) };
             let shift = if use_dates { extract_relative_shift_mins(&turn.content.to_lowercase(), sess_min / 1440) } else { 0 };
-            let mut snippet: String = turn.content.split_whitespace().collect::<Vec<_>>().join(" ");
-            if snippet.len() > 260 { snippet.truncate(snippet.floor_char_boundary(260)); }
+            let snippet = extract_snippet(&turn.content, &q_weights, mode, MAX_SNIPPET_BYTES);
             Some(TurnCandidate {
                 subject: format!("t_{s_idx:02}_{t_idx:02}"), session_id: sid, valid_from: tx + shift,
                 tx_time: tx, role: turn.role.clone(), snippet, score,
@@ -157,10 +142,10 @@ pub(crate) fn rank_top_turns(item: &NormItem, src: &SourceItem, use_dates: bool,
     scored.sort_by(|a, b| b.score.total_cmp(&a.score).then_with(|| a.valid_from.cmp(&b.valid_from)));
     scored.truncate(top_k);
     scored.sort_by_key(|c| (c.valid_from, c.tx_time));
-    scored
+    Ok(scored)
 }
 
-pub(crate) fn build_turn_events(cands: &[TurnCandidate]) -> Vec<MemoryEvent> {
+pub fn build_turn_events(cands: &[TurnCandidate]) -> Vec<MemoryEvent> {
     let mut events = Vec::with_capacity(cands.len() * 2);
     for (idx, c) in cands.iter().enumerate() {
         let aid = format!("lm_a_{idx}");
@@ -186,7 +171,7 @@ pub(crate) fn build_turn_events(cands: &[TurnCandidate]) -> Vec<MemoryEvent> {
     events
 }
 
-pub(crate) fn answer_span_present(haystack: &str, expected: &str) -> bool {
+pub fn answer_span_present(haystack: &str, expected: &str) -> bool {
     let low = haystack.to_lowercase();
     let toks = content_tokens(expected);
     if toks.is_empty() { return false; }
