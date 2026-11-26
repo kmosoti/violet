@@ -2304,6 +2304,24 @@
       "scope": "Confirm DirectOneRelation (N=96+96, Typed/Raw tie 96/96, p95=9-10 us KV vs 224-225 us Graph, tail=48/96), Confirm SupportDependencyDag (N=96+96, TwoClockStore 96/96 vs KV 48/96 primary, +50.00 pp, p=7.105e-15, p95=176-186 us, 0 parity errors including 12/20-barrier SQL/Rust parity), and LongMemEval-Dev (N=6, 5/6 session hits tie, 0 CU Colab).",
       "caveat": "LongMemEval-Dev misses on dev-003/dev-005 localize to generic lexical TF-IDF recall and 260 B turn clipping rather than DAG provenance.",
       "year": 2026
+    },
+    {
+      "id": "V-X43-PROTOCOL",
+      "title": "Study X-43 protocol: Gate 3 same-initialization 1.5B Colab online RLOO vs matched Verifier-Selected SFT + Contrastive",
+      "url": "experiments/X-43/protocol.md",
+      "kind": "preregistered experiment protocol",
+      "scope": "Diversified Split::Train v3 (N=1,536, 0 overlap with dev/confirm), exact binary {0,1} quotient verification reward, matched 5,120-verifier-call online Verifier-SFT vs RLOO on Colab GPU (<=100 CU), deterministic Q8_0 UQFF Blade evaluation (<=3,584 MiB, 0 B retained), and untouched X41Confirm (N=120) + legacy Confirm (N=64) promotion gates.",
+      "caveat": "Requires >=+5 pp paired gain (p<0.05) for RLOO over strongest matched supervised baseline without legacy forgetting; separately tracks scoped supervised incumbent upgrade over x39-15b-full.",
+      "year": 2026
+    },
+    {
+      "id": "V-X43-RESULT",
+      "title": "Study X-43 results: Online RLOO refuted (-12.50 pp vs Verifier-SFT, -18.75 pp vs 1-ep SFT); diversified Split::Train v3 1-ep SFT (theta0-sft1, 0.655 CU) promoted as 1.5B incumbent upgrade (+38.54 pp on X41Confirm, p=7.28e-11, exact 60/64 legacy Confirm parity)",
+      "url": "experiments/X-43/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Colab A100 training (17.67 CU total, Active assignments: 0) and fedora-blade Q8_0 UQFF confirm evaluation (<=1,968 MiB VRAM, 0 B retained, 0 errors) across x39-15b-full, theta0-sft1, arm1-verifier-sft, and arm2-rloo on untouched X41Confirm (N=120) and legacy Confirm (N=64).",
+      "caveat": "30/96 (31.25%) compositional rewrite residual remains on X41Confirm under theta0-sft1; 7B distillation stays deferred until error analysis distinguishes remaining Split::Train archetype gaps from 1.5B capacity saturation.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5800,20 +5818,22 @@
         "controls": "Identical initialization, replay mixture, verifier call budget, Split::Dev + unseen X41Dev generalization splits, <= 1 pp per-stratum non-regression (0 net losses on 16-item strata), and verified Active assignments: 0.",
         "metrics": "Paired delta on unseen grounded rewrite splits, prior-stratum retention, control safety, wrong admissions, Blade Q8_0 peak VRAM <= 3,584 MiB, 0 B retained, Colab CU spend.",
         "decision_gate": "Open ONLY after X-42 disposition if grounded 1.5B residual is verified non-source/non-frame limited; require >= +5 pp paired gain (p < 0.05) over refreshed SFT+contrastive, <= 1 pp prior-stratum loss, 0 new control failures, and Blade Q8_0 fit.",
-        "falsifier": "Unopened conditional waiting study card per Study X-40 Decision Charter Gate 3.",
-        "device": "Colab GPU bounded Split::Train + fedora-blade Q8_0 verification.",
+        "falsifier": "COMPLETE WITH RLOO REFUTED (not_promoted) AND SCOPED 1.5B SUPERVISED UPGRADE (theta0-sft1): On untouched X41Confirm (N=120: 96 primary rewrites + 24 controls, Blade Q8_0 <=1,968 MiB, 0 B retained, 17.67 CU total Colab A100, Active assignments: 0), arm2-rloo (48/96=50.0%) lost to matched arm1-verifier-sft (60/96=62.5%, -12.50 pp, reverse p=0.0214) and theta0-sft1 (66/96=68.75%, -18.75 pp, reverse p=2.67e-4) and regressed legacy Confirm conditional_precondition (12/16 vs 16/16). Diversified Split::Train v3 1-ep SFT (theta0-sft1, 0.655 CU) beat incumbent x39-15b-full (29/96=30.21%) by +38.54 pp (38W/1L, p=7.28e-11), 24/24 exact controls, -51.7% wrong admissions (58->28), p95=1,416.6 ms, and exact 60/64 (93.75%) legacy Confirm parity across every stratum.",
+        "device": "Colab A100-SXM4-40GB (17.67 CU, Active assignments: 0) + fedora-blade Q8_0 UQFF (<=1,968 MiB, 0 B retained).",
         "dependencies": "X-42",
         "priority": "Wave 5 Leonardo v0.2 Conditional Gate 3",
-        "phase": "ready_to_plan",
-        "status": "waiting"
+        "phase": "complete",
+        "status": "complete"
       },
-      "origin": "experiments/X-40/decision-charter.md",
+      "origin": "experiments/X-43/protocol.md",
       "sources": [
         "V-X40-CHARTER",
         "V-X40-ASTRA-REVIEW",
         "V-X40-ORTHO-PI",
         "V-X41-RESULT",
-        "V-X42-RESULT"
+        "V-X42-RESULT",
+        "V-X43-PROTOCOL",
+        "V-X43-RESULT"
       ]
     }
   ],
