@@ -30,7 +30,7 @@ fn flip_boundary_op(op: CmpOp) -> CmpOp {
     }
 }
 
-fn synthesize_v2_hard_negatives(
+pub(super) fn synthesize_v2_hard_negatives(
     c: &BenchmarkCluster,
     pub_c: &PublicPromptCase,
 ) -> Vec<(&'static str, String)> {

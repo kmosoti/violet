@@ -12,13 +12,14 @@ use crate::data::{
     ColabTrainReceipt, EpochMetric, FlywheelDataset, Rng64, build_records, margin_loss_and_weight,
     query_gpu_info, sha256_file,
 };
-use crate::hf_pull::{load_local_base_model, pull_base_model, pull_dataset_verified};
+use crate::hf_pull::{load_local_base_model, pull_base_model_subpath, pull_dataset_verified};
 use crate::lora::LoraAdamW;
 use crate::qwen2::{LoraLoadSpec, Qwen2Model};
 
 #[derive(Clone, Debug)]
 pub struct TrainConfig {
     pub base_repo: String,
+    pub base_subpath: Option<String>,
     pub base_revision: String,
     pub local_base_dir: Option<PathBuf>,
     pub dataset_repo: String,
@@ -46,7 +47,7 @@ pub struct TrainConfig {
     pub cpu_only: bool,
 }
 
-fn select_device(cpu_only: bool) -> Result<(Device, DType, &'static str)> {
+pub(crate) fn select_device(cpu_only: bool) -> Result<(Device, DType, &'static str)> {
     if cpu_only {
         return Ok((Device::Cpu, DType::F32, "candle-cpu-f32-lora"));
     }
@@ -112,7 +113,12 @@ pub fn run_colab_train(cfg: &TrainConfig) -> Result<ColabTrainReceipt> {
     let assets = if let Some(ref ldir) = cfg.local_base_dir {
         load_local_base_model(ldir)?
     } else {
-        pull_base_model(&cfg.base_repo, &cfg.base_revision, &cfg.cache_dir)?
+        pull_base_model_subpath(
+            &cfg.base_repo,
+            cfg.base_subpath.as_deref(),
+            &cfg.base_revision,
+            &cfg.cache_dir,
+        )?
     };
     let tok = Tokenizer::from_file(&assets.tokenizer_path)
         .map_err(|e| anyhow::anyhow!("loading tokenizer: {e}"))?;

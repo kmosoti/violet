@@ -7,12 +7,14 @@
 
 mod dataset;
 mod dataset_v2;
+mod dataset_v3;
 
 pub use dataset::{
     FlywheelAcceptExample, FlywheelContrastivePair, OverlapAudit, TrainFlywheelDataset,
     build_train_flywheel,
 };
 pub use dataset_v2::build_train_flywheel_v2;
+pub use dataset_v3::build_train_flywheel_v3;
 
 use leonardo_verify::z3_adapter::Z3Adapter;
 use serde::{Deserialize, Serialize};

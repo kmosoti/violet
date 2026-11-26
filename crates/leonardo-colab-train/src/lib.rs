@@ -6,7 +6,10 @@ pub mod data;
 pub mod hf_pull;
 pub mod lora;
 pub mod qwen2;
+pub mod qwen2_gen;
 pub mod qwen2_merge;
+pub mod reward;
+pub mod rloo;
 pub mod train;
 
 #[cfg(test)]

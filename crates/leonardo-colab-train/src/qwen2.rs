@@ -50,20 +50,20 @@ pub struct LoraLoadSpec {
     pub dtype: DType,
 }
 
-struct Qwen2Layer {
-    input_ln: Tensor,
-    post_ln: Tensor,
-    q_proj: LoraLinear,
-    k_proj: LoraLinear,
-    v_proj: LoraLinear,
-    o_proj: LoraLinear,
-    gate_proj: LoraLinear,
-    up_proj: LoraLinear,
-    down_proj: LoraLinear,
-    num_heads: usize,
-    num_kv_heads: usize,
-    head_dim: usize,
-    eps: f32,
+pub(crate) struct Qwen2Layer {
+    pub(crate) input_ln: Tensor,
+    pub(crate) post_ln: Tensor,
+    pub(crate) q_proj: LoraLinear,
+    pub(crate) k_proj: LoraLinear,
+    pub(crate) v_proj: LoraLinear,
+    pub(crate) o_proj: LoraLinear,
+    pub(crate) gate_proj: LoraLinear,
+    pub(crate) up_proj: LoraLinear,
+    pub(crate) down_proj: LoraLinear,
+    pub(crate) num_heads: usize,
+    pub(crate) num_kv_heads: usize,
+    pub(crate) head_dim: usize,
+    pub(crate) eps: f32,
 }
 
 impl Qwen2Layer {
@@ -136,12 +136,12 @@ pub struct Qwen2Model {
     pub cfg: Qwen2Config,
     pub lora_start_layer: usize,
     pub device: Device,
-    embed_tokens: Tensor,
-    lm_head_w: Tensor,
-    lm_head_t: Tensor,
-    norm_weight: Tensor,
-    layers: Vec<Qwen2Layer>,
-    rotary: RotaryCache,
+    pub(crate) embed_tokens: Tensor,
+    pub(crate) lm_head_w: Tensor,
+    pub(crate) lm_head_t: Tensor,
+    pub(crate) norm_weight: Tensor,
+    pub(crate) layers: Vec<Qwen2Layer>,
+    pub(crate) rotary: RotaryCache,
 }
 
 impl Qwen2Model {

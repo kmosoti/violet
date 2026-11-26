@@ -11,8 +11,8 @@ use sha2::{Digest, Sha256};
 
 use leonardo_lexical::benchmark::PublicPromptCase;
 use leonardo_lexical::flywheel::{
-    ViolationReport, build_train_flywheel, build_train_flywheel_v2, format_repair_prompt,
-    gate_check_proposal,
+    ViolationReport, build_train_flywheel, build_train_flywheel_v2, build_train_flywheel_v3,
+    format_repair_prompt, gate_check_proposal,
 };
 
 fn sha256_bytes(bytes: &[u8]) -> String {
@@ -58,6 +58,31 @@ pub fn cmd_export_train_flywheel_v2(out: PathBuf) -> Result<()> {
     fs::write(&out, &raw)?;
     println!(
         "exported X-39 train flywheel v2 -> {} (sha256={}) | accept={} contrastive={} gate_repairs={} | overlap dev=(id:{},prose:{}) confirm=(id:{},prose:{})",
+        out.display(),
+        digest,
+        ds.accept_examples.len(),
+        ds.contrastive_pairs.len(),
+        repair_count,
+        ds.overlap_audit.id_overlap_dev,
+        ds.overlap_audit.prose_overlap_dev,
+        ds.overlap_audit.id_overlap_confirm,
+        ds.overlap_audit.prose_overlap_confirm,
+    );
+    Ok(())
+}
+
+pub fn cmd_export_train_flywheel_v3(out: PathBuf) -> Result<()> {
+    let z3 = Z3Adapter::default();
+    let ds = build_train_flywheel_v3(&z3).map_err(|e| anyhow::anyhow!(e))?;
+    let repair_count = ds.contrastive_pairs.iter().filter(|p| p.is_gate_repair).count();
+    if let Some(parent) = out.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let raw = serde_json::to_vec_pretty(&ds)?;
+    let digest = sha256_bytes(&raw);
+    fs::write(&out, &raw)?;
+    println!(
+        "exported X-43 train flywheel v3 -> {} (sha256={}) | accept={} contrastive={} gate_repairs={} | overlap dev+x41=(id:{},prose:{}) confirm+x41=(id:{},prose:{})",
         out.display(),
         digest,
         ds.accept_examples.len(),

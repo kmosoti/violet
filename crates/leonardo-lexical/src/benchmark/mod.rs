@@ -18,11 +18,13 @@ mod train_ctrl;
 mod train_v2;
 mod train_v2_ctrl;
 mod train_v2_phrases;
+mod train_v3;
 mod x41_confirm;
 mod x41_controls;
 mod x41_dev;
 
 pub use train_v2_ctrl::generate_train_v2;
+pub use train_v3::generate_train_v3;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

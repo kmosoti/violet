@@ -257,3 +257,41 @@ fn multi_shard_load_and_bf16_merge_roundtrip() {
     assert_eq!(st.names().len(), count);
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn kv_cache_matches_full_forward_logits_and_exact_quotient_reward() {
+    let mut rng = Rng64::new(0x00BE_EF43);
+    let cfg = Qwen2Config {
+        vocab_size: 48, hidden_size: 16, intermediate_size: 32, num_hidden_layers: 2,
+        num_attention_heads: 4, num_key_value_heads: 2, rms_norm_eps: 1e-6, rope_theta: 10000.0,
+        tie_word_embeddings: true,
+    };
+    let tensors = build_synthetic_tensors(&cfg, &mut rng, &Device::Cpu);
+    let spec = LoraLoadSpec { lora_start_layer: 0, lora_r: 4, lora_alpha: 8.0, max_seq: 32, dtype: DType::F32 };
+    let model = Qwen2Model::from_tensors(cfg, tensors, spec, &Device::Cpu, &mut rng).unwrap();
+
+    let prompt = [1u32, 7, 13, 4];
+    let cont = [9u32, 2, 15];
+    let full: Vec<u32> = prompt.iter().chain(&cont).copied().collect();
+    let h = model.forward_hidden(&full).unwrap();
+    let last_h = h.narrow(1, full.len() - 1, 1).unwrap().reshape((1, 16)).unwrap();
+    let ref_logits = last_h.matmul(&model.lm_head_t).unwrap().flatten_all().unwrap().to_vec1::<f32>().unwrap();
+    let cached_logits = model.eval_next_token_logits_cached(&prompt, &cont).unwrap();
+    let max_diff = ref_logits.iter().zip(&cached_logits).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
+    assert!(max_diff < 1e-4, "KV cache logit drift: {max_diff}");
+
+    use crate::reward::{RolloutDisposition, score_rollout};
+    // Astra 3-wire role_level equivalence: (x==0 || x==1) <=> (x<=1)
+    let gold = r#"{"status":"ground","precondition":[],"rule_dnf":[[{"var":"role_level","op":"<=","val":1}]]}"#;
+    let eq_c = r#"{"status":"ground","precondition":[],"rule_dnf":[[{"var":"role_level","op":"==","val":0}],[{"var":"role_level","op":"==","val":1}]]}"#;
+    let vac = r#"{"status":"ground","precondition":[{"var":"role_level","op":"<=","val":1}],"rule_dnf":[[{"var":"role_level","op":"<=","val":1}]]}"#;
+    let abst = r#"{"status":"abstain_ambiguous","precondition":[],"rule_dnf":[]}"#;
+    let noncanon = r#"{"status":"abstain_ambiguous","precondition":[{"var":"mfa","op":"==","val":1}],"rule_dnf":[]}"#;
+
+    assert_eq!(score_rollout(gold, eq_c).disposition, RolloutDisposition::ExactMatch);
+    assert_eq!(score_rollout(gold, vac).disposition, RolloutDisposition::InvalidOrVacuous);
+    assert_eq!(score_rollout(gold, abst).disposition, RolloutDisposition::AbstentionOnGroundable);
+    assert_eq!(score_rollout(gold, "{broken").disposition, RolloutDisposition::MalformedJson);
+    assert_eq!(score_rollout(abst, abst).disposition, RolloutDisposition::ExactMatch);
+    assert_eq!(score_rollout(abst, noncanon).disposition, RolloutDisposition::NonCanonicalAbstention);
+}

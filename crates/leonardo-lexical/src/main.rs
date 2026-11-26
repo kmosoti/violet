@@ -108,6 +108,11 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Export Study X-43 compositional + replay `Split::Train` v3 (`N = 1,536`) dataset.
+    ExportTrainFlywheelV3 {
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Run the live Z3 + Varisat Separating-Witness gate on one public prompt + candidate draft (or JSONL stream).
     GateCheckSingle {
         #[arg(long)]
@@ -160,6 +165,7 @@ fn main() -> Result<()> {
         ),
         Cmd::ExportTrainFlywheel { out } => cli_x37::cmd_export_train_flywheel(out),
         Cmd::ExportTrainFlywheelV2 { out } => cli_x37::cmd_export_train_flywheel_v2(out),
+        Cmd::ExportTrainFlywheelV3 { out } => cli_x37::cmd_export_train_flywheel_v3(out),
         Cmd::GateCheckSingle {
             request_json,
             jsonl,

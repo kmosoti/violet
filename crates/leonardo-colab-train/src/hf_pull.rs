@@ -163,6 +163,23 @@ pub fn load_local_base_model(dir: &Path) -> Result<BaseModelAssets> {
 }
 
 pub fn pull_base_model(repo_id: &str, revision: &str, cache_dir: &Path) -> Result<BaseModelAssets> {
+    pull_base_model_subpath(repo_id, None, revision, cache_dir)
+}
+
+pub fn pull_base_model_subpath(
+    repo_id: &str,
+    subpath: Option<&str>,
+    revision: &str,
+    cache_dir: &Path,
+) -> Result<BaseModelAssets> {
+    let prefix = match subpath {
+        Some(p) if !p.trim().is_empty() => {
+            let trimmed = p.trim_matches('/');
+            validate_rel_path(trimmed, "--base-subpath")?;
+            format!("{trimmed}/")
+        }
+        _ => String::new(),
+    };
     let (owner, name) = repo_id
         .split_once('/')
         .with_context(|| format!("invalid --base-repo `{repo_id}` (expected owner/name)"))?;
@@ -171,19 +188,19 @@ pub fn pull_base_model(repo_id: &str, revision: &str, cache_dir: &Path) -> Resul
 
     let config_path = repo
         .download_file()
-        .filename("config.json")
+        .filename(format!("{prefix}config.json"))
         .revision(revision)
         .send()
-        .with_context(|| format!("downloading config.json from {repo_id}@{revision}"))?;
+        .with_context(|| format!("downloading {prefix}config.json from {repo_id}@{revision}"))?;
     let resolved_revision = extract_snapshot_commit(&config_path);
     let pinned_rev = resolved_revision.as_deref().unwrap_or(revision);
 
     let tokenizer_path = repo
         .download_file()
-        .filename("tokenizer.json")
+        .filename(format!("{prefix}tokenizer.json"))
         .revision(pinned_rev)
         .send()
-        .with_context(|| format!("downloading tokenizer.json from {repo_id}@{pinned_rev}"))?;
+        .with_context(|| format!("downloading {prefix}tokenizer.json from {repo_id}@{pinned_rev}"))?;
 
     let mut aux_files = vec![
         ("config.json".to_string(), config_path.clone()),
@@ -195,7 +212,7 @@ pub fn pull_base_model(repo_id: &str, revision: &str, cache_dir: &Path) -> Resul
         }
         if let Ok(p) = repo
             .download_file()
-            .filename(fname)
+            .filename(format!("{prefix}{fname}"))
             .revision(pinned_rev)
             .send()
         {
@@ -205,7 +222,7 @@ pub fn pull_base_model(repo_id: &str, revision: &str, cache_dir: &Path) -> Resul
 
     let safetensor_paths = match repo
         .download_file()
-        .filename("model.safetensors")
+        .filename(format!("{prefix}model.safetensors"))
         .revision(pinned_rev)
         .send()
     {
@@ -213,11 +230,11 @@ pub fn pull_base_model(repo_id: &str, revision: &str, cache_dir: &Path) -> Resul
         Err(_) => {
             let idx_path = repo
                 .download_file()
-                .filename("model.safetensors.index.json")
+                .filename(format!("{prefix}model.safetensors.index.json"))
                 .revision(pinned_rev)
                 .send()
                 .with_context(|| {
-                    format!("neither model.safetensors nor index found in {repo_id}@{pinned_rev}")
+                    format!("neither {prefix}model.safetensors nor index found in {repo_id}@{pinned_rev}")
                 })?;
             let idx: SafetensorsIndex = serde_json::from_str(&fs::read_to_string(&idx_path)?)?;
             let shards: BTreeSet<String> = idx.weight_map.into_values().collect();
@@ -226,10 +243,10 @@ pub fn pull_base_model(repo_id: &str, revision: &str, cache_dir: &Path) -> Resul
                 validate_rel_path(&shard, "shard")?;
                 let sp = repo
                     .download_file()
-                    .filename(&shard)
+                    .filename(format!("{prefix}{shard}"))
                     .revision(pinned_rev)
                     .send()
-                    .with_context(|| format!("downloading shard {shard} from {repo_id}"))?;
+                    .with_context(|| format!("downloading shard {prefix}{shard} from {repo_id}"))?;
                 out.push(sp);
             }
             out

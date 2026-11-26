@@ -124,6 +124,10 @@ impl RotaryCache {
         let mask = self.causal_mask.narrow(2, 0, seq)?.narrow(3, 0, seq)?;
         Ok((cos, sin, mask))
     }
+
+    pub(crate) fn slice_at(&self, pos: usize, seq: usize) -> Result<(Tensor, Tensor)> {
+        Ok((self.cos.narrow(2, pos, seq)?, self.sin.narrow(2, pos, seq)?))
+    }
 }
 
 pub(crate) fn apply_rope(x: &Tensor, cos: &Tensor, sin: &Tensor) -> Result<Tensor> {
