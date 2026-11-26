@@ -1,9 +1,10 @@
 //! Bounded persistent world session retrieval (`Lexical` via `PersistentLexicalIndex`
-//! and `Hybrid` hook ready for `PersistentHybridIndex`), enforcing `<= 32,768 B` durable
+//! and `Hybrid` via `PersistentHybridIndex`), enforcing `<= 32,768 B` durable
 //! and `<= 4,096 B` visible read caps.
 #![forbid(unsafe_code)]
 
 use anyhow::{Context, Result, bail};
+use leonardo_verify::bitemporal::hybrid_index::PersistentHybridIndex;
 use leonardo_verify::bitemporal::longmem_index::{RawTurn, SnippetMode};
 use leonardo_verify::bitemporal::persistent_index::{
     PersistentLexicalIndex, PersistentQueryMetrics,
@@ -15,6 +16,7 @@ use super::worlds::X44World;
 
 pub const X44_RETRIEVAL_TOP_SESSIONS: usize = 3;
 pub const X44_RETRIEVAL_TOP_K: usize = 4;
+pub const X44_HYBRID_ENCODER_SALT: &str = "violet-x44-hybrid-v1";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -81,10 +83,7 @@ pub fn retrieve_world_sessions(
 
     let (candidates, metrics) = match mode {
         RetrievalMode::Lexical => run_lexical_index(&borrowed, &query_text)?,
-        RetrievalMode::Hybrid => {
-            // X44_HOOK_HYBRID_INDEX: replace placeholder below with PersistentHybridIndex once ws-x44-hybrid merges.
-            run_lexical_index(&borrowed, &query_text)?
-        }
+        RetrievalMode::Hybrid => run_hybrid_index(&borrowed, &query_text)?,
     };
 
     if metrics.durable_index_bytes > MAX_DURABLE_STATE_BYTES {
@@ -166,5 +165,36 @@ fn run_lexical_index(
             SnippetMode::QueryCenteredWindow,
         )
         .context("query PersistentLexicalIndex")?;
+    Ok((qres.candidates, qres.metrics))
+}
+
+fn run_hybrid_index(
+    sessions: &[(String, String, &[RawTurn])],
+    query_text: &str,
+) -> Result<(
+    Vec<leonardo_verify::bitemporal::longmem_index::TurnCandidate>,
+    PersistentQueryMetrics,
+)> {
+    let mut index = PersistentHybridIndex::open_in_memory()
+        .context("open in-memory PersistentHybridIndex")?;
+    let stats = index
+        .ingest_sessions(sessions, MAX_DURABLE_STATE_BYTES, X44_HYBRID_ENCODER_SALT)
+        .context("ingest world sessions into PersistentHybridIndex")?;
+    if stats.durable_index_bytes > MAX_DURABLE_STATE_BYTES {
+        bail!(
+            "PersistentHybridIndex durable {} B exceeds {MAX_DURABLE_STATE_BYTES} B",
+            stats.durable_index_bytes
+        );
+    }
+    let qres = index
+        .query(
+            query_text,
+            None,
+            true,
+            X44_RETRIEVAL_TOP_SESSIONS,
+            X44_RETRIEVAL_TOP_K,
+            SnippetMode::QueryCenteredWindow,
+        )
+        .context("query PersistentHybridIndex")?;
     Ok((qres.candidates, qres.metrics))
 }
