@@ -8,6 +8,7 @@ pub mod interp;
 pub mod lower;
 mod nnf;
 pub mod proposal;
+pub mod wire;
 
 pub use ast::{AstStats, Operand, SurfaceAtom, SurfaceExpr, SurfaceLimits, flip_cmp_op};
 pub use circuit::{
@@ -22,3 +23,7 @@ pub use lower::{
     LowerOutcome, LoweredCoreCir, lower_to_core_cir, lower_to_core_cir_with_limits,
 };
 pub use proposal::SurfaceIrProposal;
+pub use wire::{
+    SurfaceWireAtom, SurfaceWireBranch, SurfaceWireOp, SurfaceWireProposal, WireJoin,
+    parse_surface_wire_proposal, surface_ir_json_schema_for_descriptor,
+};

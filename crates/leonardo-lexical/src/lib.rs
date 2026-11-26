@@ -13,6 +13,7 @@ pub mod surface_ir;
 pub mod x41;
 pub mod x44_bridge;
 pub mod x44_screen;
+pub mod x44_study;
 
 #[cfg(test)]
 mod flywheel_tests;

@@ -6,6 +6,7 @@ mod cli_x37;
 mod cli_x41;
 mod cli_x43;
 mod cli_x44;
+mod cli_x44_study;
 
 use std::path::PathBuf;
 
@@ -169,6 +170,27 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
+    /// Export matched `Direct-DNF` vs `SurfaceIR` (`N = 1,536`) training datasets with live Z3 verification.
+    ExportX44Train {
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
+    /// Run `100%` `typed_obs` sanity gate and export all strictly public Study X-44 world & legacy prompts.
+    ExportX44Worlds {
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
+    /// Score frozen Study X-44 drafts with 6-contrast simultaneous Clopper-Pearson bounds and shadow F-185.
+    ScoreX44Study {
+        #[arg(long)]
+        runs_dir: PathBuf,
+        #[arg(long, value_enum)]
+        split: cli_x44_study::CliX44ScoreSplit,
+        #[arg(long, default_value_t = 2_500)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -223,5 +245,13 @@ fn main() -> Result<()> {
             deadline_ms,
             out_dir,
         } => cli_x44::cmd_score_x44_screen(runs_dir, deadline_ms, out_dir),
+        Cmd::ExportX44Train { out_dir } => cli_x44_study::cmd_export_x44_train(out_dir),
+        Cmd::ExportX44Worlds { out_dir } => cli_x44_study::cmd_export_x44_worlds(out_dir),
+        Cmd::ScoreX44Study {
+            runs_dir,
+            split,
+            deadline_ms,
+            out_dir,
+        } => cli_x44_study::cmd_score_x44_study(runs_dir, split.into(), deadline_ms, out_dir),
     }
 }
