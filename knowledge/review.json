@@ -2331,6 +2331,33 @@
       "scope": "Read-only synthesis at base commit 6fd6564dd8718409bce2abc52f03f55e2494a05a (zero confirm prose access) by Astra (gpt-6.2-astra xhigh, Codex session 01a215dc-0718-7e72-8730-f4aba6aaad9b), Carbon (gemini-4-carbon-high sign-off), and Hydrogen deterministic/literature audits covering 10/10 Dev miss anatomy, longmem_index.rs:124 alignment bug, warm256 odd-family stride audit, and ordered v0.3-Build -> X-44-Screen -> conditional 256-root X-44 gate.",
       "caveat": "Adopts H3 as Leonardo v0.3 engineering architecture while keeping 256-root X-44 reserved (waiting) until v0.3-Build (0 CU) and 2x32 public X-44-Screen (0 CU) verify >=4 common in-frame residuals per panel at 100% typed-reference sanity; H1 sufficiency and H2 capacity escalation remain empirically open.",
       "year": 2026
+    },
+    {
+      "id": "V-X44-SCREEN-RESULT",
+      "title": "Study X-44-Screen diagnostic results: OPENING_VERDICT OPEN_X44 (9/24 Panel A & 9/24 Panel B universal algebraic residuals at 100% typed_obs sanity, 0 CU, <=2,671.9 MiB Blade VRAM)",
+      "url": "experiments/X-44/screen-result.md",
+      "kind": "signed experimental evidence",
+      "scope": "0-CU 2x32 public Train diagnostic (thermal_interlock_v1 & clinical_dosing_v1) across 4 frozen Q8_0 checkpoints and 5 prompt views + menu3 on fedora-blade (<=2,671.9 MiB peak VRAM, 0 B retained, 0 errors).",
+      "caveat": "Public Train opportunity screen only; opens conditional 256-world confirm study X-44.",
+      "year": 2026
+    },
+    {
+      "id": "V-X44-PROTOCOL",
+      "title": "Study X-44 preregistered protocol: 256-world 4-domain factorial evaluation of SurfaceIR vs Direct-DNF SFT and Persistent Hybrid vs Lexical bitemporal retrieval",
+      "url": "experiments/X-44/protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "Matched 1,536-root Colab A100 SFT (<=15 CU ceiling), 32-world public calibration + frozen pre-confirm nomination, 256-world sealed confirm + 64-case legacy Confirm, 6 prospective paired contrasts with simultaneous Clopper-Pearson 1-0.05/12 bounds.",
+      "caveat": "Autonomous promotion strictly requires >=+5 pp, simultaneous LB>0, zero new control failures, no wrong-admission increase, p95<=2,500 ms, legacy loss <=1 pp, and H1>=231/256.",
+      "year": 2026
+    },
+    {
+      "id": "V-X44-RESULT",
+      "title": "Study X-44 results: Multi-domain Direct-DNF SFT +35.55 pp (117/256 vs 26/256, 61/64 legacy Confirm, 1.37 CU); 1-epoch SurfaceIR (-25.39 pp) & unaligned Hybrid (-3.12 pp) not promoted; autonomous deployment blocked on ctrl0 (21) & H1<231; shadow F-185 +34.77 pp error reduction",
+      "url": "experiments/X-44/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "Colab A100-SXM4-40GB matched 1-epoch SFT (1.37 CU total, Active assignments: 0) and 9/9 fedora-blade Q8_0 UQFF GPU slots (<=2,095.9 MiB peak VRAM, 0 B retained, 0 errors) across calib32 (N=32), sealed Confirm256 (N=256), and Legacy Confirm (N=64).",
+      "caveat": "1-epoch SurfaceIR started from a CoreCIR-pretrained base with verbose wire tokens (p95=3,182 ms > 2,500 ms), and canonical-only SFT abstained on hybrid-retrieved zero-stem synonyms; multi-session control-abstention SFT is the verified next bottleneck.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5859,17 +5886,20 @@
         "device": "fedora-blade CPU+GPU worker (current-boot X-00, 16 GB RAM, 0 B swap, <=3,584 MiB dmem, 0 B retained VRAM) + optional Colab Train-only SFT (0-CU local cross-builds, verified Active assignments: 0).",
         "dependencies": "X-43",
         "priority": "Wave 5 Leonardo v0.3 H3 Gated Study",
-        "phase": "v0.3_build",
-        "status": "waiting"
+        "phase": "complete",
+        "status": "complete"
       },
-      "origin": "experiments/X-44/colloquium-ruling.md",
+      "origin": "experiments/X-44/result.md",
       "sources": [
         "V-X40-CHARTER",
         "V-X40-ORTHO-PI",
         "V-X41-RESULT",
         "V-X42-RESULT",
         "V-X43-RESULT",
-        "V-X44-COLLOQUIUM"
+        "V-X44-COLLOQUIUM",
+        "V-X44-SCREEN-RESULT",
+        "V-X44-PROTOCOL",
+        "V-X44-RESULT"
       ]
     }
   ],
