@@ -281,7 +281,7 @@ def main():
                         gpu.video_handoff_manifest("creator", "detector"), gpu.video_handoff_manifest("creator", "tracker"),
                         gpu.video_handoff_manifest("crop", "tracker"), gpu.x35_manifest(), gpu.x37_manifest(),
                         gpu.x39_manifest(), gpu.x41_manifest(), gpu.x43_manifest(),
-                        gpu.x44_screen_manifest())):
+                        gpu.x44_screen_manifest(), gpu.x44_study_manifest())):
                 args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():
