@@ -4,9 +4,13 @@
     "x45-study-trainfit-x45-direct-dnf-sft1",
     "x45-study-trainfit-x45-compact-sir-sft1",
     "x45-study-trainfit-x44-direct-dnf-sft1",
+    "x45-study-trainfit-x45-wsp-a",
+    "x45-study-trainfit-x45-wsp-b",
     "x45-study-sansio-train-x45-direct-dnf-sft1",
     "x45-study-sansio-train-x45-compact-sir-sft1",
-    "x45-study-sansio-train-x44-direct-dnf-sft1"
+    "x45-study-sansio-train-x44-direct-dnf-sft1",
+    "x45-study-sansio-train-x45-wsp-a",
+    "x45-study-sansio-train-x45-wsp-b"
   ],
   "binary": "/data/violet/x45-runs/bin/leonardo-flywheel",
   "binary_sha256": "a831d30d56ae4b6ca207b4107984e0fceb168652021fa249055cacc60be6ea3d",
@@ -78,6 +82,22 @@
       "uqff_file": "/data/violet/x44-runs/models/violet/x44/direct-dnf-sft1-uqff-q8_0/q8_0-0.uqff",
       "uqff_sha256": "70df61c4d43c1f6f7859d75d2a72fcf743c21dcefcad73f2c48bfc223b3acedb",
       "representation": "direct_dnf"
+    },
+    "x45-wsp-a": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/wsp-a-merged",
+      "weights_sha256": "9e1aea9162bba124bde6a5b59dfde6af311a2928d575bcd5fd8f3ebddbc92fd7",
+      "train_receipt_sha256": "96ebbee56aa513cba4d79ab2fd1b1a1cbb72da0bee44f70024f138c815bc9f37",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/wsp-a-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "0873d31c818034147d8af7c949257d9ef3e0a86062075732d6055c47205745eb",
+      "representation": "compact_sir"
+    },
+    "x45-wsp-b": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/wsp-b-merged",
+      "weights_sha256": "5bd854a4e39cc2c997635ea7f8c89424008bd9e766c4f2809ba6f63927e39b1f",
+      "train_receipt_sha256": "8ff37d521057877e1e612fb7042f5a73f9333c40d6f1b5a0c652452b0bd96e69",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/wsp-b-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "1aecd37ee4d9f9c39198819c15ee4a5362cc0e7a2137a6cda288b438352bd33c",
+      "representation": "compact_sir"
     }
   },
   "engines": {
