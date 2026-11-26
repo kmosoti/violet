@@ -42,6 +42,7 @@ X41_ROOT = Path("/data/violet/x41-runs")
 X43_ROOT = Path("/data/violet/x43-runs")
 X44_SCREEN_ROOT = Path("/data/violet/x44-screen")
 X44_STUDY_ROOT = Path("/data/violet/x44-runs")
+X45_STUDY_ROOT = Path("/data/violet/x45-runs")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -306,6 +307,9 @@ def admit_candidate(record):
     if manifest == x44_study_manifest():
         admit_x44_study(record, manifest)
         return
+    if manifest == x45_study_manifest():
+        admit_x45_study(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -396,17 +400,73 @@ def x44_study_manifest():
     return ROOT / "experiments/X-44/study_gpu.json"
 
 
-def admit_x44_study(record, manifest):
+def x45_study_manifest():
+    return ROOT / "experiments/X-45/study_gpu.json"
+
+
+_X45_STAGE_PROMPTS = {
+    "trainfit": lambda rep: (f"trainfit_lexical_{rep}", f"trainfit_hybrid_{rep}"),
+    "trainholdout": lambda rep: (f"trainholdout_lexical_{rep}", f"trainholdout_hybrid_{rep}"),
+    "calib": lambda rep: (f"calib_lexical_{rep}", f"calib_hybrid_{rep}"),
+    "confirm256": lambda rep: (f"confirm256_lexical_{rep}", f"confirm256_hybrid_{rep}"),
+    "legacy-confirm": lambda rep: (f"legacy_confirm_{rep}",),
+    "sansio-train": lambda _rep: ("sansio_train",),
+    "sansio-holdout": lambda _rep: ("sansio_holdout",),
+}
+
+
+def _verify_study_checkpoints(checkpoints, representations, study_label):
+    """Validate and digest safetensors, train_receipt.json, and Q8_0 UQFF artifacts."""
+    checkpoint_hashes, uqff_hashes = {}, {}
+    ckpt_keys = {
+        "dir", "weights_sha256", "train_receipt_sha256",
+        "uqff_file", "uqff_sha256", "representation",
+    }
+    for ckpt_id, ckpt in checkpoints.items():
+        if (not isinstance(ckpt, dict)
+                or set(ckpt) != ckpt_keys
+                or not isinstance(ckpt["dir"], str)
+                or not isinstance(ckpt["uqff_file"], str)
+                or ckpt["representation"] not in representations
+                or any(not isinstance(ckpt[k], str) or not re.fullmatch(r"[0-9a-f]{64}", ckpt[k])
+                       for k in ("weights_sha256", "train_receipt_sha256", "uqff_sha256"))):
+            raise ValueError(f"invalid {study_label} study checkpoint entry: {ckpt_id}")
+        if digest(Path(ckpt["dir"]) / "model.safetensors") != ckpt["weights_sha256"]:
+            raise ValueError(f"{study_label} study checkpoint weights differ from registration: {ckpt_id}")
+        if digest(Path(ckpt["dir"]) / "train_receipt.json") != ckpt["train_receipt_sha256"]:
+            raise ValueError(f"{study_label} study checkpoint train_receipt differs from registration: {ckpt_id}")
+        if digest(Path(ckpt["uqff_file"])) != ckpt["uqff_sha256"]:
+            raise ValueError(f"{study_label} study checkpoint UQFF differs from registration: {ckpt_id}")
+        checkpoint_hashes[ckpt_id] = ckpt["weights_sha256"]
+        uqff_hashes[ckpt_id] = ckpt["uqff_sha256"]
+    return checkpoint_hashes, uqff_hashes
+
+
+def _verify_study_engines(engines, study_label):
+    """Validate registered inference engine binaries and SHA-256 digests."""
+    for engine_name, eng in engines.items():
+        if (not isinstance(eng, dict) or set(eng) != {"binary", "sha256"}
+                or not isinstance(eng["binary"], str)
+                or not isinstance(eng["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", eng["sha256"])):
+            raise ValueError(f"invalid {study_label} study engine entry: {engine_name}")
+        if digest(Path(eng["binary"])) != eng["sha256"]:
+            raise ValueError(f"{study_label} study engine binary differs from registration: {engine_name}")
+
+
+def _admit_leonardo_study(record, manifest, *, study_label, schema, study_root, slot_re,
+                          representations, prompt_keys_fn, nomination_stages,
+                          nomination_filename, profile_name, slot_field, stage_field,
+                          nomination_field):
+    """Admit a reviewed Leonardo study manifest with slot, artifact, and nomination custody checks."""
     raw = reviewed_bytes(manifest)
     profile = json.loads(raw)
     required_keys = {
         "schema", "slots", "binary", "binary_sha256",
         "prompts_paths", "prompts_sha256", "checkpoints", "engines",
     }
-    slot_re = re.compile(r"^x44-study-(calib|confirm256|legacy-confirm)-([A-Za-z0-9._-]+)$")
     if (not isinstance(profile, dict)
             or set(profile) != required_keys
-            or profile["schema"] != "violet-x44-study-rust-gpu-v1"
+            or profile["schema"] != schema
             or not isinstance(profile["slots"], list) or not profile["slots"]
             or any(not isinstance(s, str) or not slot_re.fullmatch(s) for s in profile["slots"])
             or not isinstance(profile["binary"], str)
@@ -421,89 +481,110 @@ def admit_x44_study(record, manifest):
                    for v in profile["prompts_sha256"].values())
             or not isinstance(profile["checkpoints"], dict) or not profile["checkpoints"]
             or not isinstance(profile["engines"], dict) or "mistralrs-v0.9.5" not in profile["engines"]):
-        raise ValueError("invalid X-44 study registration")
+        raise ValueError(f"invalid {study_label} study registration")
     binary = Path(profile["binary"]).resolve(strict=True)
     if digest(binary) != profile["binary_sha256"]:
-        raise ValueError("X-44 study Rust binary differs from the committed registration")
+        raise ValueError(f"{study_label} study Rust binary differs from the committed registration")
     args = record["command"]
     slot = args[2] if len(args) == 4 else None
     if slot not in profile["slots"]:
-        raise ValueError("X-44 study requires its exact reviewed Rust binary invocation on four physical CPU cores")
+        raise ValueError(
+            f"{study_label} study requires its exact reviewed Rust binary invocation on four physical CPU cores"
+        )
     match = slot_re.fullmatch(slot)
     stage, arm_id = match.group(1), match.group(2)
     if arm_id not in profile["checkpoints"]:
-        raise ValueError(f"X-44 study slot checkpoint missing from registration: {arm_id}")
-    output = X44_STUDY_ROOT / slot
+        raise ValueError(f"{study_label} study slot checkpoint missing from registration: {arm_id}")
+    output = study_root / slot
     expected = [str(binary), "run-slot", slot, str(output)]
     if args != expected or record.get("physical_cores") != 4:
-        raise ValueError("X-44 study requires its exact reviewed Rust binary invocation on four physical CPU cores")
-    checkpoint_hashes, uqff_hashes = {}, {}
-    ckpt_keys = {
-        "dir", "weights_sha256", "train_receipt_sha256",
-        "uqff_file", "uqff_sha256", "representation",
-    }
-    for ckpt_id, ckpt in profile["checkpoints"].items():
-        if (not isinstance(ckpt, dict)
-                or set(ckpt) != ckpt_keys
-                or not isinstance(ckpt["dir"], str)
-                or not isinstance(ckpt["uqff_file"], str)
-                or ckpt["representation"] not in ("direct_dnf", "surface_ir")
-                or any(not isinstance(ckpt[k], str) or not re.fullmatch(r"[0-9a-f]{64}", ckpt[k])
-                       for k in ("weights_sha256", "train_receipt_sha256", "uqff_sha256"))):
-            raise ValueError(f"invalid X-44 study checkpoint entry: {ckpt_id}")
-        if digest(Path(ckpt["dir"]) / "model.safetensors") != ckpt["weights_sha256"]:
-            raise ValueError(f"X-44 study checkpoint weights differ from registration: {ckpt_id}")
-        if digest(Path(ckpt["dir"]) / "train_receipt.json") != ckpt["train_receipt_sha256"]:
-            raise ValueError(f"X-44 study checkpoint train_receipt differs from registration: {ckpt_id}")
-        if digest(Path(ckpt["uqff_file"])) != ckpt["uqff_sha256"]:
-            raise ValueError(f"X-44 study checkpoint UQFF differs from registration: {ckpt_id}")
-        checkpoint_hashes[ckpt_id] = ckpt["weights_sha256"]
-        uqff_hashes[ckpt_id] = ckpt["uqff_sha256"]
-    rep = profile["checkpoints"][arm_id]["representation"]
-    needed_keys = (
-        (f"calib_lexical_{rep}", f"calib_hybrid_{rep}") if stage == "calib"
-        else (f"confirm256_lexical_{rep}", f"confirm256_hybrid_{rep}") if stage == "confirm256"
-        else (f"legacy_confirm_{rep}",)
+        raise ValueError(
+            f"{study_label} study requires its exact reviewed Rust binary invocation on four physical CPU cores"
+        )
+    checkpoint_hashes, uqff_hashes = _verify_study_checkpoints(
+        profile["checkpoints"], representations, study_label
     )
+    rep = profile["checkpoints"][arm_id]["representation"]
+    needed_keys = prompt_keys_fn(stage, rep)
     for key in needed_keys:
         if key not in profile["prompts_paths"] or key not in profile["prompts_sha256"]:
-            raise ValueError(f"X-44 study missing required prompt key for slot `{slot}`: {key}")
+            raise ValueError(f"{study_label} study missing required prompt key for slot `{slot}`: {key}")
         if digest(Path(profile["prompts_paths"][key])) != profile["prompts_sha256"][key]:
-            raise ValueError(f"X-44 study prompts input differs from registration: {key}")
+            raise ValueError(f"{study_label} study prompts input differs from registration: {key}")
     nomination_sha256 = None
-    if stage in ("confirm256", "legacy-confirm"):
-        nom_path = X44_STUDY_ROOT / "x44_confirm_nomination.json"
+    if stage in nomination_stages:
+        nom_path = study_root / nomination_filename
         if not nom_path.is_file():
-            raise ValueError(f"X-44 study pre-confirm nomination gate missing: {nom_path}")
+            raise ValueError(f"{study_label} study pre-confirm nomination gate missing: {nom_path}")
         nomination_sha256 = digest(nom_path)
     fingerprints = {
         str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
         for path in (manifest, manifest.with_name("protocol.md"))
     }
-    for engine_name, eng in profile["engines"].items():
-        if (not isinstance(eng, dict) or set(eng) != {"binary", "sha256"}
-                or not isinstance(eng["binary"], str)
-                or not isinstance(eng["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", eng["sha256"])):
-            raise ValueError(f"invalid X-44 study engine entry: {engine_name}")
-        if digest(Path(eng["binary"])) != eng["sha256"]:
-            raise ValueError(f"X-44 study engine binary differs from registration: {engine_name}")
+    _verify_study_engines(profile["engines"], study_label)
     used_prompts = {k: profile["prompts_sha256"][k] for k in needed_keys}
-    record["gpu"].update(
-        profile="x44-study",
-        x44_study_slot=slot,
-        x44_study_stage=stage,
-        candidate_sha256=profile["binary_sha256"],
-        checkpoint_sha256=checkpoint_hashes,
-        checkpoint_uqff_sha256=uqff_hashes,
-        vision_output=str(output),
-        source_sha256=fingerprints,
-        vision_registration_sha256=sha256(raw).hexdigest(),
-        vision_projection_sha256=sha256(
+    record["gpu"].update({
+        "profile": profile_name,
+        slot_field: slot,
+        stage_field: stage,
+        "candidate_sha256": profile["binary_sha256"],
+        "checkpoint_sha256": checkpoint_hashes,
+        "checkpoint_uqff_sha256": uqff_hashes,
+        "vision_output": str(output),
+        "source_sha256": fingerprints,
+        "vision_registration_sha256": sha256(raw).hexdigest(),
+        "vision_projection_sha256": sha256(
             json.dumps(used_prompts, sort_keys=True).encode()
         ).hexdigest(),
-    )
+    })
     if nomination_sha256 is not None:
-        record["gpu"]["x44_nomination_sha256"] = nomination_sha256
+        record["gpu"][nomination_field] = nomination_sha256
+
+
+def admit_x44_study(record, manifest):
+    _admit_leonardo_study(
+        record,
+        manifest,
+        study_label="X-44",
+        schema="violet-x44-study-rust-gpu-v1",
+        study_root=X44_STUDY_ROOT,
+        slot_re=re.compile(r"^x44-study-(calib|confirm256|legacy-confirm)-([A-Za-z0-9._-]+)$"),
+        representations=("direct_dnf", "surface_ir"),
+        prompt_keys_fn=lambda stage, rep: (
+            (f"calib_lexical_{rep}", f"calib_hybrid_{rep}") if stage == "calib"
+            else (f"confirm256_lexical_{rep}", f"confirm256_hybrid_{rep}") if stage == "confirm256"
+            else (f"legacy_confirm_{rep}",)
+        ),
+        nomination_stages=("confirm256", "legacy-confirm"),
+        nomination_filename="x44_confirm_nomination.json",
+        profile_name="x44-study",
+        slot_field="x44_study_slot",
+        stage_field="x44_study_stage",
+        nomination_field="x44_nomination_sha256",
+    )
+
+
+def admit_x45_study(record, manifest):
+    """Admit a Study X-45 Blade GPU evaluation slot under study_gpu.json custody."""
+    _admit_leonardo_study(
+        record,
+        manifest,
+        study_label="X-45",
+        schema="violet-x45-study-rust-gpu-v1",
+        study_root=X45_STUDY_ROOT,
+        slot_re=re.compile(
+            r"^x45-study-(trainfit|trainholdout|calib|confirm256|legacy-confirm|sansio-train|sansio-holdout)"
+            r"-([A-Za-z0-9._-]+)$"
+        ),
+        representations=("direct_dnf", "compact_sir"),
+        prompt_keys_fn=lambda stage, rep: _X45_STAGE_PROMPTS[stage](rep),
+        nomination_stages=("confirm256", "legacy-confirm", "sansio-holdout"),
+        nomination_filename="x45_confirm_nomination.json",
+        profile_name="x45-study",
+        slot_field="x45_study_slot",
+        stage_field="x45_study_stage",
+        nomination_field="x45_nomination_sha256",
+    )
 
 
 def admit_x44_screen(record, manifest):
@@ -1232,7 +1313,7 @@ def execute(record, leaf, receipt, cancel, run_command):
                                                              "x30-davis-detector", "x30-creator-detector",
                                                              "x35-lexical-grounding", "x37-flywheel",
                                                              "x39-colab-eval", "x41-menu", "x43-colab-eval",
-                                                             "x44-screen", "x44-study")):
+                                                             "x44-screen", "x44-study", "x45-study")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:
