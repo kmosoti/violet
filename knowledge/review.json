@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-25",
+  "as_of": "2026-11-26",
   "sources": [
     {
       "id": "V-HOST",
@@ -2357,6 +2357,24 @@
       "kind": "signed experimental evidence",
       "scope": "Colab A100-SXM4-40GB matched 1-epoch SFT (1.37 CU total, Active assignments: 0) and 9/9 fedora-blade Q8_0 UQFF GPU slots (<=2,095.9 MiB peak VRAM, 0 B retained, 0 errors) across calib32 (N=32), sealed Confirm256 (N=256), and Legacy Confirm (N=64).",
       "caveat": "1-epoch SurfaceIR started from a CoreCIR-pretrained base with verbose wire tokens (p95=3,182 ms > 2,500 ms), and canonical-only SFT abstained on hybrid-retrieved zero-stem synonyms; multi-session control-abstention SFT is the verified next bottleneck.",
+      "year": 2026
+    },
+    {
+      "id": "V-X45-PROTOCOL",
+      "title": "Study X-45 preregistered protocol: Multi-session grounding (packet_norm), Compact-SurfaceIR v2 (prefix_cache_n=16), pure-Rust Sans-I/O SWE (24 tasks), and Q8_0-aware Weight-Space Programming dual-control pilot",
+      "url": "experiments/X-45/protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "Matched N=1,792 Stage-1 SFT (<=5.0 CU Colab cap), 0-CU Q8_0 WSP pass vs zero-edit parent and r=4 gradient control on Train-Holdout (128) & Calib32 (32), frozen pre-confirm nomination gate, and sealed Confirm256 (256), Legacy-Confirm (64), and SansIO-Holdout (12) on fedora-blade (<=3,584 MiB dmem, 0 B retained).",
+      "caveat": "Autonomous promotion strictly requires >=+5 pp, simultaneous LB>0, ctrl0=true, no wrong-admission increase, <=1.0 pp legacy loss, SansIO-Holdout non-regression, p95<=2,500 ms, and H1>=231/256.",
+      "year": 2026
+    },
+    {
+      "id": "V-X45-RESULT",
+      "title": "Study X-45 sealed results (B.A.R.B. inside Leonardo): Compact-SurfaceIR v2 + packet_norm Hybrid +53.12 pp on Confirm256 (229/256, p95=2,320 ms, wa 84->7, ctrl 25->1, SansIO-Holdout 5->7/12 uncensored); Direct-DNF ctrl0=true & 62/64 legacy parity (206/256); WSP pilot falsified on Train-Holdout (not_promoted) despite 39->0 Q8_0 clamping and unpromoted 231/256 Confirm256",
+      "url": "experiments/X-45/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "1.28 CU total Colab G4/L4 (Active assignments: 0) and all 15/15 sealed fedora-blade Q8_0 GPU slots (<=2,991.9 MiB peak VRAM, 0 B retained, 0 errors, frozen nomination sha256=45f4cb89...) across Confirm256 (256), Legacy-Confirm (64), and SansIO-Holdout (12) plus Train-Fit (128), Train-Holdout (128), Calib32 (32), and SansIO-Train (12).",
+      "caveat": "Compact-SurfaceIR regressed unnormalized single-turn Legacy-Confirm (41/64 vs 62/64, 16 ooc) and left ctrl=1/256 (scoped_only); Direct-DNF hit ctrl0=true and exact 62/64 legacy parity at 206/256 (<231 H1); activation-blind WSP failed Train-Holdout dual-control gate (not_promoted).",
       "year": 2026
     }
   ],
@@ -5900,6 +5918,30 @@
         "V-X44-SCREEN-RESULT",
         "V-X44-PROTOCOL",
         "V-X44-RESULT"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-45",
+        "family": "B.A.R.B. inside Leonardo: multi-session packet_norm, Compact-SurfaceIR v2 (prefix_cache_n=16), Rust Sans-I/O SWE, and Q8_0-aware WSP dual-control pilot",
+        "question": "Does combining pure-Rust packet_norm (provenance + visible synonym aliases), Compact-SurfaceIR v2 with KV prefix caching (prefix_cache_n=16), and N=1,792 multi-session + Sans-I/O SFT resolve X-44's control/synonym/latency bottlenecks under <=2,500 ms p95 and <=3,584 MiB dmem, and does 0-CU Q8_0-aware static Weight-Space Programming beat both its zero-edit parent and a matched-rank r=4 gradient control?",
+        "baseline": "Sealed X-44 incumbent x44-direct-dnf-sft1/lexical (93/256 Confirm256, 62/64 Legacy-Confirm, 5/12 uncensored SansIO-Holdout) plus zero-edit Stage-1 parent x45-compact-sir-sft1 and 0.053-CU r=4 gradient control x45-grad-ctrl.",
+        "treatment": "Matched Stage-1 SFT arms (x45-direct-dnf-sft1 vs x45-compact-sir-sft1, N=1,792 roots), pure-Rust packet_norm + PersistentHybridIndex, 24 executable Rust Sans-I/O tasks, and 0-CU Q8_0-aware WSP (wsp-profile, wsp-apply, wsp-audit).",
+        "controls": "Strict D3 sequencing, 100% typed_obs sanity across 544 worlds + 24/24 gold rustc checks, dual-control WSP pilot on Train-Holdout (128) + Calib32 (32), frozen x45_confirm_nomination.json before any holdout execution, and verified Active assignments: 0.",
+        "metrics": "Sealed Confirm256 (N=256, 2,500 ms deadline + uncensored), Legacy-Confirm (N=64), SansIO-Holdout (N=12), wrong admissions, control failures, simultaneous Clopper-Pearson bounds, shadow F-185, peak Blade VRAM <=3,584 MiB, 0 B retained, Colab CU <=5.0.",
+        "decision_gate": "Promote challenger iff >=+5.0 pp with simultaneous LB>0, ctrl0=true, no wrong-admission increase, <=1.0 pp legacy loss, SansIO-Holdout non-regression, p95<=2,500 ms, and H1>=231/256; promote WSP iff >=+7 net wins and p<0.05 against both controls on Train-Holdout plus >=+2W/0L on Calib32.",
+        "falsifier": "COMPLETE (SCOPED_ONLY +53.12 pp Confirm256 breakthrough; WSP pilot NOT_PROMOTED on Train-Holdout despite 39->0 Q8_0 clamping & unpromoted 231/256 Confirm256): x45-compact-sir-sft1/hybrid reached 229/256 (89.45%, +53.12 pp, p=3.85e-35, wa 84->7, ctrl 25->1, p95=2,320.4 ms, SansIO-Holdout 5->7/12 uncensored) and flipped Hybrid vs Lexical to +24.22 pp, but regressed Legacy-Confirm (41/64 vs 62/64, 16 ooc) and left ctrl=1; x45-direct-dnf-sft1/hybrid hit 206/256 (+44.14 pp) with ctrl0=true across all 608 worlds and exact 62/64 legacy parity; 0-CU WSP failed Train-Holdout dual-control (+1 net vs parent, -3 vs r=4 grad-ctrl, wa 1->2; not_promoted) before scoring 231/256 (H1=true, ctrl=2) on Confirm256.",
+        "device": "Colab G4/L4 (1.28 CU total, Active assignments: 0) + fedora-blade Q8_0 UQFF (<=2,991.9 MiB peak VRAM, 0 B retained, 0 errors).",
+        "dependencies": "X-44",
+        "priority": "Wave 5 B.A.R.B. inside Leonardo Study X-45",
+        "phase": "complete",
+        "status": "complete"
+      },
+      "origin": "experiments/X-45/result.md",
+      "sources": [
+        "V-X44-RESULT",
+        "V-X45-PROTOCOL",
+        "V-X45-RESULT"
       ]
     }
   ],
