@@ -51,6 +51,11 @@
       "path": "knowledge/records/wave5_x43_colab_rloo.json",
       "sha256": "bbf361bfa87a1f404a82f14e87da124fed7e54a25a90941e0e70c81d5926153a",
       "bytes": 5653
+    },
+    {
+      "path": "knowledge/records/wave5_x44_colloquium.json",
+      "sha256": "1d3077d1e3dd8e2b00de1b11acf423f3b2bedfa1245bf86e48c8a71613953e06",
+      "bytes": 4752
     }
   ]
 }

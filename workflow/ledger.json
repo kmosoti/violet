@@ -1134,5 +1134,23 @@
     ],
     "next_action": "Retain pure supervised diversified Split::Train flywheel (theta0-sft1 / x43-15b-v3-sft1 Q8_0 UQFF) as upgraded 1.5B Leonardo formal proposer; do NOT promote online RLOO; close Study X-40 Gates 1-3 and proceed to Leonardo v0.3 end-to-end integration of upgraded 1.5B formal proposer + X-42 hybrid bitemporal memory (BitemporalKvJournal + TwoClockStore).",
     "outcome": "COMPLETE (GATE 3 RLOO NOT_PROMOTED / REFUTED; SCOPED 1.5B SUPERVISED UPGRADE PROMOTED) at commit da679986 (17.67 CU total Colab A100, Active assignments: 0, Usage rate: 0.00/hr; Blade Q8_0 UQFF <=1,968 MiB peak VRAM, 0 B final, 0 errors across all 13 GPU slots). On untouched sealed X41Confirm (N=120: 96 primary compositional rewrites + 24 controls), direct online RLOO (arm2-rloo: 48/96=50.0%, 72/120 overall, 24/24 controls, 45 wrong adm, p95=1,644.2 ms) LOST to matched-init arm1-verifier-sft (60/96=62.5%, 84/120 overall, 24/24 controls, 33 wrong adm; -12.50 pp, 9W/21L/66T, reverse p=0.0214) and to 1-ep diversified Split::Train v3 SFT theta0-sft1 (66/96=68.75%, 90/120 overall, 24/24 exact controls, 28 wrong adm, p95=1,416.6 ms; -18.75 pp, 4W/22L/70T, reverse p=2.67e-4) while regressing untouched legacy Confirm conditional_precondition (12/16 vs 16/16, 56/64=87.5%). Conversely, theta0-sft1 (0.655 CU, 10.4x cheaper than RLOO) beat incumbent x39-15b-full (29/96=30.21%) by +38.54 pp (38W/1L/57T, 95% CI [+28.1%, +49.0%], p=7.28e-11), cut wrong admissions by 51.7% (58->28), and matched x39-15b-full identically at 60/64 (93.75%) across every stratum of untouched sealed legacy Confirm (16/16 boundary, 16/16 conditional, 8/12 rewrite, 10/10 contra, 10/10 ambig)."
+  },
+  {
+    "study": "X-44",
+    "prerequisites": [
+      "X-43"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "v0.3-Build (0 CU pure-Rust) -> X-44-Screen (0 CU, 2x32 public Train) -> conditional 256-root X-44 (fedora-blade <=3,584 MiB dmem + optional Colab Train-only SFT)",
+    "acceptance": "Ordered gate per Astra xhigh + Carbon H3 Colloquium Ruling (experiments/X-44/colloquium-ruling.md): (1) v0.3-Build (0 CU): repair longmem_index.rs:124 / longmem.rs:237 session alignment (preserving original X-42 receipt + publishing corrected 6-case replay successor), build persistent date-aware lexical baseline (eliminating 2.91 MB rescans), implement digest-bound typed finite-domain SpecFrame adapter wired to BitemporalKvJournal/TwoClockStore, implement SurfaceIR->CoreCIR reference interpreter & deterministic Rust lowerer (shared BoolCircuit, explicit guard preservation, out-of-contract reporting, 0 lowering mismatches), and shadow F-185 witness instrumentation; (2) X-44-Screen (0 CU): freeze two disjoint 32-root public Train diagnostic panels (4-view quartet + Frame-Collision pairs), pass 100% typed-reference sanity, and open the X-44 composition branch ONLY iff >=4 roots in each panel exhibit sufficient visible evidence, an independently verified in-frame correction, and a common residual surviving frozen X-41 selection and X-43 checkpoints (including theta0-sft1); (3) Conditional X-44 (256 fresh independent world roots, 6 prospective paired contrasts isolating Direct-DNF vs SurfaceIR and persistent lexical vs compact 64-128-d fact-key hybrid index, Terra offline grading after freeze): promote iff >=+5 pp (>=13/256 net wins) with simultaneous 1-0.05/12 Clopper-Pearson LB > 0, 0 new integrity/control failures, no extra wrong admissions, <=1 pp loss per prior stratum, combined SurfaceIR+hybrid clears component-removal contrasts (#4/#5) and deployment contrast (#6), warm end-to-end p95 <=2,500 ms, <=4,096 B cumulative query packet, <=32,768 B retained mutable world state, current-boot X-00, 16 GB RAM, 0 B swap, <=3,584 MiB Blade dmem, 0 B retained VRAM (bounded H1 sufficiency additionally requires >=231/256 joint successes and excluding +5 pp challenger gain).",
+    "evidence": [
+      "experiments/X-40/orthogonal-substrate-pi.md",
+      "experiments/X-42/result.md",
+      "experiments/X-43/result.md",
+      "experiments/X-44/colloquium-ruling.md"
+    ],
+    "next_action": "Execute 0-CU v0.3-Build in pure Rust 1.100.0 (forbid(unsafe_code), <=350 LOC/file via xtask verify-boundaries): repair LongMem session alignment + persistent lexical index, add digest-bound SpecFrame adapter + bitemporal interface, build SurfaceIR->CoreCIR interpreter & lowerer, and instrument shadow F-185; then run 0-CU 2x32 public X-44-Screen to adjudicate whether the conditional 256-root 6-contrast X-44 study opens (keep RLOO off the queue and 7B gated behind persistent 1.5B failure + same-info Train headroom)."
   }
 ]

@@ -2322,6 +2322,15 @@
       "scope": "Colab A100 training (17.67 CU total, Active assignments: 0) and fedora-blade Q8_0 UQFF confirm evaluation (<=1,968 MiB VRAM, 0 B retained, 0 errors) across x39-15b-full, theta0-sft1, arm1-verifier-sft, and arm2-rloo on untouched X41Confirm (N=120) and legacy Confirm (N=64).",
       "caveat": "30/96 (31.25%) compositional rewrite residual remains on X41Confirm under theta0-sft1; 7B distillation stays deferred until error analysis distinguishes remaining Split::Train archetype gaps from 1.5B capacity saturation.",
       "year": 2026
+    },
+    {
+      "id": "V-X44-COLLOQUIUM",
+      "title": "Study X-44 colloquium ruling: Astra xhigh + Carbon H3 adoption for Leonardo v0.3 (SurfaceIR->CoreCIR challenger, repaired persistent lexical & compact-vector hybrid memory, digest-bound SpecFrame adapter, shadow F-185, gated behind v0.3-Build and 2x32 X-44-Screen)",
+      "url": "experiments/X-44/colloquium-ruling.md",
+      "kind": "principal investigator ruling",
+      "scope": "Read-only synthesis at base commit 6fd6564dd8718409bce2abc52f03f55e2494a05a (zero confirm prose access) by Astra (gpt-6.2-astra xhigh, Codex session 01a215dc-0718-7e72-8730-f4aba6aaad9b), Carbon (gemini-4-carbon-high sign-off), and Hydrogen deterministic/literature audits covering 10/10 Dev miss anatomy, longmem_index.rs:124 alignment bug, warm256 odd-family stride audit, and ordered v0.3-Build -> X-44-Screen -> conditional 256-root X-44 gate.",
+      "caveat": "Adopts H3 as Leonardo v0.3 engineering architecture while keeping 256-root X-44 reserved (waiting) until v0.3-Build (0 CU) and 2x32 public X-44-Screen (0 CU) verify >=4 common in-frame residuals per panel at 100% typed-reference sanity; H1 sufficiency and H2 capacity escalation remain empirically open.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5834,6 +5843,33 @@
         "V-X42-RESULT",
         "V-X43-PROTOCOL",
         "V-X43-RESULT"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-44",
+        "family": "Leonardo v0.3 H3 factorial evaluation: SurfaceIR->CoreCIR lowering and persistent lexical vs compact-vector hybrid bitemporal memory",
+        "question": "After 0-CU v0.3-Build repairs and 2x32 public X-44-Screen verification of an in-frame residual, do compositional SurfaceIR->CoreCIR deterministic Rust lowering and a bounded compact-vector hybrid fact-key index individually and jointly improve 256-root end-to-end grounded world accuracy over Direct-DNF theta0-sft1 plus repaired persistent lexical retrieval under Blade resource and integrity caps?",
+        "baseline": "Released theta0-sft1 Q8_0 (Direct-DNF) + repaired session-aligned persistent date-aware lexical index + admitted BitemporalKvJournal/TwoClockStore configuration under <=4,096 B query read, <=32,768 B mutable world state, warm p95 <=2,500 ms, and <=3,584 MiB Blade dmem.",
+        "treatment": "Factorial 6-contrast evaluation isolating matched Direct-DNF SFT vs theta0-sft1, SurfaceIR->CoreCIR deterministic Rust lowerer (with shared BoolCircuit and explicit out-of-contract reporting) vs Direct-DNF, and compact 64-128-d fact-key hybrid index vs persistent lexical index, plus shadow F-185 witness instrumentation and digest-bound SpecFrame adapter.",
+        "controls": "0-CU v0.3-Build prerequisite (preserving original X-42 receipt + corrected 6-case replay successor); 0-CU 2x32 disjoint public Train X-44-Screen with 4-view quartet (100% typed_obs sanity, canonical_nl, bijective schema_alpha, raw_world with backdated correction, last-support withdrawal, and untrusted decoy) + Frame-Collision pairs; frozen predictions before Terra grading; no whole-history rescans in persistent-index arm; RLOO off queue; 7B gated behind persistent 1.5B failure + same-info Train headroom.",
+        "metrics": "Binary joint root success on 256 fresh independent world roots (post-correction action + preserved historical answer + all integrity/control gates), wrong admissions, prior-stratum retention (<=1 pp loss), simultaneous 1-0.05/12 Clopper-Pearson paired bounds across 6 contrasts, cumulative <=4,096 B read, <=32,768 B mutable world state, scan/index/I/O metered separately, warm end-to-end p95 <=2,500 ms, co-resident Blade <=3,584 MiB dmem, 16 GB RAM, 0 B swap, 0 B retained VRAM.",
+        "decision_gate": "Open X-44 composition branch ONLY after v0.3-Build completes and 2x32 X-44-Screen verifies 100% typed-reference sanity and >=4 roots per panel with sufficient visible evidence, verified in-frame correction, and a common residual surviving X-41 selection and X-43 checkpoints (including theta0-sft1). Promote iff >=+5 pp (>=13/256 net wins), simultaneous lower bound > 0, 0 new integrity/control failures, no extra wrong admissions, <=1 pp per-stratum loss, and combined SurfaceIR+hybrid clears both component-removal contrasts (#4/#5) and deployment contrast (#6). Bounded H1 sufficiency additionally requires >=231/256 joint successes and excluding a +5 pp challenger gain.",
+        "falsifier": "WAITING ON v0.3-Build AND X-44-Screen (0 measured qualifying intersections today across 1,504 unprobed Train items): retain cheaper eligible incumbent if simultaneous upper bound excludes +5 pp; halt affected arm on any unsupported write, future-information leak, source-identity mismatch, checker disagreement presented as success, custody breach, or resource violation.",
+        "device": "fedora-blade CPU+GPU worker (current-boot X-00, 16 GB RAM, 0 B swap, <=3,584 MiB dmem, 0 B retained VRAM) + optional Colab Train-only SFT (0-CU local cross-builds, verified Active assignments: 0).",
+        "dependencies": "X-43",
+        "priority": "Wave 5 Leonardo v0.3 H3 Gated Study",
+        "phase": "v0.3_build",
+        "status": "waiting"
+      },
+      "origin": "experiments/X-44/colloquium-ruling.md",
+      "sources": [
+        "V-X40-CHARTER",
+        "V-X40-ORTHO-PI",
+        "V-X41-RESULT",
+        "V-X42-RESULT",
+        "V-X43-RESULT",
+        "V-X44-COLLOQUIUM"
       ]
     }
   ],
