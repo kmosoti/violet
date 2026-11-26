@@ -5,6 +5,7 @@ mod cli_ops;
 mod cli_x37;
 mod cli_x41;
 mod cli_x43;
+mod cli_x44;
 
 use std::path::PathBuf;
 
@@ -154,6 +155,20 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
+    /// Run `100%` `typed_obs` sanity gate and export all 5 strictly public `X-44-Screen` prompt views.
+    ExportX44Screen {
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
+    /// Score frozen `X-44-Screen` drafts + `menu3` runs and emit Astra's binding opening verdict.
+    ScoreX44Screen {
+        #[arg(long)]
+        runs_dir: PathBuf,
+        #[arg(long, default_value_t = 10_000)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -202,5 +217,11 @@ fn main() -> Result<()> {
             deadline_ms,
             out_dir,
         } => cli_x43::cmd_score_x43(split.into(), arms, mode.into(), deadline_ms, out_dir),
+        Cmd::ExportX44Screen { out_dir } => cli_x44::cmd_export_x44_screen(out_dir),
+        Cmd::ScoreX44Screen {
+            runs_dir,
+            deadline_ms,
+            out_dir,
+        } => cli_x44::cmd_score_x44_screen(runs_dir, deadline_ms, out_dir),
     }
 }

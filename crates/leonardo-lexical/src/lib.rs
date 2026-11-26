@@ -12,6 +12,7 @@ pub mod grammar_parity;
 pub mod surface_ir;
 pub mod x41;
 pub mod x44_bridge;
+pub mod x44_screen;
 
 #[cfg(test)]
 mod flywheel_tests;
