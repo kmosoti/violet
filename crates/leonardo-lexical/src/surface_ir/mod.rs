@@ -5,6 +5,7 @@
 pub mod ast;
 pub mod circuit;
 pub mod compact_wire;
+pub mod h46a_wire;
 pub mod interp;
 pub mod lower;
 mod nnf;
@@ -19,6 +20,10 @@ pub use circuit::{
 pub use compact_wire::{
     CompactAtom, CompactBranch, CompactJoin, CompactOp, CompactSirProposal, CompactStatus,
     compact_sir_json_schema_for_descriptor, parse_compact_sir_proposal,
+};
+pub use h46a_wire::{
+    H46aBranch, H46aBranchJoin, H46aProposal, H46aStatus, format_canonical_atom,
+    h46a_json_schema_for_descriptor, parse_h46a_atom, parse_h46a_proposal,
 };
 pub use interp::{
     eval_surface_atom, eval_surface_expr, eval_surface_ir, eval_surface_ir_parts,

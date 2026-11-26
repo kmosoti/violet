@@ -8,6 +8,7 @@ mod cli_x43;
 mod cli_x44;
 mod cli_x44_study;
 mod cli_x45;
+mod cli_x46;
 
 use std::path::PathBuf;
 
@@ -213,6 +214,20 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
+    /// Verify `48/48` `SansIO-Bench-48` gold solutions offline via `rustc` and zero overlap with X-45.
+    VerifyBench48 {
+        #[arg(long, default_value_t = 4_000)]
+        timeout_ms: u64,
+    },
+    /// Harvest strictly `Split::Train`-only `X-02..X-45` + Exercism + 1-bit near-miss records.
+    HarvestBarbExperiences {
+        #[arg(long, default_value = "/data/violet")]
+        data_root: PathBuf,
+        #[arg(long, default_value = "/data/violet/barb-experiences-v0")]
+        out_dir: PathBuf,
+        #[arg(long, default_value_t = true)]
+        require_disk: bool,
+    },
 }
 
 fn main() -> Result<()> {
@@ -283,5 +298,11 @@ fn main() -> Result<()> {
             deadline_ms,
             out_dir,
         } => cli_x45::cmd_score_x45_study(runs_dir, split.into(), deadline_ms, out_dir),
+        Cmd::VerifyBench48 { timeout_ms } => cli_x46::cmd_verify_bench48(timeout_ms),
+        Cmd::HarvestBarbExperiences {
+            data_root,
+            out_dir,
+            require_disk,
+        } => cli_x46::cmd_harvest_barb_experiences(data_root, out_dir, require_disk),
     }
 }

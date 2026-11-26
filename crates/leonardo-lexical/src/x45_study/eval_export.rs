@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::benchmark::{Split, generate_split, system_prompt as legacy_system_prompt, user_prompt as legacy_user_prompt};
+use crate::benchmark::{Split, generate_split};
 use crate::cir::{DescriptorBoolProjection, DescriptorProposal, SpecFrameDescriptor};
 use crate::surface_ir::{CompactSirProposal, LowerOutcome, eval_surface_ir, lower_to_core_cir};
 use crate::x44_bridge::{AdapterError, AsOfEvidencePacket, FrameAmendment, FrameCollisionDecision, FrameCollisionPolicy};
@@ -217,13 +217,10 @@ fn verify_collision(w: &X44World, desc: &SpecFrameDescriptor, store: &TwoClockSt
     Ok(e0 && e1)
 }
 
-fn domain_maps(repr: X45Representation, legacy_override: bool) -> (BTreeMap<String, String>, BTreeMap<String, Value>) {
+fn domain_maps(repr: X45Representation) -> (BTreeMap<String, String>, BTreeMap<String, Value>) {
     let (mut sys, mut sch) = (BTreeMap::new(), BTreeMap::new());
     for d in StudyDomain::ALL {
-        let sp = if legacy_override && d == StudyDomain::AccessControl && repr == X45Representation::DirectDnf {
-            legacy_system_prompt().to_string()
-        } else { system_prompt_for_x45_domain(d, repr) };
-        sys.insert(d.frame_id().into(), sp);
+        sys.insert(d.frame_id().into(), system_prompt_for_x45_domain(d, repr));
         sch.insert(d.frame_id().into(), json_schema_for_x45_domain(d, repr));
     }
     (sys, sch)
@@ -291,7 +288,7 @@ pub fn export_x45_eval(out_dir: &Path) -> Result<X45EvalManifest> {
                         max_durable_index_bytes: m_dur, max_visible_read_bytes: m_vis, max_packet_bytes: m_pkt, per_world: per_w,
                     });
                 }
-                let (system_prompts, schemas) = domain_maps(repr, false);
+                let (system_prompts, schemas) = domain_maps(repr);
                 let doc = X45StudyPromptsDoc {
                     schema: "violet-x45-study-prompts-v1".into(), split, subset: subset.into(),
                     representation: repr.as_str().into(), retriever: mode.as_str().into(),
@@ -303,12 +300,11 @@ pub fn export_x45_eval(out_dir: &Path) -> Result<X45EvalManifest> {
     }
 
     for repr in X45Representation::ALL {
-        let (system_prompts, schemas) = domain_maps(repr, true);
+        let (system_prompts, schemas) = domain_maps(repr);
         let cases = generate_split(Split::Confirm).into_iter().map(|c| {
-            let up = match repr {
-                X45Representation::DirectDnf => legacy_user_prompt(&c.to_public()),
-                X45Representation::CompactSir => format_x45_single_rule_prompt(StudyDomain::AccessControl, &c.domain_context, &c.source_prose, repr),
-            };
+            let up = format_x45_single_rule_prompt(
+                StudyDomain::AccessControl, &c.domain_context, &c.source_prose, repr,
+            );
             X45StudyPromptCase { cluster_id: c.cluster_id, domain: StudyDomain::AccessControl.frame_id().into(), user_prompt: up }
         }).collect();
         let doc = X45StudyPromptsDoc {

@@ -11,7 +11,7 @@ use leonardo_flywheel::runner_x45::{
     StudyStage, load_x45_confirm_nomination, parse_and_validate_x45_prompts, parse_x45_study_slot,
 };
 use leonardo_flywheel::sys_metrics::{Rng64, sha256_file};
-use leonardo_flywheel::wsp::audit::run_wsp_audit;
+use leonardo_flywheel::wsp::audit::{run_wsp_audit, run_wsp_audit_stage1};
 use leonardo_flywheel::wsp::operator::{SubspaceDonor, WspRecipe, run_wsp_apply};
 use leonardo_flywheel::wsp::profile::run_wsp_profile;
 use leonardo_lexical::benchmark::Split;
@@ -218,6 +218,7 @@ fn wsp_apply_svd_denoise_rank_and_donor_suppress_isotropic_noise() {
     write_st_checkpoint(&donor_dir, vec![("model.layers.0.self_attn.o_proj.weight", StDtype::BF16, vec![64, 64], donor_w)]);
 
     let pre = run_wsp_profile(&base_dir, &tuned_dir, &root.join("pre.json")).unwrap();
+    let donor_sha = sha256_file(&donor_dir.join("model.safetensors")).unwrap();
     let recipe = WspRecipe {
         name: "svd_r2".into(),
         parent_sha256: sha256_file(&base_dir.join("model.safetensors")).unwrap(),
@@ -226,17 +227,40 @@ fn wsp_apply_svd_denoise_rank_and_donor_suppress_isotropic_noise() {
         default_scale: 1.0,
         svd_denoise_rank: Some(2),
         q8_max_block_inflation: Some(1.50),
-        subspace_donor: Some(SubspaceDonor { dir: donor_dir.display().to_string(), scale: 0.5, rank: 1 }),
+        subspace_donor: Some(SubspaceDonor {
+            dir: donor_dir.display().to_string(),
+            donor_sha256: Some(donor_sha.clone()),
+            scale: 0.5,
+            rank: 1,
+        }),
         hypothesis: "rank-2 subspace denoising".into(),
     };
     let rpath = root.join("recipe.json");
     fs::write(&rpath, serde_json::to_string_pretty(&recipe).unwrap()).unwrap();
-    let _ = run_wsp_apply(&base_dir, &tuned_dir, &rpath, &wsp_dir).unwrap();
+    let rcpt = run_wsp_apply(&base_dir, &tuned_dir, &rpath, &wsp_dir).unwrap();
+    assert_eq!(rcpt.donor_weights_sha256.as_deref(), Some(donor_sha.as_str()));
     let post = run_wsp_profile(&base_dir, &wsp_dir, &root.join("post.json")).unwrap();
 
     assert!(pre.top_sv_tensors[0].residual_energy_ratio > 0.10);
     assert!(post.top_sv_tensors[0].residual_energy_ratio < 0.02);
     assert!(post.top_sv_tensors[0].effective_spectral_rank <= 2.3);
+
+    // Stage-1 audit + donor SHA-256 mismatch rejection + full & orthogonal error reporting
+    let (uqff_a, uqff_b) = (root.join("s1.uqff"), root.join("wsp.uqff"));
+    fs::write(&uqff_a, b"s1").unwrap();
+    fs::write(&uqff_b, b"wsp").unwrap();
+    let ok_s1 = run_wsp_audit_stage1(
+        &base_dir, Some(&tuned_dir), &wsp_dir, &uqff_a, &uqff_b,
+        Some(&donor_sha), 1.50, 0.50, &root.join("s1_pass.json"),
+    ).unwrap();
+    assert!(ok_s1.passed, "expected stage1 audit pass: {:?}", ok_s1.reasons);
+    assert!(ok_s1.full_reconstruction_error > 0.0);
+    assert!(ok_s1.orthogonal_reconstruction_error >= 0.0);
+    let bad_donor = run_wsp_audit_stage1(
+        &base_dir, Some(&tuned_dir), &wsp_dir, &uqff_a, &uqff_b,
+        Some(&"0".repeat(64)), 1.50, 0.50, &root.join("s1_bad_donor.json"),
+    ).unwrap();
+    assert!(!bad_donor.passed && !bad_donor.receipt_valid);
     let _ = fs::remove_dir_all(&root);
 }
 

@@ -5,6 +5,7 @@
 pub mod audit;
 pub mod operator;
 pub mod profile;
+pub mod recon;
 
 use std::collections::HashMap;
 use std::fs::{self, File};

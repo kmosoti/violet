@@ -1177,5 +1177,39 @@
     ],
     "next_action": "Convene the 4-way, 4-round Study X-45 Research Colloquium to resolve the Compact-SurfaceIR Legacy-Confirm lowering mismatch (41/64 vs 62/64) and final 1/256 control residual, refine/rename the Weight-Space Programming paradigm for activation-guided / Q4 / merging regimes, audit donor materials, and finalize mechanistic MELT + FabricO11y improvements before Study X-46.",
     "outcome": "COMPLETE (B.A.R.B. barb-0.4-q25c-1.5b inside Leonardo: SCOPED_ONLY +53.12 pp Confirm256 breakthrough; Hybrid +24.22 pp flip; Direct-DNF ctrl0=true & 62/64 legacy parity; WSP pilot NOT_PROMOTED despite 39->0 Q8_0 clamping & unpromoted 231/256 Confirm256) at 1.28 CU Colab total (Active assignments: 0) and <=2,991.9 MiB Blade VRAM (0 B retained, 0 errors, frozen nomination sha256=45f4cb89...). On sealed Confirm256 (N=256, 2,500 ms deadline): nominated x45-compact-sir-sft1/hybrid scored 229/256 (89.45%, 234 uncensored, wa=7, ctrl=1, syn=0, ooc=10, p95=2,320.4 ms <= 2,500 ms) vs incumbent x44-direct-dnf-sft1/lexical 93/256 (36.33%, wa=84, ctrl=25): +53.12 pp (+136 net, 142W/6L, CP LB +0.398, p=3.85e-35), flipping Hybrid vs Lexical to +24.22 pp (64W/2L, p=3.00e-17) and lifting SansIO-Holdout 5/12->7/12 uncensored (12/12 pure), while regressing unnormalized single-turn Legacy-Confirm (41/64 vs 62/64, 16 ooc) and leaving ctrl=1. Matched x45-direct-dnf-sft1/hybrid scored 206/256 (80.47%, +44.14 pp, 130W/17L, p=4.83e-23, p95=2,150.6 ms) with ctrl0=true across all 608 worlds, exact 62/64 (96.88%, p95=924.0 ms) Legacy-Confirm parity, and 10/12 compiled / 6/12 uncensored SansIO-Holdout. 0-CU static WSP (x45-wsp-tuned) eliminated 39->0 Q8_0 inflated blocks cleanly but failed the Train-Holdout dual-control gate (+1 net vs parent 120 vs 119, -3 vs 0.053-CU r=4 grad-ctrl 123/128, wa 1->2; not_promoted) before scoring 231/256 (90.23%, H1=true, 236 uncensored, ctrl=2, +2 net 4W/2L p=0.3438 vs parent) on sealed Confirm256. Shadow F-185 prevented 106 wrong admissions at 6 lost (+50.24 pp error reduction, 0.0% gated selective error)."
+  },
+  {
+    "study": "X-46",
+    "prerequisites": [
+      "X-45"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "ready",
+    "work_window": "fedora-blade (RTX 3060, 3,584 MiB kernel dmem) + Dell G15 (RTX 3050 Ti, 4 GB VRAM) at 0 CU Colab",
+    "acceptance": "0-CU pre-flight & baseline qualification (experiments/X-46/protocol.md): (1) Bool comparator sort rejection in lower.rs + H46a+unsat <=60 Qwen2.5 BPE completion tokens + unified prompt envelope across Legacy-Confirm and Confirm256; (2) Stage-1 W_stage1 wsp-audit with donor_sha256 pinning and full+orthogonal Q8_0 recon error; (3) SansIO-Bench-48 (48/48 offline rustc pass, 0 overlap with X-45) and Split::Train kmosoti/barb-experiences (overlap_audit==0 across all eval/holdout/Bench-48 splits); (4) pure Burn 0.22.1 + CubeCL 0.11.4 core stack (zero Candle in barb-infer/barb-train) passing jepa-core/jepa-burn Gate-0, L0-L3.5 invariants, AcceleratorProfile checks (T4/L4/A100/H100/G4/Blade/G15), isolated Candle parity oracle, Titans <=32 MiB -4.3595 contraction, k=1..32 0 B KV growth, <=3,072 MiB M_peak, and 6-rung local baselines.",
+    "evidence": [
+      "experiments/X-45/result.md",
+      "experiments/X-46/protocol.md"
+    ],
+    "next_action": "Execute first-party Burn+CubeCL jepa-core/jepa-burn Gate-0, L0-L3.5 parity/VRAM/Titans qualification, and 0-CU 6-rung baselines across fedora-blade and Dell G15 (0 CU Colab, Active assignments: 0); once all pre-flight gates pass, record X-46 result and promote X-47 from waiting to ready."
+  },
+  {
+    "study": "X-47",
+    "prerequisites": [
+      "X-45",
+      "X-46"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Colab L4/A100 (<=3.50 CU cap: 3.20 nominal + 0.30 reserve, Active assignments: 0) + fedora-blade / Dell G15 (<=3,072 MiB VRAM, 0 B retained)",
+    "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=3.50 CU. Require all 6 Holm-adjusted McNemar contrasts p<0.05 across N=1,024 fresh worlds, >=95% X-17 near-miss, non-negative monotonic k=1..32 accuracy & margin scaling at 0 B KV growth, ctrl0=true, <=1 pp legacy loss, symbolic p95<=2,500 ms, SansIO-Bench-48 p95<=5,000 ms, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
+    "evidence": [
+      "experiments/X-45/result.md",
+      "experiments/X-46/protocol.md",
+      "experiments/X-47/protocol.md"
+    ],
+    "next_action": "Remain state=waiting until Study X-46 completes all 0-CU corpus, L0-L3.5, AcceleratorProfile, Parity, and Blade/G15 VRAM gates; then lock immutable 1,024-root fit bank and S1-S5 lease hashes before reserving <=3.50 CU Colab assignment."
   }
 ]

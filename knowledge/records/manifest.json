@@ -4,8 +4,8 @@
   "shards": [
     {
       "path": "knowledge/records/epoch1_backfill.json",
-      "sha256": "181487916c495fea4807d3f6d9b75bcbc89e71809c003383ace4258b7adb4b70",
-      "bytes": 86020
+      "sha256": "6a9e4e4380b7fe581a8853c31aff0628f8c59de0cd11e1cd32c7961860967787",
+      "bytes": 86826
     },
     {
       "path": "knowledge/records/wave1_x33_x34_x36.json",
@@ -66,6 +66,11 @@
       "path": "knowledge/records/wave5_x45_wsp_study_result.json",
       "sha256": "48896fdc718f6a16e62a2e55d596ff59b311406979f5723d53409fc0db4392c6",
       "bytes": 8042
+    },
+    {
+      "path": "knowledge/records/wave5_storage_archive_20261126.json",
+      "sha256": "cc619deadb5df1f92cf761d656dcc632e112becbbe9281ac1247d7c33e901a17",
+      "bytes": 8419
     }
   ]
 }

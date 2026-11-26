@@ -4,10 +4,12 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::ast::SurfaceLimits;
+use super::ast::{Operand, SurfaceAtom, SurfaceExpr, SurfaceLimits};
 use super::nnf::{Nnf, estimate_dnf_clauses, to_nnf};
 use super::proposal::SurfaceIrProposal;
-use crate::cir::{CirProposal, DescriptorAtom, DescriptorProposal, ProposalStatus, SpecFrameDescriptor};
+use crate::cir::{
+    CirProposal, CmpOp, DescriptorAtom, DescriptorProposal, ProposalStatus, SpecFrameDescriptor,
+};
 
 /// Successfully lowered CoreCIR payload bound to a `SpecFrameDescriptor`.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -25,6 +27,7 @@ pub enum LowerOutcome {
     OutOfContractClauseWidth { clause_atoms: usize, max_atoms_per_clause: usize },
     OutOfContractGuardOverflow { reason: String },
     OutOfContractAstLimits { reason: String },
+    OutOfContractSortError { reason: String },
     ValidationError(String),
 }
 
@@ -47,6 +50,14 @@ pub fn lower_to_core_cir_with_limits(
     }
     if let Err(reason) = prop.validate_bounds(limits) {
         return LowerOutcome::OutOfContractAstLimits { reason };
+    }
+    if let Some(g_expr) = &prop.guard
+        && let Err(outcome) = validate_expr_sorts(g_expr, desc)
+    {
+        return outcome;
+    }
+    if let Err(outcome) = validate_expr_sorts(&prop.rule, desc) {
+        return outcome;
     }
     if prop.status != ProposalStatus::Ground {
         let dp = DescriptorProposal {
@@ -241,4 +252,73 @@ fn merge_clause(
         merged.push(a.clone());
     }
     Ok(Some(merged))
+}
+
+fn validate_expr_sorts(expr: &SurfaceExpr, desc: &SpecFrameDescriptor) -> Result<(), LowerOutcome> {
+    match expr {
+        SurfaceExpr::Const { .. } => Ok(()),
+        SurfaceExpr::Atom { atom } => validate_atom_sort(atom, desc),
+        SurfaceExpr::Not { expr } => validate_expr_sorts(expr, desc),
+        SurfaceExpr::And { items } | SurfaceExpr::Or { items } => {
+            for item in items {
+                validate_expr_sorts(item, desc)?;
+            }
+            Ok(())
+        }
+        SurfaceExpr::Xor { lhs, rhs }
+        | SurfaceExpr::Implies { antecedent: lhs, consequent: rhs }
+        | SurfaceExpr::Unless { main: lhs, exception: rhs, .. } => {
+            validate_expr_sorts(lhs, desc)?;
+            validate_expr_sorts(rhs, desc)
+        }
+    }
+}
+
+fn validate_atom_sort(atom: &SurfaceAtom, desc: &SpecFrameDescriptor) -> Result<(), LowerOutcome> {
+    enum ConstSort {
+        Int(i64),
+        Bool,
+    }
+    let (var_name, const_val) = match (&atom.lhs, &atom.rhs) {
+        (Operand::Var { name }, Operand::Int { value })
+        | (Operand::Int { value }, Operand::Var { name }) => (name.as_str(), ConstSort::Int(*value)),
+        (Operand::Var { name }, Operand::Bool { .. })
+        | (Operand::Bool { .. }, Operand::Var { name }) => (name.as_str(), ConstSort::Bool),
+        _ => {
+            return Err(LowerOutcome::OutOfContractSortError {
+                reason: "SurfaceAtom must compare one variable against one typed constant".into(),
+            });
+        }
+    };
+    let Some(spec) = desc.var(var_name) else {
+        return Err(LowerOutcome::ValidationError(format!(
+            "unknown variable '{var_name}' in frame '{}'",
+            desc.frame_id
+        )));
+    };
+    if spec.is_bool() {
+        if !matches!(atom.op, CmpOp::Eq | CmpOp::Ne) {
+            return Err(LowerOutcome::OutOfContractSortError {
+                reason: format!(
+                    "boolean observable '{var_name}' rejects ordering comparator '{}'",
+                    atom.op.as_str()
+                ),
+            });
+        }
+        if let ConstSort::Int(n) = const_val
+            && n != 0
+            && n != 1
+        {
+            return Err(LowerOutcome::OutOfContractSortError {
+                reason: format!(
+                    "boolean observable '{var_name}' rejects non-binary constant {n}"
+                ),
+            });
+        }
+    } else if matches!(const_val, ConstSort::Bool) {
+        return Err(LowerOutcome::OutOfContractSortError {
+            reason: format!("integer observable '{var_name}' rejects boolean constant"),
+        });
+    }
+    Ok(())
 }

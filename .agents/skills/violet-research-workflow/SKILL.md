@@ -15,6 +15,7 @@ description: >-
   `jj workspace add /data/violet/ws-<role>`
 - Spawn authors with `workspace:"inherit"`, strictly disjoint file lists, and frozen shared JSON/filename contracts; spawn one read-only `verifier` worker to audit contract parity, `<= 350` LOC/file, `#![forbid(unsafe_code)]`, and zero path collisions before landing.
 - Keep at most one active `monitor` across waves and keep board posts terse to conserve quota.
+- Apply global `jj-swarm-ops` hygiene for long tasks and shutdown: verify `pgrep` and output mtimes before intervening on `[stall]` alerts, and post a terse `[done]` message with **no `@` mentions** prior to `swarm kill`.
 - After `[VERIFIED]`, kill wave workers, linearly rebase commits onto the study bookmark (`jj rebase -r <rev> -d <dest>`), and clean up temporary workspaces (`jj workspace forget <name> && rm -rf /data/violet/ws-<name>`).
 
 ## 2. Pre-Flight `0 CU` Scientific & Mechanical Gates
@@ -24,6 +25,8 @@ Run these local checks before spending Colab CU or local Blade GPU slots:
 3. **Recursion-Free `LLGuidance` Schemas & Clean Prompts:** Keep constrained-decoding JSON schemas strictly recursion-free (`llguidance 1.9.1` and `mistral.rs 0.9.5` / `llguidance 1.4.0`). Prefer clean single-rule prompts with dynamic domain schemas over stuffing verbose symbol-binding tables into `<= 2B` prompts.
 4. **Content-Key Alignment:** Join multi-source benchmarks by immutable content/timestamp keys rather than positional array indices.
 5. **Pre-Confirm Nomination Lock:** Freeze a calibration-only `*_confirm_nomination.json` artifact before running any `confirm` Blade GPU slot, and verify its presence and SHA-256 inside the Rust slot runner.
+6. **Type/Sort Guards, Prompt Symmetry & Direct-Parent Diffing:** Fail closed on out-of-contract sort/operator combinations prior to IR expansion; verify identical prompt envelopes across competing experimental arms; and diff post-training diagnostics against their hash-pinned direct parent checkpoint rather than an un-tuned base model.
+7. **External Corpus Custody Gate:** Before exporting derived corpora to external hosting (e.g., private Hugging Face dataset repositories), verify repository privacy (`private == true`) and pass fail-closed cryptographic + n-gram zero-overlap checks against all evaluation, holdout, and calibration splits.
 
 ## 3. Colloquium & Escalation Discipline
 - Reserve `Astra` (`xhigh`) for genuinely uncertain architectural or statistical rulings; pass exact decision, competing hypotheses, evidence paths, and falsification thresholds.

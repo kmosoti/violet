@@ -2451,17 +2451,17 @@
     {
       "bundle_id": "SB-X32-INCREMENTAL-HOLD",
       "logical_path": "/data/violet/x32-runs/trash/x32-video-method-checks-01/target/debug/incremental",
-      "tier": "hot",
+      "tier": "retired",
       "custody_class": "public_cache_rebuildable",
       "exclusive_bytes": 11190272,
       "shared_hardlink_bytes": 0,
       "bundle_sha256": null,
-      "manifest_sha256": null,
+      "manifest_sha256": "3880e9b6db6e9b02a5a2896e6e23f3166762d89e3fb170689ea41cf204ee9793",
       "remote_uri": null,
       "remote_object_id": null,
       "restore_verified_at": null,
-      "evicted_at": null,
-      "status": "blocked_invalid_grant"
+      "evicted_at": "2026-11-26T23:02:00.102912+00:00",
+      "status": "retired_verified_20261126"
     },
     {
       "bundle_id": "SB-VIOLET-INCR-5DIRS-HOLD",
@@ -2481,17 +2481,17 @@
     {
       "bundle_id": "SB-X29-BOLMO-LOWBIT-WEIGHTS",
       "logical_path": "/data/violet/x29-runs/{bolmo,low-bit}/input",
-      "tier": "warm",
+      "tier": "cold",
       "custody_class": "cold_eligible",
-      "exclusive_bytes": 21976322048,
+      "exclusive_bytes": 23230801472,
       "shared_hardlink_bytes": 0,
-      "bundle_sha256": null,
-      "manifest_sha256": null,
-      "remote_uri": null,
-      "remote_object_id": null,
+      "bundle_sha256": "7a338e06188d01e45b8c91b79d8e8586cfbb6e620bd7a613b82e3029ed76aee4",
+      "manifest_sha256": "91e4a1a9bbbd1afc40e1174105afc4c3eadc02c719ed544461576071d7e3e188",
+      "remote_uri": "https://drive.google.com/file/d/1ef_H-GAMH0gSo4_NT3yXK8Vsd5t6Rp9S/view | moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-x29-cold-assets/x29-bolmo-lowbit-inputs.tar.zst",
+      "remote_object_id": "1ef_H-GAMH0gSo4_NT3yXK8Vsd5t6Rp9S",
       "restore_verified_at": null,
-      "evicted_at": null,
-      "status": "retained_local_unverified"
+      "evicted_at": "2026-11-26T23:59:42.880741+00:00",
+      "status": "evicted_verified"
     },
     {
       "bundle_id": "SB-X29-SONAR-HOT",
@@ -2511,17 +2511,17 @@
     {
       "bundle_id": "SB-X29-VJEPA-ORIGINAL",
       "logical_path": "/data/violet/x29-runs/vjepa-original/assets",
-      "tier": "warm",
+      "tier": "cold",
       "custody_class": "cold_eligible",
-      "exclusive_bytes": 5288039915,
+      "exclusive_bytes": 5592300612,
       "shared_hardlink_bytes": 0,
-      "bundle_sha256": null,
-      "manifest_sha256": null,
-      "remote_uri": null,
-      "remote_object_id": null,
+      "bundle_sha256": "04dbaf6bdf119ef13eb1b4116b7f00aa96254996c912b36ad58f57659b492c88",
+      "manifest_sha256": "ca97e4e1f224d4930bab19556f913f7fb692ffef9f485e9a9572822e917ccee2",
+      "remote_uri": "https://drive.google.com/file/d/1ZkQgdg14wi2Yxf3hPbEueR-tYyY3Ryk9/view | moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-x29-cold-assets/x29-vjepa-original-assets.tar.zst",
+      "remote_object_id": "1ZkQgdg14wi2Yxf3hPbEueR-tYyY3Ryk9",
       "restore_verified_at": null,
-      "evicted_at": null,
-      "status": "retained_local_unverified"
+      "evicted_at": "2026-11-26T23:44:40.440820+00:00",
+      "status": "evicted_verified"
     },
     {
       "bundle_id": "SB-X31-PROTECTED-WORLD",

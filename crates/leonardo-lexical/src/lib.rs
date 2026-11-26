@@ -15,6 +15,7 @@ pub mod x44_bridge;
 pub mod x44_screen;
 pub mod x44_study;
 pub mod x45_study;
+pub mod x46_barb;
 
 #[cfg(test)]
 mod flywheel_tests;

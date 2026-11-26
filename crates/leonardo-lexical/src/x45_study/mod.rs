@@ -25,9 +25,9 @@ pub use eval_export::{
     export_x45_eval, run_x45_study_sanity,
 };
 pub use frames_x45::{
-    X45Representation, format_frame_header, format_x45_single_rule_prompt,
-    json_schema_for_x45_domain, sansio_system_prompt, shared_x45_training_system_prompt,
-    system_prompt_for_x45_domain,
+    X45Representation, format_frame_header, format_unified_rule_envelope,
+    format_x45_single_rule_prompt, h46a_system_prompt_for_domain, json_schema_for_x45_domain,
+    sansio_system_prompt, shared_x45_training_system_prompt, system_prompt_for_x45_domain,
 };
 pub use overlap_audit::X45OverlapAudit;
 pub use packet_norm::{

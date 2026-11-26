@@ -26,7 +26,13 @@ const SVD_SEED: u64 = 42;
 const MAX_DONOR_RANK: usize = 4;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct SubspaceDonor { pub dir: String, pub scale: f64, pub rank: usize }
+pub struct SubspaceDonor {
+    pub dir: String,
+    #[serde(default)]
+    pub donor_sha256: Option<String>,
+    pub scale: f64,
+    pub rank: usize,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct WspRecipe {
@@ -51,6 +57,10 @@ pub struct WspReceipt {
     pub parent_weights_sha256: String,
     pub tuned_dir: String,
     pub tuned_weights_sha256: String,
+    #[serde(default)]
+    pub donor_dir: Option<String>,
+    #[serde(default)]
+    pub donor_weights_sha256: Option<String>,
     pub out_weights_sha256: String,
     pub touched_tensors: usize,
     pub touched_blocks: usize,
@@ -122,7 +132,7 @@ fn mat_dims(shape: &[usize], len: usize) -> (usize, usize) {
 
 fn write_train_receipt(
     base_dir: &Path, tuned_dir: &Path, out_dir: &Path,
-    recipe: &WspRecipe, recipe_sha: &str, parent_sha: &str, out_sha: &str,
+    recipe: &WspRecipe, recipe_sha: &str, parent_sha: &str, donor_sha: Option<&str>, out_sha: &str,
 ) -> Result<()> {
     let (base_tr, tuned_tr) = (base_dir.join("train_receipt.json"), tuned_dir.join("train_receipt.json"));
     let src = if tuned_tr.is_file() { Some(tuned_tr) } else if base_tr.is_file() { Some(base_tr) } else { None };
@@ -135,6 +145,9 @@ fn write_train_receipt(
         obj.insert("wsp_recipe_name".into(), json!(recipe.name));
         obj.insert("wsp_recipe_sha256".into(), json!(recipe_sha));
         obj.insert("parent_weights_sha256".into(), json!(parent_sha));
+        if let Some(dsha) = donor_sha {
+            obj.insert("donor_weights_sha256".into(), json!(dsha));
+        }
         obj.insert("merged_weights_sha256".into(), json!(out_sha));
         obj.insert("base_dir".into(), json!(base_dir.display().to_string()));
         obj.insert("tuned_dir".into(), json!(tuned_dir.display().to_string()));
@@ -198,9 +211,18 @@ pub fn run_wsp_apply(base_dir: &Path, tuned_dir: &Path, recipe_path: &Path, out_
     }
 
     let (mut base_rdr, mut tuned_rdr) = (StReader::open(&base_st)?, StReader::open(&tuned_st)?);
-    let mut donor_rdr = match &recipe.subspace_donor {
-        Some(d) => Some(StReader::open(&Path::new(&d.dir).join("model.safetensors"))?),
-        None => None,
+    let (donor_dir, donor_weights_sha256, mut donor_rdr) = match &recipe.subspace_donor {
+        Some(d) => {
+            let donor_st = Path::new(&d.dir).join("model.safetensors");
+            let actual_sha = sha256_file(&donor_st)?;
+            let pinned = d.donor_sha256.as_deref()
+                .ok_or_else(|| anyhow::anyhow!("subspace_donor requires pinned donor_sha256"))?;
+            if pinned != actual_sha {
+                bail!("subspace_donor donor_sha256 mismatch: {pinned} != {actual_sha}");
+            }
+            (Some(d.dir.clone()), Some(actual_sha), Some(StReader::open(&donor_st)?))
+        }
+        None => (None, None, None),
     };
 
     fs::create_dir_all(out_dir)?;
@@ -276,13 +298,14 @@ pub fn run_wsp_apply(base_dir: &Path, tuned_dir: &Path, recipe_path: &Path, out_
     let out_weights_sha256 = sha256_file(&out_st)?;
 
     copy_aux_model_files(base_dir, tuned_dir, out_dir)?;
-    write_train_receipt(base_dir, tuned_dir, out_dir, &recipe, &recipe_sha256, &parent_weights_sha256, &out_weights_sha256)?;
+    write_train_receipt(base_dir, tuned_dir, out_dir, &recipe, &recipe_sha256, &parent_weights_sha256, donor_weights_sha256.as_deref(), &out_weights_sha256)?;
 
     let receipt = WspReceipt {
         schema: "violet-x45-wsp-apply-receipt-v1".into(),
         recipe_name: recipe.name, hypothesis: recipe.hypothesis, recipe_sha256,
         parent_dir: base_dir.display().to_string(), parent_weights_sha256,
-        tuned_dir: tuned_dir.display().to_string(), tuned_weights_sha256, out_weights_sha256,
+        tuned_dir: tuned_dir.display().to_string(), tuned_weights_sha256,
+        donor_dir, donor_weights_sha256, out_weights_sha256,
         touched_tensors, touched_blocks, changed_q8_blocks, total_allowlisted_blocks,
         inflated_blocks, max_block_inflation: round4(max_inf),
         q8_signal_retention: round4(safe_q8_retention(tot_q8_dot, tot_delta_sq)),

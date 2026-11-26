@@ -54,16 +54,20 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
-    /// Fail-closed audit of BF16 weights, Q8_0 block metrics, UQFF artifacts, and WSP receipt.
+    /// Fail-closed audit of BF16 weights vs Stage-1 parent `W_stage1`, donor SHA-256, Q8_0 metrics, and reconstruction error.
     WspAudit {
         #[arg(long)]
         base_merged: PathBuf,
+        #[arg(long)]
+        stage1_merged: Option<PathBuf>,
         #[arg(long)]
         wsp_merged: PathBuf,
         #[arg(long)]
         base_uqff: PathBuf,
         #[arg(long)]
         wsp_uqff: PathBuf,
+        #[arg(long)]
+        donor_sha256: Option<String>,
         #[arg(long)]
         max_inflation: f64,
         #[arg(long)]
@@ -104,18 +108,22 @@ fn main() -> Result<()> {
         }
         Cmd::WspAudit {
             base_merged,
+            stage1_merged,
             wsp_merged,
             base_uqff,
             wsp_uqff,
+            donor_sha256,
             max_inflation,
             min_retention,
             out,
         } => {
-            let rpt = leonardo_flywheel::wsp::audit::run_wsp_audit(
+            let rpt = leonardo_flywheel::wsp::audit::run_wsp_audit_stage1(
                 &base_merged,
+                stage1_merged.as_deref(),
                 &wsp_merged,
                 &base_uqff,
                 &wsp_uqff,
+                donor_sha256.as_deref(),
                 max_inflation,
                 min_retention,
                 &out,

@@ -2376,6 +2376,150 @@
       "scope": "1.28 CU total Colab G4/L4 (Active assignments: 0) and all 15/15 sealed fedora-blade Q8_0 GPU slots (<=2,991.9 MiB peak VRAM, 0 B retained, 0 errors, frozen nomination sha256=45f4cb89...) across Confirm256 (256), Legacy-Confirm (64), and SansIO-Holdout (12) plus Train-Fit (128), Train-Holdout (128), Calib32 (32), and SansIO-Train (12).",
       "caveat": "Compact-SurfaceIR regressed unnormalized single-turn Legacy-Confirm (41/64 vs 62/64, 16 ooc) and left ctrl=1/256 (scoped_only); Direct-DNF hit ctrl0=true and exact 62/64 legacy parity at 206/256 (<231 H1); activation-blind WSP failed Train-Holdout dual-control gate (not_promoted).",
       "year": 2026
+    },
+    {
+      "id": "V-X46-PROTOCOL",
+      "title": "Study X-46 preregistered protocol: 0-CU pre-flight (H46a + unsat <=60 BPE tokens, Boolean sort rejection, unified prompt envelope, Stage-1 WSP recon audit, SansIO-Bench-48, Split::Train kmosoti/barb-experiences), first-party pure Burn+CubeCL + jepa-core/jepa-burn Gate-0, L0-L3.5 checks, AcceleratorProfile matrix, and 6-rung 0-CU baselines",
+      "url": "experiments/X-46/protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "Zero-CU Violet pre-flight and labs/barb first-party Burn 0.22.1 + CubeCL 0.11.4 runtime qualification (<=3,072 MiB Blade/G15 VRAM, 0 B KV growth k=1..32, Titans <=32 MiB -4.3595 stability, isolated Candle parity oracle & 6-rung local baselines).",
+      "caveat": "Must satisfy overlap_audit == 0, 48/48 offline rustc SansIO-Bench-48 gold sanity, L0-L3.5 invariants, and Candle differential parity before unlocking paid Option C X-47 Colab training.",
+      "year": 2026
+    },
+    {
+      "id": "V-X47-PROTOCOL",
+      "title": "Study X-47 preregistered Option C protocol: B.A.R.B. V0.2 Phase 1-2 JEPA-Native Colab training (ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg + Procrustes anchor + X-17 near-miss + TRM k=1..32) within <=3.50 CU",
+      "url": "experiments/X-47/protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "Option C Phase 1 (64 steps) + Phase 2 (32 steps) strictly Split::Train-only Colab L4/A100 training (<=3.50 CU cap, Active assignments: 0) with L0-L3.5 verification, pure Burn+CubeCL core, AcceleratorProfile adaptation, and 6-competitor evaluation across N=1,024 worlds + SansIO-Bench-48.",
+      "caveat": "Blocked in state=waiting until X-45 and X-46 pass all 0-CU gates; promotion requires Holm-adjusted one-sided McNemar p<0.05 over all 6 competitors, >=95% X-17 near-miss, monotonic k=1..32 depth scaling at 0 B KV growth, and Blade/G15 telemetry compliance.",
+      "year": 2026
+    },
+    {
+      "id": "V-STORAGE-ARCHIVE-20261126",
+      "title": "Violet and FabricO11y Tier 1A/1B + Tier 2 Google Drive archival ledger (2026-11-26) with absolute Drive URLs, SHA-256 hashes, and local eviction receipts",
+      "url": "experiments/X-46/storage-archive-20261126.md",
+      "kind": "storage_archive_ledger",
+      "scope": "Records all 10 Tier 2 Drive bundles (151.983 GiB raw -> 124.182 GiB .tar.zst), Tier 1A/1B retired caches, SHA-256 digests, Drive file/folder HTTPS URLs, and rclone URIs.",
+      "caveat": "Verify sha256 against companion .manifest.json and .evicted-to-drive.json when hydrating any archived bundle.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X29-COLD-20261126",
+      "title": "Google Drive folder: 2026-11-26_violet-x29-cold-assets (x29-vjepa-original-assets, x29-bolmo-lowbit-inputs, x29-public-model-assets)",
+      "url": "https://drive.google.com/drive/folders/1OjZDYtzxzwHK6pptAizleWDxWXL3L1yg",
+      "kind": "remote_drive_folder",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-x29-cold-assets",
+      "caveat": "Private Google Drive folder; access requires authenticated kmosoti rclone/Drive session.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-CHECKPOINTS-20261126",
+      "title": "Google Drive folder: 2026-11-26_violet-superseded-checkpoints (x39-models, x43-models, x44-models, x45-bf16-safetensors)",
+      "url": "https://drive.google.com/drive/folders/173COoXjEsjffNwys8pjGxtUesInGydj8",
+      "kind": "remote_drive_folder",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-superseded-checkpoints",
+      "caveat": "Private Google Drive folder; X-45 Q8_0 UQFF artifacts remain local and hot for X-46.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-FABRICO11Y-20261126",
+      "title": "Google Drive folder: 2026-11-26_fabrico11y-archive (fabrico11y-clean-worktrees, fabrico11y-evidence, fabrico11y-results)",
+      "url": "https://drive.google.com/drive/folders/1xrWY3_dqEecnrNvaVwqS2DcGLsokEee1",
+      "kind": "remote_drive_folder",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_fabrico11y-archive",
+      "caveat": "Private Google Drive folder; access requires authenticated kmosoti rclone/Drive session.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-FABRICO11Y-CLEAN-WORKTREES",
+      "title": "Google Drive archive: fabrico11y-clean-worktrees.tar.zst (sha256=c77da33ed9213b44...)",
+      "url": "https://drive.google.com/file/d/1U_MWPyr2vCdRhkLFz2qfbk5ohmg1qpTP/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_fabrico11y-archive/fabrico11y-clean-worktrees.tar.zst (manifest: https://drive.google.com/file/d/1Tlo7AbbtgHSM1XISdMENm11JolD88Gdo/view)",
+      "caveat": "Compressed 855,651,364 B from 1,078,383,827 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-FABRICO11Y-EVIDENCE",
+      "title": "Google Drive archive: fabrico11y-evidence.tar.zst (sha256=38b8a9bc975098ff...)",
+      "url": "https://drive.google.com/file/d/1UrKnVEmmWtlZOuozZ15O4ycKH21VQDUd/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_fabrico11y-archive/fabrico11y-evidence.tar.zst (manifest: https://drive.google.com/file/d/1yO-vAbGGa8YEzg0DSXlJUF6-vuAh0wQo/view)",
+      "caveat": "Compressed 17,584,552,514 B from 22,450,250,352 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-FABRICO11Y-RESULTS",
+      "title": "Google Drive archive: fabrico11y-results.tar.zst (sha256=5bd1ce6405f93378...)",
+      "url": "https://drive.google.com/file/d/1HJqK784f_B1GoOo14UJZ-nSM1Via4mmY/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_fabrico11y-archive/fabrico11y-results.tar.zst (manifest: https://drive.google.com/file/d/1B8qBFQpeJnaxKJkUjEuBsGit9_MBYGUH/view)",
+      "caveat": "Compressed 25,736,389,681 B from 31,238,450,987 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X39-MODELS",
+      "title": "Google Drive archive: x39-models.tar.zst (sha256=35c5ecc774220085...)",
+      "url": "https://drive.google.com/file/d/1YXQxrbMPsnA6oGS1fSQBek1rYLwn03my/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-superseded-checkpoints/x39-models.tar.zst (manifest: https://drive.google.com/file/d/1Q24MSyqv72KgK69va4fD_FNbnBy-bSHn/view)",
+      "caveat": "Compressed 6,299,933,140 B from 7,402,786,615 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X43-MODELS",
+      "title": "Google Drive archive: x43-models.tar.zst (sha256=e99fc483a5cc73b1...)",
+      "url": "https://drive.google.com/file/d/1VbegUwbUBPqSIya-rZnRfobQKxhcGnBr/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-superseded-checkpoints/x43-models.tar.zst (manifest: https://drive.google.com/file/d/1XcjaWyZPmOLBscFFvuIYrMY3CMO2eh-d/view)",
+      "caveat": "Compressed 15,844,444,981 B from 19,004,675,055 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X44-MODELS",
+      "title": "Google Drive archive: x44-models.tar.zst (sha256=100c8f427ab96568...)",
+      "url": "https://drive.google.com/file/d/1PcKC29pk060Do4NwRZSDzTM9L3svUrVd/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-superseded-checkpoints/x44-models.tar.zst (manifest: https://drive.google.com/file/d/1BLiBYda78XPmBC6caEVtU1OW6mfCFgcT/view)",
+      "caveat": "Compressed 7,925,265,954 B from 9,502,451,713 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X45-BF16-SAFETENSORS",
+      "title": "Google Drive archive: x45-bf16-safetensors.tar.zst (sha256=6ec74641e2558955...)",
+      "url": "https://drive.google.com/file/d/1YXcibpiLAKM5rzv3fUssMX3ncN_6NEtC/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-superseded-checkpoints/x45-bf16-safetensors.tar.zst (manifest: https://drive.google.com/file/d/19mSi93nzuKUFVifqK7-0L-OR2Kog4-Mv/view)",
+      "caveat": "Compressed 11,942,559,864 B from 15,494,788,282 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X29-VJEPA-ORIGINAL-ASSETS",
+      "title": "Google Drive archive: x29-vjepa-original-assets.tar.zst (sha256=04dbaf6bdf119ef1...)",
+      "url": "https://drive.google.com/file/d/1ZkQgdg14wi2Yxf3hPbEueR-tYyY3Ryk9/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-x29-cold-assets/x29-vjepa-original-assets.tar.zst (manifest: https://drive.google.com/file/d/1h9zUdzQ4fmmMOVfeScHVLZI4peVkztwI/view)",
+      "caveat": "Compressed 4,992,440,873 B from 5,592,300,612 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X29-BOLMO-LOWBIT-INPUTS",
+      "title": "Google Drive archive: x29-bolmo-lowbit-inputs.tar.zst (sha256=7a338e06188d01e4...)",
+      "url": "https://drive.google.com/file/d/1ef_H-GAMH0gSo4_NT3yXK8Vsd5t6Rp9S/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-x29-cold-assets/x29-bolmo-lowbit-inputs.tar.zst (manifest: https://drive.google.com/file/d/1dAidmgljLuo3N1zaXTaCV6VmTOmD66gn/view)",
+      "caveat": "Compressed 19,327,716,428 B from 23,230,801,472 B raw.",
+      "year": 2026
+    },
+    {
+      "id": "V-GDRIVE-X29-PUBLIC-MODEL-ASSETS",
+      "title": "Google Drive archive: x29-public-model-assets.tar.zst (sha256=abcff3225ed00132...)",
+      "url": "https://drive.google.com/file/d/16IytoBgh_HqNtz3imC2P--fHvWrs_oVX/view",
+      "kind": "remote_drive_archive",
+      "scope": "moiric-google-drive:moiric-hub/datasets/2026-11-26_violet-x29-cold-assets/x29-public-model-assets.tar.zst (manifest: https://drive.google.com/file/d/1Qt58-rbET3LvrjnIeWyKRRbbbVNaXrRg/view)",
+      "caveat": "Compressed 22,830,858,935 B from 28,196,033,342 B raw.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5943,6 +6087,53 @@
         "V-X45-PROTOCOL",
         "V-X45-RESULT"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-46",
+        "family": "B.A.R.B. V0.2 0-CU pre-flight: H46a+unsat, Stage-1 WSP recon audit, SansIO-Bench-48, Split::Train barb-experiences, pure Burn+CubeCL Gate-0 & 6-rung baselines",
+        "question": "Do the 0-CU Violet engineering fixes (Bool comparator sort rejection, H46a<=60 BPE wire, unified prompt envelope, Stage-1 WSP recon audit, SansIO-Bench-48, overlap_audit==0 barb-experiences) and first-party Burn 0.22.1 + CubeCL 0.11.4 runtime (jepa-core/jepa-burn Gate-0, L0-L3.5 invariants, AcceleratorProfile matrix, Candle parity oracle) qualify <=3,072 MiB inference and establish clean 6-rung baselines before funded Colab training?",
+        "baseline": "Sealed X-45 incumbent x45-compact-sir-sft1/hybrid (229/256 Confirm256, 41/64 Legacy-Confirm, 7/12 uncensored SansIO-Holdout), x45-direct-dnf-sft1/hybrid (206/256, 62/64 Legacy-Confirm, ctrl0=true), and standalone Candle Qwen2.5-Coder-1.5B Rung 1-3 baselines.",
+        "treatment": "H46a+unsat lower.rs/h46a_wire/eval_export parity fixes, violet-x46-wsi-audit-v2, SansIO-Bench-48, strictly Split::Train kmosoti/barb-experiences harvester, pure Burn+CubeCL core stack (zero Candle in barb-infer/barb-train) with jepa-core/jepa-burn Gate-0, L0-L3.5 checks, and AcceleratorProfile execution across 6 local rungs.",
+        "controls": "0 CU Colab allocation (Active assignments: 0), overlap_audit==0 across all eval/holdout/Bench-48 splits, 48/48 offline rustc gold checks, L0-L3.5 runtime/finite-diff/RankMe/Titans checks, and Candle vs Burn+CubeCL differential parity tolerance.",
+        "metrics": "Qwen2.5 BPE completion tokens<=60, Bench-48 rustc pass 48/48, barb-experiences overlap_audit==0, Candle vs Burn cosine/diff tolerance, M_peak<=3,072 MiB VRAM, host VmRSS<=3,584 MiB, k=1..32 0 B KV growth, p95<=2,500 ms symbolic & <=5,000 ms Bench-48, 0 B retained VRAM.",
+        "decision_gate": "Open Option C Study X-47 iff all 6 Violet verification checks pass cleanly, kmosoti/barb and kmosoti/barb-experiences pass custody audits, Burn+CubeCL passes Candle parity and L0-L3.5 Gate-0, and Blade/G15 qualification confirms <=3,072 MiB M_peak with 0 B retained VRAM.",
+        "falsifier": "READY (0 CU Colab pre-flight in progress on study/x46-barb-v02-ledger): falsified/blocked from opening X-47 on any overlap_audit>0, H46a>60 BPE tokens, Candle dependency in core barb-infer/barb-train, L0-L3.5/Titans/0-B-KV failure, parity mismatch, or VRAM >3,072 MiB.",
+        "device": "fedora-blade (RTX 3060, 3,584 MiB kernel dmem cap) + Dell G15 (RTX 3050 Ti, 4 GB VRAM, public-only probe) + 0 CU Colab",
+        "dependencies": "X-45",
+        "priority": "Wave 6 B.A.R.B. V0.2 0-CU Pre-Flight & Qualification",
+        "phase": "ready",
+        "status": "ready"
+      },
+      "origin": "experiments/X-46/protocol.md",
+      "sources": [
+        "V-X45-RESULT",
+        "V-X46-PROTOCOL"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-47",
+        "family": "B.A.R.B. V0.2 Option C JEPA-Native Colab Training (ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg + X-17 Contrast + TRM k=1..32)",
+        "question": "Does Phase 1-2 Option C training of pure Burn+CubeCL ModernBERT + Perceiver 128x512 + LeJEPA SIGReg + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit operator near-miss + TRM k=1..32 recurrence on Split::Train kmosoti/barb-experiences (<=3.50 CU Colab L4/A100) beat all 6 frozen competitors on N=1,024 fresh worlds and SansIO-Bench-48 while scaling monotonically with k=1..32 at 0 B KV growth and <=3,072 MiB VRAM?",
+        "baseline": "All 6 frozen competitors (B1 x45-direct-dnf-sft1/hybrid, B2 x45-compact-sir-sft1/hybrid, B3 x45-grad-ctrl/hybrid, B4 x45-wsp-tuned/hybrid, B5 Qwen2.5-Coder-0.5B-Instruct, B6 open-dcoder-0.5B) plus zero-prefix, k=1, disabled-Titans, and unanchored-SIGReg ablations.",
+        "treatment": "Two-phase Burn 0.22.1 + CubeCL 0.11.4 Option C training (64 Phase-1 + 32 Phase-2 optimizer updates, B_eff=128 via B_micro=4x32 gradient cache, M=128 SIGReg, L_nm with tau=0.07 & margin 0.20, Phase-2 depth window 4 across k=1..32 + 5-axis EnergyVector + Gen-2 32x1536 soft-prefix bridge) within <=3.50 CU.",
+        "controls": "Prerequisites X-45 + X-46 passed at 0 CU, strictly Split::Train S1-S5 lease with overlap_audit==0, L0-L3.5 proof/telemetry gates, immutable 1,024-root reference bank frozen at update 16, mid-run fail-closed abort triggers, and verified Active assignments: 0 teardown.",
+        "metrics": "N=1,024 world roots (all 6 Holm-corrected McNemar p<0.05), X-17 replay (>=183/192) & fresh (>=365/384 >=95%), monotonic k=1..32 accuracy & semantic margin at 0 B KV growth, SansIO-Bench-48 (48 tasks, p95<=5,000 ms), symbolic p95<=2,500 ms, M_peak<=3,072 MiB, RSS<=3,584 MiB, Colab CU<=3.50.",
+        "decision_gate": "Promote Option C B.A.R.B. V0.2 iff all 6 Holm-adjusted McNemar contrasts pass (p<0.05), X-17>=95%, all 31 adjacent k=1..32 transitions non-negative with 0 B KV growth, ctrl0=true, no wrong-admission increase, <=1 pp legacy loss, symbolic p95<=2,500 ms, Bench-48 p95<=5,000 ms, VRAM<=3,072 MiB, and CU<=3.50.",
+        "falsifier": "WAITING on X-46 0-CU pre-flight & jepa-core/jepa-burn Gate-0 completion; falsified on any early-stop trigger (L_sig>0.25, PR<8, anchor RMS>0.05, ||Q*-I||>0.10, depth decline >=2 roots), missing competitor, or failure on any simultaneous Holm/X-17/resource gate.",
+        "device": "Colab L4/A100 (<=3.50 CU cap, Active assignments: 0) + fedora-blade (<=3,072 MiB VRAM, 0 B retained) + Dell G15 (public-only qualification)",
+        "dependencies": "X-45;X-46",
+        "priority": "Wave 6 B.A.R.B. V0.2 Option C Training Study X-47",
+        "phase": "waiting",
+        "status": "waiting"
+      },
+      "origin": "experiments/X-47/protocol.md",
+      "sources": [
+        "V-X45-RESULT",
+        "V-X46-PROTOCOL",
+        "V-X47-PROTOCOL"
+      ]
     }
   ],
   "decisions": [
@@ -6349,6 +6540,15 @@
       "target": "I-EVID",
       "rationale": "Carries forward the surviving D-008 scoped completeness and Unknown non-actuation clause via F-187 and X-10/X-11.",
       "source_ids": "V-X11-INCOMPLETE-OBS",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "V-EDGE-STORAGE-ARCHIVE-20261126",
+      "source": "V-STORAGE-ARCHIVE-20261126",
+      "predicate": "attests_result",
+      "target": "X-46",
+      "rationale": "Attests the Tier 1A/1B and Tier 2 Google Drive archival + local eviction ledger freeing fedora-blade /data headroom ahead of Study X-46 execution while keeping X-45 UQFF models and study receipts local.",
+      "source_ids": "V-STORAGE-ARCHIVE-20261126;V-GDRIVE-X29-COLD-20261126;V-GDRIVE-CHECKPOINTS-20261126;V-GDRIVE-FABRICO11Y-20261126",
       "epistemic": "evidence_based"
     }
   ]

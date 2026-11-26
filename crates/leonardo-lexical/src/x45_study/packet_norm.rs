@@ -19,7 +19,7 @@ use crate::x44_study::retrieval::{
 };
 use crate::x44_study::{RetrievalMode, StudyDomain, WorldRetrievalOutput, X44World, retrieve_world_sessions};
 
-use super::frames_x45::{X45Representation, format_frame_header};
+use super::frames_x45::{X45Representation, format_unified_rule_envelope};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NormalizedEvidence {
@@ -98,9 +98,7 @@ pub fn format_normalized_world_prompt(
 ) -> Result<String> {
     let desc = domain.descriptor();
     let norm = normalize_turn_candidates(candidates, &desc, policy);
-    let hdr = format_frame_header(&desc);
-    let instr = format!("Extract authoritative post-correction rule and output {} JSON:", repr.target_name());
-    let prompt = format!("{}\n\n{hdr}\n{instr}", norm.packet_text);
+    let prompt = format_unified_rule_envelope(&norm.packet_text, &desc, repr.target_name());
     if prompt.len() > MAX_VISIBLE_READ_BYTES {
         bail!("normalized world prompt {} B exceeds MAX_VISIBLE_READ_BYTES={MAX_VISIBLE_READ_BYTES}", prompt.len());
     }

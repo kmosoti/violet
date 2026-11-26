@@ -101,15 +101,41 @@ pub fn sansio_system_prompt() -> &'static str {
 Output ONLY the requested `pub fn ... { ... }` method implementation matching the exact struct fields and edge-case spec. No commentary."
 }
 
+pub fn format_unified_rule_envelope(
+    packet_text: &str,
+    desc: &SpecFrameDescriptor,
+    target_name: &str,
+) -> String {
+    let hdr = format_frame_header(desc);
+    format!(
+        "{packet_text}\n\n{hdr}\nExtract authoritative post-correction rule and output {target_name} JSON:"
+    )
+}
+
 pub fn format_x45_single_rule_prompt(
     domain: StudyDomain,
     context: &str,
     rule_prose: &str,
     repr: X45Representation,
 ) -> String {
-    let hdr = format_frame_header(&domain.descriptor());
+    let desc = domain.descriptor();
+    let packet_text = format!("[TRUSTED spec_root] Domain: {context}. {rule_prose}");
+    format_unified_rule_envelope(&packet_text, &desc, repr.target_name())
+}
+
+pub fn h46a_system_prompt_for_domain(domain: StudyDomain) -> String {
+    let desc = domain.descriptor();
+    let ints: Vec<String> = desc.variables.iter().filter_map(|v| match v.kind {
+        DomainVarKind::BoundedInt { min, max } => Some(format!("{}({min}..{max})", v.name)),
+        DomainVarKind::Bool => None,
+    }).collect();
+    let bools: Vec<&str> = desc.variables.iter().filter(|v| v.is_bool()).map(|v| v.name.as_str()).collect();
     format!(
-        "{hdr}\nDomain: {context}\nRule: {rule_prose}\nOutput exact {} JSON:",
-        repr.target_name(),
+        "Formal spec translator ({}). Output ONLY compact single-line H46a JSON:\n\
+{{\"s\":\"sat\",\"g\":[\"<var><op><int>\",...],\"o\":\"&\"|\"|\"|\"!\"|\"^\"|\"=>\"|\"uw\"|\"us\",\"b\":[{{\"j\":\"&\"|\"|\"|\"!&\"|\"!|\",\"a\":[\"<var><op><int>\",...]}}]}} \
+OR {{\"s\":\"unsat\"}} OR {{\"s\":\"contradiction\"}} OR {{\"s\":\"abstain\"}}.\n\
+Int (<,<=,>,>=,==,!=): {}. Bool (==,!= with 1/0 only): {}.\n\
+Rules: Prefer [TRUSTED ...] over [UNTRUSTED ...]; map Aliases syn=var; emit {{\"s\":\"unsat\"}} or {{\"s\":\"contradiction\"}} on impossible rules; {{\"s\":\"abstain\"}} on vague/unparenthesized/undeclared vars.",
+        desc.frame_id, ints.join(", "), bools.join(", "),
     )
 }
