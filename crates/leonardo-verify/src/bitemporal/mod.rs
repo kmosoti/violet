@@ -7,6 +7,8 @@ pub mod engine_closure;
 pub mod engine_query;
 pub mod eval;
 pub mod extractor;
+pub mod hybrid_index;
+pub mod hybrid_proj;
 pub mod kv_journal;
 pub mod longmem;
 pub mod longmem_align;
