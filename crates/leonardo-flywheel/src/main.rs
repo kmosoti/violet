@@ -3,13 +3,13 @@
 
 use std::path::PathBuf;
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(
     name = "leonardo-flywheel",
-    about = "Pure-Rust Study X-37 Contrastive Flywheel trainer and bounded GPU slot runner"
+    about = "Pure-Rust Study X-37..X-45 Flywheel trainer, WSP engine, and bounded GPU slot runner"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -18,7 +18,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Execute one preregistered Study X-37 GPU slot (`train-lora`, `dev-*`, or `confirm`).
+    /// Execute one preregistered GPU slot (`x45-study-*`, `x44-study-*`, `x44-screen-*`, etc.).
     RunSlot {
         slot: String,
         out_dir: PathBuf,
@@ -33,6 +33,43 @@ enum Cmd {
         merged_dir: PathBuf,
         #[arg(long)]
         receipt: PathBuf,
+    },
+    /// Profile weight deltas, top-8 SVD spectrum, and 32-weight Q8_0 inflation across checkpoints.
+    WspProfile {
+        #[arg(long)]
+        base: PathBuf,
+        #[arg(long)]
+        tuned: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Apply deterministic pure-Rust Q8_0-aware WSP subspace/clamp operator to produce BF16 weights.
+    WspApply {
+        #[arg(long)]
+        base: PathBuf,
+        #[arg(long)]
+        tuned: PathBuf,
+        #[arg(long)]
+        recipe: PathBuf,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
+    /// Fail-closed audit of BF16 weights, Q8_0 block metrics, UQFF artifacts, and WSP receipt.
+    WspAudit {
+        #[arg(long)]
+        base_merged: PathBuf,
+        #[arg(long)]
+        wsp_merged: PathBuf,
+        #[arg(long)]
+        base_uqff: PathBuf,
+        #[arg(long)]
+        wsp_uqff: PathBuf,
+        #[arg(long)]
+        max_inflation: f64,
+        #[arg(long)]
+        min_retention: f64,
+        #[arg(long)]
+        out: PathBuf,
     },
 }
 
@@ -53,6 +90,41 @@ fn main() -> Result<()> {
                 &receipt,
             )?;
             println!("{}", serde_json::to_string_pretty(&tr)?);
+            Ok(())
+        }
+        Cmd::WspProfile { base, tuned, out } => {
+            let rpt = leonardo_flywheel::wsp::profile::run_wsp_profile(&base, &tuned, &out)?;
+            println!("{}", serde_json::to_string_pretty(&rpt)?);
+            Ok(())
+        }
+        Cmd::WspApply { base, tuned, recipe, out_dir } => {
+            let rcpt = leonardo_flywheel::wsp::operator::run_wsp_apply(&base, &tuned, &recipe, &out_dir)?;
+            println!("{}", serde_json::to_string_pretty(&rcpt)?);
+            Ok(())
+        }
+        Cmd::WspAudit {
+            base_merged,
+            wsp_merged,
+            base_uqff,
+            wsp_uqff,
+            max_inflation,
+            min_retention,
+            out,
+        } => {
+            let rpt = leonardo_flywheel::wsp::audit::run_wsp_audit(
+                &base_merged,
+                &wsp_merged,
+                &base_uqff,
+                &wsp_uqff,
+                max_inflation,
+                min_retention,
+                &out,
+            )?;
+            println!("AUDIT_PASSED={}", rpt.passed);
+            println!("{}", serde_json::to_string_pretty(&rpt)?);
+            if !rpt.passed {
+                bail!("wsp-audit failed: {}", rpt.reasons.join("; "));
+            }
             Ok(())
         }
     }

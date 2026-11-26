@@ -14,9 +14,11 @@ pub mod runner_x41;
 pub mod runner_x43;
 pub mod runner_x44;
 pub mod runner_x44_study;
+pub mod runner_x45;
 pub mod sys_metrics;
 pub mod train;
 pub mod train_data;
+pub mod wsp;
 pub mod x41_manifest;
 pub mod x41_srv;
 
