@@ -43,6 +43,14 @@ const CLUSTERS: &[Cluster] = &[
     ("dispatch", true, &["dispatch", "operator", "scada", "dispatch_ok"]),
     ("storm", true, &["storm", "outage", "shed", "shed_active"]),
     ("bitemporal", false, &["amend", "revise", "supersede", "retract", "rescind", "backdate", "effective", "correction", "erratum"]),
+    ("backpressure", false, &["backpressure", "high_water", "pending_bytes", "queue_cap", "frame_buf"]),
+    ("eof_drain", true, &["eof", "drain", "half_close", "fin_recv", "graceful_close", "flushed"]),
+    ("epoch_fence", false, &["epoch", "fencing", "lease_gen", "term_id", "stale_token"]),
+    ("backoff_retry", false, &["backoff", "retry", "jitter_cap", "max_delay", "attempt_limit"]),
+    ("handshake_tls", true, &["tls", "handshake", "alpn", "cipher_ready", "session_established"]),
+    ("rate_bucket", false, &["token_bucket", "burst_cap", "refill_rate", "tokens_avail", "throttle"]),
+    ("circuit_breaker", true, &["circuit_breaker", "half_open", "circuit_open", "trip_failures", "probe_allow"]),
+    ("seq_window", false, &["seq_num", "reorder", "credit_window", "ack_dedup", "keepalive", "idle_timeout"]),
 ];
 
 /// Deterministic 64-hex SHA-256 pinning the exact projection table and `salt`.

@@ -4,6 +4,7 @@
 
 pub mod ast;
 pub mod circuit;
+pub mod compact_wire;
 pub mod interp;
 pub mod lower;
 mod nnf;
@@ -14,6 +15,10 @@ pub use ast::{AstStats, Operand, SurfaceAtom, SurfaceExpr, SurfaceLimits, flip_c
 pub use circuit::{
     SurfaceBoolProjection, SurfaceDiffCircuits, compile_surface_bool_projection,
     compile_surface_diff_circuits,
+};
+pub use compact_wire::{
+    CompactAtom, CompactBranch, CompactJoin, CompactOp, CompactSirProposal, CompactStatus,
+    compact_sir_json_schema_for_descriptor, parse_compact_sir_proposal,
 };
 pub use interp::{
     eval_surface_atom, eval_surface_expr, eval_surface_ir, eval_surface_ir_parts,

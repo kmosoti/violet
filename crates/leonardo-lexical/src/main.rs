@@ -7,6 +7,7 @@ mod cli_x41;
 mod cli_x43;
 mod cli_x44;
 mod cli_x44_study;
+mod cli_x45;
 
 use std::path::PathBuf;
 
@@ -191,6 +192,27 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
+    /// Export matched Study X-45 training datasets (`N=1,792` + `fit128`) with Z3 & overlap audits.
+    ExportX45Train {
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
+    /// Run `100%` `typed_obs` + `24/24` `rustc` Sans-I/O sanity and export all 20 public Study X-45 prompt sets.
+    ExportX45Eval {
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
+    /// Dynamically discover and score frozen Study X-45 drafts across all 7 evaluation stages.
+    ScoreX45Study {
+        #[arg(long)]
+        runs_dir: PathBuf,
+        #[arg(long, value_enum)]
+        split: cli_x45::CliX45ScoreSplit,
+        #[arg(long, default_value_t = 2_500)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -253,5 +275,13 @@ fn main() -> Result<()> {
             deadline_ms,
             out_dir,
         } => cli_x44_study::cmd_score_x44_study(runs_dir, split.into(), deadline_ms, out_dir),
+        Cmd::ExportX45Train { out_dir } => cli_x45::cmd_export_x45_train(out_dir),
+        Cmd::ExportX45Eval { out_dir } => cli_x45::cmd_export_x45_eval(out_dir),
+        Cmd::ScoreX45Study {
+            runs_dir,
+            split,
+            deadline_ms,
+            out_dir,
+        } => cli_x45::cmd_score_x45_study(runs_dir, split.into(), deadline_ms, out_dir),
     }
 }
