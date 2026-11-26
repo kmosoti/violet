@@ -4,7 +4,9 @@
     "x43-legacy-dev-theta0-sft1",
     "x43-x41-dev-theta0-sft1",
     "x43-legacy-dev-theta0-warm256",
-    "x43-x41-dev-theta0-warm256"
+    "x43-x41-dev-theta0-warm256",
+    "x43-legacy-dev-arm1-verifier-sft",
+    "x43-x41-dev-arm1-verifier-sft"
   ],
   "binary": "/data/violet/x43-runs/bin/leonardo-flywheel",
   "binary_sha256": "29314e44be99aa329fdab0138f8b39a9f9aa786d6e29cc3eee4180a7c0e08616",
@@ -35,6 +37,13 @@
       "train_receipt_sha256": "03ed2685af5bc38a44a11b6cf9e9855687bb2d674c0ad1872b6f4f6477279203",
       "uqff_file": "/data/violet/x43-runs/models/violet/x43/theta0-warm256-uqff-q8_0/q8_0-0.uqff",
       "uqff_sha256": "910eed3edc6e35bad6715ede0d2f25cb8e4860ec6c838552b198dfdf9b8afcef"
+    },
+    "arm1-verifier-sft": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/arm1-verifier-sft-merged",
+      "weights_sha256": "4abf98d4f1969123e67c4c2c8a86913f798e3364d66f131791f41622d7af1b31",
+      "train_receipt_sha256": "f9d8aea7028a3859c054f4428e42f35b079af45f022f24d46188b79da637e1ba",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/arm1-verifier-sft-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "61f9f40bd84dfcd62c8027e9d9b84fd365b81981497db728e7192efd59eb36f1"
     }
   },
   "engines": {
