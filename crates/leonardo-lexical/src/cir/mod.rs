@@ -2,10 +2,18 @@
 //! Z3 SMT-LIB2 lowering, and Varisat definitional BoolCircuit lowering.
 
 mod bool_proj;
+pub mod descriptor;
+pub mod descriptor_atom;
+pub mod descriptor_proj;
 mod proposal;
 mod schema;
 
 pub use bool_proj::BoolProjection;
+pub use descriptor::{
+    BijectiveRename, DomainVarKind, DomainVarSpec, MAX_BOUNDED_INT_SPAN, SpecFrameDescriptor,
+};
+pub use descriptor_atom::{DescriptorAtom, DescriptorProposal};
+pub use descriptor_proj::DescriptorBoolProjection;
 pub use proposal::{
     CirProposal, ProposalStatus, build_diff_smt_spec, conj_smt2, dnf_smt2, domain_smt2,
     eval_domain, public_smt_vars,

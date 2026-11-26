@@ -1,0 +1,24 @@
+//! `SurfaceIR` AST, independent reference interpreter, bounded `BoolCircuit` compiler,
+//! and deterministic pure-Rust `SurfaceIR -> CoreCIR` lowerer.
+#![forbid(unsafe_code)]
+
+pub mod ast;
+pub mod circuit;
+pub mod interp;
+pub mod lower;
+mod nnf;
+pub mod proposal;
+
+pub use ast::{AstStats, Operand, SurfaceAtom, SurfaceExpr, SurfaceLimits, flip_cmp_op};
+pub use circuit::{
+    SurfaceBoolProjection, SurfaceDiffCircuits, compile_surface_bool_projection,
+    compile_surface_diff_circuits,
+};
+pub use interp::{
+    eval_surface_atom, eval_surface_expr, eval_surface_ir, eval_surface_ir_parts,
+    surface_expr_to_smt2, surface_proposal_to_smt2,
+};
+pub use lower::{
+    LowerOutcome, LoweredCoreCir, lower_to_core_cir, lower_to_core_cir_with_limits,
+};
+pub use proposal::SurfaceIrProposal;

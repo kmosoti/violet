@@ -9,7 +9,9 @@ pub mod cir;
 pub mod eval;
 pub mod flywheel;
 pub mod grammar_parity;
+pub mod surface_ir;
 pub mod x41;
+pub mod x44_bridge;
 
 #[cfg(test)]
 mod flywheel_tests;
