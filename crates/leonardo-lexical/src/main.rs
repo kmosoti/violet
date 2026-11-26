@@ -4,6 +4,7 @@
 mod cli_ops;
 mod cli_x37;
 mod cli_x41;
+mod cli_x43;
 
 use std::path::PathBuf;
 
@@ -140,6 +141,19 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
+    /// Score and compare Study X-43 checkpoints under strict terminal-state Z3 + Varisat evaluation.
+    ScoreX43 {
+        #[arg(long, value_enum)]
+        split: CliSplit,
+        #[arg(long = "arm")]
+        arms: Vec<String>,
+        #[arg(long, value_enum, default_value_t = CliAdmissionMode::Witness)]
+        mode: CliAdmissionMode,
+        #[arg(long, default_value_t = 10_000)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -181,5 +195,12 @@ fn main() -> Result<()> {
             deadline_ms,
             out_dir,
         } => cli_x41::cmd_score_x41(split.into(), runs_dir, deadline_ms, out_dir),
+        Cmd::ScoreX43 {
+            split,
+            arms,
+            mode,
+            deadline_ms,
+            out_dir,
+        } => cli_x43::cmd_score_x43(split.into(), arms, mode.into(), deadline_ms, out_dir),
     }
 }

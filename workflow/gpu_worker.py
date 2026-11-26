@@ -39,6 +39,7 @@ X35_ROOT = Path("/data/violet/x35-runs")
 X37_ROOT = Path("/data/violet/x37-runs")
 X39_ROOT = Path("/data/violet/x39-runs")
 X41_ROOT = Path("/data/violet/x41-runs")
+X43_ROOT = Path("/data/violet/x43-runs")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -294,6 +295,9 @@ def admit_candidate(record):
     if manifest == x41_manifest():
         admit_x41(record, manifest)
         return
+    if manifest == x43_manifest():
+        admit_x43(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -370,6 +374,93 @@ def x39_manifest():
 
 def x41_manifest():
     return ROOT / "experiments/X-41/gpu.json"
+
+
+def x43_manifest():
+    return ROOT / "experiments/X-43/gpu.json"
+
+
+def admit_x43(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    required_keys = {
+        "schema", "slots", "binary", "binary_sha256",
+        "prompts_paths", "prompts_sha256", "train_flywheel_v3_sha256",
+        "colab_checkpoints", "engines",
+    }
+    prompt_keys = {"legacy_dev", "x41_dev", "x41_confirm", "legacy_confirm"}
+    if (not isinstance(profile, dict)
+            or set(profile) != required_keys
+            or profile["schema"] != "violet-x43-colab-eval-rust-gpu-v1"
+            or not isinstance(profile["slots"], list) or not profile["slots"]
+            or any(not isinstance(slot, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", slot) for slot in profile["slots"])
+            or not isinstance(profile["binary"], str)
+            or not isinstance(profile["binary_sha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", profile["binary_sha256"])
+            or not isinstance(profile["prompts_paths"], dict) or set(profile["prompts_paths"]) != prompt_keys
+            or not isinstance(profile["prompts_sha256"], dict) or set(profile["prompts_sha256"]) != prompt_keys
+            or any(not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{64}", v)
+                   for v in (*profile["prompts_sha256"].values(), profile["train_flywheel_v3_sha256"]))
+            or not isinstance(profile["colab_checkpoints"], dict) or not profile["colab_checkpoints"]
+            or not isinstance(profile["engines"], dict) or not profile["engines"]):
+        raise ValueError("invalid X-43 Colab eval registration")
+    binary = Path(profile["binary"]).resolve(strict=True)
+    if digest(binary) != profile["binary_sha256"]:
+        raise ValueError("X-43 Rust binary differs from the committed registration")
+    args = record["command"]
+    slot = args[2] if len(args) == 4 else None
+    if slot not in profile["slots"]:
+        raise ValueError("X-43 Colab eval requires its exact reviewed Rust binary invocation on four physical CPU cores")
+    output = X43_ROOT / slot
+    expected = [str(binary), "run-slot", slot, str(output)]
+    if args != expected or record.get("physical_cores") != 4:
+        raise ValueError("X-43 Colab eval requires its exact reviewed Rust binary invocation on four physical CPU cores")
+    split_key = ("x41_confirm" if slot.startswith("x43-x41-confirm-")
+                 else "x41_dev" if slot.startswith("x43-x41-dev-")
+                 else "legacy_confirm" if slot.startswith("x43-legacy-confirm-")
+                 else "legacy_dev" if slot.startswith("x43-legacy-dev-")
+                 else None)
+    if split_key is None:
+        raise ValueError(f"unrecognized X-43 slot prefix: {slot}")
+    prompts_path = Path(profile["prompts_paths"][split_key])
+    if digest(prompts_path) != profile["prompts_sha256"][split_key]:
+        raise ValueError("X-43 prompts input differs from the committed registration")
+    if digest(X43_ROOT / "train_flywheel_v3.json") != profile["train_flywheel_v3_sha256"]:
+        raise ValueError("X-43 train flywheel v3 input differs from the committed registration")
+    fingerprints = {
+        str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
+        for path in (manifest, manifest.with_name("protocol.md"))
+    }
+    checkpoint_hashes, uqff_hashes = {}, {}
+    for ckpt_id, ckpt in profile["colab_checkpoints"].items():
+        if (not isinstance(ckpt, dict)
+                or set(ckpt) != {"dir", "weights_sha256", "train_receipt_sha256", "uqff_file", "uqff_sha256"}
+                or any(not isinstance(ckpt[k], str) or not re.fullmatch(r"[0-9a-f]{64}", ckpt[k])
+                       for k in ("weights_sha256", "train_receipt_sha256", "uqff_sha256"))):
+            raise ValueError(f"invalid X-43 Colab checkpoint entry: {ckpt_id}")
+        if digest(Path(ckpt["dir"]) / "model.safetensors") != ckpt["weights_sha256"]:
+            raise ValueError(f"X-43 Colab checkpoint weights differ from registration: {ckpt_id}")
+        if digest(Path(ckpt["uqff_file"])) != ckpt["uqff_sha256"]:
+            raise ValueError(f"X-43 Colab checkpoint UQFF differs from registration: {ckpt_id}")
+        checkpoint_hashes[ckpt_id] = ckpt["weights_sha256"]
+        uqff_hashes[ckpt_id] = ckpt["uqff_sha256"]
+    for engine_name, eng in profile["engines"].items():
+        if (not isinstance(eng, dict) or set(eng) != {"binary", "sha256"}
+                or not isinstance(eng["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", eng["sha256"])):
+            raise ValueError(f"invalid X-43 engine entry: {engine_name}")
+        if digest(Path(eng["binary"])) != eng["sha256"]:
+            raise ValueError(f"X-43 engine binary differs from registration: {engine_name}")
+    record["gpu"].update(
+        profile="x43-colab-eval",
+        x43_slot=slot,
+        candidate_sha256=profile["binary_sha256"],
+        colab_checkpoint_sha256=checkpoint_hashes,
+        colab_checkpoint_uqff_sha256=uqff_hashes,
+        vision_output=str(output),
+        source_sha256=fingerprints,
+        vision_registration_sha256=sha256(raw).hexdigest(),
+        vision_projection_sha256=profile["prompts_sha256"][split_key],
+    )
 
 
 def admit_x41(record, manifest):
@@ -923,7 +1014,7 @@ def execute(record, leaf, receipt, cancel, run_command):
                                    or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking",
                                                              "x30-davis-detector", "x30-creator-detector",
                                                              "x35-lexical-grounding", "x37-flywheel",
-                                                             "x39-colab-eval")):
+                                                             "x39-colab-eval", "x41-menu", "x43-colab-eval")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:

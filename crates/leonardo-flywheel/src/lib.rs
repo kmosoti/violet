@@ -11,6 +11,7 @@ pub mod runner;
 mod runner_assets;
 pub mod runner_x39;
 pub mod runner_x41;
+pub mod runner_x43;
 pub mod sys_metrics;
 pub mod train;
 pub mod train_data;
