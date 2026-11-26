@@ -40,6 +40,7 @@ X37_ROOT = Path("/data/violet/x37-runs")
 X39_ROOT = Path("/data/violet/x39-runs")
 X41_ROOT = Path("/data/violet/x41-runs")
 X43_ROOT = Path("/data/violet/x43-runs")
+X44_SCREEN_ROOT = Path("/data/violet/x44-screen")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -298,6 +299,9 @@ def admit_candidate(record):
     if manifest == x43_manifest():
         admit_x43(record, manifest)
         return
+    if manifest == x44_screen_manifest():
+        admit_x44_screen(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -378,6 +382,101 @@ def x41_manifest():
 
 def x43_manifest():
     return ROOT / "experiments/X-43/gpu.json"
+
+
+def x44_screen_manifest():
+    return ROOT / "experiments/X-44/gpu.json"
+
+
+def admit_x44_screen(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    required_keys = {
+        "schema", "slots", "binary", "binary_sha256",
+        "prompts_paths", "prompts_sha256", "checkpoints", "engines",
+    }
+    prompt_keys = {
+        "canonical", "alpha_direct_panel_a", "alpha_direct_panel_b",
+        "alpha_bound", "raw",
+    }
+    if (not isinstance(profile, dict)
+            or set(profile) != required_keys
+            or profile["schema"] != "violet-x44-screen-rust-gpu-v1"
+            or not isinstance(profile["slots"], list) or not profile["slots"]
+            or any(not isinstance(slot, str) or not re.fullmatch(r"x44-screen-[A-Za-z0-9._-]+", slot)
+                   for slot in profile["slots"])
+            or not isinstance(profile["binary"], str)
+            or not isinstance(profile["binary_sha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", profile["binary_sha256"])
+            or not isinstance(profile["prompts_paths"], dict) or set(profile["prompts_paths"]) != prompt_keys
+            or any(not isinstance(v, str) for v in profile["prompts_paths"].values())
+            or not isinstance(profile["prompts_sha256"], dict) or set(profile["prompts_sha256"]) != prompt_keys
+            or any(not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{64}", v)
+                   for v in profile["prompts_sha256"].values())
+            or not isinstance(profile["checkpoints"], dict) or not profile["checkpoints"]
+            or not isinstance(profile["engines"], dict) or "mistralrs-v0.9.5" not in profile["engines"]):
+        raise ValueError("invalid X-44-Screen registration")
+    binary = Path(profile["binary"]).resolve(strict=True)
+    if digest(binary) != profile["binary_sha256"]:
+        raise ValueError("X-44-Screen Rust binary differs from the committed registration")
+    args = record["command"]
+    slot = args[2] if len(args) == 4 else None
+    if slot not in profile["slots"]:
+        raise ValueError("X-44-Screen requires its exact reviewed Rust binary invocation on four physical CPU cores")
+    arm_id = slot.removeprefix("x44-screen-")
+    if arm_id not in profile["checkpoints"]:
+        raise ValueError(f"X-44-Screen slot checkpoint missing from registration: {arm_id}")
+    output = X44_SCREEN_ROOT / slot
+    expected = [str(binary), "run-slot", slot, str(output)]
+    if args != expected or record.get("physical_cores") != 4:
+        raise ValueError("X-44-Screen requires its exact reviewed Rust binary invocation on four physical CPU cores")
+    for view_key in sorted(prompt_keys):
+        prompts_path = Path(profile["prompts_paths"][view_key])
+        if digest(prompts_path) != profile["prompts_sha256"][view_key]:
+            raise ValueError(f"X-44-Screen prompts input differs from registration: {view_key}")
+    fingerprints = {
+        str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
+        for path in (manifest, manifest.with_name("screen-protocol.md"))
+    }
+    checkpoint_hashes, uqff_hashes = {}, {}
+    ckpt_keys = {"dir", "weights_sha256", "train_receipt_sha256", "uqff_file", "uqff_sha256", "run_menu3"}
+    for ckpt_id, ckpt in profile["checkpoints"].items():
+        if (not isinstance(ckpt, dict)
+                or set(ckpt) != ckpt_keys
+                or not isinstance(ckpt["dir"], str)
+                or not isinstance(ckpt["uqff_file"], str)
+                or type(ckpt["run_menu3"]) is not bool
+                or any(not isinstance(ckpt[k], str) or not re.fullmatch(r"[0-9a-f]{64}", ckpt[k])
+                       for k in ("weights_sha256", "train_receipt_sha256", "uqff_sha256"))):
+            raise ValueError(f"invalid X-44-Screen checkpoint entry: {ckpt_id}")
+        if digest(Path(ckpt["dir"]) / "model.safetensors") != ckpt["weights_sha256"]:
+            raise ValueError(f"X-44-Screen checkpoint weights differ from registration: {ckpt_id}")
+        if digest(Path(ckpt["dir"]) / "train_receipt.json") != ckpt["train_receipt_sha256"]:
+            raise ValueError(f"X-44-Screen checkpoint train_receipt differs from registration: {ckpt_id}")
+        if digest(Path(ckpt["uqff_file"])) != ckpt["uqff_sha256"]:
+            raise ValueError(f"X-44-Screen checkpoint UQFF differs from registration: {ckpt_id}")
+        checkpoint_hashes[ckpt_id] = ckpt["weights_sha256"]
+        uqff_hashes[ckpt_id] = ckpt["uqff_sha256"]
+    for engine_name, eng in profile["engines"].items():
+        if (not isinstance(eng, dict) or set(eng) != {"binary", "sha256"}
+                or not isinstance(eng["binary"], str)
+                or not isinstance(eng["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", eng["sha256"])):
+            raise ValueError(f"invalid X-44-Screen engine entry: {engine_name}")
+        if digest(Path(eng["binary"])) != eng["sha256"]:
+            raise ValueError(f"X-44-Screen engine binary differs from registration: {engine_name}")
+    record["gpu"].update(
+        profile="x44-screen",
+        x44_screen_slot=slot,
+        candidate_sha256=profile["binary_sha256"],
+        checkpoint_sha256=checkpoint_hashes,
+        checkpoint_uqff_sha256=uqff_hashes,
+        vision_output=str(output),
+        source_sha256=fingerprints,
+        vision_registration_sha256=sha256(raw).hexdigest(),
+        vision_projection_sha256=sha256(
+            json.dumps(profile["prompts_sha256"], sort_keys=True).encode()
+        ).hexdigest(),
+    )
 
 
 def admit_x43(record, manifest):
@@ -1014,7 +1113,8 @@ def execute(record, leaf, receipt, cancel, run_command):
                                    or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking",
                                                              "x30-davis-detector", "x30-creator-detector",
                                                              "x35-lexical-grounding", "x37-flywheel",
-                                                             "x39-colab-eval", "x41-menu", "x43-colab-eval")):
+                                                             "x39-colab-eval", "x41-menu", "x43-colab-eval",
+                                                             "x44-screen")):
             gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "receipt.json")
         return result
     finally:

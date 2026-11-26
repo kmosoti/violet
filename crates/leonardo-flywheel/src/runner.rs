@@ -22,6 +22,9 @@ use crate::sys_metrics::{current_cgroup_dir, sha256_bytes, sha256_file};
 use crate::train::run_train_lora;
 
 pub fn run_slot(slot: &str, out_dir: &Path) -> Result<()> {
+    if slot.starts_with("x44-screen-") {
+        return crate::runner_x44::run_x44_screen_slot(slot, out_dir);
+    }
     if slot.starts_with("x43-") {
         return crate::runner_x43::run_x43_slot(slot, out_dir);
     }
