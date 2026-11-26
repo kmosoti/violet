@@ -243,6 +243,18 @@ fn compute_shadow_f185(
     }
 }
 
+fn find_arm_drafts(runs_dir: &Path, split: X44ScoreSplit, arm: &str, suffix: &str) -> Option<std::path::PathBuf> {
+    let candidates: [&str; 2] = match arm {
+        "x44-direct-dnf" => ["x44-direct-dnf-sft1", "x44-direct-dnf"],
+        "x44-surface-ir" => ["x44-surface-ir-sft1", "x44-surface-ir"],
+        _ => [arm, arm],
+    };
+    candidates.into_iter().find_map(|c| {
+        let p = runs_dir.join(format!("{}{c}", split.slot_prefix())).join(format!("drafts_{c}_{suffix}.json"));
+        p.exists().then_some(p)
+    })
+}
+
 pub fn score_x44_study(runs_dir: &Path, split: X44ScoreSplit, deadline_ms: u64, out_dir: &Path) -> Result<X44StudyReport> {
     fs::create_dir_all(out_dir).with_context(|| format!("create {}", out_dir.display()))?;
     let mut z3_by_dom = BTreeMap::new();
@@ -258,22 +270,25 @@ pub fn score_x44_study(runs_dir: &Path, split: X44ScoreSplit, deadline_ms: u64, 
     };
     if let Some(ref ws) = worlds {
         for (arm, repr) in X44_STUDY_ARMS {
-            let slot_dir = runs_dir.join(format!("{}{arm}", split.slot_prefix()));
             for ret in RetrievalMode::ALL {
-                let p = slot_dir.join(format!("drafts_{arm}_{}_{}.json", split.as_str(), ret.as_str()));
-                if p.exists() { let key = format!("{arm}/{}", ret.as_str()); scored.insert(key.clone(), score_world_arm(&key, repr, &p, ws, deadline_ms, &mut z3_by_dom)?); }
+                let suffix = format!("{}_{}", split.as_str(), ret.as_str());
+                if let Some(p) = find_arm_drafts(runs_dir, split, arm, &suffix) {
+                    let key = format!("{arm}/{}", ret.as_str());
+                    scored.insert(key.clone(), score_world_arm(&key, repr, &p, ws, deadline_ms, &mut z3_by_dom)?);
+                }
             }
         }
     } else {
         let z3_acc = z3_by_dom.get_mut(&StudyDomain::AccessControl).expect("z3");
         for (arm, repr) in X44_STUDY_ARMS {
-            let p = runs_dir.join(format!("{}{arm}", split.slot_prefix())).join(format!("drafts_{arm}_legacy_confirm.json"));
-            if p.exists() { scored.insert(arm.into(), score_legacy_confirm_arm(arm, repr, &p, deadline_ms, z3_acc)?); }
+            if let Some(p) = find_arm_drafts(runs_dir, split, arm, "legacy_confirm") {
+                scored.insert(arm.into(), score_legacy_confirm_arm(arm, repr, &p, deadline_ms, z3_acc)?);
+            }
         }
     }
     let nom_key = fs::read(runs_dir.join("x44_confirm_nomination.json")).ok()
         .and_then(|b| serde_json::from_slice::<X44NominationDoc>(&b).ok())
-        .map(|n| format!("{}/{}", n.nominated_arm, n.nominated_retriever))
+        .map(|n| format!("{}/{}", n.nominated_arm.trim_end_matches("-sft1").replace("theta0", "theta0-sft1"), n.nominated_retriever))
         .unwrap_or_else(|| "x44-surface-ir/hybrid".into());
     let specs: Vec<(&str, &str, &str, &str)> = if worlds.is_some() {
         vec![
