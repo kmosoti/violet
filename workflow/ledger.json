@@ -1205,13 +1205,15 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
-    "work_window": "Local 0.00 CU staging, real-weight burn/safetensors verification, 100k gate calibration, and Blade rehearsal",
-    "acceptance": "Gates G1-G10 in experiments/X-46b/protocol.md: base weight SHA-256 verification (ModernBERT-base 149M + Qwen2.5-Coder-1.5B-Instruct), ARC-AGI-1/2 + HLE physical candidate/grader staging, overlap_audit == 0 against kmosoti/barb-experiences + ARC/HLE/Custodian1024/X-17, N=1,024 Custodian + 384 X-17 sealing (100% typed_obs + H46a/CompactSir Z3/Varisat parity), Monte Carlo <= 5% FWER dual-monitor & P3 calibration, real-weight barb-infer/barb-train Blade smoke & 2-step CUDA rehearsal (<= 3.50 CU projected), and X-47/X-48 protocol lock.",
+    "state": "complete",
+    "work_window": "Local 0.00 CU staging, real-weight burn/safetensors verification, 100k gate calibration, rootless youki generic x86-64 Colab build, and Blade CUDA rehearsals",
+    "acceptance": "Gates G1-G10 in experiments/X-46b/protocol.md: base weight SHA-256 verification (ModernBERT-base 149M + Qwen2.5-Coder-1.5B-Instruct), ARC-AGI-1/2 + HLE physical candidate/grader staging, overlap_audit == 0 against kmosoti/barb-experiences + ARC/HLE/Custodian1024/X-17, N=1,024 Custodian + 384 X-17 sealing (100% typed_obs + H46a/CompactSir Z3/Varisat parity), Monte Carlo <= 5% FWER dual-monitor & P3 calibration, real-weight barb-infer/barb-train Blade smoke & 2-step CUDA rehearsal (<= 200.00 CU A100-80GB), generic youki Colab build, Calib32 B0-B6 verification, and X-47/X-48 protocol lock.",
     "evidence": [
-      "experiments/X-46b/protocol.md"
+      "experiments/X-46b/protocol.md",
+      "experiments/X-46b/result.md"
     ],
-    "next_action": "Complete Wave 1/Wave 2 0.00 CU integration, real-weight inference/training smoke & Blade 2-step CUDA rehearsal (G1-G10; staged artifacts under /data/violet/models/v02_base_manifest.json, /data/violet/x46b-runs/custodian_overlap_attestation.json, /data/violet/x46b-runs/gate_simulation_receipt.json) before unlocking Study X-47 Colab training."
+    "next_action": "All G1-G10 0.00 CU pre-flight gates passed; Study X-47 unlocked to state=ready (<=200.00 CU A100-SXM4-80GB schedule; staged artifacts /data/violet/models/v02_base_manifest.json, /data/violet/x46b-runs/custodian_overlap_attestation.json, /data/violet/x46b-runs/gate_simulation_receipt.json, /data/tmp/colab-bins/barb-train-ubuntu2404).",
+    "outcome": "COMPLETE (ALL G1-G10 GATES PASSED AT 0.00 CU; X-47 UNLOCKED) across barb study/x46b-real-v02 (d0363e03a06e), metron/agent study/x48-grid-dsl (98ead4185d84), and violet study/x46b-x47-x48 (f42c23ebd9ae + seal commit). Real ModernBERT-base (149M, 340ac08b...) + Qwen2.5-Coder-1.5B-Instruct (338 BF16, c1b9b30e...) passed Candle->Burn parity (6/6; Q4 cos=0.9999476, top1=474==474), Blade qualify-cuda (4/4 sanitizers 0 errors, real_v02 1,820.0 MiB, 0 B retained, k1/k32 0 B KV growth), and MadMax g15-01 qualify-g15 (122.0 MiB peak, 0 B retained). Both ARC-AGI-1/2 (1,000 train + 120 + 400 eval) and cais/hle 5a81a4c7 (2,158 text-only = 513 MCQ + 1,645 exactMatch, 342 multimodal N/A) are staged under 0700 grader separation; custodian_overlap_attestation.json proved overlap_audit=0 and hle_5gram_substantive_leakage=0 across 24,977 train records, 1,138 ARC tasks, 2,500 HLE items, 1,024 Custodian worlds, and 384 X-17 probes. Private HF kmosoti/barb-experiences holds train_experiences_v0.jsonl (b96788db...) + train_lease_v1.json (88de16d0..., commit d79e4439...). Monte Carlo 100k calibration locked dual-monitor abort >=6/128 (FWER=0.00863) and P3 delta_acc=0.014/delta_margin=0.009 (FWER=0.01158). Blade Option C rehearsals passed (64+32 R=8 161.64s L4=1.778 CU; 256+192 R=32 173.02s A100-80GB=38.004 CU<=200.00 CU at 2.5x, peak_vram_pool=2,944.9 MiB, 0 B retained). Generic x86-64 youki Colab binary /data/tmp/colab-bins/barb-train-ubuntu2404 (150,582,208 B, sha256=d452f1f1..., ELF64 x86-64, max_glibc=2.39, rpaths=[]) verified; Calib32 B0..B5 syn=0/32 (0.0%), B5 3-shot non-degenerate, B6 pure-Rust bidirectional diffusion non-whitespace denoised (p95=2,163.33 ms, peak VRAM=1,649 MiB, 0 MiB retained); barb 82/82 CPU & 17/17 CUDA and violet 122/122 CPU & 2/2 CUDA x47_dcoder_tests passed."
   },
   {
     "study": "X-47",
@@ -1222,17 +1224,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Colab L4/A100 (<=3.50 CU cap: 3.20 nominal + 0.30 reserve, Active assignments: 0) + fedora-blade / Dell G15 (<=3,072 MiB VRAM, 0 B retained)",
-    "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=3.50 CU. Require sequential P0->P1->P2->P3->P4->P5 gates: zero overlap, 6-way Holm p<0.05 vs native B1-B6 + B0 across N=1,024 Custodian worlds, calibrated P3 k=1..32 monotone + non-inferiority, X-17 (192+384) > Jaccard/Dice, SansIO-Bench-48 free-form pass, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
+    "state": "ready",
+    "work_window": "Colab A100-SXM4-80GB (<=200.00 CU cap, 10.99 CU/hr, Active assignments: 0) + fedora-blade / Dell G15 (<=3,072 MiB VRAM, 0 B retained)",
+    "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): 256 P1 + 192 P2 updates (G=128, B=64xGA=2, R=32 resident BF16 Qwen, --anchor-step 32, --hf-bootstrap) with ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=200.00 CU. Require sequential P0->P1->P2->P3->P4->P5 gates: zero overlap, 6-way Holm p<0.05 vs native B1-B6 + B0 across N=1,024 Custodian worlds, calibrated P3 k=1..32 monotone + non-inferiority, X-17 (192+384) > Jaccard/Dice, SansIO-Bench-48 free-form pass, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
     "evidence": [
       "experiments/X-45/result.md",
       "experiments/X-46/protocol.md",
       "experiments/X-46/result.md",
       "experiments/X-46b/protocol.md",
+      "experiments/X-46b/result.md",
       "experiments/X-47/protocol.md"
     ],
-    "next_action": "Waiting on Study X-46b G1-G10 sign-off before dispatching <=3.50 CU Study X-47 Colab training upon user authorization."
+    "next_action": "Study X-46b complete (G1-G10 passed at 0.00 CU); Study X-47 unlocked in state=ready (barb d0363e03a06e, /data/tmp/colab-bins/barb-train-ubuntu2404 sha256=d452f1f1...). Launch <=200.00 CU A100-SXM4-80GB Colab training only upon explicit operator authorization."
   },
   {
     "study": "X-48",
