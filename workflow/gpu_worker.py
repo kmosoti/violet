@@ -43,6 +43,7 @@ X43_ROOT = Path("/data/violet/x43-runs")
 X44_SCREEN_ROOT = Path("/data/violet/x44-screen")
 X44_STUDY_ROOT = Path("/data/violet/x44-runs")
 X45_STUDY_ROOT = Path("/data/violet/x45-runs")
+X46_STUDY_ROOT = Path("/data/violet/x46-runs")
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
 
 
@@ -310,6 +311,9 @@ def admit_candidate(record):
     if manifest == x45_study_manifest():
         admit_x45_study(record, manifest)
         return
+    if manifest == x46_study_manifest():
+        admit_x46_study(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -402,6 +406,10 @@ def x44_study_manifest():
 
 def x45_study_manifest():
     return ROOT / "experiments/X-45/study_gpu.json"
+
+
+def x46_study_manifest():
+    return ROOT / "experiments/X-46/study_gpu.json"
 
 
 _X45_STAGE_PROMPTS = {
@@ -585,6 +593,66 @@ def admit_x45_study(record, manifest):
         stage_field="x45_study_stage",
         nomination_field="x45_nomination_sha256",
     )
+
+
+def admit_x46_study(record, manifest):
+    """Admit a Study X-46 eval-ladder run under experiments/X-46/study_gpu.json custody."""
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    req_keys = {
+        "schema", "binary", "binary_sha256",
+        "nomination_path", "nomination_sha256", "splits", "engines",
+    }
+    if (not isinstance(profile, dict)
+            or set(profile) != req_keys
+            or profile["schema"] != "violet-x46-study-rust-gpu-v1"
+            or not isinstance(profile["binary"], str)
+            or not isinstance(profile["nomination_path"], str)
+            or not isinstance(profile["splits"], dict) or not profile["splits"]
+            or not isinstance(profile["engines"], dict) or not profile["engines"]
+            or any(not isinstance(profile[k], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[k])
+                   for k in ("binary_sha256", "nomination_sha256"))):
+        raise ValueError("invalid X-46 study registration")
+    binary = Path(profile["binary"]).resolve(strict=True)
+    if digest(binary) != profile["binary_sha256"]:
+        raise ValueError("X-46 study Rust binary differs from the committed registration")
+    nom_path = Path(profile["nomination_path"]).resolve(strict=True)
+    if digest(nom_path) != profile["nomination_sha256"]:
+        raise ValueError("X-46 study nomination gate differs from registration")
+    _verify_study_engines(profile["engines"], "X-46")
+
+    args = record["command"]
+    matched_split = None
+    if len(args) == 7 and args[:3] == [str(binary), "run-eval-ladder", "--manifest"] and args[4] == "--out-dir" and args[6] == "--report-run":
+        for split_name, cfg in profile["splits"].items():
+            if (isinstance(cfg, dict) and set(cfg) == {"manifest_path", "manifest_sha256"}
+                    and isinstance(cfg["manifest_path"], str)
+                    and isinstance(cfg["manifest_sha256"], str)
+                    and re.fullmatch(r"[0-9a-f]{64}", cfg["manifest_sha256"])
+                    and args[3] == cfg["manifest_path"]
+                    and args[5] == str(X46_STUDY_ROOT / "ladder" / split_name)):
+                matched_split = (split_name, cfg)
+                break
+    if matched_split is None or record.get("physical_cores") != 4:
+        raise ValueError("X-46 study requires its exact reviewed run-eval-ladder invocation on four physical CPU cores")
+    split_name, split_cfg = matched_split
+    split_manifest = Path(split_cfg["manifest_path"]).resolve(strict=True)
+    if digest(split_manifest) != split_cfg["manifest_sha256"]:
+        raise ValueError(f"X-46 split manifest differs from registration: {split_name}")
+    fingerprints = {
+        str(path.relative_to(ROOT)): sha256(reviewed_bytes(path)).hexdigest()
+        for path in (manifest, manifest.with_name("protocol.md"))
+    }
+    record["gpu"].update({
+        "profile": "x46-study",
+        "x46_split": split_name,
+        "vision_output": str(X46_STUDY_ROOT / "ladder" / split_name),
+        "candidate_sha256": profile["binary_sha256"],
+        "source_sha256": fingerprints,
+        "vision_registration_sha256": sha256(raw).hexdigest(),
+        "vision_projection_sha256": split_cfg["manifest_sha256"],
+        "x45_nomination_sha256": profile["nomination_sha256"],
+    })
 
 
 def admit_x44_screen(record, manifest):
@@ -1308,6 +1376,8 @@ def execute(record, leaf, receipt, cancel, run_command):
             gpu["vision_receipt_sha256"] = digest(TEMPORAL_OUTPUT / "receipt.json")
         if result == (0, None) and gpu.get("film_slot") == DIRECTED_SLOT:
             gpu["vision_receipt_sha256"] = digest(DIRECTED_OUTPUT / "receipt.json")
+        if result == (0, None) and gpu.get("profile") == "x46-study":
+            gpu["vision_receipt_sha256"] = digest(Path(gpu["vision_output"]) / "eval_ladder_receipt.json")
         if result == (0, None) and ("motion_slot" in gpu
                                    or gpu.get("profile") in ("x30-referring-expression", "x30-referring-ranking",
                                                              "x30-davis-detector", "x30-creator-detector",

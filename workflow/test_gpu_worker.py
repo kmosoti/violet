@@ -663,6 +663,56 @@ class AdmissionTest(unittest.TestCase):
                                                       str(x41_root / "x41-dev")],
                                              physical_cores=4, gpu={}))
 
+    def test_x46_study_pins_binary_splits_engines_and_nomination(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            x46_dir = root / "experiments/X-46"
+            x46_dir.mkdir(parents=True)
+            manifest = x46_dir / "study_gpu.json"
+            protocol = x46_dir / "protocol.md"
+            protocol.write_text("# X-46\n")
+            rust_bin = root / "leonardo-flywheel"
+            rust_bin.write_bytes(b"rust-x46-elf")
+            eng_bin = root / "barb_candle"
+            eng_bin.write_bytes(b"candle")
+            x46_root = root / "x46-runs"
+            (x46_root / "manifests").mkdir(parents=True)
+            split_man = x46_root / "manifests/confirm256.json"
+            split_man.write_text('{"schema":"violet-x46-eval-ladder-manifest-v1"}\n')
+            nom = root / "nom.json"
+            nom.write_text('{"nominated_arm":"x45-compact-sir-sft1"}\n')
+            profile = {
+                "schema": "violet-x46-study-rust-gpu-v1",
+                "binary": str(rust_bin),
+                "binary_sha256": gpu.digest(rust_bin),
+                "nomination_path": str(nom),
+                "nomination_sha256": gpu.digest(nom),
+                "splits": {
+                    "confirm256": {
+                        "manifest_path": str(split_man),
+                        "manifest_sha256": gpu.digest(split_man),
+                    }
+                },
+                "engines": {
+                    "barb-candle-cuda": {"binary": str(eng_bin), "sha256": gpu.digest(eng_bin)}
+                },
+            }
+            manifest.write_text(json.dumps(profile))
+            tracked = {p: p.read_bytes() for p in (manifest, protocol)}
+            with (patch.object(gpu, "ROOT", root), patch.object(gpu, "X46_STUDY_ROOT", x46_root),
+                  patch.object(gpu, "reviewed_bytes", side_effect=tracked.__getitem__)):
+                cmd = [
+                    str(rust_bin), "run-eval-ladder", "--manifest", str(split_man),
+                    "--out-dir", str(x46_root / "ladder/confirm256"), "--report-run",
+                ]
+                record = dict(build_receipt=manifest, command=cmd, physical_cores=4, gpu={})
+                gpu.admit_candidate(record)
+                self.assertEqual(record["gpu"]["profile"], "x46-study")
+                self.assertEqual(record["gpu"]["x46_split"], "confirm256")
+                split_man.write_bytes(b"{tampered}\n")
+                with self.assertRaisesRegex(ValueError, "split manifest differs"):
+                    gpu.admit_candidate(dict(build_receipt=manifest, command=cmd, physical_cores=4, gpu={}))
+
 
 class DirectedFilmTest(unittest.TestCase):
     @classmethod

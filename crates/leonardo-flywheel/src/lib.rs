@@ -2,6 +2,16 @@
 //! Candle CUDA/CPU Qwen2 + F32 LoRA trainer and native bounded gate-guided runner.
 #![forbid(unsafe_code)]
 
+pub mod archive_receipt;
+pub mod eval_ladder;
+pub mod eval_ladder_backends;
+pub mod eval_ladder_candle;
+pub mod eval_ladder_native;
+pub mod eval_ladder_parse;
+pub mod eval_ladder_report;
+pub mod eval_ladder_score;
+pub mod eval_ladder_score_alt;
+pub mod eval_ladder_score_helpers;
 pub mod http_client;
 pub mod lora;
 pub mod mistral_srv;

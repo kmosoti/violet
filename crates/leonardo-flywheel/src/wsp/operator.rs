@@ -130,6 +130,7 @@ fn mat_dims(shape: &[usize], len: usize) -> (usize, usize) {
     if shape.len() == 2 { (shape[0], shape[1]) } else { (1, len) }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn write_train_receipt(
     base_dir: &Path, tuned_dir: &Path, out_dir: &Path,
     recipe: &WspRecipe, recipe_sha: &str, parent_sha: &str, donor_sha: Option<&str>, out_sha: &str,

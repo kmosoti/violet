@@ -1185,14 +1185,18 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "ready",
-    "work_window": "fedora-blade (RTX 3060, 3,584 MiB kernel dmem) + Dell G15 (RTX 3050 Ti, 4 GB VRAM) at 0 CU Colab",
+    "state": "complete",
+    "work_window": "fedora-blade (RTX 3060, 3,584 MiB kernel dmem) + MadMax Dell G15 (RTX 3050 Ti, Linux 7.3.1, NVIDIA 620.70.06) at 0.00 CU Colab (Active assignments: 0)",
     "acceptance": "0-CU pre-flight & baseline qualification (experiments/X-46/protocol.md): (1) Bool comparator sort rejection in lower.rs + H46a+unsat <=60 Qwen2.5 BPE completion tokens + unified prompt envelope across Legacy-Confirm and Confirm256; (2) Stage-1 W_stage1 wsp-audit with donor_sha256 pinning and full+orthogonal Q8_0 recon error; (3) SansIO-Bench-48 (48/48 offline rustc pass, 0 overlap with X-45) and Split::Train kmosoti/barb-experiences (overlap_audit==0 across all eval/holdout/Bench-48 splits); (4) pure Burn 0.22.1 + CubeCL 0.11.4 core stack (zero Candle in barb-infer/barb-train) passing jepa-core/jepa-burn Gate-0, L0-L3.5 invariants, AcceleratorProfile checks (T4/L4/A100/H100/G4/Blade/G15), isolated Candle parity oracle, Titans <=32 MiB -4.3595 contraction, k=1..32 0 B KV growth, <=3,072 MiB M_peak, and 6-rung local baselines.",
     "evidence": [
       "experiments/X-45/result.md",
-      "experiments/X-46/protocol.md"
+      "experiments/X-46/protocol.md",
+      "experiments/X-46/study_gpu.json",
+      "experiments/X-46/result.md",
+      "knowledge/records/wave6_x46_barb_v02_preflight_result.json"
     ],
-    "next_action": "Execute first-party Burn+CubeCL jepa-core/jepa-burn Gate-0, L0-L3.5 parity/VRAM/Titans qualification, and 0-CU 6-rung baselines across fedora-blade and Dell G15 (0 CU Colab, Active assignments: 0); once all pre-flight gates pass, record X-46 result and promote X-47 from waiting to ready."
+    "next_action": "Study X-47 (<=3.50 CU Option C Colab JEPA-Native training) unlocked to state=ready; launch only upon explicit authorization.",
+    "outcome": "COMPLETE (ALL 0-CU PRE-FLIGHT GATES PASSED; X-47 UNLOCKED) across barb ee41e585, metron/agent 677cf8a2, FabricO11y 24fd204d, infra 94ea6b9b, and violet 304cbf36 at 0.00 CU Colab (balance 1461.47 CU, Active assignments: 0). Formal jepa-core passed Verus (115 verified, 0 errors), Kani 0.68.0 (7/7 harnesses, 320 checks), and Miri (5+2); Candle->Burn Q4 parity cos=0.9999999999999897 (max_abs_diff=1.788e-7, top1_agree=true); Blade CUDA 13.5 passed compute-sanitizer 4/4 (0 errors/hazards), 0 B KV growth k=1..32, and M_peak=2,236.5 <= 3,072 MiB; MadMax g15-01 passed youki znver3 CUDA qualification (glibc 2.39 <= 2.42, 277.4 MiB RSS, 0 B retained, Spindle reverse bridge active); Metron barb_integration passed 2/2; 50-step CPU smoke hit X-17=1.0 and phase4 loss 1.0362->0.2105. Eliminated a 59.6 MiB/turn Burn Autodiff + FixedKvRingCache::reset() leak caught on 48/64-turn Rung 5 by running pure Device::cuda(0)/flex() + InnerNoGradMapper + .detach().inner() reset, holding 80-turn --metron-stdio flat at 144 MiB and 256-turn Confirm256 at 142.0 MiB peak (0 B retained). Corpus/ladder gates: train_lease_v1.json 24,977 Split::Train records across 5,941 S1..S5 components (overlap_audit.all_zero=true), SansIO-Bench-48 48/48 pass (0 overlap), H46a+unsat 426/426 <=60 BPE tokens, and all 26/26 GPU/CPU ladder rungs passed (<=2,959.9 MiB peak, 0 B retained, 0 errors): Confirm256 x45-compact-sir-sft1 230/256 (89.8%, p=5.80e-70), x45-direct-dnf-sft1 203/256 (79.3%, ctrl=0, p=7.78e-62); SansIO-Bench-48 24/48 (50.0%, 32/48 compiled, 48/48 pure vs 16/48 qwen-alone, +16.67 pp p=0.0287); SansIO-Holdout 6/12 (7/12 uncensored); Legacy-Confirm under unified [TRUSTED spec_root] envelope 52/64 (Direct-DNF) and 33/64 (Compact-SIR, ooc=18)."
   },
   {
     "study": "X-47",
@@ -1202,14 +1206,15 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
+    "state": "ready",
     "work_window": "Colab L4/A100 (<=3.50 CU cap: 3.20 nominal + 0.30 reserve, Active assignments: 0) + fedora-blade / Dell G15 (<=3,072 MiB VRAM, 0 B retained)",
     "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=3.50 CU. Require all 6 Holm-adjusted McNemar contrasts p<0.05 across N=1,024 fresh worlds, >=95% X-17 near-miss, non-negative monotonic k=1..32 accuracy & margin scaling at 0 B KV growth, ctrl0=true, <=1 pp legacy loss, symbolic p95<=2,500 ms, SansIO-Bench-48 p95<=5,000 ms, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
     "evidence": [
       "experiments/X-45/result.md",
       "experiments/X-46/protocol.md",
+      "experiments/X-46/result.md",
       "experiments/X-47/protocol.md"
     ],
-    "next_action": "Remain state=waiting until Study X-46 completes all 0-CU corpus, L0-L3.5, AcceleratorProfile, Parity, and Blade/G15 VRAM gates; then lock immutable 1,024-root fit bank and S1-S5 lease hashes before reserving <=3.50 CU Colab assignment."
+    "next_action": "All Study X-46 0-CU corpus, L0-L3.5, AcceleratorProfile, Parity, leak-fix, and Blade/G15 VRAM gates PASSED; ready to lock immutable 1,024-root fit bank and dispatch <=3.50 CU Study X-47 Colab training upon user authorization."
   }
 ]

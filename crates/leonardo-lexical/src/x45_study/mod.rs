@@ -8,6 +8,7 @@ pub mod eval_export;
 pub mod frames_x45;
 pub mod overlap_audit;
 pub mod packet_norm;
+mod packet_norm_policy;
 mod sansio_ho_a;
 mod sansio_ho_b;
 mod sansio_ho_c;
@@ -31,8 +32,10 @@ pub use frames_x45::{
 };
 pub use overlap_audit::X45OverlapAudit;
 pub use packet_norm::{
-    NormalizedEvidence, format_normalized_world_prompt, normalize_turn_candidates,
-    retrieve_and_normalize_world,
+    AliasExtractionPolicy, NormalizedEvidence, PacketNormPolicy, ProvenanceHeaderPolicy,
+    format_normalized_world_prompt, format_normalized_world_prompt_with_policy,
+    normalize_turn_candidates, normalize_turn_candidates_with_policy, retrieve_and_normalize_world,
+    retrieve_and_normalize_world_with_policy,
 };
 pub use sansio_swe::{
     SansIoGradeResult, SansIoSplit, SansIoTask, all_sansio_tasks, check_sansio_purity,

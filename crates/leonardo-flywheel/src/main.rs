@@ -19,10 +19,7 @@ struct Cli {
 #[derive(Subcommand)]
 enum Cmd {
     /// Execute one preregistered GPU slot (`x45-study-*`, `x44-study-*`, `x44-screen-*`, etc.).
-    RunSlot {
-        slot: String,
-        out_dir: PathBuf,
-    },
+    RunSlot { slot: String, out_dir: PathBuf },
     /// Run pure-Rust Candle CUDA LoRA training directly on a verified train_flywheel.json.
     TrainLora {
         #[arg(long)]
@@ -75,6 +72,30 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Execute a manifest-driven X-46 evaluation ladder (`MistralUqff`, `BarbCandleCli`, `BarbBurnNative`).
+    RunEvalLadder {
+        #[arg(long)]
+        manifest: PathBuf,
+        #[arg(long)]
+        out_dir: PathBuf,
+        #[arg(long)]
+        only_rung: Option<String>,
+        #[arg(long)]
+        nomination: Option<PathBuf>,
+        #[arg(long)]
+        report_run: bool,
+    },
+    /// Score frozen X-46 ladder drafts (`direct_dnf`, `compact_sir`, `h46a`, `legacy_confirm`, `sansio_*`).
+    ScoreX46Ladder {
+        #[arg(long)]
+        runs_dir: PathBuf,
+        #[arg(long, value_enum)]
+        split: leonardo_flywheel::eval_ladder_score::X46ScoreSplit,
+        #[arg(long, default_value_t = 2500)]
+        deadline_ms: u64,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -101,8 +122,14 @@ fn main() -> Result<()> {
             println!("{}", serde_json::to_string_pretty(&rpt)?);
             Ok(())
         }
-        Cmd::WspApply { base, tuned, recipe, out_dir } => {
-            let rcpt = leonardo_flywheel::wsp::operator::run_wsp_apply(&base, &tuned, &recipe, &out_dir)?;
+        Cmd::WspApply {
+            base,
+            tuned,
+            recipe,
+            out_dir,
+        } => {
+            let rcpt =
+                leonardo_flywheel::wsp::operator::run_wsp_apply(&base, &tuned, &recipe, &out_dir)?;
             println!("{}", serde_json::to_string_pretty(&rcpt)?);
             Ok(())
         }
@@ -133,6 +160,38 @@ fn main() -> Result<()> {
             if !rpt.passed {
                 bail!("wsp-audit failed: {}", rpt.reasons.join("; "));
             }
+            Ok(())
+        }
+        Cmd::RunEvalLadder {
+            manifest,
+            out_dir,
+            only_rung,
+            nomination,
+            report_run,
+        } => {
+            let rcpt = leonardo_flywheel::eval_ladder::run_eval_ladder(
+                &manifest,
+                &out_dir,
+                only_rung.as_deref(),
+                nomination.as_deref(),
+                report_run,
+            )?;
+            println!("{}", serde_json::to_string_pretty(&rcpt)?);
+            Ok(())
+        }
+        Cmd::ScoreX46Ladder {
+            runs_dir,
+            split,
+            deadline_ms,
+            out_dir,
+        } => {
+            let rpt = leonardo_flywheel::eval_ladder_score::score_x46_ladder(
+                &runs_dir,
+                split,
+                deadline_ms,
+                &out_dir,
+            )?;
+            println!("{}", serde_json::to_string_pretty(&rpt)?);
             Ok(())
         }
     }

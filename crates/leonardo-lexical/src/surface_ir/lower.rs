@@ -254,6 +254,7 @@ fn merge_clause(
     Ok(Some(merged))
 }
 
+#[allow(clippy::result_large_err)]
 fn validate_expr_sorts(expr: &SurfaceExpr, desc: &SpecFrameDescriptor) -> Result<(), LowerOutcome> {
     match expr {
         SurfaceExpr::Const { .. } => Ok(()),
@@ -274,6 +275,7 @@ fn validate_expr_sorts(expr: &SurfaceExpr, desc: &SpecFrameDescriptor) -> Result
     }
 }
 
+#[allow(clippy::result_large_err)]
 fn validate_atom_sort(atom: &SurfaceAtom, desc: &SpecFrameDescriptor) -> Result<(), LowerOutcome> {
     enum ConstSort {
         Int(i64),

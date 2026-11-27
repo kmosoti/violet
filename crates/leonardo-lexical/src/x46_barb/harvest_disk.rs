@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 
 use super::harvest_audit::{ExperienceRecordV0, sha256_hex};
 
+#[allow(clippy::too_many_arguments)]
 fn make_record(
     prefix: &str,
     study_origin: &str,

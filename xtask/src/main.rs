@@ -34,7 +34,7 @@ enum HostTarget {
 enum Cmd {
     /// Verify leonardo-core tree purity, <=350 LOC/file limits, and offline historical Cargo.tomls.
     VerifyBoundaries,
-    /// Run non-blocking (<2s) dual-host hardware probe on blade and/or olo-g15.
+    /// Run non-blocking (<2s) dual-host hardware probe on blade and/or g15-01.
     #[command(alias = "hardware-probe")]
     Probe {
         #[arg(long, value_enum, default_value_t = HostTarget::All)]
@@ -84,7 +84,10 @@ enum Cmd {
         compute_cap: String,
         #[arg(long)]
         bundle: Option<PathBuf>,
-        #[arg(long, default_value = "/data/violet/x39-runs/bin/leonardo-colab-train-sm89")]
+        #[arg(
+            long,
+            default_value = "/data/violet/x39-runs/bin/leonardo-colab-train-sm89"
+        )]
         out: PathBuf,
         #[arg(long)]
         jobs: Option<usize>,
@@ -93,7 +96,10 @@ enum Cmd {
     KbAudit {
         #[arg(long, default_value = "knowledge/violet.sqlite3")]
         db: PathBuf,
-        #[arg(long, default_value = "/data/violet/audit-fixtures/violet-baseline-442bd025.sqlite3")]
+        #[arg(
+            long,
+            default_value = "/data/violet/audit-fixtures/violet-baseline-442bd025.sqlite3"
+        )]
         baseline_db: PathBuf,
         #[arg(long, default_value = "experiments/X-40/kb-ablation-audit.md")]
         md_out: PathBuf,
@@ -139,7 +145,14 @@ fn main() -> ExitCode {
             bundle,
             out,
             jobs,
-        } => colab_build::run(&package, &features, &compute_cap, bundle.as_deref(), &out, jobs),
+        } => colab_build::run(
+            &package,
+            &features,
+            &compute_cap,
+            bundle.as_deref(),
+            &out,
+            jobs,
+        ),
         Cmd::KbAudit {
             db,
             baseline_db,
@@ -147,7 +160,14 @@ fn main() -> ExitCode {
             json_out,
             check,
             seal_provenance,
-        } => kb_audit::run(&db, &baseline_db, &md_out, &json_out, check, seal_provenance),
+        } => kb_audit::run(
+            &db,
+            &baseline_db,
+            &md_out,
+            &json_out,
+            check,
+            seal_provenance,
+        ),
     };
     match res {
         Ok(()) => ExitCode::SUCCESS,

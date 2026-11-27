@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-26",
+  "as_of": "2026-11-27",
   "sources": [
     {
       "id": "V-HOST",
@@ -2384,6 +2384,15 @@
       "kind": "preregistered study protocol",
       "scope": "Zero-CU Violet pre-flight and labs/barb first-party Burn 0.22.1 + CubeCL 0.11.4 runtime qualification (<=3,072 MiB Blade/G15 VRAM, 0 B KV growth k=1..32, Titans <=32 MiB -4.3595 stability, isolated Candle parity oracle & 6-rung local baselines).",
       "caveat": "Must satisfy overlap_audit == 0, 48/48 offline rustc SansIO-Bench-48 gold sanity, L0-L3.5 invariants, and Candle differential parity before unlocking paid Option C X-47 Colab training.",
+      "year": 2026
+    },
+    {
+      "id": "V-X46-RESULT",
+      "title": "Study X-46 sealed 0-CU results: Verus/Kani/Miri formal proofs, Candle->Burn parity, Blade CUDA 13.5 compute-sanitizer 4/4, MadMax g15-01 edge CUDA, Autodiff/FixedKvRingCache leak elimination (142-144 MiB flat), 24,977-record S1..S5 train lease, 48/48 SansIO-Bench-48, and 26/26 scored ladder baselines",
+      "url": "experiments/X-46/result.md",
+      "kind": "signed experimental evidence",
+      "scope": "0.00 CU Colab (Active assignments: 0); Blade RTX 3060 + MadMax g15-01 RTX 3050 Ti <=2,959.9 MiB peak VRAM, 0 B retained, 0 errors across all 26/26 scored ladder rungs (Confirm256, Legacy-Confirm, SansIO-Bench-48, SansIO-Holdout) and 48 FabricO11y spindle_receipt runs.",
+      "caveat": "Burn+CubeCL Rungs 4-5 run the untrained random-init tiny scaffold (142.0 MiB peak, 0 B leak) ahead of Study X-47 Option C Colab training on S1..S5 train_lease_v1.json.",
       "year": 2026
     },
     {
@@ -6098,17 +6107,18 @@
         "controls": "0 CU Colab allocation (Active assignments: 0), overlap_audit==0 across all eval/holdout/Bench-48 splits, 48/48 offline rustc gold checks, L0-L3.5 runtime/finite-diff/RankMe/Titans checks, and Candle vs Burn+CubeCL differential parity tolerance.",
         "metrics": "Qwen2.5 BPE completion tokens<=60, Bench-48 rustc pass 48/48, barb-experiences overlap_audit==0, Candle vs Burn cosine/diff tolerance, M_peak<=3,072 MiB VRAM, host VmRSS<=3,584 MiB, k=1..32 0 B KV growth, p95<=2,500 ms symbolic & <=5,000 ms Bench-48, 0 B retained VRAM.",
         "decision_gate": "Open Option C Study X-47 iff all 6 Violet verification checks pass cleanly, kmosoti/barb and kmosoti/barb-experiences pass custody audits, Burn+CubeCL passes Candle parity and L0-L3.5 Gate-0, and Blade/G15 qualification confirms <=3,072 MiB M_peak with 0 B retained VRAM.",
-        "falsifier": "READY (0 CU Colab pre-flight in progress on study/x46-barb-v02-ledger): falsified/blocked from opening X-47 on any overlap_audit>0, H46a>60 BPE tokens, Candle dependency in core barb-infer/barb-train, L0-L3.5/Titans/0-B-KV failure, parity mismatch, or VRAM >3,072 MiB.",
+        "falsifier": "COMPLETE (0 CU pre-flight & 26/26 local baseline ladder PASSED): falsified/blocked if overlap_audit>0, H46a>60 BPE tokens, L0-L3.5/Titans/0-B-KV failure, parity mismatch, or VRAM >3,072 MiB (all cleared; multi-turn Autodiff/FixedKvRingCache leak caught and fixed to 142-144 MiB flat).",
         "device": "fedora-blade (RTX 3060, 3,584 MiB kernel dmem cap) + Dell G15 (RTX 3050 Ti, 4 GB VRAM, public-only probe) + 0 CU Colab",
         "dependencies": "X-45",
         "priority": "Wave 6 B.A.R.B. V0.2 0-CU Pre-Flight & Qualification",
-        "phase": "ready",
-        "status": "ready"
+        "phase": "complete",
+        "status": "complete"
       },
-      "origin": "experiments/X-46/protocol.md",
+      "origin": "experiments/X-46/result.md",
       "sources": [
         "V-X45-RESULT",
-        "V-X46-PROTOCOL"
+        "V-X46-PROTOCOL",
+        "V-X46-RESULT"
       ]
     },
     {
@@ -6121,17 +6131,18 @@
         "controls": "Prerequisites X-45 + X-46 passed at 0 CU, strictly Split::Train S1-S5 lease with overlap_audit==0, L0-L3.5 proof/telemetry gates, immutable 1,024-root reference bank frozen at update 16, mid-run fail-closed abort triggers, and verified Active assignments: 0 teardown.",
         "metrics": "N=1,024 world roots (all 6 Holm-corrected McNemar p<0.05), X-17 replay (>=183/192) & fresh (>=365/384 >=95%), monotonic k=1..32 accuracy & semantic margin at 0 B KV growth, SansIO-Bench-48 (48 tasks, p95<=5,000 ms), symbolic p95<=2,500 ms, M_peak<=3,072 MiB, RSS<=3,584 MiB, Colab CU<=3.50.",
         "decision_gate": "Promote Option C B.A.R.B. V0.2 iff all 6 Holm-adjusted McNemar contrasts pass (p<0.05), X-17>=95%, all 31 adjacent k=1..32 transitions non-negative with 0 B KV growth, ctrl0=true, no wrong-admission increase, <=1 pp legacy loss, symbolic p95<=2,500 ms, Bench-48 p95<=5,000 ms, VRAM<=3,072 MiB, and CU<=3.50.",
-        "falsifier": "WAITING on X-46 0-CU pre-flight & jepa-core/jepa-burn Gate-0 completion; falsified on any early-stop trigger (L_sig>0.25, PR<8, anchor RMS>0.05, ||Q*-I||>0.10, depth decline >=2 roots), missing competitor, or failure on any simultaneous Holm/X-17/resource gate.",
+        "falsifier": "READY (X-45 and X-46 0-CU pre-flight gates complete): falsified on any early-stop trigger (L_sig>0.25, PR<8, anchor RMS>0.05, ||Q*-I||>0.10, depth decline >=2 roots), missing competitor, or failure on any simultaneous Holm/X-17/resource gate.",
         "device": "Colab L4/A100 (<=3.50 CU cap, Active assignments: 0) + fedora-blade (<=3,072 MiB VRAM, 0 B retained) + Dell G15 (public-only qualification)",
         "dependencies": "X-45;X-46",
         "priority": "Wave 6 B.A.R.B. V0.2 Option C Training Study X-47",
-        "phase": "waiting",
-        "status": "waiting"
+        "phase": "ready",
+        "status": "ready"
       },
       "origin": "experiments/X-47/protocol.md",
       "sources": [
         "V-X45-RESULT",
         "V-X46-PROTOCOL",
+        "V-X46-RESULT",
         "V-X47-PROTOCOL"
       ]
     }

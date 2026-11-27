@@ -32,7 +32,7 @@ fn write_bf16_ckpt(dir: &Path, q_vals: &[f32], d_vals: &[f32]) -> String {
         xs.iter().for_each(|&v| b.extend_from_slice(&bf16::from_f32(v).to_le_bytes()));
         b
     };
-    let bufs = vec![
+    let bufs = [
         ("model.embed_tokens.weight", vec![16usize, 64], to_bf(&emb)),
         ("model.layers.0.self_attn.q_proj.weight", vec![64, 64], to_bf(q_vals)),
         ("model.layers.1.mlp.down_proj.weight", vec![64, 64], to_bf(d_vals)),

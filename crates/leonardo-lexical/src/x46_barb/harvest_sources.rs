@@ -133,6 +133,7 @@ fn synthesize_h46a_near_misses(
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_h46a_variants(
     out: &mut Vec<ExperienceRecordV0>,
     study_origin: &str,

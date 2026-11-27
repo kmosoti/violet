@@ -228,6 +228,28 @@ enum Cmd {
         #[arg(long, default_value_t = true)]
         require_disk: bool,
     },
+    /// Partition `train_experiences_v0.jsonl` into disjoint `S1..S5` connected components (`train_lease_v1.json`).
+    PartitionBarbLease {
+        #[arg(
+            long,
+            default_value = "/data/violet/barb-experiences-v0/train_experiences_v0.jsonl"
+        )]
+        input_jsonl: PathBuf,
+        #[arg(
+            long,
+            default_value = "/data/violet/barb-experiences-v0/train_lease_v1.json"
+        )]
+        out: PathBuf,
+        #[arg(long)]
+        allow_empty_strata: bool,
+    },
+    /// Export unified-envelope Study X-46 evaluation prompts (`direct_dnf`, `compact_sir`, `h46a`, `SansIO-Bench-48`).
+    ExportX46Eval {
+        #[arg(long)]
+        out_dir: PathBuf,
+        #[arg(long)]
+        skip_rustc_gold: bool,
+    },
 }
 
 fn main() -> Result<()> {
@@ -304,5 +326,14 @@ fn main() -> Result<()> {
             out_dir,
             require_disk,
         } => cli_x46::cmd_harvest_barb_experiences(data_root, out_dir, require_disk),
+        Cmd::PartitionBarbLease {
+            input_jsonl,
+            out,
+            allow_empty_strata,
+        } => cli_x46::cmd_partition_barb_lease(input_jsonl, out, allow_empty_strata),
+        Cmd::ExportX46Eval {
+            out_dir,
+            skip_rustc_gold,
+        } => cli_x46::cmd_export_x46_eval(out_dir, skip_rustc_gold),
     }
 }

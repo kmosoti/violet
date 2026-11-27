@@ -14,6 +14,7 @@ use leonardo_lexical::benchmark::Split;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::archive_receipt::verify_bf16_checkpoint_dir;
 use crate::mistral_srv::{ChatReply, MistralServer};
 use crate::runner_assets::{EngineEntry, FrozenDraftFileOut, REPO_ROOT};
 use crate::sys_metrics::{current_cgroup_dir, sha256_bytes, sha256_file};
@@ -226,10 +227,10 @@ pub fn run_x45_study_slot(slot: &str, out_dir: &Path) -> Result<()> {
     if ckpt.representation != "direct_dnf" && ckpt.representation != "compact_sir" {
         bail!("invalid checkpoint representation `{}` for {arm_id}", ckpt.representation);
     }
-    let w_sha = sha256_file(&PathBuf::from(&ckpt.dir).join("model.safetensors"))?;
-    if w_sha != ckpt.weights_sha256 { bail!("weights SHA-256 mismatch for {arm_id}"); }
-    let tr_sha = sha256_file(&PathBuf::from(&ckpt.dir).join("train_receipt.json"))?;
-    if tr_sha != ckpt.train_receipt_sha256 { bail!("train_receipt SHA-256 mismatch for {arm_id}"); }
+    let bf16_ver = verify_bf16_checkpoint_dir(
+        Path::new(&ckpt.dir), &ckpt.weights_sha256, &ckpt.train_receipt_sha256, arm_id,
+    )?;
+    let (w_sha, tr_sha) = (&ckpt.weights_sha256, &ckpt.train_receipt_sha256);
     let uqff_path = PathBuf::from(&ckpt.uqff_file);
     let uqff_sha = sha256_file(&uqff_path)?;
     if uqff_sha != ckpt.uqff_sha256 { bail!("UQFF SHA-256 mismatch for {arm_id}"); }
@@ -274,6 +275,9 @@ pub fn run_x45_study_slot(slot: &str, out_dir: &Path) -> Result<()> {
         "arm_id": arm_id, "representation": ckpt.representation, "max_seqs": MAX_SEQS,
         "prefix_cache_n": actual_prefix_cache_n, "kv_tokens": KV_TOKENS, "from_uqff": uqff_name,
         "uqff_sha256": uqff_sha, "weights_sha256": w_sha, "train_receipt_sha256": tr_sha,
+        "bf16_evicted_to_drive": bf16_ver.evicted_to_drive,
+        "evicted_receipt_path": bf16_ver.archive_receipt_path,
+        "evicted_receipt_sha256": bf16_ver.archive_receipt_sha256,
         "engine_sha256": eng.sha256, "prompts_sha256": prompts_sha, "constrained_style": constrained_style,
         "nomination_sha256": nomination.as_ref().map(|(_, s)| s.as_str()), "nomination": nomination.as_ref().map(|(n, _)| n),
         "cold_load_ms": cold_load_ms, "peak_vram_bytes": peak_vram_bytes, "peak_ram_bytes": peak_ram_bytes,
