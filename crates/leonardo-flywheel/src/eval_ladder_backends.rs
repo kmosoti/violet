@@ -100,6 +100,19 @@ pub enum LadderBackend {
         max_seqs: usize,
         #[serde(default)]
         max_tokens: Option<usize>,
+        #[serde(default)]
+        few_shot_train_examples: bool,
+    },
+    OpenDcoderDiffusion {
+        model_dir: String,
+        #[serde(default)]
+        weights_sha256: Option<String>,
+        #[serde(default)]
+        max_new_tokens: Option<usize>,
+        #[serde(default)]
+        steps: Option<usize>,
+        #[serde(default)]
+        few_shot_train_examples: bool,
     },
 }
 

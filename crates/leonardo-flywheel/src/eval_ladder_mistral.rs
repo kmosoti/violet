@@ -17,10 +17,12 @@ use crate::eval_ladder_backends::{
     write_drafts_artifact,
 };
 use crate::eval_ladder_candle::run_barb_candle_cli;
+use crate::eval_ladder_dcoder::run_opendcoder_diffusion;
 use crate::eval_ladder_native::run_barb_burn_native;
 use crate::mistral_srv::MistralServer;
 use crate::sys_metrics::current_cgroup_dir;
 use crate::x41_srv::{GenParams, chat_messages, complete_custom};
+use crate::x47_few_shot::few_shot_h46a_block;
 
 fn parse_repr(s: &str) -> X46EvalRepr {
     match s {
@@ -66,6 +68,7 @@ pub fn run_mistral_safetensors(
     prefix_cache_n: usize,
     max_seqs: usize,
     max_tokens_override: Option<usize>,
+    few_shot_train_examples: bool,
 ) -> Result<BackendRunArtifacts> {
     let engine_p = Path::new(engine_bin);
     let _ = verify_opt_sha(engine_p, engine_sha256, "mistralrs")?;
@@ -133,7 +136,16 @@ pub fn run_mistral_safetensors(
                 timeout_secs: 45,
             }
         };
-        let msgs = chat_messages(&doc.system_prompts[&case.domain], &case.user_prompt);
+        let user_content = if few_shot_train_examples
+            && !free_form
+            && doc.representation == "h46a"
+            && let Some(dom) = StudyDomain::from_frame_id(&case.domain)
+        {
+            format!("{}\n\n{}", few_shot_h46a_block(dom), case.user_prompt)
+        } else {
+            case.user_prompt.clone()
+        };
+        let msgs = chat_messages(&doc.system_prompts[&case.domain], &user_content);
         let r = complete_custom(&mut srv, &msgs, &params);
         drafts.push(FrozenDraft {
             cluster_id: case.cluster_id.clone(),
@@ -281,6 +293,7 @@ pub(crate) fn dispatch_ladder_backend(
             prefix_cache_n,
             max_seqs,
             max_tokens,
+            few_shot_train_examples,
         } => run_mistral_safetensors(
             &rung.arm_id,
             free_form,
@@ -295,6 +308,25 @@ pub(crate) fn dispatch_ladder_backend(
             *prefix_cache_n,
             *max_seqs,
             *max_tokens,
+            *few_shot_train_examples,
+        ),
+        LadderBackend::OpenDcoderDiffusion {
+            model_dir,
+            weights_sha256,
+            max_new_tokens,
+            steps,
+            few_shot_train_examples,
+        } => run_opendcoder_diffusion(
+            &rung.arm_id,
+            free_form,
+            doc,
+            rung_dir,
+            &rung.prompt_key,
+            model_dir,
+            weights_sha256.as_deref(),
+            *max_new_tokens,
+            *steps,
+            *few_shot_train_examples,
         ),
     }
 }

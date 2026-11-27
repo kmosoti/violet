@@ -11,9 +11,7 @@ use candle_nn::ops::rms_norm_slow;
 use serde::{Deserialize, Serialize};
 
 use crate::lora::{FrozenMatmul, LoraLinear};
-use crate::qwen2_merge::{
-    RotaryCache, apply_rope, causal_softmax_fused, repeat_kv, write_merged_safetensors,
-};
+use crate::qwen2_merge::{Qwen2Layer, RotaryCache, attention_mask_f32, write_merged_safetensors};
 use crate::sys_metrics::Rng64;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -47,88 +45,6 @@ pub struct LoraLoadSpec {
     pub lora_alpha: f64,
     pub max_seq: usize,
     pub dtype: DType,
-}
-
-struct Qwen2Layer {
-    input_ln: Tensor,
-    post_ln: Tensor,
-    q_proj: LoraLinear,
-    k_proj: LoraLinear,
-    v_proj: LoraLinear,
-    o_proj: LoraLinear,
-    gate_proj: LoraLinear,
-    up_proj: LoraLinear,
-    down_proj: LoraLinear,
-    num_heads: usize,
-    num_kv_heads: usize,
-    head_dim: usize,
-    eps: f32,
-}
-
-impl Qwen2Layer {
-    fn forward(
-        &self,
-        x: &Tensor,
-        cos: &Tensor,
-        sin: &Tensor,
-        mask_f32: &Tensor,
-    ) -> Result<Tensor> {
-        let (b, seq, hidden) = x.dims3()?;
-        let h = rms_norm_slow(x, &self.input_ln, self.eps)?;
-        let q = self
-            .q_proj
-            .forward(&h)?
-            .reshape((b, seq, self.num_heads, self.head_dim))?
-            .transpose(1, 2)?
-            .contiguous()?;
-        let k = self
-            .k_proj
-            .forward(&h)?
-            .reshape((b, seq, self.num_kv_heads, self.head_dim))?
-            .transpose(1, 2)?
-            .contiguous()?;
-        let v = self
-            .v_proj
-            .forward(&h)?
-            .reshape((b, seq, self.num_kv_heads, self.head_dim))?
-            .transpose(1, 2)?
-            .contiguous()?;
-
-        let q = apply_rope(&q, cos, sin)?;
-        let k = apply_rope(&k, cos, sin)?;
-        let n_rep = self.num_heads / self.num_kv_heads;
-        let k = repeat_kv(&k, n_rep)?;
-        let v = repeat_kv(&v, n_rep)?;
-
-        let scale = 1.0 / (self.head_dim as f64).sqrt();
-        let scores = (q.matmul(&k.t()?)? * scale)?;
-        let probs = causal_softmax_fused(&scores, mask_f32, v.dtype())?;
-        let attn = probs
-            .matmul(&v)?
-            .transpose(1, 2)?
-            .contiguous()?
-            .reshape((b, seq, hidden))?;
-        let x = (x + self.o_proj.forward(&attn)?)?;
-
-        let h2 = rms_norm_slow(&x, &self.post_ln, self.eps)?;
-        let gate = self.gate_proj.forward(&h2)?.silu()?;
-        let up = self.up_proj.forward(&h2)?;
-        let mlp = self.down_proj.forward(&(gate * up)?)?;
-        Ok((x + mlp)?)
-    }
-
-    fn named_lora_projections(&self, layer_idx: usize) -> Vec<(String, &LoraLinear)> {
-        let p = format!("model.layers.{layer_idx}");
-        vec![
-            (format!("{p}.self_attn.q_proj.weight"), &self.q_proj),
-            (format!("{p}.self_attn.k_proj.weight"), &self.k_proj),
-            (format!("{p}.self_attn.v_proj.weight"), &self.v_proj),
-            (format!("{p}.self_attn.o_proj.weight"), &self.o_proj),
-            (format!("{p}.mlp.gate_proj.weight"), &self.gate_proj),
-            (format!("{p}.mlp.up_proj.weight"), &self.up_proj),
-            (format!("{p}.mlp.down_proj.weight"), &self.down_proj),
-        ]
-    }
 }
 
 pub struct Qwen2Model {
@@ -176,46 +92,91 @@ impl Qwen2Model {
             let q_proj = LoraLinear::new(
                 take(&format!("{p}.self_attn.q_proj.weight"))?,
                 Some(take(&format!("{p}.self_attn.q_proj.bias"))?),
-                attach, spec.lora_r, spec.lora_alpha, rng,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             let k_proj = LoraLinear::new(
                 take(&format!("{p}.self_attn.k_proj.weight"))?,
                 Some(take(&format!("{p}.self_attn.k_proj.bias"))?),
-                attach, spec.lora_r, spec.lora_alpha, rng,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             let v_proj = LoraLinear::new(
                 take(&format!("{p}.self_attn.v_proj.weight"))?,
                 Some(take(&format!("{p}.self_attn.v_proj.bias"))?),
-                attach, spec.lora_r, spec.lora_alpha, rng,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             let o_proj = LoraLinear::new(
                 take(&format!("{p}.self_attn.o_proj.weight"))?,
-                None, attach, spec.lora_r, spec.lora_alpha, rng,
+                None,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             let gate_proj = LoraLinear::new(
                 take(&format!("{p}.mlp.gate_proj.weight"))?,
-                None, attach, spec.lora_r, spec.lora_alpha, rng,
+                None,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             let up_proj = LoraLinear::new(
                 take(&format!("{p}.mlp.up_proj.weight"))?,
-                None, attach, spec.lora_r, spec.lora_alpha, rng,
+                None,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             let down_proj = LoraLinear::new(
                 take(&format!("{p}.mlp.down_proj.weight"))?,
-                None, attach, spec.lora_r, spec.lora_alpha, rng,
+                None,
+                attach,
+                spec.lora_r,
+                spec.lora_alpha,
+                rng,
             )?;
             layers.push(Qwen2Layer {
-                input_ln, post_ln, q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj,
+                input_ln,
+                post_ln,
+                q_proj,
+                k_proj,
+                v_proj,
+                o_proj,
+                gate_proj,
+                up_proj,
+                down_proj,
                 num_heads: cfg.num_attention_heads,
                 num_kv_heads: cfg.num_key_value_heads,
                 head_dim: cfg.head_dim(),
                 eps: cfg.rms_norm_eps as f32,
             });
         }
-        let rotary = RotaryCache::new(cfg.head_dim(), spec.max_seq, cfg.rope_theta, spec.dtype, device)?;
+        let rotary = RotaryCache::new(
+            cfg.head_dim(),
+            spec.max_seq,
+            cfg.rope_theta,
+            spec.dtype,
+            device,
+        )?;
         Ok(Self {
-            cfg, lora_start_layer: spec.lora_start_layer, device: device.clone(),
-            embed_tokens, lm_head_t, norm_weight, layers, rotary,
+            cfg,
+            lora_start_layer: spec.lora_start_layer,
+            device: device.clone(),
+            embed_tokens,
+            lm_head_t,
+            norm_weight,
+            layers,
+            rotary,
         })
     }
 
@@ -246,30 +207,40 @@ impl Qwen2Model {
     }
 
     pub fn forward_hidden(&self, ids: &[u32]) -> Result<Tensor> {
+        self.forward_hidden_mode(ids, true)
+    }
+
+    pub fn forward_hidden_mode(&self, ids: &[u32], causal: bool) -> Result<Tensor> {
         let seq = ids.len();
         let id_t = Tensor::from_slice(ids, seq, &self.device)?;
-        let mut h = self
-            .embed_tokens
-            .index_select(&id_t, 0)?
-            .reshape((1, seq, self.cfg.hidden_size))?;
+        let mut h =
+            self.embed_tokens
+                .index_select(&id_t, 0)?
+                .reshape((1, seq, self.cfg.hidden_size))?;
         let (cos, sin) = self.rotary.slice(seq)?;
-        let mut mask_v = vec![0.0f32; seq * seq];
-        for r in 0..seq {
-            for c in (r + 1)..seq {
-                mask_v[r * seq + c] = -1e9f32;
-            }
-        }
-        let mask = Tensor::from_vec(mask_v, (1, 1, seq, seq), &self.device)?;
+        let mask = if causal {
+            Some(attention_mask_f32(seq, true, &self.device)?)
+        } else {
+            None
+        };
         for (idx, layer) in self.layers.iter().enumerate() {
             if idx == self.lora_start_layer && self.lora_start_layer > 0 {
                 h = h.detach();
                 self.device.synchronize()?;
             }
             h = layer
-                .forward(&h, &cos, &sin, &mask)
+                .forward(&h, &cos, &sin, mask.as_ref())
                 .with_context(|| format!("forward layer {idx} (seq={seq})"))?;
         }
-        Ok(rms_norm_slow(&h, &self.norm_weight, self.cfg.rms_norm_eps as f32)?)
+        Ok(rms_norm_slow(
+            &h,
+            &self.norm_weight,
+            self.cfg.rms_norm_eps as f32,
+        )?)
+    }
+
+    pub fn lm_head_logits(&self, hidden_2d: &Tensor) -> Result<Tensor> {
+        Ok(hidden_2d.matmul(&self.lm_head_t)?.to_dtype(DType::F32)?)
     }
 
     pub fn sequence_mean_logprob(&self, ids: &[u32], resp_start: usize) -> Result<Tensor> {
@@ -315,7 +286,11 @@ impl Qwen2Model {
             let hc = h_det.narrow(0, offset, c)?;
             let logits = hc.matmul(&self.lm_head_t)?.to_dtype(DType::F32)?;
             let log_p = candle_nn::ops::log_softmax(&logits, D::Minus1)?;
-            let tgt = Tensor::from_slice(&ids[resp_start + offset..resp_start + offset + c], (c, 1), &self.device)?;
+            let tgt = Tensor::from_slice(
+                &ids[resp_start + offset..resp_start + offset + c],
+                (c, 1),
+                &self.device,
+            )?;
             lp_sum += log_p.gather(&tgt, 1)?.sum_all()?.to_scalar::<f32>()? as f64;
             let ones = Tensor::ones((c, 1), DType::F32, &self.device)?;
             let g_z = (log_p.exp()?.neg()?.scatter_add(&tgt, &ones, 1)? * scale)?;

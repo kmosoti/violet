@@ -5,15 +5,99 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use candle_core::backend::BackendStorage;
-use candle_core::{CpuStorage, CustomOp1, D, DType, Device, Layout, Shape, Storage, Tensor};
 #[cfg(feature = "cuda")]
 use candle_core::CudaStorage;
+use candle_core::backend::BackendStorage;
+use candle_core::{CpuStorage, CustomOp1, D, DType, Device, Layout, Shape, Storage, Tensor};
+use candle_nn::ops::rms_norm_slow;
 use half::bf16;
 use safetensors::{Dtype as StDtype, SafeTensors, serialize_to_file, tensor::TensorView};
 
 use crate::lora::LoraLinear;
 use crate::sys_metrics::sha256_file;
+
+pub(crate) struct Qwen2Layer {
+    pub(crate) input_ln: Tensor,
+    pub(crate) post_ln: Tensor,
+    pub(crate) q_proj: LoraLinear,
+    pub(crate) k_proj: LoraLinear,
+    pub(crate) v_proj: LoraLinear,
+    pub(crate) o_proj: LoraLinear,
+    pub(crate) gate_proj: LoraLinear,
+    pub(crate) up_proj: LoraLinear,
+    pub(crate) down_proj: LoraLinear,
+    pub(crate) num_heads: usize,
+    pub(crate) num_kv_heads: usize,
+    pub(crate) head_dim: usize,
+    pub(crate) eps: f32,
+}
+
+impl Qwen2Layer {
+    pub(crate) fn forward(
+        &self,
+        x: &Tensor,
+        cos: &Tensor,
+        sin: &Tensor,
+        mask_f32: Option<&Tensor>,
+    ) -> Result<Tensor> {
+        let (b, seq, hidden) = x.dims3()?;
+        let h = rms_norm_slow(x, &self.input_ln, self.eps)?;
+        let q = self
+            .q_proj
+            .forward(&h)?
+            .reshape((b, seq, self.num_heads, self.head_dim))?
+            .transpose(1, 2)?
+            .contiguous()?;
+        let k = self
+            .k_proj
+            .forward(&h)?
+            .reshape((b, seq, self.num_kv_heads, self.head_dim))?
+            .transpose(1, 2)?
+            .contiguous()?;
+        let v = self
+            .v_proj
+            .forward(&h)?
+            .reshape((b, seq, self.num_kv_heads, self.head_dim))?
+            .transpose(1, 2)?
+            .contiguous()?;
+        let q = apply_rope(&q, cos, sin)?;
+        let k = repeat_kv(
+            &apply_rope(&k, cos, sin)?,
+            self.num_heads / self.num_kv_heads,
+        )?;
+        let v = repeat_kv(&v, self.num_heads / self.num_kv_heads)?;
+        let scores = (q.matmul(&k.t()?)? * (1.0 / (self.head_dim as f64).sqrt()))?;
+        let probs = if let Some(mask) = mask_f32 {
+            causal_softmax_fused(&scores, mask, v.dtype())?
+        } else {
+            candle_nn::ops::softmax_last_dim(&scores.to_dtype(DType::F32)?)?.to_dtype(v.dtype())?
+        };
+        let attn = probs
+            .matmul(&v)?
+            .transpose(1, 2)?
+            .contiguous()?
+            .reshape((b, seq, hidden))?;
+        let x = (x + self.o_proj.forward(&attn)?)?;
+        let h2 = rms_norm_slow(&x, &self.post_ln, self.eps)?;
+        let mlp = self
+            .down_proj
+            .forward(&(self.gate_proj.forward(&h2)?.silu()? * self.up_proj.forward(&h2)?)?)?;
+        Ok((x + mlp)?)
+    }
+
+    pub(crate) fn named_lora_projections(&self, layer_idx: usize) -> Vec<(String, &LoraLinear)> {
+        let p = format!("model.layers.{layer_idx}");
+        vec![
+            (format!("{p}.self_attn.q_proj.weight"), &self.q_proj),
+            (format!("{p}.self_attn.k_proj.weight"), &self.k_proj),
+            (format!("{p}.self_attn.v_proj.weight"), &self.v_proj),
+            (format!("{p}.self_attn.o_proj.weight"), &self.o_proj),
+            (format!("{p}.mlp.gate_proj.weight"), &self.gate_proj),
+            (format!("{p}.mlp.up_proj.weight"), &self.up_proj),
+            (format!("{p}.mlp.down_proj.weight"), &self.down_proj),
+        ]
+    }
+}
 
 /// Fused-forward, analytic-backward causal softmax (`p * (g - sum(p * g))`),
 /// cutting attention autograd VRAM by ~10x on long sequences (`seq <= 900`).
@@ -55,6 +139,18 @@ impl CustomOp1 for SoftmaxAnalyticBwd {
         let gx = (&res_f * g_f.broadcast_sub(&dot)?)?.to_dtype(grad_res.dtype())?;
         Ok(Some(gx))
     }
+}
+
+pub fn attention_mask_f32(seq: usize, causal: bool, device: &Device) -> Result<Tensor> {
+    let mut mask_v = vec![0.0f32; seq * seq];
+    if causal {
+        for r in 0..seq {
+            for c in (r + 1)..seq {
+                mask_v[r * seq + c] = -1e9f32;
+            }
+        }
+    }
+    Ok(Tensor::from_vec(mask_v, (1, 1, seq, seq), device)?)
 }
 
 pub(crate) fn causal_softmax_fused(
@@ -159,10 +255,10 @@ pub(crate) fn write_merged_safetensors(
             merged_count += 1;
         }
     }
-    let orig_bytes = fs::read(orig_st_path)
-        .with_context(|| format!("reading {}", orig_st_path.display()))?;
-    let orig_st = SafeTensors::deserialize(&orig_bytes)
-        .context("deserializing original safetensors")?;
+    let orig_bytes =
+        fs::read(orig_st_path).with_context(|| format!("reading {}", orig_st_path.display()))?;
+    let orig_st =
+        SafeTensors::deserialize(&orig_bytes).context("deserializing original safetensors")?;
     let mut views: Vec<(String, TensorView<'_>)> = Vec::new();
     for name in orig_st.names() {
         if let Some((shape, bytes)) = merged_map.get(name) {

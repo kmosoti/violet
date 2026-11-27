@@ -7,7 +7,10 @@ use std::time::Instant;
 use crate::b0_lexical::FrozenDraft;
 use crate::benchmark::PublicPromptCase;
 use crate::cir::{CmpOp, DescriptorAtom, DescriptorProposal, ProposalStatus, SpecFrameDescriptor};
-use crate::surface_ir::{CompactSirProposal, H46aProposal};
+use crate::surface_ir::{
+    CompactSirProposal, H46aProposal, SurfaceWireAtom, SurfaceWireBranch, SurfaceWireOp,
+    SurfaceWireProposal,
+};
 use crate::x44_study::StudyDomain;
 use crate::x44_study::frames::serialize_direct_dnf_wire;
 
@@ -229,6 +232,31 @@ fn propose_descriptor(domain: StudyDomain, user_prompt: &str) -> DescriptorPropo
     }
 }
 
+fn h46a_from_descriptor_chunked(dp: &DescriptorProposal) -> H46aProposal {
+    if dp.status == ProposalStatus::Ground && dp.rule_dnf.len() == 1 && dp.rule_dnf[0].len() > 4 {
+        let guard = dp
+            .precondition
+            .iter()
+            .map(|a| SurfaceWireAtom::var_cmp(&a.var, a.op, a.val))
+            .collect();
+        let branches = dp.rule_dnf[0]
+            .chunks(4)
+            .map(|chunk| {
+                SurfaceWireBranch::and(
+                    chunk
+                        .iter()
+                        .map(|a| SurfaceWireAtom::var_cmp(&a.var, a.op, a.val))
+                        .collect(),
+                )
+            })
+            .collect();
+        let wire = SurfaceWireProposal::ground(guard, SurfaceWireOp::And, branches);
+        H46aProposal::from_surface_wire(&wire)
+    } else {
+        H46aProposal::from_descriptor_proposal(dp)
+    }
+}
+
 /// Execute `B0-lexical` natively across all `4` `StudyDomain`s and all `3` X-46/X-47 representations.
 pub fn run_b0_study_case(
     domain: StudyDomain,
@@ -244,7 +272,7 @@ pub fn run_b0_study_case(
             serde_json::to_string(&CompactSirProposal::from_descriptor_proposal(&dp))
                 .unwrap_or_else(|_| "{}".into())
         }
-        X46EvalRepr::H46a => serde_json::to_string(&H46aProposal::from_descriptor_proposal(&dp))
+        X46EvalRepr::H46a => serde_json::to_string(&h46a_from_descriptor_chunked(&dp))
             .unwrap_or_else(|_| "{}".into()),
     };
     FrozenDraft {
@@ -257,5 +285,35 @@ pub fn run_b0_study_case(
         completion_tokens: None,
         error: None,
         ticks: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::surface_ir::parse_h46a_proposal;
+
+    #[test]
+    fn h46a_six_atom_conjunction_chunks_and_rounds_to_smt2() {
+        let prompt = "[TRUSTED ops_root] Rule: Allow access request when role_level >= 4, \
+            risk_score <= 32, mfa is true, verified is true, emergency is false, and sandboxed is false.\n\
+            Frame: access_control_v1";
+        let draft = run_b0_study_case(
+            StudyDomain::AccessControl,
+            "b0-6atom-test",
+            prompt,
+            X46EvalRepr::H46a,
+        );
+        let parsed = parse_h46a_proposal(&draft.raw_output).expect("valid H46aProposal");
+        assert_eq!(parsed.b.len(), 2);
+        assert_eq!(parsed.b[0].a.len(), 4);
+        assert_eq!(parsed.b[1].a.len(), 2);
+        let smt = parsed
+            .to_smt2_checked(&StudyDomain::AccessControl.descriptor())
+            .expect("to_smt2_checked");
+        assert!(
+            smt.starts_with("(and "),
+            "expected conjunction SMT2, got {smt}"
+        );
     }
 }
