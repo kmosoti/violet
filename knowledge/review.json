@@ -2396,12 +2396,30 @@
       "year": 2026
     },
     {
+      "id": "V-X46B-PROTOCOL",
+      "title": "Study X-46b preregistered 0-CU qualification protocol (G1-G10): SHA-verified V0.2 base weights, ARC-AGI-1/2 + HLE physical custody staging, Custodian N=1,024 + 384 X-17 sealing, 0-overlap audit, and 100k Monte Carlo gate calibration",
+      "url": "experiments/X-46b/protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "Zero-CU Wave 1-2 prerequisite between X-46 and X-47 covering G1-G10: ModernBERT-base + Qwen2.5-Coder-1.5B-Instruct staging, physical candidate/grader separation for ARC-AGI-1/2 & HLE, overlap_audit == 0 against train_experiences_v0.jsonl, Custodian N=1,024 + 384 X-17 parity sealing, <=5% FWER calibration, and Blade real-weight 2-step CUDA rehearsal.",
+      "caveat": "In progress at 0.00 CU; Study X-47 remains in waiting until G1-G10 pass including real-weight barb-infer/barb-train Blade smoke & CUDA rehearsal.",
+      "year": 2026
+    },
+    {
       "id": "V-X47-PROTOCOL",
-      "title": "Study X-47 preregistered Option C protocol: B.A.R.B. V0.2 Phase 1-2 JEPA-Native Colab training (ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg + Procrustes anchor + X-17 near-miss + TRM k=1..32) within <=3.50 CU",
+      "title": "Study X-47 amended Option C protocol: B.A.R.B. V0.2 Phase 1-2 JEPA-Native Colab training (ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg + Procrustes anchor + X-17 near-miss + TRM k=1..32) with sequential P0-P5 fixed-order gates within <=3.50 CU",
       "url": "experiments/X-47/protocol.md",
       "kind": "preregistered study protocol",
-      "scope": "Option C Phase 1 (64 steps) + Phase 2 (32 steps) strictly Split::Train-only Colab L4/A100 training (<=3.50 CU cap, Active assignments: 0) with L0-L3.5 verification, pure Burn+CubeCL core, AcceleratorProfile adaptation, and 6-competitor evaluation across N=1,024 worlds + SansIO-Bench-48.",
-      "caveat": "Blocked in state=waiting until X-45 and X-46 pass all 0-CU gates; promotion requires Holm-adjusted one-sided McNemar p<0.05 over all 6 competitors, >=95% X-17 near-miss, monotonic k=1..32 depth scaling at 0 B KV growth, and Blade/G15 telemetry compliance.",
+      "scope": "Option C Phase 1 + Phase 2 strictly Split::Train-only Colab L4/A100 training (<=3.50 CU cap: 3.20 nominal + 0.30 reserve, Active assignments: 0) with sequential P0->P1->P2->P3->P4->P5 fixed-order testing, dual-monitor abort (>=6/128 corroborated), calibrated P3 non-inferiority, native B0-B6 envelopes across N=1,024 Custodian worlds, and exposed Confirm256/Bench-48 separation.",
+      "caveat": "Blocked in state=waiting until X-45, X-46, and X-46b pass all G1-G10 0-CU gates; promotion requires passing sequential P0->P1->P2->P3->P4->P5 checks and verified Active assignments: 0 teardown.",
+      "year": 2026
+    },
+    {
+      "id": "V-X48-PROTOCOL",
+      "title": "Study X-48 preregistered external generalization protocol (A0-A5): clean ARC-AGI-1/2 and HLE-a/b under physical candidate/grader custody on fedora-blade / Dell G15",
+      "url": "experiments/X-48/protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "Offline external transfer benchmark ladder (A0-A5) on clean ARC-AGI-2 (116 eval clean, 4 X-29 exposed separated), clean ARC-AGI-1 (396 eval clean, 4 VSA-exposed + 8 TRM-flagged separated), and HLE-a/b (~2,150 text-only vs ~350 multimodal out_of_modality_scope) within <=3,072 MiB VRAM and 0 B retained VRAM.",
+      "caveat": "Blocked in state=waiting on X-47 nomination; HLE-a/b scoring also blocked on user HF approval for gated dataset cais/hle (HTTP 403 recorded in staging receipt).",
       "year": 2026
     },
     {
@@ -6123,27 +6141,74 @@
     },
     {
       "experiment": {
+        "id": "X-46b",
+        "family": "B.A.R.B. V0.2 0-CU Weight/Custodian/Benchmark Staging, Gate Calibration & Blade Rehearsal (G1-G10)",
+        "question": "Do SHA-verified V0.2 base weights, pure Burn+CubeCL real-weight loaders, N=1,024 Custodian + 384 X-17 worlds, physical ARC/HLE custody staging, 0-overlap audit, Monte Carlo calibrated gates (<=5% FWER), and a 2-step Blade CUDA rehearsal satisfy G1-G10 at 0.00 CU before unlocking Study X-47?",
+        "baseline": "X-46 random-init tiny Burn+CubeCL scaffold plus frozen X-45 B1-B4 UQFF baselines and B5-B6 public 0.5B baselines.",
+        "treatment": "Real-weight ModernBERT-base (149M) + Qwen2.5-Coder-1.5B-Instruct staging, physical candidate/grader separation (0700 grader), deterministic overlap_audit across train_experiences_v0.jsonl / ARC / HLE / Custodian1024 / X-17, 100k Monte Carlo gate simulation, and Blade real-weight smoke + 2-step CUDA rehearsal.",
+        "controls": "0.00 CU Colab allocation (Active assignments: 0), exact SHA-256 verification, Z3+Varisat H46a/CompactSir parity, 0700 grader directory isolation, and Wilson 95% upper FWER bound <= 0.05 across all dual-monitor and P3 non-inferiority thresholds.",
+        "metrics": "overlap_audit == 0 (24,977 train rows, 1,138 ARC IDs, 9,608 ARC grids, 2 HLE canaries, 1,024 Custodian worlds, 384 X-17 probes), 1,024/1,024 bitemporal & retrieval budgets, 848/848 Z3+Varisat parity, dual-monitor FWER=0.00863 (Wilson upper 0.009222 <= 0.05), P3 joint FWER=0.01158 (Wilson upper 0.012262 <= 0.05), Blade <=3,072 MiB VRAM & <=3.50 CU projected.",
+        "decision_gate": "Unlock Study X-47 Colab training iff all G1-G10 gates in experiments/X-46b/protocol.md pass cleanly on fedora-blade at 0.00 CU.",
+        "falsifier": "IN PROGRESS (0.00 CU): blocked if real-weight Burn+CubeCL smoke fails parity/budgets, any overlap/canary collision occurs, Blade 2-step rehearsal exceeds <=3,072 MiB VRAM or <=3.50 CU projection, or any X-17 probe yields nonzero Jaccard/Dice.",
+        "device": "fedora-blade (RTX 3060, 3,584 MiB kernel dmem cap) + Dell G15 (public-only) + 0.00 CU Colab",
+        "dependencies": "X-46",
+        "priority": "Wave 6 B.A.R.B. V0.2 0-CU Real-Weight & Custodian Prerequisite",
+        "phase": "in_progress",
+        "status": "in_progress"
+      },
+      "origin": "experiments/X-46b/protocol.md",
+      "sources": [
+        "V-X46-RESULT",
+        "V-X46B-PROTOCOL"
+      ]
+    },
+    {
+      "experiment": {
         "id": "X-47",
         "family": "B.A.R.B. V0.2 Option C JEPA-Native Colab Training (ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg + X-17 Contrast + TRM k=1..32)",
-        "question": "Does Phase 1-2 Option C training of pure Burn+CubeCL ModernBERT + Perceiver 128x512 + LeJEPA SIGReg + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit operator near-miss + TRM k=1..32 recurrence on Split::Train kmosoti/barb-experiences (<=3.50 CU Colab L4/A100) beat all 6 frozen competitors on N=1,024 fresh worlds and SansIO-Bench-48 while scaling monotonically with k=1..32 at 0 B KV growth and <=3,072 MiB VRAM?",
-        "baseline": "All 6 frozen competitors (B1 x45-direct-dnf-sft1/hybrid, B2 x45-compact-sir-sft1/hybrid, B3 x45-grad-ctrl/hybrid, B4 x45-wsp-tuned/hybrid, B5 Qwen2.5-Coder-0.5B-Instruct, B6 open-dcoder-0.5B) plus zero-prefix, k=1, disabled-Titans, and unanchored-SIGReg ablations.",
-        "treatment": "Two-phase Burn 0.22.1 + CubeCL 0.11.4 Option C training (64 Phase-1 + 32 Phase-2 optimizer updates, B_eff=128 via B_micro=4x32 gradient cache, M=128 SIGReg, L_nm with tau=0.07 & margin 0.20, Phase-2 depth window 4 across k=1..32 + 5-axis EnergyVector + Gen-2 32x1536 soft-prefix bridge) within <=3.50 CU.",
-        "controls": "Prerequisites X-45 + X-46 passed at 0 CU, strictly Split::Train S1-S5 lease with overlap_audit==0, L0-L3.5 proof/telemetry gates, immutable 1,024-root reference bank frozen at update 16, mid-run fail-closed abort triggers, and verified Active assignments: 0 teardown.",
-        "metrics": "N=1,024 world roots (all 6 Holm-corrected McNemar p<0.05), X-17 replay (>=183/192) & fresh (>=365/384 >=95%), monotonic k=1..32 accuracy & semantic margin at 0 B KV growth, SansIO-Bench-48 (48 tasks, p95<=5,000 ms), symbolic p95<=2,500 ms, M_peak<=3,072 MiB, RSS<=3,584 MiB, Colab CU<=3.50.",
-        "decision_gate": "Promote Option C B.A.R.B. V0.2 iff all 6 Holm-adjusted McNemar contrasts pass (p<0.05), X-17>=95%, all 31 adjacent k=1..32 transitions non-negative with 0 B KV growth, ctrl0=true, no wrong-admission increase, <=1 pp legacy loss, symbolic p95<=2,500 ms, Bench-48 p95<=5,000 ms, VRAM<=3,072 MiB, and CU<=3.50.",
-        "falsifier": "READY (X-45 and X-46 0-CU pre-flight gates complete): falsified on any early-stop trigger (L_sig>0.25, PR<8, anchor RMS>0.05, ||Q*-I||>0.10, depth decline >=2 roots), missing competitor, or failure on any simultaneous Holm/X-17/resource gate.",
+        "question": "Does Phase 1-2 Option C training of pure Burn+CubeCL ModernBERT + Perceiver 128x512 + LeJEPA SIGReg + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit operator near-miss + TRM k=1..32 recurrence on Split::Train kmosoti/barb-experiences (<=3.50 CU Colab L4/A100) pass sequential P0->P1->P2->P3->P4->P5 fixed-order gates on N=1,024 fresh Custodian worlds and SansIO-Bench-48 while scaling across k=1..32 at 0 B KV growth and <=3,072 MiB VRAM?",
+        "baseline": "All 6 frozen competitors (B1 x45-direct-dnf-sft1/hybrid, B2 x45-compact-sir-sft1/hybrid, B3 x45-grad-ctrl/hybrid, B4 x45-wsp-tuned/hybrid, B5 Qwen2.5-Coder-0.5B-Instruct, B6 open-dcoder-0.5B) plus B0 lexical domains and P1 real/zero/shuffled-prefix ablations.",
+        "treatment": "Two-phase Burn 0.22.1 + CubeCL 0.11.4 Option C training strictly on Split::Train S1-S5 train_lease_v1.json (M=128 SIGReg, coordinate-anchored Procrustes lambda=0.25, X-17 L_nm margin 0.20, TRM k=1..32 + 5-axis EnergyVector + Gen-2 soft-prefix bridge) within <=3.50 CU (3.20 nominal + 0.30 reserve).",
+        "controls": "Prerequisites X-45 + X-46 + X-46b G1-G10 passed at 0 CU, Split::Train S1-S5 lease with overlap_audit==0, L0-L3.5 proof/telemetry gates, Monte Carlo calibrated mid-Phase-2 dual-monitor abort (>=6/128 corroborated), exposed Confirm256/Bench-48 separation, and verified Active assignments: 0 teardown.",
+        "metrics": "Sequential P0->P5 on N=1,024 Custodian worlds (P1 real vs zero/shuffled prefix, P2 6-way Holm McNemar p<0.05 vs native B1-B6, P3 k=1..32 non-inferiority delta_acc=0.014 & delta_margin=0.009, P4 X-17 192+384 >=95%, P5 SansIO-Bench-48 + M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, Colab CU<=3.50).",
+        "decision_gate": "Promote Option C B.A.R.B. V0.2 iff sequential P0->P1->P2->P3->P4->P5 gates all pass without triggering calibrated dual-monitor abort and verified Colab teardown confirms Active assignments: 0.",
+        "falsifier": "WAITING (blocked on X-46b G1-G10 sign-off): falsified on any calibrated dual-monitor abort (>=6/128 corroborated regressions), failure in fixed-order P0->P5 sequence, missing native competitor envelope, or resource/VRAM/CU violation.",
         "device": "Colab L4/A100 (<=3.50 CU cap, Active assignments: 0) + fedora-blade (<=3,072 MiB VRAM, 0 B retained) + Dell G15 (public-only qualification)",
-        "dependencies": "X-45;X-46",
+        "dependencies": "X-45;X-46;X-46b",
         "priority": "Wave 6 B.A.R.B. V0.2 Option C Training Study X-47",
-        "phase": "ready",
-        "status": "ready"
+        "phase": "waiting",
+        "status": "waiting"
       },
       "origin": "experiments/X-47/protocol.md",
       "sources": [
         "V-X45-RESULT",
         "V-X46-PROTOCOL",
         "V-X46-RESULT",
+        "V-X46B-PROTOCOL",
         "V-X47-PROTOCOL"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-48",
+        "family": "B.A.R.B. V0.2 External Generalization (ARC-AGI-1/2 Clean Eval + HLE-a/b, A0-A5)",
+        "question": "Does a Study X-47 promoted B.A.R.B. V0.2 model generalize offline under physical candidate/grader custody on clean ARC-AGI-1/2 grid synthesis and text-only HLE-a/b reasoning within fedora-blade / Dell G15 memory envelopes?",
+        "baseline": "Frozen X-47 baseline comparison arms and zero-shot / public 0.5B-1.5B baselines evaluated under identical candidate/grader custody.",
+        "treatment": "Offline evaluation ladder A0-A5 on clean ARC-AGI-2 (116 eval clean, 4 X-29 exposed separated), clean ARC-AGI-1 (396 eval clean, 4 VSA-exposed + 8 TRM-flagged separated), and HLE-a/b (~2,150 text-only MCQ + normalized short-answer vs ~350 multimodal out_of_modality_scope).",
+        "controls": "Strict dependency on Study X-47 promotion, 0700 grader isolation from candidate inputs, overlap_audit==0 against ARC grids and HLE canaries, explicit out_of_modality_scope separation, and <=3,072 MiB VRAM / 0 B retained.",
+        "metrics": "Clean ARC-AGI-2 (116 tasks) & ARC-AGI-1 (396 tasks) exact-match grid pass rates, HLE-a/b deterministic MCQ + normalized short-answer scores once cais/hle access is granted, M_peak<=3,072 MiB VRAM, RSS<=3,584 MiB, 0 B retained VRAM.",
+        "decision_gate": "Open Study X-48 only after Study X-47 passes P0-P5 promotion; gate HLE-a/b scoring separately on user HF approval for gated dataset cais/hle.",
+        "falsifier": "WAITING (blocked on X-47; HLE-a/b additionally gated on HF 403 access approval): falsified if any candidate process accesses 0700 grader directories, overlap_audit>0, or Blade/G15 VRAM exceeds <=3,072 MiB.",
+        "device": "fedora-blade (RTX 3060, <=3,072 MiB VRAM, 0 B retained) + Dell G15 (RTX 3050 Ti, public-only)",
+        "dependencies": "X-47",
+        "priority": "Wave 7 B.A.R.B. V0.2 External Benchmark Transfer Study X-48",
+        "phase": "waiting",
+        "status": "waiting"
+      },
+      "origin": "experiments/X-48/protocol.md",
+      "sources": [
+        "V-X47-PROTOCOL",
+        "V-X48-PROTOCOL"
       ]
     }
   ],

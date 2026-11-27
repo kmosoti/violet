@@ -72,7 +72,34 @@ pub enum LadderBackend {
         #[serde(default)]
         use_metron_stdio: bool,
         #[serde(default)]
+        prefix_mode: Option<String>,
+        #[serde(default)]
+        modernbert_dir: Option<String>,
+        #[serde(default)]
+        qwen_dir: Option<String>,
+        #[serde(default)]
+        checkpoint: Option<String>,
+        #[serde(default)]
+        freeform_max_tokens: Option<usize>,
+        #[serde(default)]
         extra_args: Vec<String>,
+    },
+    B0Lexical {},
+    MistralSafetensors {
+        engine_bin: String,
+        #[serde(default)]
+        engine_sha256: Option<String>,
+        model_dir: String,
+        #[serde(default)]
+        weights_sha256: Option<String>,
+        #[serde(default = "default_kv_tokens")]
+        kv_tokens: usize,
+        #[serde(default = "default_prefix_cache")]
+        prefix_cache_n: usize,
+        #[serde(default = "default_max_seqs")]
+        max_seqs: usize,
+        #[serde(default)]
+        max_tokens: Option<usize>,
     },
 }
 

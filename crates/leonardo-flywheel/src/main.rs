@@ -96,6 +96,23 @@ enum Cmd {
         #[arg(long)]
         out_dir: PathBuf,
     },
+    /// Run 100k-trajectory Monte Carlo FWER/power calibration for Study X-47 mid-Phase-2 & P3 gates.
+    SimulateX47Gates {
+        #[arg(long, default_value_t = 100_000)]
+        trajectories: usize,
+        #[arg(
+            long,
+            default_value = "/data/violet/x46b-runs/gate_simulation_receipt.json"
+        )]
+        out: PathBuf,
+    },
+    /// Evaluate Study X-47 fixed-sequence gates P0 -> P1 -> P2 -> P3 -> P4 -> P5.
+    ScoreX47Cascade {
+        #[arg(long)]
+        config: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -192,6 +209,19 @@ fn main() -> Result<()> {
                 &out_dir,
             )?;
             println!("{}", serde_json::to_string_pretty(&rpt)?);
+            Ok(())
+        }
+        Cmd::SimulateX47Gates { trajectories, out } => {
+            let rec =
+                leonardo_flywheel::x47_gate_sim::run_gate_simulation(trajectories, Some(&out))?;
+            println!("{}", serde_json::to_string_pretty(&rec)?);
+            Ok(())
+        }
+        Cmd::ScoreX47Cascade { config, out } => {
+            let cfg: leonardo_flywheel::x47_eval_gates::X47CascadeConfig =
+                serde_json::from_str(&std::fs::read_to_string(&config)?)?;
+            let rep = leonardo_flywheel::x47_eval_gates::evaluate_x47_cascade(&cfg, &out)?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
             Ok(())
         }
     }

@@ -250,6 +250,9 @@ enum Cmd {
         #[arg(long)]
         skip_rustc_gold: bool,
     },
+    /// Study X-46b / X-47 custodian sealing & overlap audit commands.
+    #[command(subcommand)]
+    X46b(cli_x46::X46bCmd),
 }
 
 fn main() -> Result<()> {
@@ -335,5 +338,6 @@ fn main() -> Result<()> {
             out_dir,
             skip_rustc_gold,
         } => cli_x46::cmd_export_x46_eval(out_dir, skip_rustc_gold),
+        Cmd::X46b(cmd) => cli_x46::cmd_x46b(cmd),
     }
 }

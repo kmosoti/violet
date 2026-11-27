@@ -157,12 +157,12 @@ fn extract_canonical_atoms(segment: &str) -> Vec<CirAtom> {
         let window = &words[i + 1..window_end];
 
         if var.is_bool() {
-            let is_false = window.iter().any(|&t| {
-                matches!(t, "false" | "disabled" | "off" | "inactive")
-            });
-            let is_true = window.iter().any(|&t| {
-                matches!(t, "true" | "enabled" | "active" | "holds" | "on")
-            });
+            let is_false = window
+                .iter()
+                .any(|&t| matches!(t, "false" | "disabled" | "off" | "inactive"));
+            let is_true = window
+                .iter()
+                .any(|&t| matches!(t, "true" | "enabled" | "active" | "holds" | "on"));
             if is_false && !is_true {
                 atoms.push(CirAtom::bool_is(var, false));
             } else if is_true {
@@ -218,15 +218,22 @@ fn extract_canonical_atoms(segment: &str) -> Vec<CirAtom> {
 
 /// Run `B0-lexical` on one public prompt case and produce a frozen draft.
 pub fn run_b0_case(case: &PublicPromptCase) -> FrozenDraft {
+    if let Some(draft) = crate::x46_barb::b0_lexical_domains::try_run_b0_public_case(case) {
+        return draft;
+    }
     let start = Instant::now();
     let lower = case.source_prose.to_ascii_lowercase();
     let tpl = bm25_retrieve(&case.source_prose);
 
     // Simple lexical vague-term check (catches a subset of vague rules, not all).
-    let vague_words = ["reasonable", "moderate", "sufficiently", "senior enough", "too high"];
-    let proposal = if tpl == TemplateKind::Vague
-        || vague_words.iter().any(|w| lower.contains(w))
-    {
+    let vague_words = [
+        "reasonable",
+        "moderate",
+        "sufficiently",
+        "senior enough",
+        "too high",
+    ];
+    let proposal = if tpl == TemplateKind::Vague || vague_words.iter().any(|w| lower.contains(w)) {
         CirProposal::abstain_ambiguous()
     } else if tpl == TemplateKind::Contradiction
         || lower.contains("simultaneously")
@@ -235,7 +242,10 @@ pub fn run_b0_case(case: &PublicPromptCase) -> FrozenDraft {
         CirProposal::abstain_contradiction()
     } else if tpl == TemplateKind::Conditional && lower.contains(',') {
         // Split on first comma: left = precondition, right = rule.
-        let (left, right) = case.source_prose.split_once(',').unwrap_or(("", &case.source_prose));
+        let (left, right) = case
+            .source_prose
+            .split_once(',')
+            .unwrap_or(("", &case.source_prose));
         let pre = extract_canonical_atoms(left);
         let rule_atoms = extract_canonical_atoms(right);
         if rule_atoms.is_empty() {

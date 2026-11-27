@@ -1,41 +1,54 @@
-# Study X-47 Preregistered Protocol (Option C: `B.A.R.B. V0.2` JEPA-Native Colab Training, `<= 3.5 CU`)
+# Study X-47 Protocol: Option C Phase 1–2 Training & Hierarchical Evaluation of `B.A.R.B. V0.2`
 
-> **Status:** `waiting` (`prerequisites: ["X-45", "X-46"]`). Funded Colab execution remains CLOSED until Study `X-46` passes all `0 CU` pre-flight parity, `L0–L3.5`, `jepa-core`/`jepa-burn` Gate-0, `AcceleratorProfile`, and `kmosoti/barb-experiences` custody gates.
-> **PI Preparation & Subagent Dossier:** [astra-pi-preparation.md](astra-pi-preparation.md) · [astra-subagent-manifest.json](astra-subagent-manifest.json)
-
----
-
-## 1. Study Objective & Dependency Chain
-
-Study `X-47` trains and evaluates **Option C (`B.A.R.B. V0.2`)** — a first-party pure-Rust `Burn 0.22.1 + CubeCL 0.11.4` latent world-model & energy-relaxation core trained strictly on `Split::Train`-only `kmosoti/barb-experiences` inside a hard **`<= 3.50 CU`** Colab reservation (`3.20 CU` nominal ceiling + `0.30 CU` reserve on a single `L4` or `A100` assignment with verified `Active assignments: 0` teardown) and compares it end-to-end against `6` frozen competitors (`B1..B6`).
+**State:** `waiting` (prerequisites: `["X-45", "X-46", "X-46b"]`; unlocked ONLY after ALL [X-46b `G1–G10`](../X-46b/protocol.md) pass at `0.00 CU`).  
+**Primary Compute Cap:** **`<= 3.50 CU`** on Google Colab (`<= 3.20 CU` nominal + `0.30 CU` reserve; verified `Active assignments: 0` at teardown), followed by local `0.00 CU` evaluation on `fedora-blade` / Dell G15 (`<= 3,072 MiB` peak VRAM, `<= 3,584 MiB` RSS, `0 B` swap, `0 B` retained VRAM).
 
 ---
 
-## 2. Core Architecture, `jepa-core`/`jepa-burn` Gate-0 & `L0–L3.5` Verification Stack
+## 1. Training Authority, Lease & Two-Phase Option C Architecture
 
-1. **Pure `Burn 0.22.1 + CubeCL 0.11.4` Core Stack (Zero `Candle` in Core `barb-infer` / `barb-train`):**
-   - `barb-infer` and `barb-train` compile and execute purely on `Burn 0.22.1 + CubeCL 0.11.4` (`BF16` forward + `FP32` accumulators/optimizer/energy on Colab `L4`/`A100`/`H100`/`G4`; `FP16+FP32` adapter on `T4`), keeping any standalone `Candle 0.11.1` GGUF surface text decoder (`barb-candle`) strictly isolated at process/codec boundaries (`Gen-1` / `Gen-2` `32 x 1536` soft-prefix bridge).
-   - Model geometry remains hardware-invariant (`ModernBERT-base 149M` chunk encoder `768 -> Perceiver 128 x 512`, shared `TRM` recurrence `k = 1..32` at `0 B` KV growth, `5`-dim `EnergyHead`, `Titans <= 32 MiB` contractive fast memory), while hardware adapters (`AcceleratorProfile` for `T4/L4/A100/H100/G4/Blade/G15`; Colab `TPU v5e1/v6e1` explicitly out of `CubeCL` scope) parameterize precision, SM tile geometry, CUDA Graph mask cardinality buckets, and micro-batch sufficient-statistic accumulation.
-
-2. **`jepa-core` + `jepa-burn` Gate-0 & `L0–L3.5` Invariants:**
-   - **`L0` (`CubeCL #[cube]` + Oracles + Sanitizer):** Fused kernels validated against pure-Rust `f64` scalar and finite-difference gradient oracles (`abs <= 1e-5`, `rel_L2 <= 1e-4` replay parity) + CUDA `compute-sanitizer` (`memcheck`, `racecheck`, `initcheck`, `synccheck`).
-   - **`L1` (`cargo-kani` & `Miri`):** Verification of bitset mask packing, Q4 slab serialization, and IEEE-754 `NaN`/`Inf`/subnormal guards in $\sqrt{\operatorname{Var}(z) + \epsilon}$.
-   - **`L2` (`Verus` `#![no_std]` in `jepa-core`):** Formal proof of context/target mask disjointness ($M_{\text{ctx}} \cap M_{\text{tgt}} = \emptyset$), non-empty targets, fixed-cardinality CUDA Graph buckets, EMA $\tau(s) = 0.99 + 0.009 \cdot [1 - \cos(\pi s / 96)]/2$, bounded energy relaxation with deterministic lowest-energy rollback, and replay slot conservation.
-   - **`L3` (`Burn 0.22.1` Autodiff & Runtime):** `FrozenTargetEncoder` + `!target_emb.is_tracked()` / `context_emb.is_tracked()` assertions and `20`-step `.detach().require_grad()` latent relaxation proving flat `device.memory_pool_usage()`.
-   - **`L3.5` (Representation & CUDA Graph Telemetry):** Fixed-seed `RankMe` effective-rank floor, participation ratio $\ge 8$, coordinate-anchor check (raw relative RMS $\le 0.05$, $\|Q^* - I\|_2 \le 0.10$), EBM energy-contrast margin, and `>= 95%` `X-17` near-miss probe ranking.
+- **Corpus & Lease:** Strict `Split::Train`-only `/data/violet/barb-experiences-v0/train_experiences_v0.jsonl` (`24,977` records, `5,941` connected components across `S1–S5`, sha256 `b96788dbcab72bb72b59dbf4bbab654104d99c605a4bedd02cc7e5fffa799ab1`) governed by `/data/violet/barb-experiences-v0/train_lease_v1.json` (sha256 `88de16d097319e4d900798001483777b4bc960f9467286b6e25359bed405b1d9`; `overlap_audit == 0` verified in `/data/violet/x46b-runs/custodian_overlap_attestation.json`).
+- **Base Models:** `answerdotai/ModernBERT-base` (`149M` F32 encoder, `598,635,032 B`, sha256 `340ac08b74eef0d7bdec2d7981a6a3d4249bf0e6aab60634b72ad02c2b8023a9`) + frozen `Qwen/Qwen2.5-Coder-1.5B-Instruct` (`1.5B` BF16 decoder, `3,087,467,144 B`, sha256 `c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8`).
+- **Phase 1 (`64` effective updates, `G = 128`):** Real `ModernBERT-base` + `Perceiver (128x512)` trained with 2-pass sufficient-statistic signed off-diagonal Epps-Pulley `SIGReg` (`M = 128`), witness-certified 1-bit near-miss contrast, update-16 frozen `1,024`-root Procrustes coordinate anchor (`lambda = 0.25`), and `512`-root anchor drift audit (`RMS <= 0.05`, `||Q* - I||_2 <= 0.10`, `L_sig <= 0.25`, `PR >= 8`). Gate to Phase 2: `>= 85%` on `128`-root Train monitor beating Jaccard & Dice controls.
+- **Phase 2 (`32` effective updates):** Clean AdamW moment reset; `TRM` (`k = 1..32`, truncated BPTT window `4`), 5-axis `EnergyHead` (including abstain/out-of-frame contrastive margins), and `SoftPrefixCodec` (`32 x 1536`) via teacher-forced `L_bridge` through **frozen** `Qwen2.5-Coder-1.5B` (`!decoder.is_tracked()`).
+- **Mid-Phase-2 Early Abort (Monte Carlo Calibrated):** Evaluated every `8` updates (`4` checks x `31` `k`-transitions = `124` tests) on **two disjoint `N = 128` Train monitors (`M1`, `M2`, `seed = 47`)**. Naive `>= 2` root rules suffer `>= 99.96%` FWER (`1.0000` single-monitor). Under `/data/violet/x46b-runs/gate_simulation_receipt.json` (`100,000` trajectories), training aborts **only if BOTH `M1` AND `M2` drop by `>= 6` net roots (`>= 4.6875%`) at the same transition** (joint `FWER = 0.00863`, Wilson 95% upper `0.009222 <= 0.05`, `93.73%` single-check power on `-10%` collapse, `99.80%` on `-15%`).
 
 ---
 
-## 3. Option C Two-Phase Colab Training Protocol (`<= 3.50 CU`)
+## 2. Native Evaluation Envelopes (`B0–B6` + Candidate)
 
-- **Strict `Split::Train`-Only Custody Lease (`kmosoti/barb-experiences`):** Zero non-Train rows, zero `dev`/`calib`/`confirm`/`Legacy-Confirm`/`SansIO-Holdout`/`SansIO-Bench-48` leakage (`overlap_audit == 0`). Stratified mixture across `S1..S5`:
-  - **Phase 1 (`steps 1..=64`, representation + coordinate anchoring + `X-17` contrast):** `S1=25%, S2=35%, S3=20%, S4=15%, S5=5%`; `G = 128` roots (`B_micro = 4` x `32` microbatches), `M = 128` spherical `SIGReg` projections (`8` Epps–Pulley frequencies), `L_p1 = L_pred + 0.10 L_sig + 0.25 L_frame + 0.50 L_nm` (`tau = 0.07`, margin `0.20`), immutable `1,024`-root anchor frozen at update `16`, peak LR `3e-4` (`W = 8`). Gate to Phase 2: `>= 85%` on `128`-root Train monitor beating both lexical controls.
-  - **Phase 2 (`steps 1..=32`, `TRM k=1..32` recurrence + `5`-dim `EnergyHead` + Gen-2 `32x1536` bridge):** `S1=15%, S2=20%, S3=30%, S4=25%, S5=10%`; AdamW moment reset at phase boundary, gradient window `4`, `k = 1..=32` monotonic adjacent depth & semantic-margin checks every `8` updates, peak LR `2e-4` (`core/energy/bridge`, `W = 4`) / `3e-5` (`encoder`, decoupled from anchor).
-  - **Deterministic Checkpointing & Fail-Closed Abort:** Checksums (`barb.x47.train.v1` `train_receipt.json`) every `8` effective updates; instant abort on nonfinite tensors, `L_sig > 0.25`, anchor drift (`> 0.05` RMS or `||Q* - I||_2 > 0.10`), non-monotonic depth regression (`>= 2` roots), Titans norm breach, or projected CU overshoot; verified `Active assignments: 0` on teardown.
+Primary Custodian panel: `/data/violet/x47-custodian/candidate/` (`N = 1,024` fresh disjoint worlds across `4 x 256` domains + `384` fresh `X-17` roots), graded strictly post-freeze against `0700` `/data/violet/x47-custodian/grader/`. Pre-confirm nomination lock (`requires_nomination = true`) remains mandatory on `Custodian1024`, `Confirm256`, `LegacyConfirm`, `SansioHoldout`, and `SansioBench48`.
+
+| Arm | Kind (`EvalLadder`) | Model Artifact Path | Pinned Weight Digest (`SHA-256`) |
+| --- | --- | --- | --- |
+| **`B0`** | `b0_lexical` | Pure-Rust 4-domain heuristic (`b0_lexical_domains.rs`) | Compiled binary digest (`0 B` VRAM) |
+| **`B1`** | `mistral_uqff` (`x45-direct-dnf-sft1`) | `/data/violet/x45-runs/models/violet/x45/direct-dnf-sft1-uqff-q8_0/q8_0-0.uqff` | `78f02345453757360986090bebe60dee95ebcd072eda830465cdad6cd25b0450` |
+| **`B2`** | `mistral_uqff` (`x45-compact-sir-sft1`) | `/data/violet/x45-runs/models/violet/x45/compact-sir-sft1-uqff-q8_0/q8_0-0.uqff` | `2123b518afa732cbb3707f89cea8d1f0f47614400a862c85ad5210cef9d73d82` |
+| **`B3`** | `mistral_uqff` (`x45-grad-ctrl`) | `/data/violet/x45-runs/models/violet/x45/grad-ctrl-uqff-q8_0/q8_0-0.uqff` | `0ec5c1d6241ad7465eea6fdaedac1382e792ab3d3fd41f0b8706035c462b8497` |
+| **`B4`** | `mistral_uqff` (`x45-wsp-tuned`) | `/data/violet/x45-runs/models/violet/x45/wsp-b-uqff-q8_0/q8_0-0.uqff` | `1aecd37ee4d9f9c39198819c15ee4a5362cc0e7a2137a6cda288b438352bd33c` |
+| **`B5`** | `mistral_safetensors` (`Qwen2.5-Coder-0.5B-Instruct`) | `/data/violet/models/qwen2.5-coder-0.5b-instruct` (`model.safetensors`) | `f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44` |
+| **`B6`** | `mistral_safetensors` (`open-dcoder-0.5B`) | `/data/violet/public-models/baselines/opendcoder/d0d86d5b99960c05258bb1f8265dd91564dbac67` | `59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e` |
+| **`V0.2`** | `barb_burn_native` | Deployed `barb-infer` + trained checkpoint (`--prefix-mode real\|zero\|shuffled`, `--modernbert-dir`, `--qwen-dir`, `--checkpoint`) | Recorded in `barb.x47.train.v1` + `eval-ladder` receipt |
 
 ---
 
-## 4. Independent Evaluation & Promotion Gates
+## 3. Fixed-Sequence Promotion Cascade (`P0 -> P1 -> P2 -> P3 -> P4 -> P5`)
 
-- **Panel:** `N = 1,024` fresh independent world roots + `Legacy-Confirm` (`N = 64`) + `SansIO-Bench-48` (`N = 48` freshly authored tasks) + `X-17` replay (`192`) & fresh (`384`) operator probes, compared simultaneously against all `6` frozen competitors (`B1: x45-direct-dnf-sft1/hybrid`, `B2: x45-compact-sir-sft1/hybrid`, `B3: x45-grad-ctrl/hybrid`, `B4: x45-wsp-tuned/hybrid`, `B5: Qwen2.5-Coder-0.5B-Instruct`, `B6: open-dcoder-0.5B`).
-- **Simultaneous Promotion Thresholds:** All `6` net gains `> 0` with one-sided exact McNemar `p < 0.05` after `6`-way Holm correction (`>= 88.1%` joint power at `N = 1,024`), `>= 95%` `X-17` near-miss (`>= 183/192` replay & `>= 365/384` fresh), non-negative monotonicity across all `31` adjacent `k = 1..32` depths with `0 B` KV growth, `0` new control failures (`ctrl0`), no wrong-admission increase, `<= 1 pp` legacy stratum loss, symbolic `p95 <= 2,500 ms` (`k = 32`), SansIO-Bench-48 `p95 <= 5,000 ms`, `M_peak <= 3,072 MiB` VRAM, host `VmRSS <= 3,584 MiB`, and `0 B` retained VRAM post-teardown on qualified hosts (`fedora-blade`, plus public-only workload check on `Dell G15` if reachable).
+All primary confirmatory gates execute sequentially via `leonardo-flywheel score-x47-cascade`. Testing halts cleanly at the first failed gate (`alpha = 0.05` FWER preserved without cross-gate correction):
+
+1. **`P0` Runtime, VRAM & Custody Preconditions:** `overlap_audit == 0` (`/data/violet/x46b-runs/custodian_overlap_attestation.json`), `M_peak <= 3,072 MiB` (`3,221,225,472 B`), final retained VRAM `== 0 B`, symbolic `p95 <= 2,500 ms` (`SansIO-Bench-48 p95 <= 5,000 ms`).
+2. **`P1` Prefix Representation Ablation (`Custodian1024`, `N = 1,024`):** Deployed `B.A.R.B. V0.2` (`--prefix-mode real`) must beat **both** `--prefix-mode zero` and `--prefix-mode shuffled` via exact paired one-sided McNemar with 2-way **Holm-Bonferroni** (`alpha = 0.05`: `p_holm < 0.05` and positive delta on both).
+3. **`P2` Native Ladder Dominance (`Custodian1024`, `N = 1,024`):** Deployed candidate (`k = 32, real`) must beat **ALL `6` neural baselines (`B1–B6`)** simultaneously under 6-way **Holm-Bonferroni** exact McNemar (`alpha = 0.05`), **plus** beat `B0` (`B0Lexical`, `p < 0.05`). Joint 6-contrast power on `N = 1,024` is `>= 88.12%` (`98.02%` per contrast for `>= 4 pp` / `+40` net gain).
+4. **`P3` Deliberative Scaling Curve (`k = 1..=32` on `Custodian1024`, `N = 1,024`):**
+   - **Endpoint superiority:** `acc(k=32) > acc(k=1)` with one-sided exact McNemar `p < 0.05`.
+   - **Margin growth:** `mean_margin(k=32) - mean_margin(k=1) >= 0.02`.
+   - **Positive monotone trend:** Positive OLS slope AND positive Spearman rank correlation across `k = 1..=32`.
+   - **Calibrated adjacent non-inferiority (`31` transitions `k -> k + 1`):** EVERY transition satisfies **`acc(k) - acc(k+1) <= 0.014` (`delta_acc`)** AND **`mean_margin(k) - mean_margin(k+1) <= 0.009` (`delta_margin`)** (100k-trajectory Monte Carlo calibrated joint `FWER = 0.01158`, Wilson 95% upper `0.012262 <= 0.05`; `96.01%` single-step power against `-2.5%` regression).
+5. **`P4` Equivalence Separation (`X-17`: `192` historical + `384` fresh = `576` roots):** Strict verified selection beats **both** `Jaccard` and `Dice` lexical controls under 2-way Holm-Bonferroni McNemar (`p_holm < 0.05`) AND achieves `> 50%` on the `192` exact `equal_bag` stratum (`> 0` separation where bag-of-tokens cannot distinguish equivalent from 1-bit near-miss).
+6. **`P5` Pure-Rust Free-Form `SansIO-Bench-48` (`N = 48`):** Positive verified compile + `#![forbid(unsafe_code)]` / I/O-purity + held-test pass rate beating or matching baselines within `p95 <= 5,000 ms`, unlocking Study [X-48](../X-48/protocol.md).
+
+---
+
+## 4. Historical X-46 Artifact Reclassification (Exposed Diagnostic References Only)
+
+The prior Study X-46 runs on `/data/violet/x46-runs/ladder/` and `/data/violet/x46-runs/scores/{confirm256,legacy_confirm,sansio_bench48,sansio_holdout}/` remain retained for provenance and diagnostic reference, **reclassified as exposed splits** (seen during X-46 development/iteration before `Custodian1024` was sealed). Primary confirmatory scoring (`P1–P3` & `P4` fresh slice) uses exclusively the sealed `/data/violet/x47-custodian/` (`N = 1,024` + `384` fresh `X-17`) and fresh post-`X-46b` runs; exposed `Confirm256`, `LegacyConfirm`, and `SansIO-Holdout` runs are secondary descriptive checks (`<= 1 pp` legacy regression check `ctrl0`) and MUST NEVER substitute for `Custodian1024`.

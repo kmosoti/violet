@@ -6,6 +6,7 @@ pub mod archive_receipt;
 pub mod eval_ladder;
 pub mod eval_ladder_backends;
 pub mod eval_ladder_candle;
+pub mod eval_ladder_mistral;
 pub mod eval_ladder_native;
 pub mod eval_ladder_parse;
 pub mod eval_ladder_report;
@@ -31,6 +32,10 @@ pub mod train_data;
 pub mod wsp;
 pub mod x41_manifest;
 pub mod x41_srv;
+pub mod x47_eval_gates;
+mod x47_eval_p4;
+pub mod x47_eval_types;
+pub mod x47_gate_sim;
 
 #[cfg(test)]
 mod tests;

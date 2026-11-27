@@ -1199,22 +1199,54 @@
     "outcome": "COMPLETE (ALL 0-CU PRE-FLIGHT GATES PASSED; X-47 UNLOCKED) across barb ee41e585, metron/agent 677cf8a2, FabricO11y 24fd204d, infra 94ea6b9b, and violet 304cbf36 at 0.00 CU Colab (balance 1461.47 CU, Active assignments: 0). Formal jepa-core passed Verus (115 verified, 0 errors), Kani 0.68.0 (7/7 harnesses, 320 checks), and Miri (5+2); Candle->Burn Q4 parity cos=0.9999999999999897 (max_abs_diff=1.788e-7, top1_agree=true); Blade CUDA 13.5 passed compute-sanitizer 4/4 (0 errors/hazards), 0 B KV growth k=1..32, and M_peak=2,236.5 <= 3,072 MiB; MadMax g15-01 passed youki znver3 CUDA qualification (glibc 2.39 <= 2.42, 277.4 MiB RSS, 0 B retained, Spindle reverse bridge active); Metron barb_integration passed 2/2; 50-step CPU smoke hit X-17=1.0 and phase4 loss 1.0362->0.2105. Eliminated a 59.6 MiB/turn Burn Autodiff + FixedKvRingCache::reset() leak caught on 48/64-turn Rung 5 by running pure Device::cuda(0)/flex() + InnerNoGradMapper + .detach().inner() reset, holding 80-turn --metron-stdio flat at 144 MiB and 256-turn Confirm256 at 142.0 MiB peak (0 B retained). Corpus/ladder gates: train_lease_v1.json 24,977 Split::Train records across 5,941 S1..S5 components (overlap_audit.all_zero=true), SansIO-Bench-48 48/48 pass (0 overlap), H46a+unsat 426/426 <=60 BPE tokens, and all 26/26 GPU/CPU ladder rungs passed (<=2,959.9 MiB peak, 0 B retained, 0 errors): Confirm256 x45-compact-sir-sft1 230/256 (89.8%, p=5.80e-70), x45-direct-dnf-sft1 203/256 (79.3%, ctrl=0, p=7.78e-62); SansIO-Bench-48 24/48 (50.0%, 32/48 compiled, 48/48 pure vs 16/48 qwen-alone, +16.67 pp p=0.0287); SansIO-Holdout 6/12 (7/12 uncensored); Legacy-Confirm under unified [TRUSTED spec_root] envelope 52/64 (Direct-DNF) and 33/64 (Compact-SIR, ooc=18)."
   },
   {
-    "study": "X-47",
+    "study": "X-46b",
     "prerequisites": [
-      "X-45",
       "X-46"
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "ready",
+    "state": "in_progress",
+    "work_window": "Local 0.00 CU staging, real-weight burn/safetensors verification, 100k gate calibration, and Blade rehearsal",
+    "acceptance": "Gates G1-G10 in experiments/X-46b/protocol.md: base weight SHA-256 verification (ModernBERT-base 149M + Qwen2.5-Coder-1.5B-Instruct), ARC-AGI-1/2 + HLE physical candidate/grader staging, overlap_audit == 0 against kmosoti/barb-experiences + ARC/HLE/Custodian1024/X-17, N=1,024 Custodian + 384 X-17 sealing (100% typed_obs + H46a/CompactSir Z3/Varisat parity), Monte Carlo <= 5% FWER dual-monitor & P3 calibration, real-weight barb-infer/barb-train Blade smoke & 2-step CUDA rehearsal (<= 3.50 CU projected), and X-47/X-48 protocol lock.",
+    "evidence": [
+      "experiments/X-46b/protocol.md"
+    ],
+    "next_action": "Complete Wave 1/Wave 2 0.00 CU integration, real-weight inference/training smoke & Blade 2-step CUDA rehearsal (G1-G10; staged artifacts under /data/violet/models/v02_base_manifest.json, /data/violet/x46b-runs/custodian_overlap_attestation.json, /data/violet/x46b-runs/gate_simulation_receipt.json) before unlocking Study X-47 Colab training."
+  },
+  {
+    "study": "X-47",
+    "prerequisites": [
+      "X-45",
+      "X-46",
+      "X-46b"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
     "work_window": "Colab L4/A100 (<=3.50 CU cap: 3.20 nominal + 0.30 reserve, Active assignments: 0) + fedora-blade / Dell G15 (<=3,072 MiB VRAM, 0 B retained)",
-    "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=3.50 CU. Require all 6 Holm-adjusted McNemar contrasts p<0.05 across N=1,024 fresh worlds, >=95% X-17 near-miss, non-negative monotonic k=1..32 accuracy & margin scaling at 0 B KV growth, ctrl0=true, <=1 pp legacy loss, symbolic p95<=2,500 ms, SansIO-Bench-48 p95<=5,000 ms, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
+    "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + coordinate-anchored Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=3.50 CU. Require sequential P0->P1->P2->P3->P4->P5 gates: zero overlap, 6-way Holm p<0.05 vs native B1-B6 + B0 across N=1,024 Custodian worlds, calibrated P3 k=1..32 monotone + non-inferiority, X-17 (192+384) > Jaccard/Dice, SansIO-Bench-48 free-form pass, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
     "evidence": [
       "experiments/X-45/result.md",
       "experiments/X-46/protocol.md",
       "experiments/X-46/result.md",
+      "experiments/X-46b/protocol.md",
       "experiments/X-47/protocol.md"
     ],
-    "next_action": "All Study X-46 0-CU corpus, L0-L3.5, AcceleratorProfile, Parity, leak-fix, and Blade/G15 VRAM gates PASSED; ready to lock immutable 1,024-root fit bank and dispatch <=3.50 CU Study X-47 Colab training upon user authorization."
+    "next_action": "Waiting on Study X-46b G1-G10 sign-off before dispatching <=3.50 CU Study X-47 Colab training upon user authorization."
+  },
+  {
+    "study": "X-48",
+    "prerequisites": [
+      "X-47"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "fedora-blade / Dell G15 (<= 3,072 MiB VRAM, 0 B retained) on physically separated /data/violet/x48-staging/ candidate inputs",
+    "acceptance": "External generalization (experiments/X-48/protocol.md): A0-A5 on clean ARC-AGI-2 (116 eval clean, 4 X-29 exposed separated) and ARC-AGI-1 (396 eval clean, 4 VSA-exposed + 8 TRM-flagged separated) plus HLE-a/b (~2,150 text-only vs ~350 multimodal out_of_modality_scope) once cais/hle gated access is granted.",
+    "evidence": [
+      "experiments/X-48/protocol.md"
+    ],
+    "next_action": "Waiting on X-47 nomination and HF user approval for cais/hle gated dataset before scoring HLE-a/b alongside ARC-AGI-1/2 (staged manifest /data/violet/x48-staging/arc/manifest.json and /data/violet/x48-staging/hle_staging_receipt.json)."
   }
 ]

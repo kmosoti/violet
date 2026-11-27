@@ -22,6 +22,7 @@ use leonardo_lexical::x45_study::score_helpers::{
 use leonardo_lexical::x45_study::worlds_x45::{
     generate_train_fit128_worlds, generate_train_holdout128_worlds,
 };
+use leonardo_lexical::x46_barb::custodian1024::generate_custodian1024_worlds;
 use leonardo_lexical::x46_barb::sansio_bench48_tasks;
 use leonardo_verify::z3_pool::Z3Session;
 
@@ -39,6 +40,15 @@ pub fn score_x46_ladder(
     deadline_ms: u64,
     out_dir: &Path,
 ) -> Result<X46LadderReport> {
+    score_x46_ladder_with_outcomes(runs_dir, split, deadline_ms, out_dir).map(|(r, _)| r)
+}
+
+pub fn score_x46_ladder_with_outcomes(
+    runs_dir: &Path,
+    split: X46ScoreSplit,
+    deadline_ms: u64,
+    out_dir: &Path,
+) -> Result<(X46LadderReport, BTreeMap<String, Vec<bool>>)> {
     fs::create_dir_all(out_dir).with_context(|| format!("create {}", out_dir.display()))?;
     let rungs = discover_rungs(runs_dir, split)?;
     let mut z3_by_dom = BTreeMap::new();
@@ -55,6 +65,7 @@ pub fn score_x46_ladder(
         X46ScoreSplit::Trainholdout => Some(generate_train_holdout128_worlds()),
         X46ScoreSplit::Calib => Some(generate_calib32_worlds()),
         X46ScoreSplit::Confirm256 => Some(generate_confirm256_worlds()),
+        X46ScoreSplit::Custodian1024 => Some(generate_custodian1024_worlds()),
         _ => None,
     };
 
@@ -111,7 +122,7 @@ pub fn score_x46_ladder(
     };
     let out_file = out_dir.join(format!("x46_ladder_{}_report.json", split.as_str()));
     fs::write(out_file, serde_json::to_string_pretty(&report)? + "\n")?;
-    Ok(report)
+    Ok((report, outcomes_by_rung))
 }
 
 fn score_worlds(

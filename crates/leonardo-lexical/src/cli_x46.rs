@@ -67,3 +67,61 @@ pub fn cmd_export_x46_eval(out_dir: PathBuf, skip_rustc_gold: bool) -> Result<()
     println!("{}", serde_json::to_string_pretty(&manifest)?);
     Ok(())
 }
+
+#[derive(clap::Subcommand)]
+pub enum X46bCmd {
+    /// Generate, run 100% typed_obs + Z3/Varisat parity sanity, and seal N=1,024 + 384 X-17 panels.
+    SealCustodian {
+        #[arg(long, default_value = "/data/violet/x47-custodian")]
+        out_dir: PathBuf,
+    },
+    /// Scan train_experiences_v0.jsonl against excluded X-46 splits, ARC-AGI-1/2, HLE, and Custodian1024.
+    AuditOverlap {
+        #[arg(
+            long,
+            default_value = "/data/violet/barb-experiences-v0/train_experiences_v0.jsonl"
+        )]
+        train_jsonl: PathBuf,
+        #[arg(long, default_value = "/data/violet/x48-staging/arc")]
+        arc_dir: PathBuf,
+        #[arg(
+            long,
+            default_value = "/data/violet/x48-staging/hle_staging_receipt.json"
+        )]
+        hle_receipt: PathBuf,
+        #[arg(long, default_value = "/data/violet/x47-custodian")]
+        custodian_dir: PathBuf,
+        #[arg(
+            long,
+            default_value = "/data/violet/x46b-runs/custodian_overlap_attestation.json"
+        )]
+        out: PathBuf,
+    },
+}
+
+pub fn cmd_x46b(cmd: X46bCmd) -> Result<()> {
+    match cmd {
+        X46bCmd::SealCustodian { out_dir } => {
+            let rec = leonardo_lexical::x46_barb::custodian_seal::seal_x47_custodian(&out_dir)?;
+            println!("{}", serde_json::to_string_pretty(&rec)?);
+            Ok(())
+        }
+        X46bCmd::AuditOverlap {
+            train_jsonl,
+            arc_dir,
+            hle_receipt,
+            custodian_dir,
+            out,
+        } => {
+            let att = leonardo_lexical::x46_barb::custodian_audit::run_custodian_overlap_audit(
+                &train_jsonl,
+                &arc_dir,
+                &hle_receipt,
+                &custodian_dir,
+                &out,
+            )?;
+            println!("{}", serde_json::to_string_pretty(&att)?);
+            Ok(())
+        }
+    }
+}

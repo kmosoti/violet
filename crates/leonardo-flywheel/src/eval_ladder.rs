@@ -11,9 +11,8 @@ use leonardo_lexical::x45_study::X45StudyPromptsDoc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::eval_ladder_backends::{BackendRunArtifacts, LadderBackend, run_mistral_uqff};
-use crate::eval_ladder_candle::run_barb_candle_cli;
-use crate::eval_ladder_native::run_barb_burn_native;
+use crate::eval_ladder_backends::{BackendRunArtifacts, LadderBackend};
+use crate::eval_ladder_mistral::dispatch_ladder_backend;
 pub use crate::eval_ladder_report::{FabricReportOutcome, ReportRunConfig};
 use crate::eval_ladder_report::{
     epoch_secs_now, git_head_revision, report_terminal_attempt, utc_rfc3339_now,
@@ -70,6 +69,7 @@ fn split_requires_nomination(split: X46ScoreSplit) -> bool {
         split,
         X46ScoreSplit::Confirm256
             | X46ScoreSplit::LegacyConfirm
+            | X46ScoreSplit::Custodian1024
             | X46ScoreSplit::SansioHoldout
             | X46ScoreSplit::SansioBench48
     )
@@ -127,7 +127,9 @@ pub fn run_eval_ladder(
     let manifest_sha256 = sha256_bytes(&raw_manifest);
     let manifest: EvalLadderManifest =
         serde_json::from_slice(&raw_manifest).context("parsing EvalLadderManifest")?;
-    if manifest.schema != "violet-x46-eval-ladder-manifest-v1" {
+    if manifest.schema != "violet-x46-eval-ladder-manifest-v1"
+        && manifest.schema != "violet-x47-eval-ladder-manifest-v1"
+    {
         bail!("unexpected manifest schema `{}`", manifest.schema);
     }
 
@@ -170,91 +172,8 @@ pub fn run_eval_ladder(
         let rung_dir = out_dir.join(format!("rung_{}", rung.rung_id));
         fs::create_dir_all(&rung_dir)?;
         let free_form = manifest.split.is_sansio();
-        let art: BackendRunArtifacts = match &rung.backend {
-            LadderBackend::MistralUqff {
-                engine_bin,
-                engine_sha256,
-                uqff_file,
-                uqff_sha256,
-                bf16_ckpt_dir,
-                weights_sha256,
-                train_receipt_sha256,
-                kv_tokens,
-                prefix_cache_n,
-                max_seqs,
-            } => run_mistral_uqff(
-                &rung.arm_id,
-                free_form,
-                &doc,
-                &rung_dir,
-                &rung.prompt_key,
-                engine_bin,
-                engine_sha256,
-                uqff_file,
-                uqff_sha256,
-                bf16_ckpt_dir.as_deref(),
-                weights_sha256.as_deref(),
-                train_receipt_sha256.as_deref(),
-                *kv_tokens,
-                *prefix_cache_n,
-                *max_seqs,
-            )?,
-            LadderBackend::BarbCandleCli {
-                binary,
-                binary_sha256,
-                candle_rung,
-                model_path,
-                model_sha256,
-                tokenizer_path,
-                config_path,
-                max_tokens,
-                tool_context,
-                batch_mode,
-            } => run_barb_candle_cli(
-                &rung.arm_id,
-                free_form,
-                &doc,
-                &rung_dir,
-                &rung.prompt_key,
-                binary,
-                binary_sha256.as_deref(),
-                candle_rung,
-                model_path,
-                model_sha256.as_deref(),
-                tokenizer_path,
-                config_path.as_deref(),
-                *max_tokens,
-                tool_context.as_deref(),
-                *batch_mode,
-            )?,
-            LadderBackend::BarbBurnNative {
-                binary,
-                binary_sha256,
-                backend_mode,
-                accelerator,
-                slab_path,
-                slab_sha256,
-                deliberation_steps,
-                use_metron_stdio,
-                extra_args,
-            } => run_barb_burn_native(
-                &rung.arm_id,
-                free_form,
-                &doc,
-                &prompt_path,
-                &rung_dir,
-                &rung.prompt_key,
-                binary,
-                binary_sha256.as_deref(),
-                backend_mode,
-                accelerator,
-                slab_path.as_deref(),
-                slab_sha256.as_deref(),
-                *deliberation_steps,
-                *use_metron_stdio,
-                extra_args,
-            )?,
-        };
+        let art: BackendRunArtifacts =
+            dispatch_ladder_backend(rung, free_form, &doc, &prompt_path, &rung_dir)?;
 
         let vram_cap = rung.vram_cap_bytes.unwrap_or(X46_EDGE_VRAM_CAP_BYTES);
         let vram_ok = art.peak_vram_bytes <= vram_cap && art.final_vram_bytes == 0;

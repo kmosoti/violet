@@ -2,6 +2,7 @@
 //! `S1..S5` connected-component lease partitioner, and unified-envelope X-46 eval exporter).
 #![forbid(unsafe_code)]
 
+pub mod b0_lexical_domains;
 mod bench48_01;
 mod bench48_02;
 mod bench48_03;
@@ -14,6 +15,13 @@ mod bench48_09;
 mod bench48_10;
 mod bench48_11;
 mod bench48_12;
+pub mod custodian1024;
+mod custodian1024_sessions;
+mod custodian1024_sim;
+pub mod custodian_audit;
+mod custodian_audit_sources;
+pub mod custodian_sanity;
+pub mod custodian_seal;
 pub mod eval_export_types;
 pub mod eval_export_x46;
 pub mod experience_harvest;
@@ -24,6 +32,8 @@ pub mod harvest_sources;
 pub mod lease_partition;
 pub mod lease_types;
 pub mod sansio_bench48;
+pub mod x17_fresh384;
+mod x17_fresh384_gen;
 
 pub use eval_export_x46::{
     X46EvalExportConfig, X46EvalManifest, X46EvalRepr, X46EvalSanityReceipt, export_x46_eval,
