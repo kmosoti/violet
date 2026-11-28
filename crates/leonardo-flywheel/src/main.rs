@@ -113,6 +113,40 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Run custody-isolated HLE text-only candidate prediction via `barb-infer --metron-stdio`.
+    HleSolve {
+        #[arg(long)]
+        input: PathBuf,
+        #[arg(long)]
+        barb_bin: PathBuf,
+        #[arg(long, default_value = "auto")]
+        backend: String,
+        #[arg(long, default_value = "blade")]
+        accelerator: String,
+        #[arg(long)]
+        modernbert_dir: Option<PathBuf>,
+        #[arg(long)]
+        qwen_dir: Option<PathBuf>,
+        #[arg(long)]
+        checkpoint: Option<PathBuf>,
+        #[arg(long, default_value_t = 8)]
+        deliberation_steps: usize,
+        #[arg(long, default_value_t = 64)]
+        max_tokens: usize,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Independently grade frozen HLE predictions against separated text-only solutions.
+    HleGrade {
+        #[arg(long)]
+        predictions: PathBuf,
+        #[arg(long)]
+        solutions: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -221,6 +255,50 @@ fn main() -> Result<()> {
             let cfg: leonardo_flywheel::x47_eval_gates::X47CascadeConfig =
                 serde_json::from_str(&std::fs::read_to_string(&config)?)?;
             let rep = leonardo_flywheel::x47_eval_gates::evaluate_x47_cascade(&cfg, &out)?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
+            Ok(())
+        }
+        Cmd::HleSolve {
+            input,
+            barb_bin,
+            backend,
+            accelerator,
+            modernbert_dir,
+            qwen_dir,
+            checkpoint,
+            deliberation_steps,
+            max_tokens,
+            limit,
+            out,
+        } => {
+            let preds = leonardo_flywheel::hle_eval::run_hle_solve(
+                &input,
+                &barb_bin,
+                &backend,
+                &accelerator,
+                modernbert_dir.as_deref(),
+                qwen_dir.as_deref(),
+                checkpoint.as_deref(),
+                deliberation_steps,
+                max_tokens,
+                limit,
+                &out,
+            )?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&serde_json::json!({
+                    "predicted": preds.len(),
+                    "out": out.display().to_string(),
+                }))?
+            );
+            Ok(())
+        }
+        Cmd::HleGrade {
+            predictions,
+            solutions,
+            out,
+        } => {
+            let rep = leonardo_flywheel::hle_eval::run_hle_grade(&predictions, &solutions, &out)?;
             println!("{}", serde_json::to_string_pretty(&rep)?);
             Ok(())
         }

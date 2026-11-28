@@ -14,6 +14,8 @@ pub mod eval_ladder_report;
 pub mod eval_ladder_score;
 pub mod eval_ladder_score_alt;
 pub mod eval_ladder_score_helpers;
+pub mod hle_eval;
+pub mod hle_grade;
 pub mod http_client;
 pub mod lora;
 pub mod mistral_srv;
