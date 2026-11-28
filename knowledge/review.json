@@ -2441,6 +2441,15 @@
       "year": 2026
     },
     {
+      "id": "V-X50-PROTOCOL",
+      "title": "Study X-50 JEPA-native decoder replacement thesis: Paths A (DLLM-JEPA + BD3-LM), B (Gen-3 Cross-Attn + JEPA->Metron plan-first), and C (CALM K=4 continuous chunk AE) on Colab",
+      "url": "experiments/X-50/protocol.md",
+      "kind": "research thesis protocol",
+      "scope": "Driven by v5 Blade evaluation showing fluency + H46a real>zero signal (3/3 UNSAT) alongside weak 1.5B priors in open-ended multi-turn chat; preregisters three staged Colab paths (Stage-1 gates <=33.00 CU, max total <=178.00 CU) evaluated locally on real_conversations_v1, H46a/Custodian1024/SansIO-Bench-48, and ARC/HLE within <=3,072 MiB VRAM.",
+      "caveat": "Queued in state=waiting behind v5 confirmation; excludes LCM/SONAR sentence pooling due to code/math fragility; Stage-2 funding locked strictly behind passing Stage-1 falsification gates.",
+      "year": 2026
+    },
+    {
       "id": "V-STORAGE-ARCHIVE-20261126",
       "title": "Violet and FabricO11y Tier 1A/1B + Tier 2 Google Drive archival ledger (2026-11-26) with absolute Drive URLs, SHA-256 hashes, and local eviction receipts",
       "url": "experiments/X-46/storage-archive-20261126.md",
@@ -6252,6 +6261,29 @@
       "sources": [
         "V-X47-PROTOCOL",
         "V-X49-PROTOCOL"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-50",
+        "family": "JEPA-Native Decoder Replacement Thesis (Paths A: DLLM-JEPA/BD3-LM, B: Gen-3 + Metron Plan-First, C: CALM K=4 Continuous Chunk AE)",
+        "question": "Can replacing B.A.R.B.'s frozen Qwen2.5-Coder-1.5B + Layer-0 SoftPrefix bottleneck with a cross-attended block-diffusion decoder (Path A), deep Gen-3 cross-attention + JEPA->Metron plan-first verbalizer (Path B), or K=4 continuous chunk autoencoder + energy world model (Path C) move open-ended multi-turn reasoning into the JEPA workflow on Colab without breaking <=3,072 MiB local VRAM or Rust/formal exactness?",
+        "baseline": "Path 0 (X-47 Option C v5 checkpoint: ModernBERT + Perceiver + TRM + Layer-0 SoftPrefix gate=0.0350 -> frozen Qwen2.5-Coder-1.5B) + LCM/SONAR excluded upfront for code/math fragility.",
+        "treatment": "Three staged Colab architectures: Path A (DLLM-JEPA + BD3-LM cross-attended block diffusion, A1<=15 CU / A2<=60 CU), Path B (multi-layer Gen-3 GatedWorkspaceCrossAttn + JEPA->Metron plan-then-verbalize, B1<=12 CU / B2<=45 CU), and Path C (CALM K=4 continuous chunk autoencoder + likelihood-free energy JEPA world model, C1<=6 CU >=99.5% round-trip gate / C2<=40 CU).",
+        "controls": "Matched real/zero/shuffled prompt envelopes, pure Rust 1.100.0 + Burn/CubeCL, Split::Train-only cloud custody, Stage-1 kill-switches (<=33.00 CU total) before Stage-2 unlock, M_peak<=3,072 MiB, 0 B retained VRAM, 0 B recurrent KV growth.",
+        "metrics": "Multi-turn reasoning correctness and causal real>shuffled>zero margin on real_conversations_v1 (22 turns), public_h46a_6 / Custodian1024 / X-17 / SansIO-Bench-48 accuracy, K=4 exact token reconstruction >=99.5% (Path C1), peak VRAM/dmem/RSS, and external ARC/HLE transfer (X-48, winner only).",
+        "decision_gate": "Run Stage C1 (<=6 CU) and Stage B1 (<=12 CU) first, then Stage A1 (<=15 CU); fund Stage-2 (<=40-60 CU) strictly for paths passing Stage-1 gates.",
+        "falsifier": "WAITING (staged thesis queued on Colab): discard C1 if K=4 round-trip <99.5%; discard B1/A1 if multi-turn real fails to exceed shuffled/zero and Path 0 (v5) within <=3,072 MiB VRAM.",
+        "device": "Google Colab (0 CU local rootless youki cross-build; a100-80gb/h100/g4/l4 fallback cascade) + fedora-blade (RTX 3060) / Dell G15 (RTX 3050 Ti) <=3,072 MiB eval",
+        "dependencies": "X-47",
+        "priority": "Wave 8 JEPA-Native Decoder Replacement Thesis X-50",
+        "phase": "waiting",
+        "status": "waiting"
+      },
+      "origin": "experiments/X-50/protocol.md",
+      "sources": [
+        "V-X47-PROTOCOL",
+        "V-X50-PROTOCOL"
       ]
     }
   ],

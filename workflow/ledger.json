@@ -1266,5 +1266,20 @@
       "experiments/X-49/protocol.md"
     ],
     "next_action": "Waiting on X-47 completion; open Astra PI design review to specify the real-valued MPS bond parameterization and Arm A-F benchmark suite before funding."
+  },
+  {
+    "study": "X-50",
+    "prerequisites": [
+      "X-47"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Colab training (<= 178.00 CU total cap; <= 33.00 CU Stage-1 kill-switch gates) + fedora-blade / Dell G15 local eval (<= 3,072 MiB VRAM, 0 B retained)",
+    "acceptance": "JEPA-native decoder replacement thesis (experiments/X-50/protocol.md, ../barb/docs/THESIS_JEPA_NATIVE_DECODER_PATHS_2026.md): staged Colab comparison against Path 0 (v5) of Path A (DLLM-JEPA + BD3-LM cross-attended block diffusion, A1<=15 CU / A2<=60 CU), Path B (Gen-3 multi-layer GatedWorkspaceCrossAttn + JEPA->Metron plan-first verbalizer, B1<=12 CU / B2<=45 CU), and Path C (CALM K=4 continuous chunk autoencoder + energy world model, C1<=6 CU >=99.5% round-trip gate / C2<=40 CU); explicitly rejects LCM/SONAR; require beating Path 0 (real > shuffled > zero) on real_conversations_v1 plus structured H46a/Custodian1024/SansIO-Bench-48 within <= 3,072 MiB VRAM and 0 B retained VRAM.",
+    "evidence": [
+      "experiments/X-50/protocol.md"
+    ],
+    "next_action": "Queued after v5 confirmation (`<= 33.00 CU` Stage-1 gates): execute Stage C1 (<=6 CU K=4 AE gate) and Stage B1 (<=12 CU Gen-3 cross-attn) before Stage A1 (<=15 CU BD3-LM block diffusion) and lock Stage-2 funding to passing Stage-1 winners."
   }
 ]
