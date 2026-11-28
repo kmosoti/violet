@@ -1251,5 +1251,20 @@
       "experiments/X-48/protocol.md"
     ],
     "next_action": "Waiting on X-47 nomination and HF user approval for cais/hle gated dataset before scoring HLE-a/b alongside ARC-AGI-1/2 (staged manifest /data/violet/x48-staging/arc/manifest.json and /data/violet/x48-staging/hle_staging_receipt.json)."
+  },
+  {
+    "study": "X-49",
+    "prerequisites": [
+      "X-47"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Colab cloud pretraining + fedora-blade / Dell G15 RTX 3050 Ti deployment (<=3,072 MiB hard app VRAM cap, 0 B retained)",
+    "acceptance": "Q-B.A.R.B. (Q-JEPA) research vector (experiments/X-49/protocol.md, ../barb/docs/RESEARCH_VECTOR_Q_BARB.md): six-arm matched-parameter/budget/compute comparison (A: deterministic JEPA, B: classical mixture, C: JEPA+TRM B.A.R.B. V0.2, D: real MPS O(n d chi^2), E: complex MPS interference, F: full Q-B.A.R.B.) across unseen dependency graphs, resource allocation, Nomos/FabricO11y infra transitions, and Rust program repair; discard quantum-inspired machinery if Arms B or C match or beat D/E/F.",
+    "evidence": [
+      "experiments/X-49/protocol.md"
+    ],
+    "next_action": "Waiting on X-47 completion; open Astra PI design review to specify the real-valued MPS bond parameterization and Arm A-F benchmark suite before funding."
   }
 ]

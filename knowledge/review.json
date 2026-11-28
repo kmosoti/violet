@@ -2432,6 +2432,15 @@
       "year": 2026
     },
     {
+      "id": "V-X49-PROTOCOL",
+      "title": "Study X-49 Q-B.A.R.B. (Q-JEPA) research vector: factorized tensor-network MPS and phase-interference probabilistic latent world model",
+      "url": "experiments/X-49/protocol.md",
+      "kind": "research vector protocol",
+      "scope": "Preregistered six-arm ablation (Arms A-F: deterministic JEPA, classical mixture, JEPA+TRM B.A.R.B. V0.2, real MPS, complex MPS, full Q-B.A.R.B.) testing O(n d chi^2) factorized multi-future latent reasoning and Nomos/FabricO11y continual grounding within <=3,072 MiB local VRAM and 0 B retained VRAM.",
+      "caveat": "Queued in state=waiting behind X-47 promotion; requires beating matched-parameter/budget classical probabilistic mixture (Arm B) and B.A.R.B. V0.2 (Arm C) before retaining any tensor-network or complex machinery.",
+      "year": 2026
+    },
+    {
       "id": "V-STORAGE-ARCHIVE-20261126",
       "title": "Violet and FabricO11y Tier 1A/1B + Tier 2 Google Drive archival ledger (2026-11-26) with absolute Drive URLs, SHA-256 hashes, and local eviction receipts",
       "url": "experiments/X-46/storage-archive-20261126.md",
@@ -6220,6 +6229,29 @@
       "sources": [
         "V-X47-PROTOCOL",
         "V-X48-PROTOCOL"
+      ]
+    },
+    {
+      "experiment": {
+        "id": "X-49",
+        "family": "Q-B.A.R.B. / Q-JEPA (Tensor-Network & Phase-Interference Probabilistic Latent Reasoning, Arms A-F)",
+        "question": "Can a factorized tensor-network MPS and optional complex phase-interference JEPA with TRM recursion and Metron verification reason over correlated distributions of possible futures in latent space and outperform a matched-budget classical probabilistic mixture JEPA within <=3,072 MiB local VRAM?",
+        "baseline": "Matched-parameter deterministic JEPA (Arm A), classical probabilistic mixture JEPA (Arm B, kill-switch control), and B.A.R.B. V0.2 JEPA+TRM (Arm C).",
+        "treatment": "Priority-ordered quantum-inspired mechanisms (1: real-valued O(n d chi^2) MPS Born-machine workspace; 2: optional complex psi=r*exp(i*phi) phase interference Arm E/F) fused with LeJEPA SIGReg, TRM k=1..32 recursion, 5-axis EBM critique, Metron verification, and Nomos/FabricO11y continual grounding.",
+        "controls": "Matched parameter count, training budget, and inference compute across Arms A-F; zero simulated quantum circuits; complex-interference contradiction mapping learned empirically rather than assumed; M_peak<=3,072 MiB and 0 B retained VRAM.",
+        "metrics": "Unseen dependency/infra/Rust accuracy, valid solutions/s, accuracy/watt, peak VRAM (<=3,072 MiB / 0 B retained vs 3,400 MiB draft headroom check), ECE uncertainty calibration, constraint violation rate, longer-horizon generalization, and continual adaptation without forgetting.",
+        "decision_gate": "Open Astra PI design refinement for X-49 only after Study X-47 completes, and require beating Arms B and C to retain any tensor-network or complex machinery.",
+        "falsifier": "WAITING (research vector queued on X-47): discarded if matched-budget classical probabilistic mixture JEPA (Arm B) or B.A.R.B. V0.2 (Arm C) matches or exceeds Arms D/E/F on accuracy, calibration, or latency/watt efficiency.",
+        "device": "Colab training + fedora-blade (RTX 3060, <=3,072 MiB VRAM) / Dell G15 (RTX 3050 Ti, <=3,072 MiB app / 4,096 MiB physical)",
+        "dependencies": "X-47",
+        "priority": "Wave 8 Q-B.A.R.B. Factorized Probabilistic Latent World Model Vector X-49",
+        "phase": "waiting",
+        "status": "waiting"
+      },
+      "origin": "experiments/X-49/protocol.md",
+      "sources": [
+        "V-X47-PROTOCOL",
+        "V-X49-PROTOCOL"
       ]
     }
   ],
