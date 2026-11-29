@@ -1303,14 +1303,17 @@
     "prerequisites": [],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
+    "state": "not_promoted",
     "work_window": "CPU reference and local inference; Colab-only pilot under the existing 200 CU campaign ceiling.",
     "acceptance": "A strictly positive lower bound on the paired family-cluster bootstrap interval for learned minus explicit-tracker whole-episode correctness on Confirm, plus authority, replay, and deployment qualification.",
     "evidence": [
       "experiments/X-51/protocol.md",
       "experiments/X-51/manifest.json",
-      "experiments/X-51/train-manifest.json"
+      "experiments/X-51/train-manifest.json",
+      "experiments/X-51/result.md",
+      "experiments/X-51/evidence.json"
     ],
-    "next_action": "Evaluate the frozen 128-epoch BARB pilot, deterministic baseline, and reset and wrong-history arms."
+    "outcome": "On the 16 frozen Confirm conversations, the explicit tracker and BARB JEPA each passed the same 12 episodes and 6 of 8 complete intervention pairs. The paired 95% family bootstrap interval for learned minus baseline was [0, 0]. All 16 primary journals replayed. Reset passed 10 and swapped history passed 0, including two episodes without an eligible donor.",
+    "next_action": "Retain the deterministic reference and the measured pilot; qualify any changed language interpreter or predictor on newly frozen families."
   }
 ]
