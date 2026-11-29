@@ -210,4 +210,36 @@ mod tests {
         };
         assert_eq!(warm_p95(&predictions, 80).unwrap(), T2_CUTOFF_US + 1);
     }
+    #[test]
+    fn coherence_sample_requires_actual_translator_tokens() {
+        let row = |episode: &str, route: &str, tokens: Vec<u32>| Row {
+            episode: episode.into(),
+            suite: Suite::Dev,
+            stratum: "dev".into(),
+            turn: 0,
+            input_sha256: String::new(),
+            elapsed_us: 1,
+            error: None,
+            response: Some(serde_json::json!({
+                "trace": {"route": route},
+                "telemetry": {"generated_tokens": tokens}
+            })),
+        };
+        let p = Predictions {
+            schema: String::new(),
+            arm: Arm::T2,
+            frozen_sha256: String::new(),
+            manifest_sha256: String::new(),
+            candidates_sha256: String::new(),
+            rows: vec![
+                row("typed_exact_reply", "direct", vec![]),
+                row("verified_exact_reply", "verify", vec![]),
+                row("translated_reply", "direct", vec![128]),
+            ],
+        };
+        assert_eq!(
+            rendered_episodes(&p),
+            BTreeSet::from([(Suite::Dev, "translated_reply".to_owned())])
+        );
+    }
 }
