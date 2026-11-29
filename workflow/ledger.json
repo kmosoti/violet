@@ -1257,9 +1257,11 @@
       "experiments/X-50/launch-protocol.md",
       "experiments/X-50/phase0-controls.md",
       "experiments/X-50/phase0-evidence.md",
-      "experiments/X-50/stability-experiment.md"
+      "experiments/X-50/stability-experiment.md",
+      "knowledge/records/wave7_x50_train_invariants.json"
     ],
-    "next_action": "Complete frozen controls and the finite-horizon V5 stability and semantic measurements. The 64-turn local inference rehearsal and nine-reference Train custody check passed. The original stability policy failed at depth 2. Use the registered launch protocol for qualification and funding."
+    "next_action": "Complete the registered finite-horizon trace, paired Train decision diagnostics, and frozen control scoring. Resolve the failed original Train recurrence qualification before allocating any Colab pilot under the registered launch protocol.",
+    "outcome": "Phase 0 remains open. The frozen V5 stability qualification failed twice at depth 2 (4.064377161877094 against the registered 4.0 amplification cap). No Colab pilot allocated and 0 CU spent, with zero active assignments and sessions observed. The 64-turn local inference rehearsal and nine-reference Train custody check passed. Scoped checks passed for one audited optimizer turn at depth 4 and for the disjoint 768 optimizer and 96 Train probe episodes. The frozen depth-32 proposer ranked 5/16 held one-bit pairs correctly in both menu orders (SAT 5/8, UNSAT 0/8)."
   },
   {
     "study": "X-49",

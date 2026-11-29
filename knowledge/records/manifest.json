@@ -1,6 +1,6 @@
 {
   "schema": "violet/kb-records-manifest/v2",
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-29",
   "shards": [
     {
       "path": "knowledge/records/epoch1_backfill.json",
@@ -81,6 +81,11 @@
       "path": "knowledge/records/wave7_x47_v5_closeout_and_x50_revamp.json",
       "sha256": "de27efe3b56d2c18843198eb2d98a19e8722972be9c5e386809471f5e3d29a9b",
       "bytes": 4837
+    },
+    {
+      "path": "knowledge/records/wave7_x50_train_invariants.json",
+      "sha256": "677b1717d1539452d297b4503c8e383bde57e42eb77636e42e32dc7da85be024",
+      "bytes": 12962
     }
   ]
 }

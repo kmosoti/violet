@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-29",
   "sources": [
     {
       "id": "V-HOST",
@@ -2474,6 +2474,24 @@
       "kind": "preregistered study protocol",
       "scope": "T1 and T2 pilot and full-run ceilings, paired funding criteria, conditional continuation, and 200 CU campaign accounting.",
       "caveat": "Training requires passing local Phase 0 qualification and exact-shard custody evidence.",
+      "year": 2026
+    },
+    {
+      "id": "V-X50-STABILITY-PROTOCOL",
+      "title": "X-50 finite-horizon stability and paired decision protocol",
+      "url": "experiments/X-50/stability-experiment.md",
+      "kind": "preregistered study protocol",
+      "scope": "Crosses three frozen perturbation seeds and scales over 32 recurrence steps, with 48 separately scored Train-only decision triples at four depths.",
+      "caveat": "The numerical and paired decision diagnostics investigate mechanisms. Pilot admission retains the original frozen Train stability policy and requires the registered launch gates.",
+      "year": 2026
+    },
+    {
+      "id": "V-X50-TRAIN-INVARIANTS",
+      "title": "X-50 pinned Train objective, partition, and held one-bit ranking measurements",
+      "url": "knowledge/records/wave7_x50_train_invariants.json",
+      "kind": "local_observation",
+      "scope": "Digest-bound frozen V5 CPU qualification on the production Train shard. Measures six parameter gradients and target isolation on one optimizer turn, the matched reconstruction objective, optimizer/probe disjointness, and frozen depth-32 rankings on all 16 held one-bit H46a pairs.",
+      "caveat": "The objective comparison uses identical weights at depth four. The ranking cohort is one held Train family. Receipt SHA-256 28d75b8abda1ab863bba32b7fe9369de54c4d04d1554b18020d4e1fb14151345.",
       "year": 2026
     },
     {
@@ -5224,6 +5242,48 @@
         "S-R03",
         "S-R05"
       ]
+    },
+    {
+      "id": "F-188",
+      "as_of": "2026-11-29",
+      "basis": "Pinned production Train qualification receipt SHA-256 28d75b8abda1ab863bba32b7fe9369de54c4d04d1554b18020d4e1fb14151345",
+      "statement": "The frozen-weight Train qualifier passed its four registered checks at their measured scope. On one audited depth-four optimizer turn, six online parameter tensors had finite nonzero gradients, the EMA teacher stayed detached, and target-only changes preserved proposal scores. The matched arm reproduced the predictor gradient exactly and the contrast loss increment matched its hinge. The 768 optimizer and 96 probe episodes shared zero episode IDs and families, and the schedule selected one episode per probe family.",
+      "limitation": "The estimate covers one optimizer turn at identical weights. Its scope is the training objective and partition boundary.",
+      "subjects": [
+        "X-50"
+      ],
+      "sources": [
+        "V-X50-TRAIN-INVARIANTS",
+        "V-X50-LAUNCH-PROTOCOL"
+      ]
+    },
+    {
+      "id": "F-189",
+      "as_of": "2026-11-29",
+      "basis": "Frozen production proposer replay at depth 32 with both candidate menu orders",
+      "statement": "The frozen V5 proposer ranked the authorized one-bit operator candidate first in both menu orders on 5 of 16 held Train pairs, with 5 of 8 SAT and 0 of 8 UNSAT pairs correct.",
+      "limitation": "These 16 cases are a census of one held Train family. This ranking diagnostic has no registered launch threshold.",
+      "subjects": [
+        "X-50"
+      ],
+      "sources": [
+        "V-X50-TRAIN-INVARIANTS",
+        "V-X50-LAUNCH-PROTOCOL"
+      ]
+    },
+    {
+      "id": "F-190",
+      "as_of": "2026-11-29",
+      "basis": "Two frozen qualification runs with matching error receipt SHA-256 720fe6c691b4e8be6f2f8f69c721fb721dd7d82f558dc99628ed53596d0aaf78",
+      "statement": "The original frozen V5 stability qualification failed at depth two with amplification 4.064377161877094 against the registered maximum of 4.0. Colab readback showed zero active assignments and sessions, and X-50 spent 0 CU. The study remains open.",
+      "limitation": "The repeated result concerns this brain, Train shard, and stability policy. The finite-horizon and decision diagnostics have separate scope.",
+      "subjects": [
+        "X-50"
+      ],
+      "sources": [
+        "V-X50-STABILITY-PROTOCOL",
+        "V-X50-LAUNCH-PROTOCOL"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -6303,12 +6363,12 @@
         "controls": "Identical Phase-0 Stateful JEPA Brain & Metron verifier across translator arms, real/zero/shuffled causal checks, equal-compute k=1 vs k=32 check, Split::Train-only cloud custody (overlap_audit==0), M_peak<=3,072 MiB, 0 B retained VRAM, 0 B recurrent KV growth, Active assignments: 0.",
         "metrics": "Stateful Multi-Turn Confirm (real>shuffled>zero & >C0b), Custodian1024 (N=1,024, one seven-comparison Holm family at p<0.05 against B0-B6), X-17 (192+384 > Jaccard/Dice), SansIO-Bench-48 offline rustc pass, K=4 round-trip >=99.5% (Probe T3), peak VRAM/dmem/RSS.",
         "decision_gate": "Complete Phase 0 + C0b baseline at 0.00 CU on fedora-blade before launching Stage-1 Colab gates T1a (<=12 CU) and T2a (<=15 CU); fund Stage-2 (T1b/T2b) strictly for translator(s) beating C0a and C0b.",
-        "falsifier": "READY (unlocked after X-47 v5 closeout; Custodian1024 preserved): kill Probe T3a if K=4 round-trip <99.5%; falsify T1/T2 if multi-turn or Custodian1024/SansIO-Bench-48 fails to beat C0b (no-JEPA <=3B + Metron) and shuffled/zero within <=3,072 MiB VRAM.",
+        "falsifier": "kill Probe T3a if K=4 round-trip <99.5%; falsify T1/T2 if multi-turn or Custodian1024/SansIO-Bench-48 fails to beat C0b (no-JEPA <=3B + Metron) and shuffled/zero within <=3,072 MiB VRAM.",
         "device": "fedora-blade Phase-0 0.00 CU + Google Colab (0 CU local rootless youki cross-build; a100-80gb/h100/g4/l4 cascade) + fedora-blade / Dell G15 <=3,072 MiB eval",
         "dependencies": "X-46b;X-47",
         "priority": "Wave 7 Stage-1 Stateful JEPA Brain & Translator Bakeoff Study X-50",
-        "phase": "ready",
-        "status": "ready"
+        "phase": "Phase 0",
+        "status": "Phase 0 stability qualification failed, pilot unallocated, study in progress"
       },
       "origin": "experiments/X-50/protocol.md",
       "sources": [
@@ -6316,7 +6376,9 @@
         "V-X47-RESULT",
         "V-X50-PROTOCOL",
         "V-X50-PHASE0-CONTROLS",
-        "V-X50-LAUNCH-PROTOCOL"
+        "V-X50-LAUNCH-PROTOCOL",
+        "V-X50-STABILITY-PROTOCOL",
+        "V-X50-TRAIN-INVARIANTS"
       ]
     }
   ],
