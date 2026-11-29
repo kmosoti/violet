@@ -1256,9 +1256,10 @@
       "experiments/X-50/protocol.md",
       "experiments/X-50/launch-protocol.md",
       "experiments/X-50/phase0-controls.md",
-      "experiments/X-50/phase0-evidence.md"
+      "experiments/X-50/phase0-evidence.md",
+      "experiments/X-50/stability-experiment.md"
     ],
-    "next_action": "Complete the current-boot Blade resource rehearsal and matched controls after GPU headroom is available. Obtain a fresh all-reference custody receipt before full P0.3 qualification. T1/T2 preflight follows passing Phase 0 gates."
+    "next_action": "Complete frozen controls and the finite-horizon V5 stability and semantic measurements. The 64-turn local inference rehearsal and nine-reference Train custody check passed. The original stability policy failed at depth 2. Use the registered launch protocol for qualification and funding."
   },
   {
     "study": "X-49",

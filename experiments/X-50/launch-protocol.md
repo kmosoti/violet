@@ -2,6 +2,8 @@
 
 T1 and T2 train their outbound adapters on Colab against the same frozen Phase 0 JEPA brain. Fedora Blade runs local qualification, inference, and scoring. The Colab pilots require digest-bound Train custody and stability, an ELF ABI report, and an immutable private Train bundle. Local inference qualification and matched controls provide the evidence for pilot scoring and any promotion to full or continuation training.
 
+The [V5 stability experiment](stability-experiment.md) registers the 32-depth diagnostic and paired Train-only decision tests.
+
 ## Funding limits
 
 | Stage | Maximum CU |
@@ -18,7 +20,7 @@ The per-stage totals include retries and transfers. Continuation is a distinct a
 
 ## Data and evaluation
 
-Freeze the exact production Train shard and its outbound targets. Its custody receipt covers all nine reference groups, including the stateful confirmation reference. The held Train-only probe shares neither episode IDs nor near-miss families with optimizer inputs. Freeze the train-input manifest, model and tokenizer hashes, seeds, step schedule, and checkpoint selection rule before the first allocation. Pick the last completed checkpoint at or before the scheduled stage limit, before running the grader.
+Freeze the exact production Train shard and its outbound targets. Its custody receipt covers all nine reference groups. Use the independently staged X-50 Stateful Multi-Turn Confirm cohort of at least 64 episodes for `stateful_multi_turn_confirm`. X-48's separate stateful suite belongs to the downstream capstone. The ARC and HLE references are shared across the studies. The held Train-only probe shares neither episode IDs nor near-miss families with optimizer inputs. Freeze the train-input manifest, model and tokenizer hashes, seeds, step schedule, and checkpoint selection rule before the first allocation. Pick the last completed checkpoint at or before the scheduled stage limit, before running the grader.
 
 Use seed 50, learning rate `0.0001`, an absolute schedule limit of 16,384 optimizer steps, and checkpoints every four steps. The continuation probe runs every eight steps on one fixed episode per probe family. Bound prompts at 3,840 tokens and replies at 256 tokens. Every slice resumes the same schedule and data order. The first metered slice for each pilot targets four optimizer steps with an eight-minute workload timeout. Later slices use measured initialization, update, probe, checkpoint, and transfer durations to reserve CU and choose the absolute step limit before provisioning.
 
