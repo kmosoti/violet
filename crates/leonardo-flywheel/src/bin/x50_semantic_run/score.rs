@@ -126,12 +126,10 @@ pub fn score(
         by_family_and_depth: BTreeMap::new(),
         rows: Vec::new(),
     };
-    for group in candidates
-        .work()
-        .zip(&frozen.episodes)
-        .collect::<Vec<_>>()
-        .chunks_exact(3)
-    {
+    let work: Vec<_> = candidates.work().zip(&frozen.episodes).collect();
+    let (groups, remainder) = work.as_chunks::<3>();
+    ensure!(remainder.is_empty(), "incomplete frozen variant group");
+    for group in groups {
         let (work_key, case, _) = &group[0].0;
         let counts = receipt
             .by_family_and_depth
