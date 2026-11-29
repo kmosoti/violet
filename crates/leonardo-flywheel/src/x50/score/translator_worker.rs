@@ -1,6 +1,9 @@
+use std::collections::BTreeSet;
+
 use anyhow::{Context, Result, ensure};
 use serde_json::Value;
 
+use super::super::cohort::Suite;
 use super::super::runner::Predictions;
 use super::super::translator::Registration;
 use super::super::types::{Pin, hex_digest};
@@ -103,6 +106,22 @@ pub(super) fn warm_p95(p: &Predictions, wall_us: u64) -> Result<u64> {
     Ok(elapsed[(elapsed.len() * 95).div_ceil(100) - 1])
 }
 
+pub(super) fn rendered_episodes(p: &Predictions) -> BTreeSet<(Suite, String)> {
+    p.rows
+        .iter()
+        .filter(|row| {
+            row.error.is_none()
+                && row.response.as_ref().is_some_and(|reply| {
+                    reply["trace"]["route"] == "direct"
+                        && reply["telemetry"]["generated_tokens"]
+                            .as_array()
+                            .is_some_and(|tokens| !tokens.is_empty())
+                })
+        })
+        .map(|row| (row.suite, row.episode.clone()))
+        .collect()
+}
+
 pub(super) fn verify_traces(p: &Predictions) -> Result<()> {
     let mut kv_bytes = None;
     for row in &p.rows {
@@ -165,7 +184,7 @@ pub(super) fn verify_traces(p: &Predictions) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::super::{cohort::Suite, runner::Row, types::Arm};
+    use super::super::super::{runner::Row, types::Arm};
     use super::*;
 
     #[test]

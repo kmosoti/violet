@@ -207,9 +207,19 @@ class ControlsAdmissionTest(unittest.TestCase):
         for path in (runner, renderer):
             self.write(path, "fixture ELF")
             path.chmod(0o700)
-        phase0 = self.root / "verification/phase0-qualified.json"
-        self.write(phase0, {"schema": "violet-x50-phase0-local-v1", "status": "qualified",
+        local_phase0 = self.root / "verification/phase0-qualified.json"
+        self.write(local_phase0, {"schema": "violet-x50-phase0-local-v1", "status": "qualified",
                             "cu_spent": 0, "controls": {"frozen_sha256": gpu.digest(frozen)}})
+        phase0 = self.root / "verification/phase0-launch.json"
+        gates = {}
+        for name in ("controls_scoring", "session_memory", "trajectory_custody", "verification_rendering"):
+            gate = self.root / "verification" / f"{name}.json"
+            self.write(gate, {"schema": "violet-x50-phase0-gate-v1", "gate": name, "passed": True,
+                              "evidence": [self.pin(frozen)]})
+            gates[name] = self.pin(gate)
+        self.write(phase0, {"schema": "violet-x50-phase0-launch-v1", "gates": gates,
+                            "qualified_phase0": self.pin(local_phase0), "train_shard_sha256": "a" * 64,
+                            "custody_receipt_sha256": "b" * 64, "probe_sha256": "c" * 64})
         stage = self.root / "translators/pilot-t1"
         adapter = stage / "adapters.safetensors"
         checkpoint = stage / "manifest.json"

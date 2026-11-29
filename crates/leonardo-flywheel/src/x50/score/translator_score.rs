@@ -1,8 +1,9 @@
 use super::super::runner::{PREDICTIONS_SCHEMA, TRANSLATOR_PREDICTIONS_SCHEMA};
 use super::super::translator::{Registration, Stage, variants};
 use super::super::types::Pin;
-use super::translator_worker::{verify_traces, verify_worker, warm_p95};
+use super::translator_worker::{rendered_episodes, verify_traces, verify_worker, warm_p95};
 use super::*;
+use std::collections::BTreeSet;
 
 const DECISION_SCHEMA: &str = "violet-x50-funding-decision-v1";
 
@@ -99,6 +100,7 @@ pub fn translator_score(inputs: &Path, expected_sha: &str, out: &Path) -> Result
 
     let mut units = BTreeMap::new();
     let mut p95 = 0;
+    let mut rendered = BTreeSet::new();
     let mut blade = None;
     for sheet in &s.arms {
         let predictions: Predictions = sheet.predictions.read()?;
@@ -138,6 +140,7 @@ pub fn translator_score(inputs: &Path, expected_sha: &str, out: &Path) -> Result
         }
         if sheet.arm == real {
             p95 = warm_p95(&predictions, frozen.wall_ms * 1000)?;
+            rendered = rendered_episodes(&predictions);
         }
         let (arm_units, _) = collect(&cohort, predictions, grades.grades)?;
         ensure!(
@@ -183,8 +186,17 @@ pub fn translator_score(inputs: &Path, expected_sha: &str, out: &Path) -> Result
             "real_at_least_wrong".into(),
             real_wrong.wins >= real_wrong.losses,
         );
-        criteria.insert("coherent_english_episode".into(), rates.dev.passed > 0);
-        criteria.insert("coherent_executable_rust".into(), rates.sans_io.passed > 0);
+        for (kind, suite) in [
+            ("coherent_english_episode", Suite::Dev),
+            ("coherent_executable_rust", Suite::SansIo),
+        ] {
+            criteria.insert(
+                kind.into(),
+                units[&real].iter().any(|((episode, _), unit)| {
+                    unit.pass && unit.suite == suite && rendered.contains(&(suite, episode.clone()))
+                }),
+            );
+        }
         criteria.insert("warm_p95_at_most_2500_ms".into(), p95 <= 2_500_000);
     }
     comparisons.extend([real_wrong, wrong_zero]);

@@ -293,6 +293,38 @@ OPENDCODER_PINS = {
 }
 
 
+def verify_phase_zero(path, frozen, root):
+    phase = gpu.x50_read_json(path, gpu.MIB)
+    required = {"controls_scoring", "session_memory", "trajectory_custody", "verification_rendering"}
+    digests = {"train_shard_sha256", "custody_receipt_sha256", "probe_sha256"}
+    if (set(phase) != {"schema", "gates", "qualified_phase0"} | digests
+            or phase["schema"] != "violet-x50-phase0-launch-v1"
+            or not isinstance(phase["gates"], dict) or set(phase["gates"]) != required
+            or not all(hex_digest(phase[key]) for key in digests)):
+        raise ValueError("X-50 translator requires all four Phase 0 launch gates")
+    for name, pin in phase["gates"].items():
+        if not isinstance(pin, dict) or not isinstance(pin.get("path"), str) or not Path(pin["path"]).is_absolute():
+            raise ValueError("X-50 phase gate requires an absolute artifact pin")
+        gate_path = Path(pin["path"])
+        gpu.x50_pins({name: pinned_path(pin, gate_path)}, {name: gate_path})
+        gate = gpu.x50_read_json(gate_path, gpu.MIB)
+        if (set(gate) != {"schema", "gate", "passed", "evidence"}
+                or gate["schema"] != "violet-x50-phase0-gate-v1" or gate["gate"] != name
+                or gate["passed"] is not True or not isinstance(gate["evidence"], list) or not gate["evidence"]):
+            raise ValueError(f"X-50 translator has an unqualified Phase 0 gate: {name}")
+        if name == "controls_scoring" and frozen not in gate["evidence"]:
+            raise ValueError("X-50 Phase 0 matched controls use a different frozen budget")
+
+    local_path = root / "verification/phase0-qualified.json"
+    gpu.x50_pins({"qualified_phase0": pinned_path(phase["qualified_phase0"], local_path)},
+                 {"qualified_phase0": local_path})
+    qualified = gpu.x50_read_json(local_path, gpu.MIB)
+    if (qualified.get("schema") != "violet-x50-phase0-local-v1" or qualified.get("status") != "qualified"
+            or qualified.get("cu_spent") != 0
+            or qualified.get("controls", {}).get("frozen_sha256") != frozen["sha256"]):
+        raise ValueError("X-50 translator requires successful matching local Phase 0 qualification")
+
+
 def verify_translator(config, arm, stage_root, root, manifest, base):
     keys = {"schema", "arm", "stage", "revisions", "phase0_receipt", "base_manifest", "frozen", "rubric_sha256",
             "binary", "adapter", "checkpoint_manifest", "donor"}
@@ -308,7 +340,7 @@ def verify_translator(config, arm, stage_root, root, manifest, base):
             or revisions["metron"] != base["revisions"]["metron"]):
         raise ValueError("X-50 translator must pin source revisions and reuse the Phase 0 verifier")
     files = {
-        "phase0_receipt": root / "verification/phase0-qualified.json",
+        "phase0_receipt": root / "verification/phase0-launch.json",
         "base_manifest": root / "controls-manifest-v1.json",
         "frozen": root / "controls-frozen-v1.json",
         "binary": root / "bin/barb-infer-launch",
@@ -319,10 +351,7 @@ def verify_translator(config, arm, stage_root, root, manifest, base):
     gpu.x50_pins(pins, files)
     if pins["base_manifest"] != manifest["base_manifest_sha256"] or pins["frozen"] != manifest["frozen"]["sha256"]:
         raise ValueError("X-50 translator cannot replace the frozen Phase 0 manifest or budget")
-    phase0 = gpu.x50_read_json(files["phase0_receipt"], gpu.MIB)
-    if (phase0.get("schema") != "violet-x50-phase0-local-v1" or phase0.get("status") != "qualified"
-            or phase0.get("cu_spent") != 0 or phase0.get("controls", {}).get("frozen_sha256") != pins["frozen"]):
-        raise ValueError("X-50 translator requires successful matching Phase 0 qualification")
+    verify_phase_zero(files["phase0_receipt"], config["frozen"], root)
     if not os.access(files["binary"], os.X_OK):
         raise ValueError("X-50 translator BARB renderer must be executable")
     checkpoint = gpu.x50_read_json(files["checkpoint_manifest"], gpu.MIB)

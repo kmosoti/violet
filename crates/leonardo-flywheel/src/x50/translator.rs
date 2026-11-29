@@ -44,6 +44,75 @@ pub(super) struct Registration {
     pub donor: Donor,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PhaseZero {
+    schema: String,
+    gates: BTreeMap<String, Pin>,
+    train_shard_sha256: String,
+    custody_receipt_sha256: String,
+    probe_sha256: String,
+    qualified_phase0: Pin,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PhaseZeroGate {
+    schema: String,
+    gate: String,
+    passed: bool,
+    evidence: Vec<Pin>,
+}
+
+fn verify_phase_zero(pin: &Pin, frozen: &Pin) -> Result<()> {
+    let phase: PhaseZero = pin.read()?;
+    let required = [
+        "controls_scoring",
+        "session_memory",
+        "trajectory_custody",
+        "verification_rendering",
+    ];
+    ensure!(
+        phase.schema == "violet-x50-phase0-launch-v1"
+            && [
+                &phase.train_shard_sha256,
+                &phase.custody_receipt_sha256,
+                &phase.probe_sha256
+            ]
+            .into_iter()
+            .all(|digest| hex_digest(digest, 64))
+            && phase.gates.keys().map(String::as_str).eq(required),
+        "translator registration requires all four Phase 0 launch gates"
+    );
+    for (name, pin) in phase.gates {
+        let gate: PhaseZeroGate = pin.read()?;
+        ensure!(
+            gate.schema == "violet-x50-phase0-gate-v1"
+                && gate.gate == name
+                && gate.passed
+                && !gate.evidence.is_empty(),
+            "translator registration has unqualified Phase 0 gate {name}"
+        );
+        if name == "controls_scoring" {
+            ensure!(
+                gate.evidence
+                    .iter()
+                    .any(|pin| pin.path == frozen.path && pin.sha256 == frozen.sha256),
+                "Phase 0 matched controls use a different frozen budget"
+            );
+        }
+    }
+    let local: Value = phase.qualified_phase0.read()?;
+    ensure!(
+        local["schema"] == "violet-x50-phase0-local-v1"
+            && local["status"] == "qualified"
+            && local["cu_spent"] == 0
+            && local["controls"]["frozen_sha256"] == frozen.sha256,
+        "translator registration requires matching successful local Phase 0 evidence"
+    );
+    Ok(())
+}
+
 pub(super) fn variants(arm: Arm) -> Result<[Arm; 3]> {
     match arm {
         Arm::T1 => Ok([Arm::T1, Arm::T1WrongEpisode, Arm::T1Zero]),
@@ -135,14 +204,7 @@ impl Registration {
             &self.frozen.sha256,
         )?;
         let m = load_manifest(&self.base_manifest.path)?;
-        let phase0: Value = self.phase0_receipt.read()?;
-        ensure!(
-            phase0["schema"] == "violet-x50-phase0-local-v1"
-                && phase0["status"] == "qualified"
-                && phase0["cu_spent"] == 0
-                && phase0["controls"]["frozen_sha256"] == self.frozen.sha256,
-            "translator registration requires matching successful Phase 0 evidence"
-        );
+        verify_phase_zero(&self.phase0_receipt, &self.frozen)?;
         ensure!(
             frozen.candidates_sha256 == m.candidates.sha256
                 && self.base_manifest.sha256 == frozen.manifest_sha256
