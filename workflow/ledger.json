@@ -1315,5 +1315,16 @@
     ],
     "outcome": "On the 16 frozen Confirm conversations, the explicit tracker and BARB JEPA each passed the same 12 episodes and 6 of 8 complete intervention pairs. The paired 95% family bootstrap interval for learned minus baseline was [0, 0]. All 16 primary journals replayed. Reset passed 10 and swapped history passed 0, including two episodes without an eligible donor.",
     "next_action": "Retain the deterministic reference and the measured pilot; qualify any changed language interpreter or predictor on newly frozen families."
+  },
+  {
+    "study": "X-52",
+    "prerequisites": ["X-51"],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "Colab Train-only calibration up to 10 CU under a 200 CU campaign cap. Local inference and G15 qualification use a 3,072 MiB peak application VRAM target.",
+    "acceptance": "Compare a donor-trained conversational JEPA to matched action-history and supervised dialogue controls on fresh held-out semantic pairs. Verify recorded outcomes, Metron commitment authority, and G15 end-to-end latency and memory separately.",
+    "evidence": ["experiments/X-52/protocol.md"],
+    "next_action": "Complete pinned ABCD Train export and run the bounded Colab calibration before nominating a candidate for held-out scoring."
   }
 ]
