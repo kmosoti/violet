@@ -1,15 +1,15 @@
-# JEPA-powered conversation in BARB
+# JEPA-powered conversation in the Rohobaum and BARB holarchy
 
-BARB’s target is a conversational AI built around **Rohobaum**, the central JEPA-inspired model. Rohobaum carries a learned model of the dialogue across turns, predicts how that state will change under different actions, and chooses what to do before a reply is written. The target inference path uses latent prediction, typed action selection, and non-autoregressive rendering. Turn-by-turn updates from users and tools are part of the model. The system can reason across turns without generating a token-by-token reasoning trace.
+The proposed conversational AI is a **holarchy**. Each holon is a whole with a world of its own and can also act as part of a larger whole. **Rohobaum** and **BARB** are each the first named holon of their respective kind in this configuration. Rohobaum carries a learned model of the dialogue across turns, predicts how that state will change under different actions, and chooses what to do before a reply is written. The target inference path uses latent prediction, typed action selection, and non-autoregressive rendering. Turn-by-turn updates from users and tools are part of the model. The system can reason across turns without generating a token-by-token reasoning trace.
 
-## Rohobaum and Work-class runtimes
+## Rohobaum and BARB as holons
 
-Rohobaum is the project’s candidate for broad, general intelligence. Smaller **Work-class** systems coordinate with Rohobaum on bounded tasks. They can use JEPA or another approach suited to the job. The runtime interface determines each system’s authority.
+Rohobaum is the higher intelligence holon. Its concern spans the shared situation and commitments that depend on several participants. BARB is a smaller intelligence holon. It maintains its own bounded view, chooses how to investigate a local question, and contributes what it learns to the wider whole. In this configuration, **Work-class** describes the runtime role BARB can take when it accepts a bounded task. The handoff defines the scope of that task. BARB’s identity and local perspective can persist across handoffs.
 
-| Runtime | Responsibility | Scope |
+| Holon | Responsibility | Scope |
 | --- | --- | --- |
 | **Rohobaum** | Maintain the conversation, track goals and constraints, decide whether to answer, clarify, or delegate, and integrate returned evidence. | Owns session continuity and commits dialogue decisions and the final response within the user’s authority. Can handle a turn directly. |
-| **Work-class** | Solve a delegated task, such as ranking interpretations or proposing a candidate that satisfies a bounded set of constraints. Return a proposal with supporting evidence, or report why the task remains unresolved. | Receives relevant inputs and a defined tool and compute budget. May retain state within the job. Returns proposed changes to Rohobaum for integration. |
+| **BARB in a Work-class role** | Solve a delegated task, such as ranking interpretations or proposing a candidate that satisfies a bounded set of constraints. Return a proposal with supporting evidence, or report why the task remains unresolved. | Receives relevant inputs and a defined tool and compute budget. Keeps its local observations and returns relevant evidence or proposed changes to Rohobaum for integration. |
 
 Use a typed handoff carrying the task ID, the revision of the inputs, the constraints, and the expected result type. Bind the result to the same task and input revision. If a user correction changes a relevant premise during delegated work, Rohobaum must revalidate the result against the new premise or request fresh work before using it. Metron provides independent verdicts for supported domains, and the renderer expresses the committed decision. Violet’s existing module catalog and coordinator provide typed request, result, and evidence interfaces to build on. [Violet module interoperability](../intelligence-modules/interoperability.md) · [Composite architecture](../intelligence-modules/composite-architecture.md)
 
@@ -19,7 +19,7 @@ Evaluate Rohobaum on cross-turn state tracking, delegation, and recovery after a
 
 The proposed distinction is one of scope and time horizon. Rohobaum carries concerns across tasks. In the first conversational setting, its world includes the people, resources, events, and outstanding commitments that the conversation refers to. Its world model predicts how those conditions might evolve under different actions. A standing objective expresses which outcomes matter. Together they give Rohobaum a reason to notice a threatened commitment, investigate uncertainty, or initiate bounded work within its authority even between explicit requests. Which standing objectives to give Rohobaum is an open design question.
 
-For example, suppose Rohobaum is helping a team deliver a part by Friday. A Work-class system asked to check transit time reports that the earliest arrival is Monday. That is a successful local result and evidence that the wider commitment is at risk. Rohobaum should revise its forecast, flag the conflict, and seek an alternative within the agreed scope. The Friday commitment remains visible until the team changes it or the outcome is observed.
+For example, suppose Rohobaum is helping a team deliver a part by Friday. BARB checks transit time and reports that the earliest arrival is Monday. That is a successful local result and evidence that the wider commitment is at risk. Rohobaum should revise its forecast, flag the conflict, and seek an alternative within the agreed scope. If the carrier later revises its estimate, BARB can flag the change and Rohobaum can reassess the Friday commitment.
 
 A paired test can use the same Monday arrival report in two conversations, one with a Friday deadline and one with a Tuesday deadline the following week. Score whether Rohobaum updates its forecast in both and flags the conflict only in the first. This tests belief revision and goal-directed action separately from the Work-class system’s accuracy.
 
