@@ -1,8 +1,4 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, File, OpenOptions};
-use std::io::Write;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
-use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, ensure};
@@ -48,6 +44,7 @@ pub struct Reservation {
     pub stage: Stage,
     pub ceiling: u64,
     pub step_limit: u64,
+    pub step_floor: u64,
     pub run_manifest_sha256: String,
     pub balance_before: u64,
     pub reconcile_after_epoch: u64,
@@ -61,8 +58,15 @@ pub struct Attempt {
     pub charge: u64,
     pub balance_after: u64,
     pub conservative: bool,
-    pub checkpoint_sha256: Option<String>,
+    pub checkpoint: Option<Checkpoint>,
     pub closed: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Checkpoint {
+    pub sha256: String,
+    pub step: u64,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -135,18 +139,37 @@ impl Ledger {
     }
 
     pub fn checkpoint_step(&self, checkpoint: &str) -> Option<u64> {
-        self.attempts.iter().rev().find_map(|attempt| {
-            (attempt.checkpoint_sha256.as_deref() == Some(checkpoint))
-                .then_some(attempt.reserved.step_limit)
-        })
+        self.attempts
+            .iter()
+            .rev()
+            .filter_map(|a| a.checkpoint.as_ref())
+            .find(|entry| entry.sha256 == checkpoint)
+            .map(|entry| entry.step)
     }
 
     pub fn latest_checkpoint(&self, arm: Arm, stage: Stage) -> Option<&str> {
         self.attempts.iter().rev().find_map(|attempt| {
             (attempt.reserved.arm == arm && attempt.reserved.stage == stage)
-                .then_some(attempt.checkpoint_sha256.as_deref())
+                .then_some(attempt.checkpoint.as_ref())
                 .flatten()
+                .map(|entry| entry.sha256.as_str())
         })
+    }
+
+    pub fn previous_continuation_step(&self, arm: Arm) -> Option<u64> {
+        self.attempts
+            .iter()
+            .rev()
+            .filter(|attempt| {
+                attempt.reserved.arm == arm && attempt.reserved.stage == Stage::Extension
+            })
+            .filter_map(|a| a.checkpoint.as_ref())
+            .nth(1)
+            .map(|entry| entry.step)
+            .or_else(|| {
+                self.latest_checkpoint(arm, Stage::Full)
+                    .and_then(|sha| self.checkpoint_step(sha))
+            })
     }
 
     pub fn check_budget(&self, arm: Arm, stage: Stage, ceiling: u64) -> Result<()> {
@@ -211,6 +234,12 @@ impl Ledger {
         if let Some(pinned) = &self.phase0_sha256 {
             ensure!(pinned == phase0_sha256, "Phase 0 snapshot changed");
         }
+        ensure!(
+            self.attempts.first().is_none_or(
+                |first| first.reserved.run_manifest_sha256 == reservation.run_manifest_sha256
+            ),
+            "T1 and T2 must share the same frozen trainer manifest"
+        );
         self.preregistration_sha256 = Some(preregistration_sha256.into());
         self.phase0_sha256 = Some(phase0_sha256.into());
         self.pending = Some(reservation);
@@ -220,7 +249,7 @@ impl Ledger {
     pub fn settle(
         &mut self,
         balance: u64,
-        checkpoint_sha256: Option<String>,
+        checkpoint: Option<Checkpoint>,
         conservative: bool,
     ) -> Result<()> {
         let reserved = self.pending.as_ref().context("no pending allocation")?;
@@ -233,20 +262,23 @@ impl Ledger {
         } else {
             observed
         };
-        let closed = reserved.final_slice && checkpoint_sha256.is_some();
+        let closed = reserved.final_slice
+            && checkpoint
+                .as_ref()
+                .is_some_and(|entry| entry.step == reserved.step_limit);
         self.observed_balance = Some(balance);
         self.attempts.push(Attempt {
             reserved: self.pending.take().unwrap(),
             charge,
             balance_after: balance,
             conservative,
-            checkpoint_sha256,
+            checkpoint,
             closed,
         });
         Ok(())
     }
 
-    fn validate(&self) -> Result<()> {
+    pub(super) fn validate(&self) -> Result<()> {
         ensure!(
             self.schema == "violet-x50-colab-ledger-v1",
             "invalid ledger schema"
@@ -265,73 +297,6 @@ impl Ledger {
             );
         }
         Ok(())
-    }
-}
-
-pub struct Archive {
-    pub root: PathBuf,
-    lock: File,
-}
-
-impl Archive {
-    pub fn open(root: &Path) -> Result<Self> {
-        ensure!(root.is_absolute(), "campaign archive path must be absolute");
-        match fs::DirBuilder::new().mode(0o700).create(root) {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(error) => return Err(error.into()),
-        }
-        let meta = fs::symlink_metadata(root)?;
-        ensure!(
-            meta.is_dir() && meta.permissions().mode() & 0o077 == 0,
-            "campaign archive must be a private directory"
-        );
-        let root = root.canonicalize()?;
-        let lock = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .mode(0o600)
-            .open(root.join("lock"))?;
-        lock.try_lock()
-            .context("campaign is already locked by another operator")?;
-        Ok(Self { root, lock })
-    }
-
-    pub fn read(&self) -> Result<Ledger> {
-        match fs::read(self.root.join("ledger.json")) {
-            Ok(bytes) => {
-                let ledger: Ledger = serde_json::from_slice(&bytes)?;
-                ledger.validate()?;
-                Ok(ledger)
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Ledger::default()),
-            Err(error) => Err(error.into()),
-        }
-    }
-
-    pub fn write(&self, ledger: &Ledger) -> Result<()> {
-        ledger.validate()?;
-        let temporary = self.root.join("ledger.pending-write");
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(0o600)
-            .open(&temporary)?;
-        serde_json::to_writer_pretty(&mut file, ledger)?;
-        file.write_all(b"\n")?;
-        file.sync_all()?;
-        fs::rename(temporary, self.root.join("ledger.json"))?;
-        File::open(&self.root)?.sync_all()?;
-        Ok(())
-    }
-}
-
-impl Drop for Archive {
-    fn drop(&mut self) {
-        let _ = self.lock.unlock();
     }
 }
 

@@ -8,6 +8,7 @@ use leonardo_flywheel::sys_metrics::{sha256_bytes, sha256_file};
 use serde::{Deserialize, de::DeserializeOwned};
 
 use super::ledger::{Arm, Ledger, Stage};
+use super::phase_zero::PhaseZero;
 use super::promotion::{Candidate, verify_promotion};
 
 const MAX_MANIFEST: u64 = 1 << 20;
@@ -45,6 +46,10 @@ impl Pin {
     }
 
     pub fn read<T: DeserializeOwned>(&self) -> Result<T> {
+        self.read_up_to(MAX_MANIFEST)
+    }
+
+    pub fn read_up_to<T: DeserializeOwned>(&self, max_bytes: u64) -> Result<T> {
         ensure!(
             self.path.is_absolute() && sha256(&self.sha256),
             "invalid JSON pin"
@@ -55,10 +60,10 @@ impl Pin {
         );
         let mut bytes = Vec::new();
         File::open(&self.path)?
-            .take(MAX_MANIFEST + 1)
+            .take(max_bytes + 1)
             .read_to_end(&mut bytes)?;
         ensure!(
-            bytes.len() as u64 <= MAX_MANIFEST && sha256_bytes(&bytes) == self.sha256,
+            bytes.len() as u64 <= max_bytes && sha256_bytes(&bytes) == self.sha256,
             "JSON pin differs for {}",
             self.path.display()
         );
@@ -141,25 +146,6 @@ pub struct Job {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct PhaseZero {
-    schema: String,
-    gates: BTreeMap<String, Pin>,
-    train_shard_sha256: String,
-    custody_receipt_sha256: String,
-    probe_sha256: String,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct PhaseZeroGate {
-    schema: String,
-    gate: String,
-    passed: bool,
-    evidence: Vec<Pin>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
 struct Preflight {
     schema: String,
     arm: Arm,
@@ -193,6 +179,12 @@ pub struct Bundle {
     pub index: String,
     pub index_sha256: String,
     pub manifest_sha256: String,
+    train_shard_sha256: String,
+    custody_receipt_sha256: String,
+    authority_sha256: String,
+    brain_sha256: String,
+    probe_sha256: String,
+    max_steps: u64,
     arm: Arm,
     resume_sha256: Option<String>,
 }
@@ -237,13 +229,13 @@ impl Job {
         self.preregistration.verify()?;
         self.binary.verify()?;
         let phase: PhaseZero = self.phase0.read()?;
-        validate_phase0(&phase)?;
-        let bundle = self.validate_preflight(&phase)?;
+        let brain = phase.verify()?;
+        let bundle = self.validate_preflight(&phase, &brain)?;
         verify_promotion(self, ledger, &phase.probe_sha256, ceiling)?;
         Ok((ceiling, bundle))
     }
 
-    fn validate_preflight(&self, phase: &PhaseZero) -> Result<Bundle> {
+    fn validate_preflight(&self, phase: &PhaseZero, brain: &str) -> Result<Bundle> {
         let report: Preflight = self.preflight.read()?;
         ensure!(
             report.schema == "violet-x50-colab-preflight-v1"
@@ -276,48 +268,19 @@ impl Job {
                 && bundle.index.starts_with("x50/train/")
                 && valid_remote(&bundle.index)
                 && sha256(&bundle.index_sha256)
-                && sha256(&bundle.manifest_sha256),
+                && sha256(&bundle.manifest_sha256)
+                && bundle.train_shard_sha256 == phase.train_shard_sha256
+                && bundle.custody_receipt_sha256 == phase.custody_receipt_sha256
+                && bundle.authority_sha256 == phase.authority_sha256
+                && bundle.brain_sha256 == brain
+                && bundle.probe_sha256 == phase.probe_sha256
+                && self.step_limit <= bundle.max_steps,
             "immutable private Train bundle preflight does not match this run"
         );
         Ok(bundle)
     }
 }
 
-fn validate_phase0(phase: &PhaseZero) -> Result<()> {
-    let required = [
-        "controls_scoring",
-        "session_memory",
-        "trajectory_custody",
-        "verification_rendering",
-    ];
-    ensure!(
-        phase.schema == "violet-x50-phase0-launch-v1"
-            && sha256(&phase.train_shard_sha256)
-            && sha256(&phase.custody_receipt_sha256)
-            && sha256(&phase.probe_sha256)
-            && phase.gates.keys().map(String::as_str).eq(required),
-        "Phase 0 admission must contain all four passed gates"
-    );
-    for (kind, pin) in &phase.gates {
-        let gate: PhaseZeroGate = pin.read()?;
-        ensure!(
-            gate.schema == "violet-x50-phase0-gate-v1"
-                && &gate.gate == kind
-                && gate.passed
-                && !gate.evidence.is_empty(),
-            "Phase 0 gate {kind} is incomplete"
-        );
-        for evidence in gate.evidence {
-            evidence.verify()?;
-        }
-    }
-    Ok(())
-}
-
 fn valid_remote(value: &str) -> bool {
     !value.is_empty() && value.len() <= 512 && value.split('/').all(safe_filename)
 }
-
-#[cfg(test)]
-#[path = "admission_tests.rs"]
-mod tests;

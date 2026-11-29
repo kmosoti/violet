@@ -1,4 +1,5 @@
-use super::ledger::{Archive, Arm, Ledger, Reservation, Stage, now_epoch};
+use super::ledger::{Arm, Checkpoint, Ledger, Reservation, Stage, now_epoch};
+use super::storage::Archive;
 
 fn reservation() -> Reservation {
     Reservation {
@@ -8,6 +9,7 @@ fn reservation() -> Reservation {
         stage: Stage::Pilot,
         ceiling: 1_200,
         step_limit: 20,
+        step_floor: 0,
         run_manifest_sha256: "b".repeat(64),
         balance_before: 10_000,
         reconcile_after_epoch: now_epoch().unwrap() + 200,
@@ -25,7 +27,16 @@ fn reserves_and_atomically_settles_one_session() {
     assert!(ledger.settle(10_001, None, false).is_err());
     assert!(ledger.pending.is_some());
     let digest = "c".repeat(64);
-    ledger.settle(9_300, Some(digest.clone()), false).unwrap();
+    ledger
+        .settle(
+            9_300,
+            Some(Checkpoint {
+                sha256: digest.clone(),
+                step: 20,
+            }),
+            false,
+        )
+        .unwrap();
     assert_eq!(ledger.portfolio_spend(Arm::T1, Stage::Pilot), 700);
     assert!(ledger.stage_closed(Arm::T1, Stage::Pilot));
     assert_eq!(
@@ -110,4 +121,22 @@ fn archive_lock_survives_atomic_ledger_replacement() {
     drop(first);
     assert!(Archive::open(&dir).is_ok());
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn interrupted_progress_is_retained_without_closing_the_stage() {
+    let mut ledger = Ledger::default();
+    ledger.reserve(reservation(), "protocol", "phase0").unwrap();
+    let digest = "c".repeat(64);
+    let checkpoint = Checkpoint {
+        sha256: digest.clone(),
+        step: 7,
+    };
+    ledger.settle(9_980, Some(checkpoint), true).unwrap();
+    assert_eq!(
+        ledger.latest_checkpoint(Arm::T1, Stage::Pilot),
+        Some(digest.as_str())
+    );
+    assert_eq!(ledger.checkpoint_step(&digest), Some(7));
+    assert!(!ledger.stage_closed(Arm::T1, Stage::Pilot));
 }

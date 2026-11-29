@@ -255,6 +255,18 @@ fn extension_candidate<'a>(
             && probe.phase0_receipt_sha256 == job.phase0.sha256,
         "continuation probe differs from the frozen probe or latest checkpoint"
     );
+    let checkpoint_step = ledger
+        .checkpoint_step(checkpoint)
+        .context("checkpoint step missing")?;
+    ensure!(
+        probe.window_steps[2] == checkpoint_step
+            && probe.measured_steps <= checkpoint_step
+            && (stage != Stage::Extension
+                || ledger
+                    .previous_continuation_step(arm)
+                    .is_some_and(|step| probe.window_steps[0] >= step)),
+        "continuation windows must end at the latest checkpoint and use fresh post-tranche readings"
+    );
     Ok(probe.gain(tranche)?.map(|gain| (gain, checkpoint)))
 }
 

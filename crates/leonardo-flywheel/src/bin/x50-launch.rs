@@ -10,8 +10,12 @@ mod ledger;
 #[cfg(test)]
 #[path = "x50_launch/ledger_tests.rs"]
 mod ledger_tests;
+#[path = "x50_launch/phase_zero.rs"]
+mod phase_zero;
 #[path = "x50_launch/promotion.rs"]
 mod promotion;
+#[path = "x50_launch/storage.rs"]
+mod storage;
 
 use std::fs::{self, File};
 use std::os::unix::fs::DirBuilderExt;
@@ -22,7 +26,8 @@ use admission::{Job, Pin};
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, Subcommand, ValueEnum};
 use colab::Colab;
-use ledger::{Archive, Arm, Reservation, Stage, now_epoch};
+use ledger::{Arm, Reservation, Stage, now_epoch};
+use storage::Archive;
 
 const ROOT: &str = "/data/violet/x50-runs/colab-launch";
 
@@ -138,6 +143,11 @@ fn run(archive: &Archive, job_pin: Pin) -> Result<()> {
 
     let colab = Colab::new(&archive.root);
     let before = colab.idle()?;
+    let step_floor = job
+        .resume_checkpoint_sha256
+        .as_deref()
+        .and_then(|sha| ledger.checkpoint_step(sha))
+        .unwrap_or(0);
     ledger.reserve(
         Reservation {
             session: session.clone(),
@@ -146,6 +156,7 @@ fn run(archive: &Archive, job_pin: Pin) -> Result<()> {
             stage: job.stage,
             ceiling,
             step_limit: job.step_limit,
+            step_floor,
             run_manifest_sha256: bundle.manifest_sha256.clone(),
             balance_before: before.balance,
             reconcile_after_epoch: now_epoch()? + job.wall_seconds + 30,
@@ -178,7 +189,10 @@ fn run(archive: &Archive, job_pin: Pin) -> Result<()> {
             .context("missing campaign reservation")?,
         &output,
     );
-    let valid = outcome.is_ok() && artifact.is_ok();
+    let valid = outcome.is_ok()
+        && artifact
+            .as_ref()
+            .is_ok_and(|entry| entry.step == job.step_limit);
     ledger.settle(balance, artifact.as_ref().ok().cloned(), !valid)?;
     archive.write(&ledger)?;
 
@@ -189,7 +203,18 @@ fn run(archive: &Archive, job_pin: Pin) -> Result<()> {
         );
     }
     let artifact = artifact?;
-    println!("Verified checkpoint {artifact} in {}", output.display());
+    ensure!(
+        artifact.step == job.step_limit,
+        "planned step was not reached; verified step {} retained in {}",
+        artifact.step,
+        output.display()
+    );
+    println!(
+        "Verified checkpoint {} at step {} in {}",
+        artifact.sha256,
+        artifact.step,
+        output.display()
+    );
     Ok(())
 }
 

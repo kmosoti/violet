@@ -11,7 +11,7 @@ use leonardo_flywheel::sys_metrics::sha256_file;
 use serde::Deserialize;
 
 use super::admission::{Bundle, Job};
-use super::ledger::{Arm, Reservation};
+use super::ledger::{Arm, Checkpoint, Reservation};
 
 const WORKSPACE: &str = "/home/kmosoti/Development/colab-rust-ml";
 const POLL_INTERVAL: Duration = Duration::from_secs(15);
@@ -123,10 +123,11 @@ impl Colab<'_> {
             .open(dest.join("xtask.log"))?;
         let mut command = self.timed(job.wall_seconds - SHUTDOWN_SECONDS, 15);
         let run_dir = format!("/tmp/x50/{session}/runs");
-        let step = format!("step-{:012}", job.step_limit);
+        let step = "latest";
         command
             .arg("exec-bin")
             .arg(&job.binary.path)
+            .arg("--require-hf-token")
             .args(job.gpu.xtask_args())
             .args([
                 "--session",
@@ -224,7 +225,7 @@ impl Colab<'_> {
 }
 
 #[derive(Deserialize)]
-struct Checkpoint {
+struct CheckpointManifest {
     schema: String,
     arm: Arm,
     run_manifest_sha256: String,
@@ -233,7 +234,7 @@ struct Checkpoint {
     global_step: u64,
 }
 
-pub fn checkpoint(reserved: &Reservation, dir: &Path) -> Result<String> {
+pub fn checkpoint(reserved: &Reservation, dir: &Path) -> Result<Checkpoint> {
     let manifest = dir.join(CHECKPOINT_FILES[0]);
     let metadata = manifest.metadata()?;
     ensure!(
@@ -241,17 +242,20 @@ pub fn checkpoint(reserved: &Reservation, dir: &Path) -> Result<String> {
         "invalid checkpoint manifest"
     );
     let data = std::fs::read(&manifest)?;
-    let record: Checkpoint = serde_json::from_slice(&data)?;
+    let record: CheckpointManifest = serde_json::from_slice(&data)?;
     ensure!(
         record.schema == "barb.x50.adapter-checkpoint.v1"
             && record.arm == reserved.arm
             && record.run_manifest_sha256 == reserved.run_manifest_sha256
-            && record.global_step == reserved.step_limit
+            && (reserved.step_floor + 1..=reserved.step_limit).contains(&record.global_step)
             && record.adapters_sha256 == sha256_file(&dir.join(CHECKPOINT_FILES[1]))?
             && record.optimizer_sha256 == sha256_file(&dir.join(CHECKPOINT_FILES[2]))?,
         "downloaded checkpoint files do not match the frozen step and manifest"
     );
-    Ok(leonardo_flywheel::sys_metrics::sha256_bytes(&data))
+    Ok(Checkpoint {
+        sha256: leonardo_flywheel::sys_metrics::sha256_bytes(&data),
+        step: record.global_step,
+    })
 }
 
 pub fn arm_name(arm: Arm) -> &'static str {
