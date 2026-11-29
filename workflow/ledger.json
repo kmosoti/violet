@@ -1297,4 +1297,20 @@
     ],
     "next_action": "Waiting on X-50 and X-49 completion (ARC-AGI-1/2 and 2,158 text-only cais/hle items are already staged in /data/violet/x48-staging/ with overlap_audit == 0; stage disjoint N>=64 stateful_chat candidate/0700-grader split prior to final scoring)."
   }
+,
+  {
+    "study": "X-51",
+    "prerequisites": [],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "CPU reference and local inference; Colab-only pilot under the existing 200 CU campaign ceiling.",
+    "acceptance": "A strictly positive lower bound on the paired family-cluster bootstrap interval for learned minus explicit-tracker whole-episode correctness on Confirm, plus authority, replay, and deployment qualification.",
+    "evidence": [
+      "experiments/X-51/protocol.md",
+      "experiments/X-51/manifest.json",
+      "experiments/X-51/train-manifest.json"
+    ],
+    "next_action": "Evaluate the frozen 128-epoch BARB pilot, deterministic baseline, and reset and wrong-history arms."
+  }
 ]
