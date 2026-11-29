@@ -64,8 +64,9 @@ def digest(path):
 
 
 def runner_digest():
-    # The launcher shares its CPU entry point and delegates admission here.
-    return sha256((digest(HERE / "run-cpu") + digest(__file__)).encode()).hexdigest()
+    # Bind both entry points and the controls admission module.
+    files = (HERE / "run-cpu", Path(__file__), HERE / "gpu_x50_controls.py")
+    return sha256("".join(digest(path) for path in files).encode()).hexdigest()
 
 
 def command(args):
@@ -328,6 +329,10 @@ def admit_candidate(record):
     if manifest == x50_manifest():
         admit_x50(record, manifest)
         return
+    if manifest == x50_controls_manifest():
+        from gpu_x50_controls import admit
+        admit(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -428,6 +433,14 @@ def x46_study_manifest():
 
 def x50_manifest():
     return HERE / "x50-gpu.json"
+
+
+def x50_controls_manifest():
+    return HERE / "x50-controls-gpu.json"
+
+
+def is_x50_profile(gpu):
+    return gpu.get("profile") in ("x50-blade-rehearsal", "x50-blade-controls")
 
 
 _X45_STAGE_PROMPTS = {
@@ -1500,8 +1513,11 @@ def execute(record, leaf, receipt, cancel, run_command):
     else:
         verify_gate(record, record["gate"])
         admit_candidate(record)
-        if gpu.get("profile") == "x50-blade-rehearsal":
+        if is_x50_profile(gpu):
             env["CUDA_PATH"] = str(X50_TOOLKIT)
+        if (gpu.get("profile") == "x50-blade-controls"
+                and receipt != Path(gpu["x50_output"]).with_name("worker.json")):
+            raise ValueError("X-50 controls requires worker.json alongside the stage output")
         if gpu.get("film_slot") == DIRECTED_SLOT:
             env["VIOLET_DIRECTED_REGISTRATION_SHA256"] = gpu["vision_registration_sha256"]
         physical = command(["/usr/bin/nvidia-smi", "-i", BDF, "--query-gpu=memory.total,memory.free",
@@ -1534,7 +1550,7 @@ def execute(record, leaf, receipt, cancel, run_command):
                     stream.flush()
                     gpu["probe_sha256"] = digest(trace)
         result = run_command(record["command"], cancel, env=env, sample=sample)
-        if gpu.get("profile") == "x50-blade-rehearsal":
+        if is_x50_profile(gpu):
             x50_result = result
             gpu.update(x50_candidate_exit=result[0], x50_candidate_cancel_signal=result[1])
         if result == (0, None) and gpu.get("film_slot") == TEMPORAL_SLOT:
@@ -1559,9 +1575,13 @@ def execute(record, leaf, receipt, cancel, run_command):
             time.sleep(0.05)
         else:
             raise ValueError("worker retained device memory after command exit")
-        if gpu.get("profile") == "x50-blade-rehearsal":
+        if is_x50_profile(gpu):
             try:
                 if x50_result == (0, None):
-                    verify_x50_output(gpu)
+                    if gpu.get("profile") == "x50-blade-controls":
+                        from gpu_x50_controls import verify_output
+                        verify_output(gpu)
+                    else:
+                        verify_x50_output(gpu)
             finally:
                 finish_x50(gpu, leaf)
