@@ -1,12 +1,12 @@
 {
   "schema": "violet-x50-blade-rehearsal-v1",
   "revisions": {
-    "barb": "c5ba65eae68a4557bbf334b9b7c310c728fd3a51",
-    "metron": "91301459487b56b77fae44b5475b6979b618df1f"
+    "barb": "804c334f849951e84044f9808e7bb92747ddb04f",
+    "metron": "306ba7eac37414b6448199e9f6fc3a67c0eb8e6e"
   },
   "artifacts": {
-    "barb_infer": "fecf9004cc200d69059d853477d86adf1abbe33a0237a75d95f1d60e5eddc55e",
-    "metron_agent": "a61b478b0341c118b5d51a20a54b451025babcb595bbfa9077ec5c861701e22f",
+    "barb_infer": "3e2af324fc5f52809f802325780f21be485a1fc3a4ad242d5a1c99ab7e55de05",
+    "metron_agent": "5f385163640dee93804711e419f582379563d83b32072c4d43b10aa7312b2755",
     "libdevice": "7e46db290976f7d8988b85c8820a135595ede636faa1ca7de63e67f8c775456f"
   },
   "models": {

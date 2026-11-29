@@ -6299,7 +6299,7 @@
         "family": "Stage-1 Stateful Conversational/Tool JEPA Brain + Library-Translator Bakeoff (Arm T1 Gen-3 Cross-Attn Q4 vs Arm T2 BD3-LM/DLLM-JEPA Block Diffusion)",
         "question": "When persistent cross-turn W_K + live TitansFastMemory + EnergyHead/Metron pre-render routing own all dialogue state and symbolic verification (Phase 0, 0 CU), which outbound library translator — multi-layer Gen-3 GatedWorkspaceCrossAttn Q4 AR (Arm T1) or DLLM-JEPA + BD3-LM bidirectional block diffusion from staged open-dcoder-0.5B (Arm T2) — best translates latent plans into accurate multi-turn conversation, tool/IR calls, and executable Rust, beating both v5 (C0a) and a no-JEPA <=3B Q4 + Metron brutal baseline (C0b) within <=3,072 MiB VRAM?",
         "baseline": "C0a (sealed X-47 v5 SoftPrefix 1.5B, 1,768 MiB VRAM) and C0b (no-JEPA Qwen2.5-Coder-1.5B Q4_K_M + Metron Z3/Varisat/rustc tools), separate paired k=1 search vs k=32 comparison, and matched latent ablations; LCM/SONAR excluded upfront.",
-        "treatment": "Phase 0 (0.00 CU): shared Stateful JEPA Brain (cross-turn W_K + live Titans commits + EnergyHead/Metron chat routing + Split::Train multi-turn/tool views with X-17 + MixSIGReg + TRM spectral bounds). Phase 1 Colab bakeoff (<=33 CU Stage-1 / <=123 CU max): Arm T1 (Gen-3 GatedWorkspaceCrossAttn across layers 4..24 + chunked F32 CE, T1a<=12 CU / T1b<=40 CU) vs Arm T2 (BD3-LM + DLLM-JEPA cross-attended block diffusion from staged open-dcoder-0.5B, T2a<=15 CU / T2b<=50 CU) + optional Probe T3 (CALM K=4 AE >=99.5% round-trip gate <=6 CU).",
+        "treatment": "Phase 0 (0 CU) qualifies the shared Stateful JEPA Brain and Train-only custody. The registered Colab launch runs T1 (Gen-3 Q4, pilot <=12 CU, full <=40 CU) and T2 (Open-dCoder block diffusion, pilot <=15 CU, full <=50 CU). The 200 CU campaign includes up to 78 CU of gated continuation and 5 CU of shutdown reserve. The original T3 probe has a separate scope.",
         "controls": "Identical Phase-0 Stateful JEPA Brain & Metron verifier across translator arms, real/zero/shuffled causal checks, equal-compute k=1 vs k=32 check, Split::Train-only cloud custody (overlap_audit==0), M_peak<=3,072 MiB, 0 B retained VRAM, 0 B recurrent KV growth, Active assignments: 0.",
         "metrics": "Stateful Multi-Turn Confirm (real>shuffled>zero & >C0b), Custodian1024 (N=1,024, one seven-comparison Holm family at p<0.05 against B0-B6), X-17 (192+384 > Jaccard/Dice), SansIO-Bench-48 offline rustc pass, K=4 round-trip >=99.5% (Probe T3), peak VRAM/dmem/RSS.",
         "decision_gate": "Complete Phase 0 + C0b baseline at 0.00 CU on fedora-blade before launching Stage-1 Colab gates T1a (<=12 CU) and T2a (<=15 CU); fund Stage-2 (T1b/T2b) strictly for translator(s) beating C0a and C0b.",
@@ -6315,7 +6315,8 @@
         "V-X46B-RESULT",
         "V-X47-RESULT",
         "V-X50-PROTOCOL",
-        "V-X50-PHASE0-CONTROLS"
+        "V-X50-PHASE0-CONTROLS",
+        "V-X50-LAUNCH-PROTOCOL"
       ]
     }
   ],

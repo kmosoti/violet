@@ -1,7 +1,7 @@
 {
   "schema": "violet-x50-blade-controls-v1",
-  "runner_sha256": "be633c61733d4da01f4f5c7b02d17fa571fc099804302410bc797b4b7b4014e8",
-  "manifest_sha256": "0e2fb584c2a95985c56bf31b17d0a15eb21c64b8180510a17f8a544810b2216c",
+  "runner_sha256": "d1733d7f71714d8f5c53a5829b6ef6048e7d4ea526673a38d5bc71750a373cd0",
+  "manifest_sha256": "e34042f9bc5d4949f76c92f7c9cf74d4c6e6c8f7bf7ce6f3adfa9c72e8417500",
   "libdevice_sha256": "7e46db290976f7d8988b85c8820a135595ede636faa1ca7de63e67f8c775456f",
   "frozen": null
 }
