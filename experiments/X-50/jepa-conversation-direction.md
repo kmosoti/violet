@@ -15,6 +15,14 @@ Use a typed handoff carrying the task ID, the revision of the inputs, the constr
 
 Evaluate Rohobaum on cross-turn state tracking, delegation, and recovery after a correction. Evaluate Work-class systems on task correctness, abstention, and cost. To test whether delegation earns its cost, compare Rohobaum alone with Rohobaum supported by a Work-class system under matched tool access and an end-to-end budget. Include a case in which a late result conflicts with a correction so that a correct final answer requires Rohobaum to handle the conflict.
 
+## What it means for Rohobaum to care about its world
+
+The proposed distinction is one of scope and time horizon. Rohobaum carries concerns across tasks. In the first conversational setting, its world includes the people, resources, events, and outstanding commitments that the conversation refers to. Its world model predicts how those conditions might evolve under different actions. A standing objective expresses which outcomes matter. Together they give Rohobaum a reason to notice a threatened commitment, investigate uncertainty, or initiate bounded work within its authority even between explicit requests. Which standing objectives to give Rohobaum is an open design question.
+
+For example, suppose Rohobaum is helping a team deliver a part by Friday. A Work-class system asked to check transit time reports that the earliest arrival is Monday. That is a successful local result and evidence that the wider commitment is at risk. Rohobaum should revise its forecast, flag the conflict, and seek an alternative within the agreed scope. The Friday commitment remains visible until the team changes it or the outcome is observed.
+
+A paired test can use the same Monday arrival report in two conversations, one with a Friday deadline and one with a Tuesday deadline the following week. Score whether Rohobaum updates its forecast in both and flags the conflict only in the first. This tests belief revision and goal-directed action separately from the Work-class system’s accuracy.
+
 ## What the model should learn
 
 Encode the current utterance and any new tool observation into the prior dialogue state. Predict the effect of candidate actions such as answering, asking a focused question, or submitting a typed proposal to Metron. Train against embeddings of observed successor states, masking the parts the predictor is meant to infer. Train for useful distinctions such as an active constraint versus a revoked one, and retain source references for facts that must be copied exactly. A verifier result becomes an observation only after the action that produced it.
