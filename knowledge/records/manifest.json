@@ -96,6 +96,11 @@
       "path": "knowledge/records/wave7_x50_recurrence_grid.json",
       "sha256": "a43d03f9697e82a031de8b41f418b8c73b76814aeaa0e548c6805a17d555ca81",
       "bytes": 48786
+    },
+    {
+      "path": "knowledge/records/wave7_x50_semantic_train48.json",
+      "sha256": "479468cd5513e4ba0471177bf2d92fd6e3b42f789abb89579096871e6f4295c4",
+      "bytes": 126137
     }
   ]
 }

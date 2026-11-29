@@ -2495,6 +2495,15 @@
       "year": 2026
     },
     {
+      "id": "V-X50-SEMANTIC-TRAIN48",
+      "title": "X-50 frozen Train48 semantic decision scores",
+      "kind": "independently scored local diagnostic",
+      "scope": "Scores 48 stateful Train-only triples at depths 1, 2, 8 and 32 with independent expected decisions. Separates completed, observed, scorable, and correct variants and pairs.",
+      "caveat": "Typed recall paraphrases vary how the stored value is introduced. Clarification tests exact recall with the value present or missing. Short-answer prose scoring can penalize synonyms on direct replies, while all observed prose failures here involved routing. These results characterize the sampled decision interface.",
+      "url": "knowledge/records/wave7_x50_semantic_train48.json",
+      "year": 2026
+    },
+    {
       "id": "V-X50-RECURRENCE-GRID",
       "title": "X-50 frozen recurrence finite-horizon diagnostic",
       "kind": "local_observation",
@@ -5331,6 +5340,20 @@
         "V-X50-RECURRENCE-GRID",
         "V-X50-STABILITY-PROTOCOL"
       ]
+    },
+    {
+      "id": "F-193",
+      "as_of": "2026-11-29",
+      "basis": "Frozen Train48 score SHA-256 0c48c74341393d1ce90aa54d823a43d134df03547b3f0746a6e42a07be3148a9, qualified worker receipt SHA-256 61afdb246b90b678fe2f9f16cd16bf82755707755deb2d793a2f4cbf294885b7, frozen predictions SHA-256 13f3c8f84a91fe7c8da72680b729d54446ae3ff6482071c6a24b981e0d5ec445, and pre-frozen outcome key SHA-256 1fef8ebd3713584af563e98576595eba199a04ea72e9bf76f786c2f3942e98ab.",
+      "statement": "The frozen session produced all 576 assigned Train decision trajectories. At each depth 1, 2, 8, and 32, it correctly planned and rendered 72/144 variants and passed 24/48 paraphrase pairs, changed pairs, and complete triples. Recall, correction, and clarification each passed 8/8 triples. Formal and Rust each lacked a proposal on all 24 variants per depth, and all 24 prose variants per depth selected the wrong route. Across all four depths, the prose variants selected escalation 90 times and clarification 6 times. Natural-language formal and Rust inputs did not enter the supported proposal grammar despite 48 valid offline witness checks.",
+      "limitation": "Typed recall paraphrases vary how the stored value is introduced. Clarification tests exact recall with the value present or missing. Short-answer prose scoring can penalize synonyms on direct replies, while all observed prose failures here involved routing. These results characterize the sampled decision interface.",
+      "subjects": [
+        "X-50"
+      ],
+      "sources": [
+        "V-X50-SEMANTIC-TRAIN48",
+        "V-X50-STABILITY-PROTOCOL"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -6427,7 +6450,8 @@
         "V-X50-STABILITY-PROTOCOL",
         "V-X50-TRAIN-INVARIANTS",
         "V-X50-FROZEN-CONTROL-SCORES",
-        "V-X50-RECURRENCE-GRID"
+        "V-X50-RECURRENCE-GRID",
+        "V-X50-SEMANTIC-TRAIN48"
       ]
     }
   ],
