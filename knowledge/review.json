@@ -2468,6 +2468,15 @@
       "year": 2026
     },
     {
+      "id": "V-X50-LAUNCH-PROTOCOL",
+      "title": "X-50 Colab launch protocol",
+      "url": "experiments/X-50/launch-protocol.md",
+      "kind": "preregistered study protocol",
+      "scope": "T1 and T2 pilot and full-run ceilings, paired funding criteria, conditional continuation, and 200 CU campaign accounting.",
+      "caveat": "Training requires passing local Phase 0 qualification and exact-shard custody evidence.",
+      "year": 2026
+    },
+    {
       "id": "V-STORAGE-ARCHIVE-20261126",
       "title": "Violet and FabricO11y Tier 1A/1B + Tier 2 Google Drive archival ledger (2026-11-26) with absolute Drive URLs, SHA-256 hashes, and local eviction receipts",
       "url": "experiments/X-46/storage-archive-20261126.md",

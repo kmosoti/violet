@@ -65,7 +65,7 @@ impl PhaseZero {
         let (metron, brain) = verify_rehearsal(&worker, &output)?;
         let [verification] = self.evidence::<1>("verification_rendering")?;
         verify_rendering(&verification, &metron)?;
-        verify_trajectory(self, self.evidence::<5>("trajectory_custody")?)?;
+        verify_trajectory(self, &brain, self.evidence::<5>("trajectory_custody")?)?;
         Ok(brain)
     }
 
@@ -220,6 +220,7 @@ fn verify_rendering(pin: &Pin, metron: &str) -> Result<()> {
 
 fn verify_trajectory(
     phase: &PhaseZero,
+    brain: &str,
     [custody, authority, limits, stability, invariants]: [Pin; 5],
 ) -> Result<()> {
     ensure!(
@@ -271,7 +272,7 @@ fn verify_trajectory(
                 && group["sha256"].as_str().is_some_and(sha256)),
         "invalid production custody reference"
     );
-    verify_stability(limits, stability)?;
+    verify_stability(limits, stability, brain, &phase.train_shard_sha256)?;
     let result: Value = invariants.read()?;
     ensure!(
         result["schema"] == "violet-x50-train-invariants-v1"
@@ -290,7 +291,7 @@ fn verify_trajectory(
     Ok(())
 }
 
-fn verify_stability(limits: Pin, stability: Pin) -> Result<()> {
+fn verify_stability(limits: Pin, stability: Pin, brain: &str, train: &str) -> Result<()> {
     let policy: Value = limits.read()?;
     let report: Value = stability.read()?;
     let below = |measurement: &Value, bound: &Value| {
@@ -304,6 +305,8 @@ fn verify_stability(limits: Pin, stability: Pin) -> Result<()> {
         .context("missing recurrence stability report")?;
     ensure!(
         policy["schema_version"].as_u64() == Some(1)
+            && report["brain_sha256"] == brain
+            && report["train_shard_sha256"] == train
             && report["policy_sha256"] == limits.sha256
             && below(
                 &report["maximum_weight_spectral_bound"],

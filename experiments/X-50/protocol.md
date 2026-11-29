@@ -6,6 +6,8 @@
 
 ---
 
+The [Colab launch protocol](launch-protocol.md) registers the T1/T2 campaign, including a conditional continuation allocation and a 200 CU campaign ceiling. The original per-stage limits below apply to the pilots and full runs.
+
 ## 1. Architectural Shift: The Library Model as a Pure Bidirectional Translator Around a Stateful JEPA Brain
 
 [Study X-47 Result](../X-47/result.md) proved that `B.A.R.B.` `v5` runs cleanly inside `1,768.0 MiB` VRAM (`0 B` KV growth, `0 MiB` retained) and carries genuine contradiction signal in `W_K` (`3/3` vs `1/3` UNSAT on `public_h46a_6.json`, `prefix_5way` `0.1411` vs `1.1801`), **but fails to lift open multi-turn reasoning (`0/6` scenarios on `real_conversations_v1.json`)** because:

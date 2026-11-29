@@ -128,6 +128,60 @@ class AdmissionTest(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaisesRegex(ValueError, "did not complete"):
                     gpu.verify_x50_output(measurements)
 
+    def test_x50_qualification_requires_allocator_and_authorized_titans_evidence(self):
+        measurements = {"x50_turns": 64}
+        reading = {"bytes_in_use": 1024, "bytes_reserved": 2048, "allocations": 2}
+        turns = [{
+            "error": None, "recurrence_steps": 32, "kv_growth_bytes": 0,
+            "user_prompt": "/remember budget=64 MiB" if index == 1 else "Recall the budget.",
+            "trace": {
+                "session_id": "session", "turn_revision": index, "route": "direct",
+                "kv_ring_bytes": 1024, "titans_bytes": 4096, "titans_revision": 1,
+                "allocator_before": reading, "allocator_after_recurrence": reading,
+                "allocator_after_turn": reading,
+            },
+        } for index in range(1, 65)]
+        result = {"scenarios": [{"turns": turns}]}
+        gpu.verify_x50_qualification_traces(measurements, result)
+        self.assertEqual(measurements["x50_titans_final_revision"], 1)
+        self.assertEqual(measurements["x50_sampled_pool_reserved_peak_bytes"], 2048)
+        for field, value, message in (
+            ("allocator_after_turn", None, "CUDA allocator"),
+            ("titans_revision", 2, "KV or Titans"),
+            ("kv_ring_bytes", 2048, "fixed KV"),
+        ):
+            old = turns[-1]["trace"][field]
+            turns[-1]["trace"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
+                gpu.verify_x50_qualification_traces(measurements, result)
+            turns[-1]["trace"][field] = old
+
+    def test_x50_training_smoke_requires_bound_initial_and_two_step_checkpoints(self):
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            train_manifest_sha = "a" * 64
+            measurements = {"x50_output": str(output), "x50_train_smoke_arm": "t1",
+                            "x50_train_manifest_sha256": train_manifest_sha}
+            for step in (0, 2):
+                checkpoint = output / f"step-{step:012d}"
+                checkpoint.mkdir()
+                adapters, optimizer = checkpoint / "adapters.safetensors", checkpoint / "optimizer.mpk"
+                adapters.write_bytes(b"adapter" + bytes([step]))
+                optimizer.write_bytes(b"optimizer" + bytes([step]))
+                manifest = checkpoint / "manifest.json"
+                manifest.write_text(json.dumps({
+                    "schema": "barb.x50.adapter-checkpoint.v1", "arm": "t1",
+                    "run_manifest_sha256": train_manifest_sha, "global_step": step,
+                    "sampler_cursor": step, "adapters_sha256": gpu.digest(adapters),
+                    "optimizer_sha256": gpu.digest(optimizer),
+                }))
+            gpu.verify_x50_train_smoke(measurements)
+            self.assertEqual(measurements["x50_train_smoke_steps"], 2)
+            self.assertEqual(measurements["x50_train_smoke_checkpoint_sha256"], gpu.digest(manifest))
+            adapters.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "differs from registration: adapters"):
+                gpu.verify_x50_train_smoke(measurements)
+
     def test_limit_requires_both_numeric_getter_fields(self):
         reply = "namespace: /sys/fs/cgroup/path\n soft limit: 0 MiB\n hard limit: 512 MiB"
         gpu.numeric_limits(reply, 512)

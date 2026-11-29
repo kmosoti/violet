@@ -248,8 +248,31 @@ impl Job {
                 && report.custody_receipt_sha256 == phase.custody_receipt_sha256,
             "Colab preflight differs from the approved binary and custody inputs"
         );
-        report.elf_abi.verify()?;
-        report.blade_cuda_smoke.verify()?;
+        let elf: serde_json::Value = report.elf_abi.read()?;
+        ensure!(
+            elf["sha256"] == self.binary.sha256,
+            "ELF proof binds another trainer"
+        );
+        let smoke: serde_json::Value = report.blade_cuda_smoke.read()?;
+        let measurement = &smoke["gpu"];
+        ensure!(
+            smoke["status"] == "passed"
+                && measurement["profile"] == "x50-blade-train-smoke"
+                && measurement["x50_train_smoke_arm"] == serde_json::to_value(self.arm)?
+                && measurement["x50_train_smoke_steps"] == 2
+                && measurement["x50_phase0_sha256"] == self.phase0.sha256
+                && measurement["candidate_sha256"] == self.binary.sha256
+                && measurement["x50_candidate_exit"] == 0
+                && measurement["x50_swap_peak_bytes"] == 0
+                && measurement["final_bytes"] == 0
+                && measurement["x50_dmem_peak_bytes"]
+                    .as_u64()
+                    .is_some_and(|n| (1..=3072 << 20).contains(&n))
+                && measurement["x50_child_rss_peak_bound_bytes"]
+                    .as_u64()
+                    .is_some_and(|n| (1..=3584 << 20).contains(&n)),
+            "Blade preflight requires a passing two-step CUDA smoke of the pinned trainer"
+        );
         let bundle: Bundle = report.private_storage.read()?;
         ensure!(
             bundle.schema == "barb.x50.bundle-preflight.v1"
@@ -269,6 +292,7 @@ impl Job {
                 && valid_remote(&bundle.index)
                 && sha256(&bundle.index_sha256)
                 && sha256(&bundle.manifest_sha256)
+                && measurement["x50_train_manifest_sha256"] == bundle.manifest_sha256
                 && bundle.train_shard_sha256 == phase.train_shard_sha256
                 && bundle.custody_receipt_sha256 == phase.custody_receipt_sha256
                 && bundle.authority_sha256 == phase.authority_sha256

@@ -333,6 +333,9 @@ def admit_candidate(record):
         from gpu_x50_controls import admit
         admit(record, manifest)
         return
+    if manifest == x50_train_smoke_manifest():
+        admit_x50_train_smoke(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -439,8 +442,12 @@ def x50_controls_manifest():
     return HERE / "x50-controls-gpu.json"
 
 
+def x50_train_smoke_manifest():
+    return HERE / "x50-train-smoke-gpu.json"
+
+
 def is_x50_profile(gpu):
-    return gpu.get("profile") in ("x50-blade-rehearsal", "x50-blade-controls")
+    return gpu.get("profile") in ("x50-blade-rehearsal", "x50-blade-controls", "x50-blade-train-smoke")
 
 
 _X45_STAGE_PROMPTS = {
@@ -818,6 +825,64 @@ def finish_x50(gpu, leaf):
         raise ValueError("X-50 observed non-zero cgroup swap usage")
 
 
+def admit_x50_train_smoke(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    pins = {
+        "trainer": X50_RUN_ROOT / "bin/barb-train-launch",
+        "train_manifest": X50_RUN_ROOT / "train-smoke/input/manifest.json",
+        "phase0": X50_RUN_ROOT / "verification/phase0-launch.json",
+        "libdevice": X50_TOOLKIT / "nvvm/libdevice/libdevice.10.bc",
+    }
+    if (not isinstance(profile, dict) or set(profile) != {"schema", "artifacts"}
+            or profile["schema"] != "violet-x50-blade-train-smoke-v1"):
+        raise ValueError("invalid X-50 trainer smoke registration")
+    x50_pins(profile["artifacts"], pins)
+    phase = x50_read_json(pins["phase0"], MIB)
+    if phase.get("schema") != "violet-x50-phase0-launch-v1":
+        raise ValueError("X-50 trainer smoke requires the registered Phase 0 launch evidence")
+    toolkit = Path(record["toolkit"]).resolve(strict=True)
+    if (toolkit != DEFAULT_TOOLKIT.resolve(strict=True) or any(
+            digest(toolkit / rel) != digest(X50_TOOLKIT / rel)
+            for rel in ("lib64/libnvrtc.so", "nvvm/libdevice/libdevice.10.bc"))):
+        raise ValueError("X-50 trainer smoke requires the qualified Blade CUDA toolkit")
+
+    args = record["command"]
+    if len(args) != 13 or record.get("hard_mib") != 3584 or record.get("physical_cores") != 4:
+        raise ValueError("X-50 trainer smoke requires its exact capped GPU invocation")
+    arm, output = args[8], Path(args[-1])
+    run_id = output.parent.name
+    expected = [str(pins["trainer"]), "--accelerator", "blade", "--x50-manifest",
+                str(pins["train_manifest"]), "--x50-manifest-sha256", profile["artifacts"]["train_manifest"],
+                "--x50-arm", arm, "--x50-step-limit", "2", "--x50-run-dir", str(output)]
+    if (args != expected or arm not in ("t1", "t2")
+            or output != X50_RUN_ROOT / "train-smoke/runs" / run_id / "checkpoints"
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", run_id)
+            or output.resolve() != output or output.exists()):
+        raise ValueError("X-50 trainer smoke requires exactly two steps and a fresh registered output")
+    record["gpu"].update(profile="x50-blade-train-smoke", x50_train_smoke_arm=arm, x50_output=str(output),
+                         x50_train_manifest_sha256=profile["artifacts"]["train_manifest"],
+                         x50_phase0_sha256=profile["artifacts"]["phase0"],
+                         x50_registration_sha256=sha256(raw).hexdigest(),
+                         candidate_sha256=profile["artifacts"]["trainer"])
+
+
+def verify_x50_train_smoke(gpu):
+    output = Path(gpu["x50_output"])
+    for step in (0, 2):
+        checkpoint = output / f"step-{step:012d}"
+        manifest = checkpoint / "manifest.json"
+        payload = x50_read_json(manifest, 32 * 1024)
+        if (payload.get("schema") != "barb.x50.adapter-checkpoint.v1"
+                or payload.get("arm") != gpu["x50_train_smoke_arm"]
+                or payload.get("run_manifest_sha256") != gpu["x50_train_manifest_sha256"]
+                or payload.get("global_step") != step or payload.get("sampler_cursor") != step):
+            raise ValueError("X-50 trainer smoke checkpoint does not bind the scheduled steps and input manifest")
+        x50_pins({"adapters": payload.get("adapters_sha256"), "optimizer": payload.get("optimizer_sha256")},
+                 {"adapters": checkpoint / "adapters.safetensors", "optimizer": checkpoint / "optimizer.mpk"})
+    gpu.update(x50_train_smoke_steps=2, x50_train_smoke_checkpoint_sha256=digest(manifest))
+
+
 def verify_x50_output(gpu):
     path = Path(gpu["x50_output"])
     if path.resolve(strict=True) != path:
@@ -829,6 +894,56 @@ def verify_x50_output(gpu):
             or result.get("error_turns") != 0
             or result.get("max_kv_growth_bytes") != 0):
         raise ValueError("X-50 rehearsal did not complete its registered turns with zero logical KV growth")
+    if gpu.get("x50_slot") == "qualification":
+        verify_x50_qualification_traces(gpu, result)
+
+
+def verify_x50_qualification_traces(gpu, result):
+    scenarios = result.get("scenarios")
+    if (not isinstance(scenarios, list) or len(scenarios) != 1
+            or not isinstance(scenarios[0], dict)):
+        raise ValueError("X-50 resource qualification requires one continuous session")
+    turns = scenarios[0].get("turns")
+    if not isinstance(turns, list) or len(turns) != gpu["x50_turns"] or len(turns) < 64:
+        raise ValueError("X-50 resource qualification requires contiguous turn evidence")
+
+    sessions, ring_sizes = set(), set()
+    memory_revision, max_titans, max_pool = 0, 0, 0
+    for revision, turn in enumerate(turns, 1):
+        if not isinstance(turn, dict):
+            raise ValueError("X-50 resource qualification has an invalid turn trace")
+        trace = turn.get("trace")
+        if (turn.get("error") is not None or turn.get("recurrence_steps") != 32
+                or turn.get("kv_growth_bytes") != 0 or not isinstance(trace, dict)
+                or trace.get("turn_revision") != revision):
+            raise ValueError("X-50 resource qualification has an invalid turn trace")
+        session, ring = trace.get("session_id"), trace.get("kv_ring_bytes")
+        titans, current = trace.get("titans_bytes"), trace.get("titans_revision")
+        prompt = turn.get("user_prompt")
+        typed_update = (isinstance(prompt, str) and prompt.startswith(("/remember ", "/correct "))
+                        and trace.get("route") == "direct")
+        checked_update = (trace.get("route") == "verify"
+                          and isinstance(trace.get("checked_proposal_digest"), str))
+        if (not isinstance(session, str) or not session or type(ring) is not int or ring <= 0
+                or type(titans) is not int or not 0 < titans <= 32 * MIB
+                or type(current) is not int or current != memory_revision + (typed_update or checked_update)):
+            raise ValueError("X-50 resource qualification has invalid KV or Titans evidence")
+        sessions.add(session)
+        ring_sizes.add(ring)
+        memory_revision = current
+        max_titans = max(max_titans, titans)
+        for name in ("allocator_before", "allocator_after_recurrence", "allocator_after_turn"):
+            reading = trace.get(name)
+            keys = ("bytes_in_use", "bytes_reserved", "allocations")
+            if (not isinstance(reading, dict) or any(type(reading.get(key)) is not int
+                    or reading[key] < 0 for key in keys)
+                    or reading["bytes_in_use"] > reading["bytes_reserved"]):
+                raise ValueError("X-50 resource qualification requires live CUDA allocator samples")
+            max_pool = max(max_pool, reading["bytes_reserved"])
+    if len(sessions) != 1 or len(ring_sizes) != 1 or memory_revision == 0:
+        raise ValueError("X-50 resource qualification did not prove fixed KV and live Titans")
+    gpu.update(x50_titans_final_revision=memory_revision, x50_titans_peak_bytes=max_titans,
+               x50_kv_ring_bytes=ring_sizes.pop(), x50_sampled_pool_reserved_peak_bytes=max_pool)
 
 
 def admit_x44_screen(record, manifest):
@@ -1522,6 +1637,9 @@ def execute(record, leaf, receipt, cancel, run_command):
         if (gpu.get("profile") == "x50-blade-controls"
                 and receipt != Path(gpu["x50_output"]).with_name("worker.json")):
             raise ValueError("X-50 controls requires worker.json alongside the stage output")
+        if (gpu.get("profile") == "x50-blade-train-smoke"
+                and receipt != Path(gpu["x50_output"]).with_name("worker.json")):
+            raise ValueError("X-50 trainer smoke requires worker.json alongside its checkpoints")
         if gpu.get("film_slot") == DIRECTED_SLOT:
             env["VIOLET_DIRECTED_REGISTRATION_SHA256"] = gpu["vision_registration_sha256"]
         physical = command(["/usr/bin/nvidia-smi", "-i", BDF, "--query-gpu=memory.total,memory.free",
@@ -1585,6 +1703,8 @@ def execute(record, leaf, receipt, cancel, run_command):
                     if gpu.get("profile") == "x50-blade-controls":
                         from gpu_x50_controls import verify_output
                         verify_output(gpu)
+                    elif gpu.get("profile") == "x50-blade-train-smoke":
+                        verify_x50_train_smoke(gpu)
                     else:
                         verify_x50_output(gpu)
             finally:
