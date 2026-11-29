@@ -2,6 +2,8 @@
 
 The 64-turn V5 Blade rehearsal passed the 4,800 MiB free-device profile. The fixed Train shard has a fresh nine-reference custody receipt, including X-50’s independent confirmation cohort. The controls deadline is frozen at 1,843 ms. The registered 4.0× recurrence check failed at depth 2 in two runs. The [finite-horizon experiment](stability-experiment.md) measures the remaining depths and tests which changes affect a checked decision. The [launch protocol](launch-protocol.md) specifies paid training eligibility.
 
+The [frozen V5 results](stability-result.md) give the measured recurrence, controls, and funding decision.
+
 ## Earlier Phase 0 snapshot
 
 At the first rehearsal attempt the Blade X-00 probe recorded 5,650 MiB of free physical device memory at the start of the attempt. The full rehearsal requires 5,656 MiB. The stateful confirmation reference documented at `/data/violet/x48-staging/stateful_chat` is also missing.
