@@ -1,6 +1,6 @@
 # X-50 Colab launch protocol
 
-T1 and T2 train their outbound adapters on Colab against the same frozen Phase 0 JEPA brain. Fedora Blade runs qualification, inference, scoring, and the two-step CUDA preflight. Phase 0 must have passing, digest-bound receipts for session memory, verification, trajectory custody and stability, and matched controls before a paid allocation.
+T1 and T2 train their outbound adapters on Colab against the same frozen Phase 0 JEPA brain. Fedora Blade runs local qualification, inference, and scoring. The Colab pilots require digest-bound Train custody and stability, an ELF ABI report, and an immutable private Train bundle. Local inference qualification and matched controls provide the evidence for pilot scoring and any promotion to full or continuation training.
 
 ## Funding limits
 
@@ -28,7 +28,7 @@ Each pilot must beat both baselines on both suites. The operational superiority 
 
 ## Execution and continuation
 
-Cross-build on Blade in the Ubuntu 24.04 rootless container and pass the ELF ABI checks. Verify the CUDA smoke and live Colab balance. Use a pinned private input bundle. Train-only inputs and model artifacts may enter that bundle. Keep candidate evaluations, grader materials, and held-out references local.
+Cross-build on Blade in the Ubuntu 24.04 rootless container and pass the ELF ABI checks. Check the live Colab balance and available shape. The first bounded Colab slice exercises the CUDA trainer and produces the first resumable checkpoint. Use a pinned private input bundle. Train-only inputs and model artifacts may enter that bundle. Keep candidate evaluations, grader materials, and held-out references local.
 
 Run T1a then T2a, starting each with a metered slice within its cap. Use measured `k=32` time per step and checkpoint transfer time to size subsequent slices. Run one owned VM at a time with a deadline covering allocation through teardown. Reserve conservative cost before every attempt, including fallback. Verify the resulting charge, zero active assignments, and zero burn before starting the next allocation. An unresolved charge or runtime blocks the next allocation.
 
@@ -40,9 +40,13 @@ Archive the verified checkpoints, score and resource receipts, and campaign ledg
 
 `barb-train --x50-stage-production-trajectories` emits the Train candidate for custody. After the audit, the `--x50-trajectories` and `--x50-stage-verification` path validates custody and stages Metron receipts. `--x50-qualify-brain` reads the pinned train manifest and stability policy and reports the frozen brain's sampled bounds for all 32 recurrent depths on CPU.
 
-Keep the qualified local Phase 0 result at `verification/phase0-qualified.json` and the aggregate pinned gate envelope at `verification/phase0-launch.json` under `/data/violet/x50-runs`. The aggregate pin anchors both dispatch and scoring. Its four gate receipts bind the CUDA session, verifier regression, exact Train audit and stability, and independently graded controls evidence.
+Keep the qualified local Phase 0 result at `verification/phase0-qualified.json` and the aggregate pinned gate envelope at `verification/phase0-launch.json` under `/data/violet/x50-runs`. The aggregate pin anchors scoring and subsequent funding decisions. Its four gate receipts bind the CUDA session, verifier regression, exact Train audit and stability, and independently graded controls evidence.
 
-From `/home/kmosoti/Development/colab-rust-ml`, cross-build the BARB training binary with `xtask build --workspace-root /home/kmosoti/Projects/labs/barb -p barb-train --features cuda --builder youki --jobs 8`. Retain the build manifest's `elf_report` and verify each arm on Blade using the same binary. The reviewed `workflow/x50-train-smoke-gpu.json` profile uses schema `violet-x50-blade-train-smoke-v1` and SHA-256 pins named `trainer`, `train_manifest`, `phase0`, and `libdevice` in `artifacts`. It admits only two-step, fresh-start runs against the audited manifest and writes the GPU readback beside the checkpoint directory.
+From `/home/kmosoti/Development/colab-rust-ml`, cross-build the BARB training binary with `xtask build --workspace-root /home/kmosoti/Projects/labs/barb -p barb-train --features cuda --builder youki --jobs 8`. Retain the build manifest's `elf_report` for the Colab preflight.
+
+For Blade inference, `workflow/run-gpu` selects the X-50 X-00 profile for the reviewed rehearsal and controls registrations. The profile requires 4,800 MiB of free physical VRAM before execution, a 3,584 MiB worker limit, and a 3,072 MiB measured workload peak. Run the profile explicitly with `workflow/qualify-gpu X-00 --ensure --x50-inference`.
+
+The `violet-x50-colab-job-v2` job pins `train_qualification` for every stage. The `violet-x50-train-qualification-v1` document carries `brain_sha256`, the Train inputs (`train_shard_sha256`, `custody_receipt_sha256`, `authority_sha256`, `probe_sha256`, and `custody_not_before_unix_seconds`), and five evidence pins in order: custody, authority, limits, stability, and invariants. The `violet-x50-colab-preflight-v2` report binds `train_qualification_sha256`, the ELF report, and the immutable private bundle. Full and continuation jobs also supply the local `phase0` pin and checkpoint-bound funding scores.
 
 Use `x50-bundle stage` to prepare the verified assets and `x50-bundle publish` to write them to an existing private repository. Retain the immutable commit and preflight receipt. Use `x50-bundle preflight` for readback of an existing immutable bundle. The local HF credential is read from the keyring through the private token file.
 

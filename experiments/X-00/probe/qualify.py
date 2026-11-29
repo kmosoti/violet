@@ -11,6 +11,7 @@ ABSOLUTE = 4_000_000_000
 OPERATING_MIB = 3584
 RESERVE = 2048 * MIB
 ROUNDING = 16 * MIB
+X50_RESERVE = (4800 - OPERATING_MIB - 8) * MIB - ROUNDING
 HOST_CAP = 16_000_000_000
 OBSERVER_RAM = 64 * MIB
 HASH = re.compile(r"[0-9a-f]{64}")
@@ -45,6 +46,9 @@ def entries(events, kind, phases):
 
 def probe_checks(events, worker, hard_mib, backend):
     gpu = worker["gpu"]
+    profile = worker.get("qualification_profile")
+    demand(profile in (None, "x50-inference"), "unknown X-00 qualification profile")
+    reserve = X50_RESERVE if profile == "x50-inference" else RESERVE
     hard = hard_mib * MIB
     worker_ram = number(worker["effective"]["effective_ram_bytes"])
     observer_ram = number(gpu["observer_ram_bytes"])
@@ -56,7 +60,8 @@ def probe_checks(events, worker, hard_mib, backend):
     demand(len(events) >= 2 and all(event["event"] in allowed for event in events), "unexpected probe event")
     start = events[0]
     demand(start["event"] == "start" and start["schema"] == 1 and start["backend"] == backend
-           and start["hard_mib"] == hard_mib and number(start["pid"]) > 1,
+           and start["hard_mib"] == hard_mib and start.get("qualification_profile") == profile
+           and number(start["pid"]) > 1,
            "invalid probe start")
     ids = [e for e in events if e["event"] == "cuda_identity"]
     demand(len(ids) == 1 and ids[0]["uuid"].lower() == gpu["uuid"].lower()
@@ -111,14 +116,14 @@ def probe_checks(events, worker, hard_mib, backend):
                and sample["host_oom"] == base["host_oom"] == [0, 0],
                "host policy or OOM counters invalidate the trial")
         demand(sample["observed_occupancy_bytes"] == max(charge, base["physical_free_bytes"] - free)
-               and sample["observed_occupancy_bytes"] <= ABSOLUTE and free >= RESERVE,
+               and sample["observed_occupancy_bytes"] <= ABSOLUTE and free >= reserve,
                "observed physical loss violates absolute occupancy or desktop reserve")
         demand(sample["peak_source"] == peak_source
                and (peak_source == "dmem.peak" or peak == max(peak_previous, charge)),
                "inconsistent sampled or kernel GPU peak")
         peak_previous = peak
     demand(base["charge_bytes"] == base["peak_bytes"] == 0
-           and base["physical_free_bytes"] >= (OPERATING_MIB + 8) * MIB + ROUNDING + RESERVE,
+           and base["physical_free_bytes"] >= (OPERATING_MIB + 8) * MIB + ROUNDING + reserve,
            "invalid idle baseline")
     demand(events.index(base) < events.index(ids[0]) < events.index(samples["context"])
            and events.index(samples["warm_after"]) < events.index(smokes[0])
@@ -138,7 +143,7 @@ def probe_checks(events, worker, hard_mib, backend):
                "allocation plan does not match readback")
         projected = before["charge_bytes"] + request
         demand(before["observed_occupancy_bytes"] + request + ROUNDING <= ABSOLUTE
-               and before["physical_free_bytes"] >= request + ROUNDING + RESERVE,
+               and before["physical_free_bytes"] >= request + ROUNDING + reserve,
                "allocation lacked absolute headroom")
         crossing = phase == "contrast" and hard_mib in {512, OPERATING_MIB}
         if crossing:
@@ -146,7 +151,7 @@ def probe_checks(events, worker, hard_mib, backend):
                    and plan["expected"] == result["result"] == "oom"
                    and result["cuda_code"] == 2
                    and (backend == "pool" or after["charge_bytes"] == before["charge_bytes"])
-                   and after["physical_free_bytes"] >= request + ROUNDING + RESERVE,
+                   and after["physical_free_bytes"] >= request + ROUNDING + reserve,
                    "allocation-time CUDA OOM with physical headroom is unproven")
         else:
             commit = commits[phase]
@@ -214,6 +219,7 @@ def _verify(root, path_base, evidence):
         return path.relative_to(path_base).as_posix()
     inputs = []
     identity = None
+    profile_fields = None
     seen_worker = set()
     requests = {}
     for hard_mib in (512, 768, OPERATING_MIB):
@@ -251,6 +257,11 @@ def _verify(root, path_base, evidence):
             if identity is None:
                 identity = current
             demand(identity == current, "workstation, code, driver, policy, toolkit or artifact identity changed")
+            trial_profile = ({"qualification_profile": worker["qualification_profile"]}
+                             if "qualification_profile" in worker else {})
+            if profile_fields is None:
+                profile_fields = trial_profile
+            demand(profile_fields == trial_profile, "X-00 matrix mixes qualification profiles")
             events = [json.loads(line) for line in probe_data.splitlines()]
             request, peaks = probe_checks(events, worker, hard_mib, backend)
             if hard_mib == 512:
@@ -265,7 +276,7 @@ def _verify(root, path_base, evidence):
     status = "qualified" if evidence == "workstation_qualification" else "synthetic_fixture_verified"
     return {"status": status, "schema": 2, "evidence": evidence, "hard_mib": OPERATING_MIB,
             "matrix_path": published(root),
-            **identity, "inputs": inputs}
+            **identity, **profile_fields, "inputs": inputs}
 
 
 def main():

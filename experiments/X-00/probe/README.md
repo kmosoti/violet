@@ -62,8 +62,11 @@ and 16 MiB allowance for allocation rounding. The resulting projected usage
 must fit within 4,000,000,000 bytes, and at least 2048 MiB of physical free
 memory must remain. Every trial requires 5656 MiB physical free at the idle
 baseline, covering the 3584 MiB cap, 8 MiB deliberate overshoot, rounding
-allowance and desktop reserve. The limits also apply with the kernel modules and bulk
-allocation still live. Ambient desktop changes affect the free-memory
+allowance and desktop reserve. The X-50 inference profile keeps the same requested allocations, worker cap,
+and rounding allowance with a 1,192 MiB desktop reserve, requiring 4,800 MiB
+free at idle. Select it with `workflow/qualify-gpu X-00 --ensure --x50-inference`.
+The matrix receipt identifies the profile. The limits also apply with the
+kernel modules and bulk allocation still live. Ambient desktop changes affect the free-memory
 measurements, so a reserved window remains necessary. The receipt includes
 physical memory observations, kernel GPU accounting, host memory peaks and
 OOM counters. The probe synchronizes, trims the pool, releases the context

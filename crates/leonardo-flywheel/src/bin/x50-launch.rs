@@ -81,6 +81,9 @@ enum ClosingStage {
     Full,
 }
 
+#[path = "x50_launch/train_inputs.rs"]
+mod train_inputs;
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let archive = Archive::open(Path::new(ROOT))?;
@@ -163,7 +166,8 @@ fn run(archive: &Archive, job_pin: Pin) -> Result<()> {
             final_slice: job.final_slice,
         },
         &job.preregistration.sha256,
-        &job.phase0.sha256,
+        &job.train_qualification.sha256,
+        job.phase0.as_ref().map(|pin| pin.sha256.as_str()),
     )?;
     archive.write(&ledger)?;
 

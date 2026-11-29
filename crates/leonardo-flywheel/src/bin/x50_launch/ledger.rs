@@ -75,6 +75,7 @@ pub struct Ledger {
     schema: String,
     pub preregistration_sha256: Option<String>,
     pub phase0_sha256: Option<String>,
+    pub train_qualification_sha256: Option<String>,
     pub observed_balance: Option<u64>,
     pub pending: Option<Reservation>,
     pub attempts: Vec<Attempt>,
@@ -87,6 +88,7 @@ impl Default for Ledger {
             schema: "violet-x50-colab-ledger-v1".into(),
             preregistration_sha256: None,
             phase0_sha256: None,
+            train_qualification_sha256: None,
             observed_balance: None,
             pending: None,
             attempts: Vec::new(),
@@ -209,7 +211,8 @@ impl Ledger {
         &mut self,
         reservation: Reservation,
         preregistration_sha256: &str,
-        phase0_sha256: &str,
+        train_qualification_sha256: &str,
+        phase0_sha256: Option<&str>,
     ) -> Result<()> {
         self.check_budget(reservation.arm, reservation.stage, reservation.ceiling)?;
         ensure!(
@@ -231,8 +234,17 @@ impl Ledger {
         if let Some(pinned) = &self.preregistration_sha256 {
             ensure!(pinned == preregistration_sha256, "preregistration changed");
         }
+        if let Some(pinned) = &self.train_qualification_sha256 {
+            ensure!(
+                pinned == train_qualification_sha256,
+                "Train qualification changed"
+            );
+        }
         if let Some(pinned) = &self.phase0_sha256 {
-            ensure!(pinned == phase0_sha256, "Phase 0 snapshot changed");
+            ensure!(
+                Some(pinned.as_str()) == phase0_sha256,
+                "promotion snapshot changed"
+            );
         }
         ensure!(
             self.attempts.first().is_none_or(
@@ -241,7 +253,8 @@ impl Ledger {
             "T1 and T2 must share the same frozen trainer manifest"
         );
         self.preregistration_sha256 = Some(preregistration_sha256.into());
-        self.phase0_sha256 = Some(phase0_sha256.into());
+        self.train_qualification_sha256 = Some(train_qualification_sha256.into());
+        self.phase0_sha256 = phase0_sha256.map(str::to_owned);
         self.pending = Some(reservation);
         Ok(())
     }

@@ -45,7 +45,7 @@ def prepare_probe(toolkit, cache, cpu):
         temporary.replace(stamp)
 
 
-def ensure(toolkit, archive, cpu, qualify):
+def ensure(toolkit, archive, cpu, qualify, *, x50_inference=False):
     cache = archive / ".auto"
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (cache / "lock").open("a") as lock:
@@ -59,10 +59,12 @@ def ensure(toolkit, archive, cpu, qualify):
                       kernel=platform.release(), cgroup=f"/{gpu.worker_leaf().relative_to('/sys/fs/cgroup')}",
                       policy_sha256=gpu.digest(policy_path), runner_sha256=gpu.runner_digest(), gpu=info)
         key = sha256(json.dumps(gpu.gate_identity(record), sort_keys=True).encode()).hexdigest()
-        attempts = cache / key
+        attempts = cache / ("x50-inference" if x50_inference else key)
+        if x50_inference:
+            attempts /= key
         for path in sorted(attempts.glob("*/gate.json"), reverse=True):
             try:
-                gpu.verify_gate(record, path)
+                gpu.verify_gate(record, path, x50_inference=x50_inference)
                 return path
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 continue
@@ -71,7 +73,7 @@ def ensure(toolkit, archive, cpu, qualify):
         out = attempts / tag
         out.mkdir(parents=True)
         print(f"Qualifying the GPU for this configuration. Evidence directory: {out}", file=sys.stderr)
-        qualify(out, toolkit)
+        qualify(out, toolkit, x50_inference=x50_inference)
         path = out / "gate.json"
-        gpu.verify_gate(record, path)
+        gpu.verify_gate(record, path, x50_inference=x50_inference)
         return path

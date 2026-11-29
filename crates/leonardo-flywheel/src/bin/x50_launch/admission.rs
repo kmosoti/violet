@@ -10,6 +10,7 @@ use serde::{Deserialize, de::DeserializeOwned};
 use super::ledger::{Arm, Ledger, Stage};
 use super::phase_zero::PhaseZero;
 use super::promotion::{Candidate, verify_promotion};
+use super::train_inputs::TrainQualification;
 
 const MAX_MANIFEST: u64 = 1 << 20;
 
@@ -133,7 +134,8 @@ pub struct Job {
     pub stage: Stage,
     pub gpu: Gpu,
     pub binary: Pin,
-    pub phase0: Pin,
+    pub train_qualification: Pin,
+    pub phase0: Option<Pin>,
     pub preregistration: Pin,
     pub preflight: Pin,
     pub candidates: BTreeMap<Arm, Candidate>,
@@ -152,12 +154,11 @@ struct Preflight {
     gpu: Gpu,
     required_vram_mib: u64,
     binary_sha256: String,
-    phase0_receipt_sha256: String,
+    train_qualification_sha256: String,
     train_shard_sha256: String,
     custody_receipt_sha256: String,
     private_storage: Pin,
     elf_abi: Pin,
-    blade_cuda_smoke: Pin,
 }
 
 pub fn safe_filename(name: &str) -> bool {
@@ -204,7 +205,7 @@ impl Job {
 
     pub fn validate(&self, ledger: &Ledger) -> Result<(u64, Bundle)> {
         ensure!(
-            self.schema == "violet-x50-colab-job-v1",
+            self.schema == "violet-x50-colab-job-v2",
             "invalid Colab job schema"
         );
         ensure!(
@@ -228,50 +229,48 @@ impl Job {
         );
         self.preregistration.verify()?;
         self.binary.verify()?;
-        let phase: PhaseZero = self.phase0.read()?;
-        let brain = phase.verify()?;
-        let bundle = self.validate_preflight(&phase, &brain)?;
-        verify_promotion(self, ledger, &phase.probe_sha256, ceiling)?;
+        let qualification: TrainQualification = self.train_qualification.read()?;
+        qualification.verify()?;
+        if self.stage != Stage::Pilot {
+            let phase: PhaseZero = self
+                .phase0
+                .as_ref()
+                .context("missing local promotion evidence")?
+                .read()?;
+            ensure!(
+                phase.train_inputs() == qualification.inputs
+                    && phase.verify()? == qualification.brain_sha256,
+                "local promotion evidence differs from the frozen Train qualification"
+            );
+        } else {
+            ensure!(
+                self.phase0.is_none(),
+                "pilot jobs use Train qualification only"
+            );
+        }
+        let bundle = self.validate_preflight(&qualification)?;
+        verify_promotion(self, ledger, &qualification.inputs.probe_sha256, ceiling)?;
         Ok((ceiling, bundle))
     }
 
-    fn validate_preflight(&self, phase: &PhaseZero, brain: &str) -> Result<Bundle> {
+    fn validate_preflight(&self, train: &TrainQualification) -> Result<Bundle> {
+        let inputs = &train.inputs;
         let report: Preflight = self.preflight.read()?;
         ensure!(
-            report.schema == "violet-x50-colab-preflight-v1"
+            report.schema == "violet-x50-colab-preflight-v2"
                 && report.arm == self.arm
                 && report.gpu == self.gpu
                 && (1..=self.gpu.capacity_mib()).contains(&report.required_vram_mib)
                 && report.binary_sha256 == self.binary.sha256
-                && report.phase0_receipt_sha256 == self.phase0.sha256
-                && report.train_shard_sha256 == phase.train_shard_sha256
-                && report.custody_receipt_sha256 == phase.custody_receipt_sha256,
+                && report.train_qualification_sha256 == self.train_qualification.sha256
+                && report.train_shard_sha256 == inputs.train_shard_sha256
+                && report.custody_receipt_sha256 == inputs.custody_receipt_sha256,
             "Colab preflight differs from the approved binary and custody inputs"
         );
         let elf: serde_json::Value = report.elf_abi.read()?;
         ensure!(
             elf["sha256"] == self.binary.sha256,
             "ELF proof binds another trainer"
-        );
-        let smoke: serde_json::Value = report.blade_cuda_smoke.read()?;
-        let measurement = &smoke["gpu"];
-        ensure!(
-            smoke["status"] == "passed"
-                && measurement["profile"] == "x50-blade-train-smoke"
-                && measurement["x50_train_smoke_arm"] == serde_json::to_value(self.arm)?
-                && measurement["x50_train_smoke_steps"] == 2
-                && measurement["x50_phase0_sha256"] == self.phase0.sha256
-                && measurement["candidate_sha256"] == self.binary.sha256
-                && measurement["x50_candidate_exit"] == 0
-                && measurement["x50_swap_peak_bytes"] == 0
-                && measurement["final_bytes"] == 0
-                && measurement["x50_dmem_peak_bytes"]
-                    .as_u64()
-                    .is_some_and(|n| (1..=3072 << 20).contains(&n))
-                && measurement["x50_child_rss_peak_bound_bytes"]
-                    .as_u64()
-                    .is_some_and(|n| (1..=3584 << 20).contains(&n)),
-            "Blade preflight requires a passing two-step CUDA smoke of the pinned trainer"
         );
         let bundle: Bundle = report.private_storage.read()?;
         ensure!(
@@ -292,12 +291,11 @@ impl Job {
                 && valid_remote(&bundle.index)
                 && sha256(&bundle.index_sha256)
                 && sha256(&bundle.manifest_sha256)
-                && measurement["x50_train_manifest_sha256"] == bundle.manifest_sha256
-                && bundle.train_shard_sha256 == phase.train_shard_sha256
-                && bundle.custody_receipt_sha256 == phase.custody_receipt_sha256
-                && bundle.authority_sha256 == phase.authority_sha256
-                && bundle.brain_sha256 == brain
-                && bundle.probe_sha256 == phase.probe_sha256
+                && bundle.train_shard_sha256 == inputs.train_shard_sha256
+                && bundle.custody_receipt_sha256 == inputs.custody_receipt_sha256
+                && bundle.authority_sha256 == inputs.authority_sha256
+                && bundle.brain_sha256 == train.brain_sha256
+                && bundle.probe_sha256 == inputs.probe_sha256
                 && self.step_limit <= bundle.max_steps,
             "immutable private Train bundle preflight does not match this run"
         );
@@ -308,3 +306,7 @@ impl Job {
 fn valid_remote(value: &str) -> bool {
     !value.is_empty() && value.len() <= 512 && value.split('/').all(safe_filename)
 }
+
+#[cfg(test)]
+#[path = "admission_tests.rs"]
+mod tests;

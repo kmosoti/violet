@@ -1,4 +1,4 @@
-use crate::policy::{ABSOLUTE, Gate, MIB, OPERATING_MIB, Outcome, Sample, emit, request_is_safe};
+use crate::policy::{ABSOLUTE, Gate, MIB, OPERATING_MIB, Outcome, Sample, emit};
 use cudarc::driver::{CudaContext, CudaFunction, DriverError, result, sys};
 use cudarc::nvrtc::{CompileOptions, Ptx, compile_ptx_with_opts};
 use serde_json::json;
@@ -227,13 +227,6 @@ fn commit_memory(allocator: &Allocator, buffer: &Buffer<'_>, bytes: usize) -> Ou
     Ok(())
 }
 
-fn check_request(sample: Sample, bytes: usize) -> Outcome<()> {
-    if bytes == 0 || !request_is_safe(sample.observed_occupancy, bytes, sample.free) {
-        return Err("GPU request exceeds absolute bound or physical reserve".into());
-    }
-    Ok(())
-}
-
 fn attempt<'a>(
     allocator: &'a Allocator,
     gate: &Gate,
@@ -242,7 +235,9 @@ fn attempt<'a>(
     bytes: usize,
     expect_oom: bool,
 ) -> Outcome<Option<Buffer<'a>>> {
-    check_request(before, bytes)?;
+    if bytes == 0 || !gate.request_is_safe(before.observed_occupancy, bytes, before.free) {
+        return Err("GPU request exceeds absolute bound or physical reserve".into());
+    }
     let projected = before.charge + bytes;
     if expect_oom && !(gate.hard() + MIB..=gate.hard() + CROSS_BYTES).contains(&projected) {
         return Err("crossing is outside the intended 1–8 MiB over-limit window".into());
@@ -365,7 +360,7 @@ pub(crate) fn run(
     let baseline = gate.sample("before_cuda")?;
     if baseline.charge != 0
         || baseline.peak.bytes != 0
-        || !request_is_safe(0, OPERATING_MIB * MIB + CROSS_BYTES, baseline.free)
+        || !gate.request_is_safe(0, OPERATING_MIB * MIB + CROSS_BYTES, baseline.free)
     {
         return Err("GPU leaf must be idle with physical headroom for the full rehearsal".into());
     }

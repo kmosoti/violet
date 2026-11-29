@@ -15,12 +15,14 @@ CPU = ROOT / "workflow/run-cpu"
 PROBE = ROOT / "experiments/X-00/probe"
 
 
-def qualify(out, toolkit):
+def qualify(out, toolkit, *, x50_inference=False):
     for cap in (512, 768, 3584):
         for api in ("sync", "pool"):
             run = out / f"{cap}-{api}"
             args = [GPU, "--receipt", run / "worker.json", "--qualify", str(cap),
                     "--allocator", api, "--toolkit", toolkit]
+            if x50_inference:
+                args.append("--x50-inference")
             if cap == 768:
                 previous = out / f"512-{api}" / "probe.jsonl"
                 with previous.open() as stream:
@@ -60,16 +62,19 @@ def main():
     parser.add_argument("--toolkit", type=Path)
     parser.add_argument("--ensure", action="store_true", help="reuse or create a current X-00 gate")
     parser.add_argument("--gate", type=Path)
+    parser.add_argument("--x50-inference", action="store_true", help="qualify the X-50 inference envelope")
     parser.add_argument("--builds", type=Path, default=ROOT / "experiments/X-01/runs/cuda-13.5-build-v2")
     parser.add_argument("--binary-root", type=Path, help="optional directory containing the two built arms")
     args = parser.parse_args()
+    if args.x50_inference and args.study != "X-00":
+        parser.error("--x50-inference is an X-00 qualification profile")
     toolkit = gpu.toolkit_path(args.toolkit)
     if args.ensure:
         if args.study != "X-00" or args.run_id or args.gate:
             parser.error("--ensure requires X-00 without a run ID or explicit gate")
         from gpu_ready import ensure
         try:
-            print(ensure(toolkit, ROOT / "experiments/X-00/runs", CPU, qualify))
+            print(ensure(toolkit, ROOT / "experiments/X-00/runs", CPU, qualify, x50_inference=args.x50_inference))
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
             parser.exit(1, f"GPU qualification unavailable: {error}\n")
         return
@@ -81,7 +86,7 @@ def main():
     try:
         out.mkdir(exist_ok=False)
         if args.study == "X-00":
-            qualify(out, toolkit)
+            qualify(out, toolkit, x50_inference=args.x50_inference)
         else:
             parity(out, toolkit, args.gate.resolve(), args.builds.resolve(), args.binary_root)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:

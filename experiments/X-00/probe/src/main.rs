@@ -37,7 +37,7 @@ fn execute() -> Outcome<()> {
     }
     emit(
         json!({"event": "start", "schema": 1, "backend": backend.name(), "hard_mib": gate.hard_mib,
-        "pid": std::process::id()}),
+        "pid": std::process::id(), "qualification_profile": gate.profile}),
     );
     gpu::run(&gate, backend, &cubin, matched)?;
     emit(json!({"event": "passed"}));

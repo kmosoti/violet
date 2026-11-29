@@ -11,7 +11,8 @@ pub(crate) const ABSOLUTE: usize = 4_000_000_000;
 pub(crate) const OPERATING_MIB: usize = 3584;
 const CGROOT: &str = "/sys/fs/cgroup";
 const OVERHEAD: usize = 16 * MIB;
-const PHYSICAL_RESERVE: usize = 2 * 1024 * MIB;
+const PHYSICAL_RESERVE: usize = 2048 * MIB;
+const X50_PHYSICAL_RESERVE: usize = (4800 - OPERATING_MIB - 8) * MIB - OVERHEAD;
 const MAX_CAPACITY_DIFFERENCE: usize = 256 * MIB;
 
 pub(crate) type Outcome<T> = Result<T, Box<dyn std::error::Error>>;
@@ -105,7 +106,7 @@ fn verify_processes(group: &Path, expected_pid: u32) -> Outcome<()> {
     Ok(())
 }
 
-pub(crate) fn request_is_safe(charge: usize, request: usize, free: usize) -> bool {
+fn request_is_safe(charge: usize, request: usize, free: usize, reserve: usize) -> bool {
     let Some(rounded) = request.checked_add(OVERHEAD) else {
         return false;
     };
@@ -113,12 +114,14 @@ pub(crate) fn request_is_safe(charge: usize, request: usize, free: usize) -> boo
         .checked_add(rounded)
         .is_some_and(|peak| peak <= ABSOLUTE)
         && rounded
-            .checked_add(PHYSICAL_RESERVE)
+            .checked_add(reserve)
             .is_some_and(|needed| free >= needed)
 }
 
 pub(crate) struct Gate {
     pub(crate) hard_mib: usize,
+    pub(crate) profile: Option<&'static str>,
+    physical_reserve: usize,
     pub(crate) uuid: String,
     pub(crate) bdf: String,
     pub(crate) group: PathBuf,
@@ -183,6 +186,11 @@ impl Sample {
 impl Gate {
     pub(crate) fn from_env() -> Outcome<Self> {
         let hard_mib = parse_number(&std::env::var("VIOLET_GPU_HARD_MIB")?)?;
+        let (profile, physical_reserve) = match std::env::var("VIOLET_X00_PROFILE").as_deref() {
+            Err(std::env::VarError::NotPresent) => (None, PHYSICAL_RESERVE),
+            Ok("x50-inference") => (Some("x50-inference"), X50_PHYSICAL_RESERVE),
+            _ => return Err("unknown X-00 qualification profile".into()),
+        };
         let uuid = std::env::var("VIOLET_GPU_UUID")?;
         let bdf = std::env::var("VIOLET_GPU_BDF")?.to_ascii_lowercase();
         let socket =
@@ -202,6 +210,8 @@ impl Gate {
         let capacity = parse_number(&read_resource(Path::new(CGROOT), "dmem.capacity", &key)?)?;
         Ok(Self {
             hard_mib,
+            profile,
+            physical_reserve,
             uuid,
             bdf,
             group,
@@ -211,6 +221,10 @@ impl Gate {
             initial_free: std::cell::OnceCell::new(),
             last_peak: std::cell::Cell::new(None),
         })
+    }
+
+    pub(crate) fn request_is_safe(&self, charge: usize, request: usize, free: usize) -> bool {
+        request_is_safe(charge, request, free, self.physical_reserve)
     }
 
     pub(crate) fn hard(&self) -> usize {
@@ -325,7 +339,7 @@ impl Gate {
         if hard != self.hard() || soft != 0 || charge > hard || peak.bytes > hard {
             return Err("GPU quota or accounting readback failed".into());
         }
-        if observed_occupancy > ABSOLUTE || free < PHYSICAL_RESERVE {
+        if observed_occupancy > ABSOLUTE || free < self.physical_reserve {
             return Err("physical GPU occupancy or desktop reserve failed".into());
         }
         if host_max == 0
@@ -430,13 +444,37 @@ mod tests {
 
     #[test]
     fn bounds_include_overhead_and_desktop_reserve() {
-        assert!(request_is_safe(3584 * MIB, 8 * MIB, 3 * 1024 * MIB));
+        assert!(request_is_safe(
+            3584 * MIB,
+            8 * MIB,
+            3 * 1024 * MIB,
+            PHYSICAL_RESERVE
+        ));
         assert!(!request_is_safe(
             3584 * MIB,
             9 * MIB,
-            PHYSICAL_RESERVE + 8 * MIB
+            PHYSICAL_RESERVE + 8 * MIB,
+            PHYSICAL_RESERVE
         ));
-        assert!(!request_is_safe(ABSOLUTE, 1, usize::MAX));
-        assert!(!request_is_safe(0, usize::MAX, usize::MAX));
+        let crossing = (OPERATING_MIB + 8) * MIB;
+        assert!(request_is_safe(
+            0,
+            crossing,
+            4800 * MIB,
+            X50_PHYSICAL_RESERVE
+        ));
+        assert!(!request_is_safe(
+            0,
+            crossing,
+            4800 * MIB - 1,
+            X50_PHYSICAL_RESERVE
+        ));
+        assert!(!request_is_safe(ABSOLUTE, 1, usize::MAX, PHYSICAL_RESERVE));
+        assert!(!request_is_safe(
+            0,
+            usize::MAX,
+            usize::MAX,
+            PHYSICAL_RESERVE
+        ));
     }
 }

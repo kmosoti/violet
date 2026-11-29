@@ -15,12 +15,13 @@ class ReadinessTests(unittest.TestCase):
             (root / "policy.json").write_text('{"gpu_operating_mib": 3584}')
             runs = []
 
-            def qualify(path, toolkit):
+            def qualify(path, toolkit, *, x50_inference):
                 runs.append(path)
-                (path / "gate.json").write_text('{"valid": true}')
+                (path / "gate.json").write_text(json.dumps({"valid": True, "x50": x50_inference}))
 
-            def verify(record, path):
-                if not json.loads(path.read_text())["valid"]:
+            def verify(record, path, *, x50_inference):
+                receipt = json.loads(path.read_text())
+                if not receipt["valid"] or receipt["x50"] != x50_inference:
                     raise ValueError("bad proof")
 
             with (patch.object(ready, "prepare_probe"),
@@ -40,6 +41,10 @@ class ReadinessTests(unittest.TestCase):
                     third = ready.ensure(root, root, None, qualify)
                 self.assertNotEqual(third.parent.parent, second.parent.parent)
                 self.assertEqual(len(runs), 3)
+                x50 = ready.ensure(root, root, None, qualify, x50_inference=True)
+                self.assertNotEqual(x50, second)
+                self.assertEqual(ready.ensure(root, root, None, qualify, x50_inference=True), x50)
+                self.assertEqual(len(runs), 4)
 
 
 if __name__ == "__main__":

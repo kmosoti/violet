@@ -203,6 +203,8 @@ def launch(path, command, cancel, gpu_args=None, *, physical_cores=None):
                       match_bytes=gpu_args.match_bytes, runner_sha256=gpu.runner_digest(),
                       boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
                       toolkit=str(gpu_args.toolkit.resolve()))
+        if qualification and gpu_args.x50_inference:
+            record["qualification_profile"] = "x50-inference"
     if physical_cores is not None:
         record["physical_cores"] = physical_cores
     limit = (ram // page) * page
@@ -263,6 +265,7 @@ def main():
         mode.add_argument("--qualify", type=int, choices=(512, 768, 3584), metavar="MiB")
         mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
         parser.add_argument("--allocator", choices=("sync", "pool"))
+        parser.add_argument("--x50-inference", action="store_true", help="use the X-50 X-00 qualification profile")
         parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate or vision profile")
         parser.add_argument("--match-bytes", type=int)
         parser.add_argument("--toolkit", type=Path, help="CUDA SDK; defaults to the configured workstation SDK")
@@ -279,7 +282,7 @@ def main():
                 or (args.match_bytes is not None and not 0 < args.match_bytes < 768 * gpu.MIB)):
             parser.error("only the 768 MiB control requires the exact --match-bytes from its 512 MiB trial")
         command = [str(gpu.BINARY), args.allocator, str(gpu.CUBIN)]
-    elif gpu_mode and (args.allocator or args.match_bytes is not None or not args.build_receipt or not args.receipt):
+    elif gpu_mode and (args.x50_inference or args.allocator or args.match_bytes is not None or not args.build_receipt or not args.receipt):
         parser.error("GPU studies require --build-receipt, --receipt and a reviewed executable")
     if args.physical_cores is not None and args.physical_cores < 1:
         parser.error("--physical-cores must be positive")
@@ -297,17 +300,17 @@ def main():
                         gpu.video_handoff_manifest("crop", "tracker"), gpu.x35_manifest(), gpu.x37_manifest(),
                         gpu.x39_manifest(), gpu.x41_manifest(), gpu.x43_manifest(),
                         gpu.x44_screen_manifest(), gpu.x44_study_manifest(), gpu.x45_study_manifest(),
-                        gpu.x46_study_manifest(), gpu.x50_manifest(), gpu.x50_controls_manifest(),
-                        gpu.x50_train_smoke_manifest())):
+                        gpu.x46_study_manifest(), gpu.x50_manifest(), gpu.x50_controls_manifest())):
                 args.physical_cores = 4
             if args.qualify is None and args.gate is None:
                 if args.receipt.exists():
                     raise FileExistsError(args.receipt)
                 if not args.build_receipt.is_file():
                     parser.error("build receipt does not exist")
-                result = subprocess.run([str(HERE / "qualify-gpu"), "X-00", "--ensure",
-                                         "--toolkit", str(args.toolkit)],
-                                        stdout=subprocess.PIPE, text=True)
+                qualify_args = [str(HERE / "qualify-gpu"), "X-00", "--ensure", "--toolkit", str(args.toolkit)]
+                if gpu.uses_x50_inference_gate(args.build_receipt.resolve()):
+                    qualify_args.append("--x50-inference")
+                result = subprocess.run(qualify_args, stdout=subprocess.PIPE, text=True)
                 if result.returncode:
                     return result.returncode
                 args.gate = Path(result.stdout.strip())

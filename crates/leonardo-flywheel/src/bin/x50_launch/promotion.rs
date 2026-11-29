@@ -94,6 +94,14 @@ fn decision(pin: &Pin, arm: Arm, stage: Stage, checkpoint: &str, phase: &str) ->
     Ok(decision)
 }
 
+fn phase_digest(job: &Job) -> Result<&str> {
+    Ok(&job
+        .phase0
+        .as_ref()
+        .context("missing local promotion evidence")?
+        .sha256)
+}
+
 pub fn verify_promotion(
     job: &Job,
     ledger: &Ledger,
@@ -138,7 +146,7 @@ pub fn verify_promotion(
                     job.arm,
                     Stage::Pilot,
                     pilot,
-                    &job.phase0.sha256
+                    phase_digest(job)?
                 )?
                 .eligible,
                 "pilot did not clear its funding gates"
@@ -208,7 +216,7 @@ fn extension_candidate<'a>(
                 arm,
                 Stage::Pilot,
                 pilot,
-                &job.phase0.sha256,
+                phase_digest(job)?,
             )?;
             ensure!(
                 !pilot.eligible || ledger.stage_closed(arm, Stage::Full),
@@ -233,7 +241,7 @@ fn extension_candidate<'a>(
         arm,
         stage,
         checkpoint,
-        &job.phase0.sha256,
+        phase_digest(job)?,
     )?;
     if !result.eligible {
         ensure!(
@@ -252,7 +260,7 @@ fn extension_candidate<'a>(
         probe.arm == arm
             && probe.checkpoint_sha256 == checkpoint
             && probe.probe_sha256 == probe_sha256
-            && probe.phase0_receipt_sha256 == job.phase0.sha256,
+            && probe.phase0_receipt_sha256 == phase_digest(job)?,
         "continuation probe differs from the frozen probe or latest checkpoint"
     );
     let checkpoint_step = ledger

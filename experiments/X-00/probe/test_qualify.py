@@ -15,7 +15,7 @@ DRIVER = "test-driver"
 WORKER_RAM = 15_932_891_136
 
 
-def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refused_cache_mib=0):
+def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refused_cache_mib=0, *, idle_mib=7 * 1024):
     cap = hard_mib * MIB
     worker = {field: "a" * 64 for field in IDENTITY}
     worker.update(
@@ -43,7 +43,7 @@ def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refuse
             hard_bytes=cap, soft_bytes=0, charge_bytes=charge_mib * MIB, peak_bytes=peak_mib * MIB,
             peak_source=peak_source,
             physical_total_bytes=8 * 1024 * MIB, physical_capacity_bytes=8 * 1024 * MIB,
-            physical_free_bytes=(7 * 1024 - charge_mib) * MIB, observed_occupancy_bytes=charge_mib * MIB,
+            physical_free_bytes=(idle_mib - charge_mib) * MIB, observed_occupancy_bytes=charge_mib * MIB,
             observer_pid=10, observer_cgroup="/uncapped", observer_sample_time=100,
             host_swap_max_bytes=0, host_max_bytes=WORKER_RAM, host_current_bytes=16 * MIB,
             host_peak_bytes=32 * MIB, host_oom=[0, 0],
@@ -58,7 +58,7 @@ def fixture(hard_mib, backend, inode, peak_source="sampled_dmem.current", refuse
         result = "oom" if oom else "success"
         emit(
             "allocation_plan", phase=phase, backend=backend, request_bytes=request_mib * MIB,
-            charge_before_bytes=previous_mib * MIB, physical_free_before_bytes=(7 * 1024 - previous_mib) * MIB,
+            charge_before_bytes=previous_mib * MIB, physical_free_before_bytes=(idle_mib - previous_mib) * MIB,
             expected=result,
         )
         emit("allocation_result", phase=phase, result=result, cuda_code=2 if oom else 0)
@@ -193,6 +193,23 @@ class QualificationTests(unittest.TestCase):
         sample = next(e for e in events if e["event"] == "sample" and e["phase"] == "before_cuda")
         sample["physical_free_bytes"] = 5656 * MIB - 1
         self.write_trial(512, "sync", worker, events)
+        with self.assertRaisesRegex(ValueError, "invalid idle baseline"):
+            self.check_synthetic()
+
+    def test_x50_matrix_accepts_exactly_4800_mib_and_requires_all_trial_profiles(self):
+        for index, hard_mib in enumerate((512, 768, 3584), 1):
+            for offset, backend in enumerate(("sync", "pool")):
+                worker, events = fixture(hard_mib, backend, 2 * index + offset, idle_mib=4800)
+                worker["qualification_profile"] = events[0]["qualification_profile"] = "x50-inference"
+                self.write_trial(hard_mib, backend, worker, events)
+        self.assertEqual(self.check_synthetic()["qualification_profile"], "x50-inference")
+        worker, events = fixture(512, "pool", 3, idle_mib=4800)
+        self.write_trial(512, "pool", worker, events)
+        with self.assertRaisesRegex(ValueError, "mixes qualification profiles"):
+            self.check_synthetic()
+        worker["qualification_profile"] = events[0]["qualification_profile"] = "x50-inference"
+        events[1]["physical_free_bytes"] -= 1
+        self.write_trial(512, "pool", worker, events)
         with self.assertRaisesRegex(ValueError, "invalid idle baseline"):
             self.check_synthetic()
 

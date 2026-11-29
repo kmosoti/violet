@@ -156,32 +156,6 @@ class AdmissionTest(unittest.TestCase):
                 gpu.verify_x50_qualification_traces(measurements, result)
             turns[-1]["trace"][field] = old
 
-    def test_x50_training_smoke_requires_bound_initial_and_two_step_checkpoints(self):
-        with TemporaryDirectory() as directory:
-            output = Path(directory)
-            train_manifest_sha = "a" * 64
-            measurements = {"x50_output": str(output), "x50_train_smoke_arm": "t1",
-                            "x50_train_manifest_sha256": train_manifest_sha}
-            for step in (0, 2):
-                checkpoint = output / f"step-{step:012d}"
-                checkpoint.mkdir()
-                adapters, optimizer = checkpoint / "adapters.safetensors", checkpoint / "optimizer.mpk"
-                adapters.write_bytes(b"adapter" + bytes([step]))
-                optimizer.write_bytes(b"optimizer" + bytes([step]))
-                manifest = checkpoint / "manifest.json"
-                manifest.write_text(json.dumps({
-                    "schema": "barb.x50.adapter-checkpoint.v1", "arm": "t1",
-                    "run_manifest_sha256": train_manifest_sha, "global_step": step,
-                    "sampler_cursor": step, "adapters_sha256": gpu.digest(adapters),
-                    "optimizer_sha256": gpu.digest(optimizer),
-                }))
-            gpu.verify_x50_train_smoke(measurements)
-            self.assertEqual(measurements["x50_train_smoke_steps"], 2)
-            self.assertEqual(measurements["x50_train_smoke_checkpoint_sha256"], gpu.digest(manifest))
-            adapters.write_bytes(b"tampered")
-            with self.assertRaisesRegex(ValueError, "differs from registration: adapters"):
-                gpu.verify_x50_train_smoke(measurements)
-
     def test_limit_requires_both_numeric_getter_fields(self):
         reply = "namespace: /sys/fs/cgroup/path\n soft limit: 0 MiB\n hard limit: 512 MiB"
         gpu.numeric_limits(reply, 512)
@@ -211,7 +185,8 @@ class AdmissionTest(unittest.TestCase):
                 target.parent.mkdir()
                 target.touch()
             (root / "version.json").write_text('{"cuda":{"version":"13.5.0"}}')
-            record = {"mode": "gpu", "toolkit": str(root), "hard_mib": 3584, "gate": None}
+            record = {"mode": "gpu", "toolkit": str(root), "hard_mib": 3584, "gate": None,
+                      "build_receipt": str(gpu.x50_manifest())}
             with patch("gpu_worker.identify", return_value={"uuid": "test"}), patch("gpu_worker.configure") as setter:
                 with self.assertRaisesRegex(ValueError, "verified X-00 gate"):
                     gpu.execute(record, root, root / "worker.json", root / "cancel", None)

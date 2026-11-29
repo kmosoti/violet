@@ -21,8 +21,14 @@ fn reservation() -> Reservation {
 fn reserves_and_atomically_settles_one_session() {
     let mut ledger = Ledger::default();
     let run = reservation();
-    ledger.reserve(run.clone(), "protocol", "phase0").unwrap();
-    assert!(ledger.reserve(run.clone(), "protocol", "phase0").is_err());
+    ledger
+        .reserve(run.clone(), "protocol", "train", None)
+        .unwrap();
+    assert!(
+        ledger
+            .reserve(run.clone(), "protocol", "train", None)
+            .is_err()
+    );
     // Prepaid or foreign balance increases require reconciliation, not negative costs.
     assert!(ledger.settle(10_001, None, false).is_err());
     assert!(ledger.pending.is_some());
@@ -52,7 +58,9 @@ fn reconciles_failure_against_the_original_allowance() {
     let mut ledger = Ledger::default();
     let mut run = reservation();
     run.ceiling = 500;
-    ledger.reserve(run.clone(), "protocol", "phase0").unwrap();
+    ledger
+        .reserve(run.clone(), "protocol", "train", None)
+        .unwrap();
     ledger.settle(9_950, None, true).unwrap();
     assert_eq!(ledger.portfolio_spend(Arm::T1, Stage::Pilot), 500);
 
@@ -61,14 +69,18 @@ fn reconciles_failure_against_the_original_allowance() {
     retry.job_sha256 = "d".repeat(64);
     retry.balance_before = 9_950;
     retry.ceiling = 701;
-    assert!(ledger.reserve(retry.clone(), "protocol", "phase0").is_err());
+    assert!(
+        ledger
+            .reserve(retry.clone(), "protocol", "train", None)
+            .is_err()
+    );
     retry.ceiling = 700;
     assert!(
         ledger
-            .reserve(retry.clone(), "protocol", "wrong-phase")
+            .reserve(retry.clone(), "protocol", "wrong-train", None)
             .is_err()
     );
-    ledger.reserve(retry, "protocol", "phase0").unwrap();
+    ledger.reserve(retry, "protocol", "train", None).unwrap();
     ledger.settle(9_240, None, true).unwrap();
     assert!(
         ledger.check_budget(Arm::T2, Stage::Pilot, 100).is_err(),
@@ -97,7 +109,9 @@ fn continuation_budget_is_portfolio_shared_and_protects_shutdown() {
             run.stage = stage;
             run.arm = arm;
             run.ceiling = amount;
-            ledger.reserve(run.clone(), "protocol", "phase0").unwrap();
+            ledger
+                .reserve(run.clone(), "protocol", "train", None)
+                .unwrap();
             run.balance_before -= amount;
             ledger.settle(run.balance_before, None, false).unwrap();
         }
@@ -113,7 +127,9 @@ fn archive_lock_survives_atomic_ledger_replacement() {
     let first = Archive::open(&dir).unwrap();
     assert!(Archive::open(&dir).is_err());
     let mut ledger = first.read().unwrap();
-    ledger.reserve(reservation(), "protocol", "phase0").unwrap();
+    ledger
+        .reserve(reservation(), "protocol", "train", None)
+        .unwrap();
     first.write(&ledger).unwrap();
     let persisted = first.read().unwrap();
     assert_eq!(persisted.pending.unwrap().ceiling, 1_200);
@@ -126,7 +142,9 @@ fn archive_lock_survives_atomic_ledger_replacement() {
 #[test]
 fn interrupted_progress_is_retained_without_closing_the_stage() {
     let mut ledger = Ledger::default();
-    ledger.reserve(reservation(), "protocol", "phase0").unwrap();
+    ledger
+        .reserve(reservation(), "protocol", "train", None)
+        .unwrap();
     let digest = "c".repeat(64);
     let checkpoint = Checkpoint {
         sha256: digest.clone(),
