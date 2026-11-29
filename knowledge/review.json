@@ -2495,6 +2495,15 @@
       "year": 2026
     },
     {
+      "id": "V-X50-FROZEN-CONTROL-SCORES",
+      "title": "X-50 independent frozen control scores",
+      "kind": "independent experimental grading",
+      "scope": "Paired frozen predictions and independent grades for all eight registered Phase 0 arms, including Dev episodes and SansIO tasks.",
+      "caveat": "Frozen comparisons precede paid translator experiments and carry no pilot funding decision.",
+      "url": "knowledge/records/wave7_x50_frozen_controls.json",
+      "year": 2026
+    },
+    {
       "id": "V-STORAGE-ARCHIVE-20261126",
       "title": "Violet and FabricO11y Tier 1A/1B + Tier 2 Google Drive archival ledger (2026-11-26) with absolute Drive URLs, SHA-256 hashes, and local eviction receipts",
       "url": "experiments/X-46/storage-archive-20261126.md",
@@ -5284,6 +5293,21 @@
         "V-X50-STABILITY-PROTOCOL",
         "V-X50-LAUNCH-PROTOCOL"
       ]
+    },
+    {
+      "id": "F-191",
+      "as_of": "2026-11-29",
+      "basis": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7.",
+      "statement": "Frozen depth 32 passed 0/32 Dev episodes. C0a passed 1/32 and C0b passed 6/32. The k1-search, zero, wrong-episode, wrong-workspace, wrong-titans Dev controls also passed 0/32. All five arms tested on SansIO passed 0/48. The paired depth-32 versus C0b Dev difference was -18.75 percentage points with a 95% bootstrap interval of [-34.375, -6.25] using 10,000 paired resamples at seed 50. Depth 32 passed 1/22 diagnostic turns. Of 32 C0b replies eligible for executable checking after extraction, 13 passed the checker and all 13 violated the required method-only format.",
+      "limitation": "Applies to frozen controls, the registered cohorts, and the frozen grader. The paired intervals are descriptive; translator pilot pass rates remain unobserved.",
+      "subjects": [
+        "X-50"
+      ],
+      "sources": [
+        "V-X50-FROZEN-CONTROL-SCORES",
+        "V-X50-LAUNCH-PROTOCOL",
+        "V-X50-PHASE0-CONTROLS"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -6378,7 +6402,8 @@
         "V-X50-PHASE0-CONTROLS",
         "V-X50-LAUNCH-PROTOCOL",
         "V-X50-STABILITY-PROTOCOL",
-        "V-X50-TRAIN-INVARIANTS"
+        "V-X50-TRAIN-INVARIANTS",
+        "V-X50-FROZEN-CONTROL-SCORES"
       ]
     }
   ],

@@ -86,6 +86,11 @@
       "path": "knowledge/records/wave7_x50_train_invariants.json",
       "sha256": "677b1717d1539452d297b4503c8e383bde57e42eb77636e42e32dc7da85be024",
       "bytes": 12962
+    },
+    {
+      "path": "knowledge/records/wave7_x50_frozen_controls.json",
+      "sha256": "9875364e4599d22d2a8e04322c764ebc5ac0882be74ce497de2546e6668b5cd7",
+      "bytes": 61214
     }
   ]
 }
