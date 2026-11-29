@@ -2495,6 +2495,15 @@
       "year": 2026
     },
     {
+      "id": "V-X50-RECURRENCE-GRID",
+      "title": "X-50 frozen recurrence finite-horizon diagnostic",
+      "kind": "local_observation",
+      "scope": "An exact production replay through all 32 depths over 3 seeds, 3 perturbation scales and 6 Train-only family inputs.",
+      "caveat": "These perturbations and repeated measures characterize the sampled frozen CPU rollout. The original launch qualification remains failed.",
+      "url": "knowledge/records/wave7_x50_recurrence_grid.json",
+      "year": 2026
+    },
+    {
       "id": "V-X50-FROZEN-CONTROL-SCORES",
       "title": "X-50 independent frozen control scores",
       "kind": "independent experimental grading",
@@ -5308,6 +5317,20 @@
         "V-X50-LAUNCH-PROTOCOL",
         "V-X50-PHASE0-CONTROLS"
       ]
+    },
+    {
+      "id": "F-192",
+      "as_of": "2026-11-29",
+      "basis": "Frozen trace registration and nine verified receipts. Aggregate curves SHA-256 2b137eefa6de8ee7a7dbeec4131ca558e27c5d1745c7e42d0aa3239c96f48808. Baseline trace SHA-256 e8c9bb73eefc683a67c91f6b7f8ac08b2f725444f7e14d1f20b579c4be06e4da.",
+      "statement": "The 9-condition recurrence grid reproduced the original 4.064377161877094 depth-2 failure exactly with an unperturbed rollout identical to production at all 32 depths. Peak gain exceeded 4.0 in 36/54 family-condition traces, and terminal gain exceeded 4.0 in 9/54, all from expiry path lock repair. For the original seed and scale, expiry-path lock repair peaked at 4.51888 at depth 9 and ended at 4.05341 at depth 32. Across the grid, first-step normalization multiplied paired workspace distance by 3.246 to 3.786. Substituting unperturbed prior thought at depth two changed the measured distance by at most 0.00465%.",
+      "limitation": "The six fixed family inputs and sign perturbations give finite-horizon local evidence. They do not establish a global contraction or a semantic mechanism.",
+      "subjects": [
+        "X-50"
+      ],
+      "sources": [
+        "V-X50-RECURRENCE-GRID",
+        "V-X50-STABILITY-PROTOCOL"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -6403,7 +6426,8 @@
         "V-X50-LAUNCH-PROTOCOL",
         "V-X50-STABILITY-PROTOCOL",
         "V-X50-TRAIN-INVARIANTS",
-        "V-X50-FROZEN-CONTROL-SCORES"
+        "V-X50-FROZEN-CONTROL-SCORES",
+        "V-X50-RECURRENCE-GRID"
       ]
     }
   ],

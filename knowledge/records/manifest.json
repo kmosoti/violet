@@ -91,6 +91,11 @@
       "path": "knowledge/records/wave7_x50_frozen_controls.json",
       "sha256": "9875364e4599d22d2a8e04322c764ebc5ac0882be74ce497de2546e6668b5cd7",
       "bytes": 61214
+    },
+    {
+      "path": "knowledge/records/wave7_x50_recurrence_grid.json",
+      "sha256": "a43d03f9697e82a031de8b41f418b8c73b76814aeaa0e548c6805a17d555ca81",
+      "bytes": 48786
     }
   ]
 }
