@@ -73,6 +73,8 @@ The full semantic run peaked at **1,756.98 MiB** of measured device memory, used
 
 The registered hypotheses, perturbations, depths and decision rules are in the [experiment registration](stability-experiment.md). The funding conditions and budget tranches are in the [launch protocol](launch-protocol.md).
 
+The [JEPA conversation direction](jepa-conversation-direction.md) describes the proposed follow-up on dialogue-state prediction and action selection.
+
 | Evidence on the research host | Location under `/data/violet/x50-runs/` |
 | --- | --- |
 | Train checks and held proposer ranking | `verification/train-invariants.gLdRjEoe/report.json` |

@@ -1,0 +1,27 @@
+# JEPA-powered conversation in BARB
+
+BARB’s target is a conversational AI that carries a learned model of the dialogue across turns, predicts how that state will change under different actions, and chooses what to do before it writes a reply. The target inference path uses latent prediction, typed action selection, and non-autoregressive rendering. Turn-by-turn updates from users and tools are part of the model. The system can reason across turns without generating a token-by-token reasoning trace.
+
+## What the model should learn
+
+Encode the current utterance and any new tool observation into the prior dialogue state. Predict the effect of candidate actions such as answering, asking a focused question, or submitting a typed proposal to Metron. Train against embeddings of observed successor states, masking the parts the predictor is meant to infer. Train for useful distinctions such as an active constraint versus a revoked one, and retain source references for facts that must be copied exactly. A verifier result becomes an observation only after the action that produced it.
+
+The decision interface should expose the selected action, committed answer content or typed arguments, and the evidence needed to ground them. Metron checks proposals in its formal and Rust domains. Start with deterministic rendering for short answers and clarification questions. Evaluate bounded bidirectional refinement for longer prose against the same fixed decision interface. Renderer tests should detect changes to facts, negations, constraints, and verification status, and execution traces should confirm zero calls to an autoregressive generator on the candidate path.
+
+Action-conditioned latent planning has been demonstrated in limited robotics tasks. VL-JEPA demonstrates text-embedding prediction with a separate text decoder on vision-language tasks. These results motivate the architecture. Transfer to open-ended conversation and a path to superintelligence are research hypotheses. [V-JEPA 2](https://arxiv.org/abs/2506.09985v1) · [VL-JEPA](https://arxiv.org/abs/2512.10942v2)
+
+## First test of the dialogue model
+
+X-50 produced the same correctness at depths 1, 2, 8, and 32. All natural-language formal and Rust cases lacked an eligible proposal. Prose cases took the wrong route. Typed recall, correction, and clarification worked on their registered cases. The next experiment should test whether latent state helps ordinary conversational decisions on tasks where the model has a usable action space. [Frozen V5 results](stability-result.md)
+
+1. **Freeze paired dialogues that require earlier state.** Give two episodes identical final wording and different earlier corrections, missing premises, or observed tool outcomes. The correct action must differ. Add genuine paraphrases that preserve the correct action and distractors that preserve the underlying facts. Keep episode families disjoint across Train, Dev, and Confirm. Bind the expected actions and evidence independently of candidate output.
+2. **Measure action selection before rendering.** Give every arm the same unordered, independently witnessed action menu in the controlled diagnostic. Vary menu order and include plausible incorrect actions. Then run matched free-form episodes through the ordinary proposal path. Record whether the correct action was available, whether BARB selected it, whether any required verification passed, and whether the reply preserved it. Grade missing outputs as failures and report the controlled-menu and free-form results independently.
+3. **Test both state and objective.** Compare real, reset, and matched wrong-episode latent state with the current turn, action menu, renderer, and tool access held fixed. Also compare against transcript re-encoding and explicit state tracking with the same tool access and comparable inference budgets. To attribute a gain to predictive training, compare the JEPA objective with a matched reconstruction objective under the same data, backbone, readout, and training budget.
+
+Use whole-episode correctness and paired effects as the primary evidence. Count an intervention pair as correct only when both answers are correct for their histories. Report latent prediction loss as a diagnostic. Advancement requires a predeclared gain from the correct state on held-out decisions, an end-to-end check on free-form dialogue, faithful rendering, and measured compliance with the Blade limits. If an explicit state tracker matches BARB, choose harder held families that require combining or revising evidence before claiming a learned-state advantage.
+
+## What this changes for translator work
+
+Treat X-50’s autoregressive T1 translator as a reference comparison. T2 generates tokens in parallel within each block and conditions later blocks on earlier ones. It can inform an investigation of text rendering. The target path should demonstrate useful conversational decisions with the autoregressive generator disconnected. Start with the smallest renderer that makes those decisions visible, then measure whether richer rendering preserves them. [Block Diffusion](https://arxiv.org/abs/2503.09573v3) · [X-50 protocol](protocol.md)
+
+Use Blade for inference and qualification with at most 4,800 MiB of required free device memory and a 3,072 MiB application cap. Use Colab for training under the 200 CU campaign ceiling and the registered launch conditions. Any new training protocol needs its own frozen evaluation and eligibility criteria. [Colab launch protocol](launch-protocol.md)
