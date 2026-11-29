@@ -1254,9 +1254,10 @@
     "evidence": [
       "experiments/X-47/result.md",
       "experiments/X-50/protocol.md",
-      "experiments/X-50/phase0-controls.md"
+      "experiments/X-50/phase0-controls.md",
+      "experiments/X-50/phase0-evidence.md"
     ],
-    "next_action": "Execute X-50 Phase 0 at 0.00 CU on fedora-blade first (persistent cross-turn W_K + TitansFastMemory commits + EnergyHead/Metron chat routing + C0b no-JEPA <=3B Q4 + Metron brutal baseline), then launch Stage-1 Colab translator gates T1a (<=12 CU Gen-3 Cross-Attn) and T2a (<=15 CU BD3-LM/DLLM-JEPA block diffusion) upon operator authorization."
+    "next_action": "Complete the current-boot Blade resource rehearsal and matched controls after GPU headroom is available. Obtain a fresh all-reference custody receipt before full P0.3 qualification. T1/T2 preflight follows passing Phase 0 gates."
   },
   {
     "study": "X-49",

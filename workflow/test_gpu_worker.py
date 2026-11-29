@@ -22,6 +22,7 @@ class AdmissionTest(unittest.TestCase):
             toolkit = root / "cuda"
             with (patch.object(gpu, "ROOT", root), patch.object(gpu, "HERE", manifest.parent),
                   patch.object(gpu, "X50_RUN_ROOT", run_root), patch.object(gpu, "X50_TOOLKIT", toolkit),
+                  patch.object(gpu, "DEFAULT_TOOLKIT", toolkit),
                   patch.object(gpu, "X50_MODELS", root / "models"),
                   patch.object(gpu, "X50_CHECKPOINT", root / "checkpoint")):
                 binary = run_root / "bin/barb-infer"
@@ -33,6 +34,9 @@ class AdmissionTest(unittest.TestCase):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(name)
                     path.chmod(0o700)
+                nvrtc = toolkit / "lib64/libnvrtc.so"
+                nvrtc.parent.mkdir()
+                nvrtc.write_text("nvrtc")
                 fixture = run_root / "inputs/qualification.json"
                 fixture.parent.mkdir()
                 fixture.write_text(json.dumps({"scenarios": [{"turns": ["prompt"] * 64}]}))

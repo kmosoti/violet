@@ -735,8 +735,12 @@ def admit_x50(record, manifest):
             or not 0 < len(profile["fixtures"]) <= len(X50_SLOTS)
             or set(profile["fixtures"]) - X50_SLOTS.keys()):
         raise ValueError("invalid X-50 study registration")
-    if Path(record["toolkit"]).resolve(strict=True) != X50_TOOLKIT.resolve(strict=True):
-        raise ValueError("X-50 requires the approved Blade CUDA SDK")
+    toolkit = Path(record["toolkit"]).resolve(strict=True)
+    if toolkit != DEFAULT_TOOLKIT.resolve(strict=True):
+        raise ValueError("X-50 requires the qualified Blade CUDA SDK")
+    components = ("lib64/libnvrtc.so", "nvvm/libdevice/libdevice.10.bc")
+    if any(digest(toolkit / rel) != digest(X50_TOOLKIT / rel) for rel in components):
+        raise ValueError("X-50 CUDA_PATH differs from the qualified SDK")
     if record.get("hard_mib") != 3584:
         raise ValueError("X-50 requires the 3,584 MiB X-00 GPU envelope")
 
@@ -790,7 +794,7 @@ def admit_x50(record, manifest):
             x50_scenarios=scenario_count, x50_turns=turns, x50_source_revisions=profile["revisions"],
             x50_model_sha256=profile["models"],
             x50_artifact_sha256=profile["artifacts"], x50_fixture_sha256=fixture_sha,
-            x50_registration_sha256=sha256(raw).hexdigest(),
+            x50_registration_sha256=sha256(raw).hexdigest(), x50_cuda_path=str(X50_TOOLKIT),
         )
         return
     raise ValueError("X-50 requires its exact reviewed invocation on four physical CPU cores")
