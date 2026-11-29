@@ -1,5 +1,6 @@
 //! Pure-Rust knowledge-base epistemic audit & counterfactual ablation runner (`xtask kb-audit`).
 
+mod baseline_measurements;
 mod exp_ab;
 mod exp_d;
 mod exp_e;
@@ -158,6 +159,7 @@ fn evaluate_gates(
         && exp_d.an_x28_null_rendered_na && exp_d.an_x04_ci_cleared_na && exp_d.c002_confirmed_live_hits == 0 && ctrl_ok;
     let exp_e_ok = exp_e.kahn_oracle_agreement_all_cuts && exp_e.monotonicity_verified && exp_e.idempotence_verified
         && exp_e.provenance_completeness.baseline_attempts_match && exp_e.provenance_completeness.baseline_cells_match
+        && exp_e.provenance_completeness.appended_attempts_pinned
         && exp_e.study_ablations.iter().all(|r| r.lineage_records_intact)
         && exp_e.shard_ablations.iter().all(|r| r.lineage_records_intact)
         && exp_e.epoch_ablations.iter().all(|r| r.lineage_records_intact);

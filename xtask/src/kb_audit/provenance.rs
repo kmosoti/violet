@@ -64,6 +64,7 @@ pub fn compute_code_sha256(root: &Path) -> Result<String, String> {
         "xtask/src/kb_audit/exp_ab.rs",
         "xtask/src/kb_audit/exp_d.rs",
         "xtask/src/kb_audit/exp_e.rs",
+        "xtask/src/kb_audit/baseline_measurements.rs",
         "xtask/src/kb_audit/exp_f.rs",
         "xtask/src/kb_audit/report.rs",
         "xtask/src/kb_audit/render.rs",

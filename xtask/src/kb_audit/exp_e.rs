@@ -7,9 +7,10 @@ use leonardo_verify::kb_ablation::{
 };
 use rusqlite::Connection;
 
+use super::baseline_measurements::check_provenance;
 use super::intents::{EPOCH_DEFINITIONS, HISTORICAL_SHARDS};
 use super::report::{
-    DiamondCutRow, ExperimentEReport, ProvenanceCompletenessRow, SliceAblationRow,
+    DiamondCutRow, ExperimentEReport, SliceAblationRow,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -113,55 +114,6 @@ pub fn run_experiment_e(
         epoch_ablations,
         provenance_completeness,
     })
-}
-
-fn check_provenance(base_conn: &Connection, conn: &Connection) -> Result<ProvenanceCompletenessRow, String> {
-    let base_attempts = load_attempt_tuples(base_conn)?;
-    let cur_attempts = load_attempt_tuples(conn)?;
-    let base_cells = load_cell_tuples(base_conn)?;
-    let cur_cells = load_cell_tuples(conn)?;
-    let (tot_a, no_git, no_in, no_ev): (i64, i64, i64, i64) = conn
-        .query_row(
-            "SELECT count(*), \
-             COALESCE(sum(CASE WHEN length(git_sha)!=40 OR git_sha GLOB '*[^0-9a-fA-F]*' THEN 1 ELSE 0 END), 0), \
-             COALESCE(sum(CASE WHEN length(input_sha256)!=64 OR input_sha256 GLOB '*[^0-9a-fA-F]*' THEN 1 ELSE 0 END), 0), \
-             COALESCE(sum(CASE WHEN length(evaluator_sha256)!=64 OR evaluator_sha256 GLOB '*[^0-9a-fA-F]*' THEN 1 ELSE 0 END), 0) \
-             FROM attempts",
-            [],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
-        )
-        .map_err(|e| e.to_string())?;
-    Ok(ProvenanceCompletenessRow {
-        total_attempts: tot_a as usize,
-        total_metric_cells: cur_cells.len(),
-        baseline_attempts_match: base_attempts == cur_attempts && base_attempts.len() == 83,
-        baseline_cells_match: base_cells == cur_cells && base_cells.len() == 1298,
-        missing_full_git_sha: no_git as usize,
-        missing_full_input_sha256: no_in as usize,
-        missing_full_evaluator_sha256: no_ev as usize,
-    })
-}
-
-fn load_attempt_tuples(conn: &Connection) -> Result<BTreeSet<String>, String> {
-    conn.prepare(
-        "SELECT attempt_id||'|'||study||'|'||host_profile||'|'||policy_revision||'|'||git_sha||'|'||input_sha256||'|'||evaluator_sha256||'|'||terminal_status||'|'||receipt_path||'|'||COALESCE(fabric_row,'') FROM attempts",
-    )
-    .map_err(|e| e.to_string())?
-    .query_map([], |r| r.get(0))
-    .map_err(|e| e.to_string())?
-    .collect::<Result<BTreeSet<_>, _>>()
-    .map_err(|e| e.to_string())
-}
-
-fn load_cell_tuples(conn: &Connection) -> Result<BTreeSet<String>, String> {
-    conn.prepare(
-        "SELECT attempt_id||'|'||arm_id||'|'||fit_id||'|'||cohort_id||'|'||stratum_id||'|'||budget_id||'|'||metric_id||'|'||CAST(value AS TEXT)||'|'||COALESCE(CAST(denominator AS TEXT),'') FROM metric_cells",
-    )
-    .map_err(|e| e.to_string())?
-    .query_map([], |r| r.get(0))
-    .map_err(|e| e.to_string())?
-    .collect::<Result<BTreeSet<_>, _>>()
-    .map_err(|e| e.to_string())
 }
 
 fn kahn_closure(

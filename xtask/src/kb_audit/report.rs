@@ -230,6 +230,7 @@ pub struct ProvenanceCompletenessRow {
     pub total_metric_cells: usize,
     pub baseline_attempts_match: bool,
     pub baseline_cells_match: bool,
+    pub appended_attempts_pinned: bool,
     pub missing_full_git_sha: usize,
     pub missing_full_input_sha256: usize,
     pub missing_full_evaluator_sha256: usize,

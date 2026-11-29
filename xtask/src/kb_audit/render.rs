@@ -150,9 +150,9 @@ pub fn render_markdown(r: &AuditReport) -> String {
     );
     let _ = writeln!(
         s,
-        "- **Attempts & Cells Provenance (`{}` attempts, `{}` cells):** `baseline_attempts_match={}`, `baseline_cells_match={}` | missing 40-hex `git_sha`=`{}`, missing 64-hex `input_sha256`=`{}`, missing 64-hex `evaluator_sha256`=`{}` (preserved verbatim).\n",
+        "- **Attempts & Cells Provenance (`{}` attempts, `{}` cells):** `baseline_attempts_match={}`, `baseline_cells_match={}`, `appended_attempts_pinned={}` | missing 40-hex `git_sha`=`{}`, missing 64-hex `input_sha256`=`{}`, missing 64-hex `evaluator_sha256`=`{}` (preserved verbatim).\n",
         r.experiment_e.provenance_completeness.total_attempts, r.experiment_e.provenance_completeness.total_metric_cells,
-        r.experiment_e.provenance_completeness.baseline_attempts_match, r.experiment_e.provenance_completeness.baseline_cells_match,
+        r.experiment_e.provenance_completeness.baseline_attempts_match, r.experiment_e.provenance_completeness.baseline_cells_match, r.experiment_e.provenance_completeness.appended_attempts_pinned,
         r.experiment_e.provenance_completeness.missing_full_git_sha, r.experiment_e.provenance_completeness.missing_full_input_sha256, r.experiment_e.provenance_completeness.missing_full_evaluator_sha256
     );
 
