@@ -14,6 +14,116 @@ import gpu_worker as gpu
 
 
 class AdmissionTest(unittest.TestCase):
+    def test_x50_pins_qualified_executables_toolkit_models_and_exact_argv(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            run_root = root / "x50-runs"
+            manifest = root / "workflow/x50-gpu.json"
+            toolkit = root / "cuda"
+            with (patch.object(gpu, "ROOT", root), patch.object(gpu, "HERE", manifest.parent),
+                  patch.object(gpu, "X50_RUN_ROOT", run_root), patch.object(gpu, "X50_TOOLKIT", toolkit),
+                  patch.object(gpu, "X50_MODELS", root / "models"),
+                  patch.object(gpu, "X50_CHECKPOINT", root / "checkpoint")):
+                binary = run_root / "bin/barb-infer"
+                verifier = run_root / "bin/metron-agent"
+                libdevice = toolkit / "nvvm/libdevice/libdevice.10.bc"
+                artifacts = {"barb_infer": binary, "metron_agent": verifier, "libdevice": libdevice}
+                models = gpu.x50_model_files()
+                for name, path in (artifacts | models).items():
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(name)
+                    path.chmod(0o700)
+                fixture = run_root / "inputs/qualification.json"
+                fixture.parent.mkdir()
+                fixture.write_text(json.dumps({"scenarios": [{"turns": ["prompt"] * 64}]}))
+                profile = {
+                    "schema": "violet-x50-blade-rehearsal-v1",
+                    "revisions": {"barb": "a" * 40, "metron": "b" * 40},
+                    "artifacts": {name: gpu.digest(path) for name, path in artifacts.items()},
+                    "models": {name: gpu.digest(path) for name, path in models.items()},
+                    "fixtures": {"qualification": gpu.digest(fixture)},
+                }
+                manifest.parent.mkdir()
+                manifest.write_text(json.dumps(profile))
+                output = run_root / "rehearsals/run-a/reply.json"
+                argv = list(map(str, [
+                    binary, "--backend", "cuda", "--accelerator", "blade", "--eval-conversations", fixture,
+                    "--modernbert-dir", gpu.X50_MODELS / "modernbert-base",
+                    "--qwen-dir", gpu.X50_MODELS / "qwen2.5-coder-1.5b-instruct",
+                    "--checkpoint", gpu.X50_CHECKPOINT, "--metron-verifier", verifier,
+                    "--deliberation-steps", "32", "--freeform-max-tokens", "16", "--out", output,
+                ]))
+                record = dict(build_receipt=manifest, command=argv, toolkit=toolkit, hard_mib=3584,
+                              physical_cores=4, gpu={})
+                tracked = manifest.read_bytes()
+                with patch.object(gpu.subprocess, "check_output", return_value=tracked):
+                    gpu.admit_candidate(record)
+                    self.assertEqual(record["gpu"]["x50_turns"], 64)
+                    self.assertEqual(record["gpu"]["x50_registration_sha256"], sha256(tracked).hexdigest())
+                    for change in (
+                        {"command": [*argv[:-1], str(root / "other.json")]},
+                        {"command": [*argv, "--allow-local-holdout"]},
+                        {"physical_cores": 3},
+                        {"hard_mib": 3072},
+                        {"toolkit": root},
+                    ):
+                        with self.subTest(change=change), self.assertRaises(ValueError):
+                            gpu.admit_candidate(record | change)
+                    output.parent.mkdir(parents=True)
+                    output.write_text("{}")
+                    with self.assertRaisesRegex(ValueError, "fresh registered"):
+                        gpu.admit_candidate(record)
+                    output.unlink()
+                    verifier.write_text("drift")
+                    with self.assertRaisesRegex(ValueError, "metron_agent"):
+                        gpu.admit_candidate(record)
+                    verifier.write_text("metron_agent")
+                    fixture.write_text(json.dumps({"scenarios": [{"turns": ["prompt"] * 63}]}))
+                    with self.assertRaisesRegex(ValueError, "public_fixture"):
+                        gpu.admit_candidate(record)
+                    manifest.write_text(json.dumps(profile | {"fixtures": {"qualification": gpu.digest(fixture)}}))
+                    with self.assertRaisesRegex(ValueError, "differs from the committed version"):
+                        gpu.admit_candidate(record)
+                with patch.object(gpu.subprocess, "check_output", return_value=manifest.read_bytes()):
+                    with self.assertRaisesRegex(ValueError, "turn envelope"):
+                        gpu.admit_candidate(record)
+
+    def test_x50_resource_gate_uses_exact_post_exit_kernel_peak_and_rss(self):
+        with TemporaryDirectory() as directory:
+            leaf = Path(directory)
+            counter = leaf / "dmem.peak"
+            swap = leaf / "memory.swap.peak"
+            measurements = {"sampled_peak_bytes": 1200 * gpu.MIB}
+            counter.write_text(f"{gpu.KEY} {1430 * gpu.MIB}\n")
+            swap.write_text("0\n")
+            with patch.object(gpu.resource, "getrusage", return_value=SimpleNamespace(ru_maxrss=2000 * 1024)):
+                gpu.finish_x50(measurements, leaf)
+                self.assertEqual(measurements["x50_dmem_peak_bytes"], 1430 * gpu.MIB)
+                self.assertEqual(measurements["x50_child_rss_peak_bound_bytes"], 2000 * gpu.MIB)
+                counter.write_text(f"{gpu.KEY} {3073 * gpu.MIB}\n")
+                with self.assertRaisesRegex(ValueError, "VRAM peak"):
+                    gpu.finish_x50(measurements, leaf)
+                counter.write_text(f"{gpu.KEY} {1430 * gpu.MIB}\n")
+                swap.write_text("4096\n")
+                with self.assertRaisesRegex(ValueError, "non-zero cgroup swap"):
+                    gpu.finish_x50(measurements, leaf)
+                counter.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    gpu.finish_x50(measurements, leaf)
+
+    def test_x50_output_is_hash_bound_and_a_partial_session_fails(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "reply.json"
+            measurements = {"x50_output": str(path), "x50_turns": 64, "x50_scenarios": 1}
+            summary = {"scenario_count": 1, "total_turns": 64, "error_turns": 0, "max_kv_growth_bytes": 0}
+            path.write_text(json.dumps(summary))
+            gpu.verify_x50_output(measurements)
+            self.assertEqual(measurements["x50_output_sha256"], gpu.digest(path))
+            for change in ({"total_turns": 63}, {"error_turns": 1}, {"max_kv_growth_bytes": 1}):
+                path.write_text(json.dumps(summary | change))
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "did not complete"):
+                    gpu.verify_x50_output(measurements)
+
     def test_limit_requires_both_numeric_getter_fields(self):
         reply = "namespace: /sys/fs/cgroup/path\n soft limit: 0 MiB\n hard limit: 512 MiB"
         gpu.numeric_limits(reply, 512)

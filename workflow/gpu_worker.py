@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import resource
 import subprocess
 import sys
 import time
@@ -44,7 +45,17 @@ X44_SCREEN_ROOT = Path("/data/violet/x44-screen")
 X44_STUDY_ROOT = Path("/data/violet/x44-runs")
 X45_STUDY_ROOT = Path("/data/violet/x45-runs")
 X46_STUDY_ROOT = Path("/data/violet/x46-runs")
+X50_RUN_ROOT = Path("/data/violet/x50-runs")
+X50_MODELS = Path("/data/violet/models")
+X50_CHECKPOINT = Path("/data/violet/x47-runs/train-v5/final")
+X50_TOOLKIT = Path.home() / ".cache/violet/fedora-44-r620-cu135/native/usr/local/cuda-13.5"
 DIRECTED_OUTPUT = Path("/data/violet/x30-nextgqa-intake/directed-v1/gpu")
+
+X50_SLOTS = {
+    "smoke": (1, range(1, 9), "2", "4"),
+    "qualification": (1, range(64, 129), "32", "16"),
+    "diagnostic": (6, range(22, 23), "32", "16"),
+}
 
 
 def digest(path):
@@ -314,6 +325,9 @@ def admit_candidate(record):
     if manifest == x46_study_manifest():
         admit_x46_study(record, manifest)
         return
+    if manifest == x50_manifest():
+        admit_x50(record, manifest)
+        return
     args = record["command"]
     parity = ROOT / "experiments/X-01/runs"
     models = ROOT / "experiments/model-comparisons/runs"
@@ -410,6 +424,10 @@ def x45_study_manifest():
 
 def x46_study_manifest():
     return ROOT / "experiments/X-46/study_gpu.json"
+
+
+def x50_manifest():
+    return HERE / "x50-gpu.json"
 
 
 _X45_STAGE_PROMPTS = {
@@ -653,6 +671,147 @@ def admit_x46_study(record, manifest):
         "vision_projection_sha256": split_cfg["manifest_sha256"],
         "x45_nomination_sha256": profile["nomination_sha256"],
     })
+
+
+def x50_model_files():
+    return {
+        "modernbert_config": X50_MODELS / "modernbert-base/config.json",
+        "modernbert_tokenizer": X50_MODELS / "modernbert-base/tokenizer.json",
+        "modernbert_weights": X50_MODELS / "modernbert-base/model.safetensors",
+        "qwen_config": X50_MODELS / "qwen2.5-coder-1.5b-instruct/config.json",
+        "qwen_generation_config": X50_MODELS / "qwen2.5-coder-1.5b-instruct/generation_config.json",
+        "qwen_tokenizer": X50_MODELS / "qwen2.5-coder-1.5b-instruct/tokenizer.json",
+        "qwen_weights": X50_MODELS / "qwen2.5-coder-1.5b-instruct/model.safetensors",
+        "v5_manifest": X50_CHECKPOINT / "manifest.json",
+        "v5_weights": X50_CHECKPOINT / "model.safetensors",
+    }
+
+
+def x50_pins(pins, inputs):
+    if not isinstance(pins, dict) or set(pins) != set(inputs):
+        raise ValueError("invalid X-50 artifact registration")
+    for name, path in inputs.items():
+        if (not isinstance(pins[name], str) or not re.fullmatch(r"[0-9a-f]{64}", pins[name])
+                or path.resolve(strict=True) != path or not path.is_file()
+                or digest(path) != pins[name]):
+            raise ValueError(f"X-50 artifact differs from registration: {name}")
+
+
+def x50_read_json(path, max_bytes):
+    with path.open("rb") as stream:
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"X-50 JSON exceeds byte limit: {path.name}")
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError(f"X-50 expects an object: {path.name}")
+    return data
+
+
+def admit_x50(record, manifest):
+    raw = reviewed_bytes(manifest)
+    profile = json.loads(raw)
+    if (not isinstance(profile, dict)
+            or set(profile) != {"schema", "revisions", "artifacts", "models", "fixtures"}
+            or profile["schema"] != "violet-x50-blade-rehearsal-v1"
+            or not isinstance(profile["revisions"], dict)
+            or set(profile["revisions"]) != {"barb", "metron"}
+            or any(not isinstance(rev, str) or not re.fullmatch(r"[0-9a-f]{40}", rev)
+                   for rev in profile["revisions"].values())
+            or not isinstance(profile["fixtures"], dict)
+            or not 0 < len(profile["fixtures"]) <= len(X50_SLOTS)
+            or set(profile["fixtures"]) - X50_SLOTS.keys()):
+        raise ValueError("invalid X-50 study registration")
+    if Path(record["toolkit"]).resolve(strict=True) != X50_TOOLKIT.resolve(strict=True):
+        raise ValueError("X-50 requires the approved Blade CUDA SDK")
+    if record.get("hard_mib") != 3584:
+        raise ValueError("X-50 requires the 3,584 MiB X-00 GPU envelope")
+
+    binary = X50_RUN_ROOT / "bin/barb-infer"
+    verifier = X50_RUN_ROOT / "bin/metron-agent"
+    args = record["command"]
+    if not args or record.get("physical_cores") != 4:
+        raise ValueError("X-50 requires its exact reviewed invocation on four physical CPU cores")
+    output = Path(args[-1])
+    run_id = output.parent.name
+    if (output != X50_RUN_ROOT / "rehearsals" / run_id / "reply.json"
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", run_id)
+            or output.resolve() != output or output.exists()):
+        raise ValueError("X-50 requires a fresh registered rehearsal output path")
+
+    for slot, fixture_sha in profile["fixtures"].items():
+        fixture = X50_RUN_ROOT / "inputs" / f"{slot}.json"
+        scenario_count, permitted_turns, depth, tokens = X50_SLOTS[slot]
+        models = [
+            "--modernbert-dir", str(X50_MODELS / "modernbert-base"),
+            "--qwen-dir", str(X50_MODELS / "qwen2.5-coder-1.5b-instruct"),
+            "--checkpoint", str(X50_CHECKPOINT),
+        ]
+        expected = [
+            str(binary), "--backend", "cuda", "--accelerator", "blade",
+            "--eval-conversations", str(fixture), *models, "--metron-verifier", str(verifier),
+            "--deliberation-steps", depth, "--freeform-max-tokens", tokens, "--out", str(output),
+        ]
+        if args != expected:
+            continue
+        x50_pins(profile["artifacts"], {
+            "barb_infer": binary, "metron_agent": verifier,
+            "libdevice": X50_TOOLKIT / "nvvm/libdevice/libdevice.10.bc",
+        })
+        if not os.access(binary, os.X_OK) or not os.access(verifier, os.X_OK):
+            raise ValueError("X-50 binaries must be executable")
+        x50_pins({"public_fixture": fixture_sha}, {"public_fixture": fixture})
+        x50_pins(profile["models"], x50_model_files())
+        suite = x50_read_json(fixture, 256 * 1024).get("scenarios")
+        if not isinstance(suite, list) or len(suite) != scenario_count:
+            raise ValueError("X-50 fixture differs from the registered scenario envelope")
+        if any(not isinstance(s, dict) or not isinstance(s.get("turns"), list)
+               or not s["turns"] or any(not isinstance(t, str) or not t.strip() for t in s["turns"])
+               for s in suite):
+            raise ValueError("X-50 fixture contains invalid turns")
+        turns = sum(len(s["turns"]) for s in suite)
+        if turns not in permitted_turns:
+            raise ValueError("X-50 fixture differs from the registered turn envelope")
+        record["gpu"].update(
+            profile="x50-blade-rehearsal", x50_slot=slot, x50_output=str(output),
+            x50_scenarios=scenario_count, x50_turns=turns, x50_source_revisions=profile["revisions"],
+            x50_model_sha256=profile["models"],
+            x50_artifact_sha256=profile["artifacts"], x50_fixture_sha256=fixture_sha,
+            x50_registration_sha256=sha256(raw).hexdigest(),
+        )
+        return
+    raise ValueError("X-50 requires its exact reviewed invocation on four physical CPU cores")
+
+
+def finish_x50(gpu, leaf):
+    # The kernel high-water mark includes short-lived allocations between samples.
+    peak = charge(leaf, "dmem.peak")
+    # Linux wait accounting records the high-water RSS of the largest waited child.
+    # Previous setup children are included, so this bounds the foreground BARB process.
+    rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * 1024
+    swap = int((leaf / "memory.swap.peak").read_text())
+    gpu.update(x50_dmem_peak_bytes=peak, x50_dmem_peak_source="dmem.peak",
+               x50_child_rss_peak_bound_bytes=rss, x50_child_rss_peak_source="RUSAGE_CHILDREN",
+               x50_swap_peak_bytes=swap)
+    if not 0 < peak <= 3072 * MIB or peak < gpu["sampled_peak_bytes"]:
+        raise ValueError("X-50 failed the 3,072 MiB kernel VRAM peak bound")
+    if not 0 < rss <= 3584 * MIB:
+        raise ValueError("X-50 failed the 3,584 MiB child RSS peak bound")
+    if swap != 0:
+        raise ValueError("X-50 observed non-zero cgroup swap usage")
+
+
+def verify_x50_output(gpu):
+    path = Path(gpu["x50_output"])
+    if path.resolve(strict=True) != path:
+        raise ValueError("X-50 rehearsal output path changed")
+    result = x50_read_json(path, 16 * MIB)
+    gpu["x50_output_sha256"] = digest(path)
+    if (result.get("scenario_count") != gpu["x50_scenarios"]
+            or result.get("total_turns") != gpu["x50_turns"]
+            or result.get("error_turns") != 0
+            or result.get("max_kv_growth_bytes") != 0):
+        raise ValueError("X-50 rehearsal did not complete its registered turns with zero logical KV growth")
 
 
 def admit_x44_screen(record, manifest):
@@ -1341,6 +1500,8 @@ def execute(record, leaf, receipt, cancel, run_command):
     else:
         verify_gate(record, record["gate"])
         admit_candidate(record)
+        if gpu.get("profile") == "x50-blade-rehearsal":
+            env["CUDA_PATH"] = str(X50_TOOLKIT)
         if gpu.get("film_slot") == DIRECTED_SLOT:
             env["VIOLET_DIRECTED_REGISTRATION_SHA256"] = gpu["vision_registration_sha256"]
         physical = command(["/usr/bin/nvidia-smi", "-i", BDF, "--query-gpu=memory.total,memory.free",
@@ -1360,6 +1521,7 @@ def execute(record, leaf, receipt, cancel, run_command):
         gpu["sampled_peak_bytes"] = max(gpu["sampled_peak_bytes"], usage)
         return usage
     record["effective"]["cuda_visible"] = gpu["uuid"]
+    x50_result = None
     try:
         if record["mode"] == "qualification":
             if record.get("match_bytes") is not None:
@@ -1372,6 +1534,9 @@ def execute(record, leaf, receipt, cancel, run_command):
                     stream.flush()
                     gpu["probe_sha256"] = digest(trace)
         result = run_command(record["command"], cancel, env=env, sample=sample)
+        if gpu.get("profile") == "x50-blade-rehearsal":
+            x50_result = result
+            gpu.update(x50_candidate_exit=result[0], x50_candidate_cancel_signal=result[1])
         if result == (0, None) and gpu.get("film_slot") == TEMPORAL_SLOT:
             gpu["vision_receipt_sha256"] = digest(TEMPORAL_OUTPUT / "receipt.json")
         if result == (0, None) and gpu.get("film_slot") == DIRECTED_SLOT:
@@ -1394,3 +1559,9 @@ def execute(record, leaf, receipt, cancel, run_command):
             time.sleep(0.05)
         else:
             raise ValueError("worker retained device memory after command exit")
+        if gpu.get("profile") == "x50-blade-rehearsal":
+            try:
+                if x50_result == (0, None):
+                    verify_x50_output(gpu)
+            finally:
+                finish_x50(gpu, leaf)
