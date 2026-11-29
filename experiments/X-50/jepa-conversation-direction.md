@@ -2,6 +2,19 @@
 
 BARB’s target is a conversational AI that carries a learned model of the dialogue across turns, predicts how that state will change under different actions, and chooses what to do before it writes a reply. The target inference path uses latent prediction, typed action selection, and non-autoregressive rendering. Turn-by-turn updates from users and tools are part of the model. The system can reason across turns without generating a token-by-token reasoning trace.
 
+## General and Worker intelligence runtimes
+
+The classes describe responsibility and authority. Both can use JEPA, and a single checkpoint can serve either class if the runtime enforces the corresponding interface.
+
+| Class | Responsibility | Scope |
+| --- | --- | --- |
+| **General** | Maintain the conversation, track goals and constraints, decide whether to answer, clarify, or delegate, and integrate returned evidence. | Owns session continuity and commits the final response within the user’s authority. Can handle a turn directly. |
+| **Worker** | Solve a delegated task, such as ranking interpretations or proposing a candidate that satisfies a bounded set of constraints. Return a proposal with supporting evidence, or report why it cannot resolve the task. | Receives relevant inputs and a defined tool and compute budget. May retain state within the job. Can propose a change to session state through its result. |
+
+Use a typed handoff carrying the task ID, the revision of the inputs, the constraints, and the expected result type. Bind the result to the same task and input revision. If a user correction changes a relevant premise while a Worker is running, General must revalidate the result against the new premise or request fresh work before using it. Worker agreement does not grant verification. Metron provides independent verdicts for supported domains, and the renderer expresses the committed decision. Violet’s existing module catalog and coordinator provide typed request, result, and evidence interfaces to build on. [Violet module interoperability](../intelligence-modules/interoperability.md) · [Composite architecture](../intelligence-modules/composite-architecture.md)
+
+Evaluate General on cross-turn state tracking, delegation, and recovery after a correction. Evaluate Workers on task correctness, abstention, and cost. To test whether delegation earns its cost, compare General alone with General plus a Worker under matched tool access and an end-to-end budget. Include a case in which a late Worker result conflicts with a correction so that a correct final answer requires General to handle the conflict.
+
 ## What the model should learn
 
 Encode the current utterance and any new tool observation into the prior dialogue state. Predict the effect of candidate actions such as answering, asking a focused question, or submitting a typed proposal to Metron. Train against embeddings of observed successor states, masking the parts the predictor is meant to infer. Train for useful distinctions such as an active constraint versus a revoked one, and retain source references for facts that must be copied exactly. A verifier result becomes an observation only after the action that produced it.
