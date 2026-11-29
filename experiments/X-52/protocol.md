@@ -2,17 +2,17 @@
 
 ## Question and status
 
-**Status: proposed protocol; launch only after the source and custody gates below are recorded.** Does a small future-only latent predictor, trained on human conversation histories, improve prediction of the next social/action state over strong supervised and persistence controls when workflow context and history are held fixed and meaning is changed by a human-grounded semantic flip?
+Does a small future-only latent predictor trained on human conversations improve prediction of observable state changes over supervised and persistence controls when workflow and action history are fixed and a user instruction changes the correct outcome?
 
 This is a calibration-first study, not evidence that a model has social understanding. The first paid phase is an actual Train-only Colab calibration smoke capped at **10 CU**. The total campaign ceiling, including all later training, is **200 CU**. No phase may exceed the remaining campaign budget. Do not spend the next allocation until the preceding phase has a written decision and the protocol's stop conditions are met.
 
 ## Source and model boundary
 
-- Pin the ABCD human-conversation source to revision `6b8700ce…8034` and use its **Train split only** for all Colab uploads, fitting, calibration, and smoke measurements. Record the full immutable revision, exact Train file list, and hashes in the run receipt before launch. Do not infer or reconstruct a split from filenames.
+- Use the official ABCD **Train split only** on Colab. The release revision is `6b8700ce67c6b37b062dd7a60abc76d7ef832a97` and contains 8,034 Train dialogues. The upload receipt binds the selected rows to the source archive and exporter.
 - The architecture donor is Social-JEPA: a frozen RoBERTa-base-class encoder (about 125M parameters) with a small approximately 64-dimensional predictor. Treat these as design targets until the exact model/configuration is pinned; do not claim a particular donor checkpoint or reproduce donor results without verified provenance.
-- Predict only future state: train one-step (`h=1`) and three-step (`h=3`) heads from observed history. No target may include the current/past state, answer-key fields, future text, or an outcome-derived feature. Freeze encoder weights; train only the declared projection/predictor and heads. Record tokenization, pooling, latent normalization, loss, optimizer, initialization, seeds, and parameter counts before the smoke.
+- Predict representations of the logged future windows. At `h=1`, the target encodes the selected action's recorded response. The longer head encodes the three complete following human turns where available. Mask an incomplete longer target. The context ends immediately before the selected action and includes previously observed action responses. Keep the selected action in its own input. Gold annotations and future observations stay outside the model's context and features.
 - SGD auxiliary data has distinct provenance from ABCD. It is **deferred**: it may be considered only in a separately registered later phase, with its source revision, split, licenses/custody, overlap audit, and contribution reported separately. Never silently merge it into ABCD Train or use it to tune the first smoke.
-- X-51's 12/16 shared-error cases are a prespecified diagnostic slice, not additional training data and not an independent estimate of generalization. Keep their provenance and overlap status explicit; if any case or answer was exposed during fitting or selection, label it contaminated and exclude it from confirmatory scoring.
+- X-51's four shared interpretation failures, from two arms that each passed 12 of 16 held episodes, define a diagnostic slice. Keep these cases outside fitting and confirmatory scoring.
 
 ## Phased execution
 
@@ -25,6 +25,8 @@ Prepare a prospective local evaluation set from human material with paired examp
 ### Phase 1 — Train-only calibration smoke (≤10 CU)
 
 Run the smallest real training job needed to establish that the pinned Train-only pipeline loads, optimizes the declared heads, produces finite losses/gradients, and yields reproducible checkpoints and resource receipts. This is an operational calibration smoke, not a benchmark and not a performance claim. Do not evaluate official test or prospective holdout, tune on them, or report a generalization result from this phase. Stop at 10 CU even if calibration is incomplete; document the failure and seek a new explicit phase plan within the 200 CU ceiling.
+
+The smoke uses 32 source-ordered Train dialogues and 117 action rows. The frozen public RoBERTa-base encoder uses 256 input tokens per window at most and attention-masked mean pooling. The predictor uses a fixed signed projection to 64 dimensions, train-only target normalization, and direct heads for the two horizons. Both two-epoch fits observe the same logged action history. The text arm also receives the encoded prefix. The donor workflow label is retained for audit. This phase tests direct logged-action forecasting. Multi-step planning requires an executable environment or verified interventions.
 
 ### Later phases — conditional
 
@@ -49,7 +51,7 @@ Counterfactual claims are allowed only when the donor environment is executable 
 
 ## Resource and integrity limits
 
-- Do not fit or fine-tune on local machines. Local work is limited to custody checks, frozen-candidate inference, and scoring after candidate identity is fixed.
+- Fit and fine-tune on Colab. Local work covers builds, custody checks and inference qualification. Held scoring requires a frozen candidate.
 - On G15, cap the experiment process at **4096 MiB** and target **≤3072 MiB peak**. Record measured peak and workload. If the target is exceeded, report it; do not silently shrink the model or change precision after seeing evaluation outcomes.
 - Keep official test data and keys local. No test-derived gradients, checkpoint selection, prompt changes, threshold tuning, or repeated retries. Record every attempted candidate and failed run.
 - Receipts must bind source and split identity, data hashes, code/config/checkpoint hashes, seed, CU consumed, hardware/runtime, and any deviations. Do not claim an artifact, executable donor environment, intervention, or test suite exists until inspected and pinned.
