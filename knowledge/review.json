@@ -2655,6 +2655,15 @@
       "scope": "Six-feature local action prediction in a deterministic conversational commitment world.",
       "caveat": "One pilot with four actions and one frozen readout.",
       "year": 2026
+    },
+    {
+      "id": "V-X51-HOLARCHY-RESULT",
+      "title": "X-51 conversational holarchy pilot results",
+      "url": "experiments/X-51/evidence.json",
+      "kind": "local experiment receipt",
+      "scope": "Action-conditioned BARB compared with an explicit local policy, with history controls and paired complete-episode scoring.",
+      "caveat": "This bounded domain uses six discrete local features, a fixed target embedding and one small training run. Eight independent Confirm families determine the interval.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5363,6 +5372,20 @@
         "V-X50-SEMANTIC-TRAIN48",
         "V-X50-STABILITY-PROTOCOL"
       ]
+    },
+    {
+      "id": "F-194",
+      "as_of": "2026-11-29",
+      "basis": "Frozen Confirm manifest 90ea6e69b0254f34a96d49c7ec7f0c199146a189a608b2386b923fffd9a6ffdb and comparison receipt 890bd3f0e7f785a682550b4fd1a2dff633fba1d808d6a34ba248c24b59cb3177.",
+      "statement": "On Confirm the learned BARB policy passed 12/16 conversations and the explicit tracker passed 12/16. The paired difference was 0 percentage points with a family-clustered 95% interval of [0, 0]. The learned policy did not clear the registered promotion threshold.",
+      "limitation": "This bounded domain uses six discrete local features, a fixed target embedding and one small training run. Eight independent Confirm families determine the interval.",
+      "subjects": [
+        "X-51"
+      ],
+      "sources": [
+        "V-X51-HOLARCHY-RESULT",
+        "V-X51-HOLARCHY-PROTOCOL"
+      ]
     }
   ],
   "pinned_receipts": {
@@ -5439,7 +5462,8 @@
     "experiments/public-models/rust-tune/result-01.json": "5fb15aa0415cca4c3177f13fd7d967d35faef8bc69b4fb12a042001aeb03a826",
     "experiments/intelligence-modules/result-01.json": "f9f7a84231a7ef2a9d30e0bf46f231ee881a4b55f3a4ec45ed299632f16c459c",
     "experiments/X-40/runs/kb-ablation-audit-r1-failed.json": "7a6685bfd7c37a71b941e85c3b1eac7eacdbf92e690151119820b3569ab3f8e7",
-    "knowledge/policy-v3.json": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9"
+    "knowledge/policy-v3.json": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9",
+    "experiments/X-51/evidence.json": "4aab00349773e9ade5e404c2b16a3b46003bd6c6451ba6c29acd6ea160678e1f"
   },
   "experiments": [
     {
@@ -6478,11 +6502,12 @@
         "phase": "Developmental holarchy pilot",
         "dependencies": "",
         "priority": "Wave 7",
-        "status": "in_progress"
+        "status": "not_promoted"
       },
       "origin": "experiments/X-51/protocol.md",
       "sources": [
-        "V-X51-HOLARCHY-PROTOCOL"
+        "V-X51-HOLARCHY-PROTOCOL",
+        "V-X51-HOLARCHY-RESULT"
       ]
     }
   ],
