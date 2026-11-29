@@ -1,76 +1,63 @@
-# Study X-49 Protocol (`Q-B.A.R.B.` / `Q-JEPA`): Factorized Tensor-Network & Interference-Capable Probabilistic Latent World Model
+# Study X-49 Protocol (`Q-B.A.R.B.` / `UWM-JEPA`): Real-Valued Tensor-Network MPS Multi-Hypothesis Belief State on the Stateful JEPA Brain
 
-**State:** `waiting` (prerequisites: `["X-47"]`; research vector preregistered at `0.00 CU`)  
-**Scope & Non-Goals:** Investigate whether quantum-inspired mathematical structure — specifically **Tensor-Network Matrix Product States (MPS)** and optional **complex-valued phase interference** combined with JEPA latent prediction, Tiny Recursive Model (`TRM`) refinement, 5-axis energy critique, and `Metron` symbolic measurement — enables `B.A.R.B.` to maintain and refine correlated distributions over possible latent futures without expanding every future in language, within the hard local deployment envelope (`<= 3,072 MiB` app VRAM on `g15-01` 4 GiB RTX 3050 Ti / `fedora-blade` `3,584 MiB` `dmem`, `<= 3,584 MiB` RSS, `0 B` swap, `0 B` retained VRAM). Explicitly **excludes** quantum circuit simulation and makes **zero** quantum hardware or exponential speedup claims.
-
----
-
-## 1. Central Research Question
-
-> *Can a continually adaptive reasoning and engineering model reason over a structured, correlated distribution of possible futures in latent space — maintaining, refining, and evaluating competing hypotheses before committing — without generating every candidate future as natural language tokens, and beat a matched-budget classical probabilistic mixture JEPA within the `<= 3,072 MiB` local VRAM envelope?*
-
-Conventional deterministic JEPA predicts a single latent state ($\hat{z}_{t+1} = P_\theta(z_t, a_t)$). **`Q-B.A.R.B.` (`Q-JEPA`)** replaces single-trajectory prediction with a factorized probability representation over competing latent hypotheses so incompatible candidates can be weighed, refined, or suppressed in latent space prior to symbolic verification.
+**State:** `waiting` (prerequisites: `["X-50"]`; Stage 2 of the revamped 3-stage `X-50 -> X-49 -> X-48` program, preregistered at `0.00 CU`)  
+**Scope & Non-Goals:** Layer a factorized **Matrix Product State (`MPS`, $O(n d \chi^2)$)** multi-hypothesis latent belief representation (Priority #1: real-valued pure-Rust `Burn` + `CubeCL` contractions; Priority #2: conditional complex phase interference $\psi_i = r_i e^{i\phi_i}$ ablation) onto the **Stage-1 (`X-50`) winning Stateful JEPA Brain + Library Translator**. Tests whether maintaining correlated distributions over partially observed user intents, hidden system states, and competing engineering hypotheses in latent space outperforms both deterministic stateful JEPA (`Arm C`, `X-50` winner) and a matched-budget classical probabilistic mixture JEPA (`Arm B` kill-switch) within `<= 3,072 MiB` peak local app VRAM (`0 B` retained). Explicitly **excludes** quantum circuit simulation and makes **zero** quantum hardware or exponential speedup claims.
 
 ---
 
-## 2. Six Computational Principles & Architecture Mapping
+## 1. Central Research Question (Post-`X-50` Partial Observability & Belief Tracking)
 
-Priority order: **Tensor-Network MPS (#1, starting real-valued)** -> **Complex-valued phase interference (#2, empirical ablation)** -> Simulated quantum circuits (#3, out of scope unless a clear bottleneck demands it).
+> *Once `Study X-50` establishes a working Stateful JEPA Brain + `Metron` + Library Translator (`Gen-3` Cross-Attention or `BD3-LM` Block Diffusion), deterministic workspace state $W_K^{(t)}$ still commits to a **single point estimate** per turn. Under partial observability (`UWM-JEPA`, `arXiv:2605.25313`) — ambiguous user requirements, unobserved root causes in debugging, or coupled `Nomos`/`FabricO11y` infrastructure knobs — can a real-valued $O(n d \chi^2)$ MPS belief state track correlated competing hypotheses across turns, ask higher-information-gain clarifying questions, and collapse cleanly via `Metron` verification while beating a matched-parameter classical mixture JEPA (`Arm B`) inside `<= 3,072 MiB` VRAM?*
 
-| Principle | Research Donor | Responsibility | B.A.R.B. / Metron Component Mapping |
+---
+
+## 2. Six Computational Principles & Post-`X-50` Architecture Mapping
+
+Priority order: **Real-valued Tensor-Network MPS (#1)** -> **Complex-valued phase interference (#2, strictly gated on #1 beating classical controls)** -> Simulated quantum circuits (#3, out of scope).
+
+| Principle | Research Donor | Responsibility | Post-`X-50` `B.A.R.B.` / `Metron` Mapping |
 | --- | --- | --- | --- |
-| **1. Latent prediction** | `JEPA`, `LeJEPA`, `V-JEPA 2`, `LeVJEPA` | Encode states and predict action-conditioned latent consequences | `barb-encoder` (`ModernBERT` + `GraphJepaAdapter`) + `PerceiverWorkspace` (`128x512`) + `SIGReg`/`IsoCovReg` |
-| **2. Superposition-inspired representation** | Tensor-network Born machines / MPS (`Generator-Enhanced Optimization`, `Enhancing Generative Models via Quantum Correlations`) | Compress correlated joint distributions over discrete/hypothesis variables in $O(n d \chi^2)$ instead of $O(d^n)$ | Prospective `barb-core` real-valued MPS workspace module (Priority #1; optional complex ablation in Arm `E`) |
-| **3. Interference** | Complex-valued neural networks ($\psi_i = r_i e^{i\phi_i}$) | Encode reinforcement vs cancellation via relative phase $\Delta\phi$ alongside magnitude $r_i$ | Experimental phase-coupled latent channels (Priority #2; logical contradiction mapping must be learned and verified, never assumed) |
-| **4. Recursive refinement** | Tiny Recursive Models (`TRM`) | Iterative latent reasoning refinement across depths `k = 1..32` at `0 B` recurrent KV growth | `barb-core::RecurrentCognitiveCell` |
-| **5. Energy minimization** | Energy-based models (`EBM`) | Score candidate actions/hypotheses across `5` calibrated axes (`goal_discrepancy`, `consistency`, `uncertainty`, `risk`, `compute_cost`) | `barb-core::EnergyHead` + `CandidateMenuAdapter` |
-| **6. Measurement-inspired selection & continual loop** | Symbolic solvers, compilers, proofs, reality feedback | Collapse latent proposals into verified admissible actions; feed prediction discrepancy back to JEPA | `Metron` (`Z3`/`Varisat`/`rustc`, `VerifiedToken`) + `Nomos` execution + `FabricO11y` telemetry (`g15-01` / `fedora-blade` tuning loops) |
+| **1. Stateful latent transition & memory** | `LeJEPA`, `UWM-JEPA` (`arXiv:2605.25313`), `Titans` | Encode turns/observations and propagate cross-turn dialogue & world state | `X-50` Phase-0 Stateful `PerceiverWorkspace` (`W_K^{(t)}`) + live `TitansFastMemory` + `MixSIGReg`/`X-17` |
+| **2. Factorized multi-hypothesis belief (`MPS`)** | Tensor-network Born machines / MPS (`O(n d \chi^2)`) | Represent correlated joint beliefs over $n$ coupled latent intent/constraint variables without $O(d^n)$ blowup or token tree search | New `barb-core::mps` real-valued MPS belief module over `W_K^{(t)}` hypothesis factors (`Arm D` / `Arm F`) |
+| **3. Conditional phase interference** | Complex-valued networks ($\psi_i = r_i e^{i\phi_i}$) | Test empirically whether relative phase $\Delta\phi$ improves incompatible-branch cancellation over real MPS | Isolated `Arm E` ablation (**unlocked only if real-valued `Arm D` beats `Arm B` & `Arm C`**; solver verification remains mandatory) |
+| **4. Recursive refinement (`TRM`)** | Tiny Recursive Models + spectral bounds (`arXiv:2611.31513`) | Refine MPS marginals / latent state across `k = 1..32` at `0 B` recurrent KV growth | `barb-core::RecurrentCognitiveCell` |
+| **5. Energy & epistemic entropy routing** | `EBM` + `Inside-JEPA` / `UWM-JEPA` uncertainty | Score candidate contractions across `5` energy axes + belief entropy to choose `RenderDirect`, `AskClarification`, or `HaltAndVerify` | `barb-core::EnergyHead` + MPS marginal entropy gate |
+| **6. Symbolic measurement & translator** | `Metron` (`Z3`/`Varisat`/`rustc`), `Nomos`/`FabricO11y`, `X-50` Translator | Collapse incompatible hypotheses via exact solver/compiler checks or targeted user clarification; verbalize via `X-50` winning translator (`T1` or `T2`) | `../metron/agent` (`VerifiedToken`) + `X-50` promoted outbound codec |
 
-### Tensor-Network Scaling Example (Why MPS First)
-For $n$ local discrete variables of dimension $d$ and bond dimension $\chi$, dense amplitude storage scales as $O(d^n)$ whereas an MPS scales as $O(n d \chi^2)$:
-- Example ($n = 30$ binary variables, $d = 2$, $\chi = 54$): dense storage needs $2^{30} = 1,073,741,824$ complex FP32 amplitudes (`8,192 MiB`, exceeding local GPUs by >`2x`), whereas an MPS needs `163,512` complex FP32 parameters (`1.247 MiB` excluding runtime scratch), trading full arbitrary-entanglement expressivity for bounded bond-dimension efficiency.
-- **Practical engineering bias:** Start with **real-valued MPS** kernels in pure Rust (`Burn` + `CubeCL`), since complex arithmetic doubles storage/FLOPs on RTX 3050 Ti / 3060 vs real GEMM/contractions; isolate complex interference in Arm `E`.
+### Tensor-Network Scaling Anchor
+For $n = 30$ binary hypothesis variables ($d = 2$) and bond dimension $\chi = 54$, dense joint storage requires $2^{30}$ amplitudes (`8,192 MiB`), whereas a real-valued MPS requires `163,512` parameters (`< 0.65 MiB` in FP32 plus bounded contraction scratch), fitting effortlessly inside the `<= 200 MiB` workspace slice of `B.A.R.B.`'s `<= 3,072 MiB` local VRAM envelope (`1,768 MiB` measured base in `X-47` `v5`, `1,649 MiB` in `X-46b` `B6`).
 
 ---
 
-## 3. Deployment Memory Budget & Envelope Reconciliation
+## 3. Staged Six-Arm Falsification Matrix (`Arms A–F`)
 
-Heavy pretraining/sweeps run in the cloud (Colab); only the smallest experimentally validated architecture deploys locally. The user's exploratory `Q-JEPA` allocation vs the hard `B.A.R.B.` deployment ceiling (`<= 3,072 MiB`):
+Evaluated under **matched parameter count, matched Colab training CU, matched wall-clock inference budget, and identical `X-50` outbound translator + `Metron` verifier**:
 
-| Subsystem | Exploratory Draft Budget (`MiB`) | Target Sealed Local Target (`MiB`) | Notes |
-| --- | ---: | ---: | --- |
-| Quantized lexical codec (`Q4_0` `Qwen2.5-Coder` + `SoftPrefix`) | `800` | `~850–1,000` | Aligned with measured `X-46b` `Q4_0` footprint |
-| JEPA encoder + predictor (`ModernBERT` / compact encoder) | `400` | `<= 400` | FP16 weights; `no_grad` at deployment |
-| Recursive reasoning core (`TRM` + `EnergyHead`) | `200` | `<= 32` | Ping-pong fixed state (`0 B` KV growth) |
-| Tensor-network workspace (real-valued MPS) | `200` | `<= 200` | Scaled by bond dimension $\chi$ & horizon |
-| Activations and KV caches | `800` | `<= 310` | Gen-2 KV ring + transient buffers |
-| CUDA runtime / context & scratch buffers | `1,000` | `<= 480` | Pooled CubeCL buffers, **`0 B` retained at teardown** |
-| **Planned Total / Headroom** | **`3,400` (`696` < `4,096`)** | **`<= 3,072 MiB` hard cap** | Must satisfy `<= 3,072 MiB` peak app VRAM on `g15-01` & `fedora-blade` (`3,584 MiB` `dmem`, `<= 3,584 MiB` RSS, `0 B` swap) before promotion |
+| Arm | Architecture | Primary Question Isolated | Execution Gate |
+| --- | --- | --- | --- |
+| **`A`** | Single-step deterministic Stateful JEPA (`k = 1`, `X-50` translator) | Non-recurrent deterministic baseline | Stage 1 |
+| **`B`** | Stateful JEPA + **classical $M$-component diagonal/low-rank Gaussian/categorical mixture** | **Primary non-quantum kill-switch control** for multi-hypothesis belief tracking | Stage 1 |
+| **`C`** | Deterministic Stateful JEPA + `TRM` (`k = 32`, **`X-50` promoted winner**) | Incumbent deterministic recurrent stateful baseline | Stage 1 (`0 CU` reuse) |
+| **`D`** | Stateful JEPA + **real-valued MPS belief state** (`k = 1`) | Pure value of $O(n d \chi^2)$ correlated factorization over `A` and `B` | Stage 1 |
+| **`F`** | Stateful JEPA + **real-valued MPS + `TRM` refinement (`k = 32`, `Q-B.A.R.B.-Real`)** | Combined value of correlated multi-hypothesis belief + iterative refinement over `B` and `C` | Stage 1 |
+| **`E`** | Stateful JEPA + **complex-valued MPS ($\psi_i = r_i e^{i\phi_i}$)** | Incremental value vs 2× FLOP/storage cost of complex phase interference | **Stage 2 ONLY if `D` or `F` beats `B` & `C`** |
 
 ---
 
-## 4. Six-Arm Controlled Falsification Design (`Arms A–F`)
+## 4. Benchmark Suites & Eight Mandatory Metrics
 
-Before building an unconstrained conversational model, evaluate **six matched-parameter / matched-training-budget / matched-inference-compute** variants on structured engineering reasoning benchmarks (dependency graphs, resource allocation, infrastructure state transitions via `Nomos`/`FabricO11y` — e.g. optimizing `g15-01` GPU/CPU/quantization/thermal node configurations — and offline Rust program repair on `Custodian1024` / `SansIO-Bench-48`):
+Evaluated locally (`0.00 CU`) on `fedora-blade` (`RTX 3060`) and `g15-01` (`RTX 3050 Ti`):
+1. **Partially Observable Multi-Turn Troubleshooting & Ambiguous-Intent Dialogue Suite:** Multi-turn episodes where `2–4` latent root causes or user constraints remain consistent with Turn 1–2 evidence until narrowed by diagnostic tool calls or `AskClarification` turns.
+2. **Coupled Engineering & Infrastructure State Worlds:** Dependency DAG repair, `SansIO-Bench-48`, `Custodian1024` ambiguous/multi-frame slices, and offline `Nomos`/`FabricO11y` node-configuration optimization (`g15-01` / `fedora-blade` VRAM/thermal/latency constraint satisfaction).
 
-| Arm | Architecture | Primary Question Isolated |
-| --- | --- | --- |
-| **`A`** | Standard deterministic JEPA | Deterministic point-prediction baseline |
-| **`B`** | JEPA + classical probabilistic mixture | **Primary kill-switch control** (non-quantum multi-hypothesis distribution) |
-| **`C`** | JEPA + recursive refinement (`X-47` `B.A.R.B. V0.2` baseline) | Effect of deterministic recursion without factorized superposition |
-| **`D`** | JEPA + real-valued MPS tensor network | Pure value of $O(nd\chi^2)$ correlated factorization on RTX 3050 Ti / 3060 |
-| **`E`** | JEPA + complex-valued MPS tensor network | Incremental value & overhead of complex phase interference ($\psi_i = r_i e^{i\phi_i}$) |
-| **`F`** | JEPA + tensor network + recursive refinement (`Q-B.A.R.B.`) | Full multi-hypothesis latent superposition + `TRM` refinement + `Metron` verification |
+### Eight Required Measurements & Explicit Kill Switch
+1. Paired accuracy on unseen partially observable multi-turn & dependency worlds (exact McNemar `p < 0.05` vs `Arm B` and `Arm C`)
+2. Verified valid solutions per second (end-to-end wall clock including `Metron` / `rustc` checks)
+3. Reasoning accuracy per watt (`FabricO11y` / GPU power telemetry)
+4. Peak VRAM (`M_peak <= 3,072 MiB`, `<= 3,584 MiB` `dmem`/RSS, `0 B` swap, `0 B` retained VRAM)
+5. Uncertainty calibration (`ECE` / `RMS-ECE`) and clarification efficiency (turns to resolve latent ambiguity without false commitment)
+6. Pre- vs post-`Metron` constraint violation rate
+7. Horizon generalization ($n$ coupled variables and turn depth)
+8. Continual adaptation without forgetting (`AnchorAudit` invariance)
 
-### Mandatory Eight Evaluation Metrics
-1. Unseen dependency/problem-structure accuracy (paired exact McNemar vs Arms `B` and `C`)
-2. Verified valid solutions per second (end-to-end wall clock incl. `Metron` / `rustc` / solver check)
-3. Reasoning accuracy per watt (power/thermal telemetry on `g15-01` / `fedora-blade`)
-4. Peak VRAM consumption (`M_peak <= 3,072 MiB`, `0 B` retained at teardown)
-5. Uncertainty calibration (`ECE` / `RMS-ECE`, selective coverage)
-6. Constraint violation rates (caught pre- vs post-admission by `Metron`)
-7. Out-of-distribution generalization to longer reasoning horizons (`k` & variable count $n$)
-8. Continual adaptation without catastrophic forgetting (protected legacy strata / `AnchorAudit` invariance)
-
-### Explicit Kill Switch (Discard Condition)
-If matched-parameter, matched-budget classical **probabilistic mixture JEPA (`Arm B`)** or deterministic **`JEPA + TRM` (`Arm C`, `B.A.R.B. V0.2`)** matches or outperforms the tensor-network / complex-valued arms (`D`, `E`, `F`) on the structured benchmark suite (or tensor-network overhead violates the `<= 3,072 MiB` / throughput envelope without statistically significant accuracy/calibration gains), **discard the quantum-inspired machinery**. Intelligence under constraint is the objective, never mathematical novelty for its own sake.
+**Kill Switch:** If classical mixture JEPA (`Arm B`) or deterministic `X-50` winner (`Arm C`) matches or beats real-valued MPS (`Arms D/F`), close `X-49` as `not_promoted` (skipping `Arm E`) and advance the `X-50` deterministic winner directly into **Study `X-48`**. If `Arm F` (`Q-B.A.R.B.-Real`) clears `B` and `C` within `<= 3,072 MiB` VRAM, promote it as `Arm A6` alongside the `X-50` winner in **Study `X-48`**.

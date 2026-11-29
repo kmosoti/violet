@@ -1224,8 +1224,8 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "ready",
-    "work_window": "Colab A100-SXM4-80GB (<=200.00 CU cap, 10.99 CU/hr, Active assignments: 0) + fedora-blade / Dell G15 (<=3,072 MiB VRAM, 0 B retained)",
+    "state": "not_promoted",
+    "work_window": "Colab L4 (6.629 CU total on v5 = 5.240 CU Stage-1 + 1.389 CU Stage-2, Active assignments: 0, Usage rate: 0.00/hr) + fedora-blade RTX 3060 (1,768.0 MiB peak VRAM <= 3,072 MiB, 0 B KV growth, 0 MiB retained)",
     "acceptance": "Option C Phase 1-2 B.A.R.B. V0.2 protocol (experiments/X-47/protocol.md, experiments/X-47/astra-pi-preparation.md): 256 P1 + 192 P2 updates (G=128, B=64xGA=2, R=32 resident BF16 Qwen, --anchor-step 32, --hf-bootstrap) with ModernBERT 149M + Perceiver 128x512 + LeJEPA SIGReg (M=128) + Procrustes (lambda=0.25) + X-17 1-bit near-miss + TRM k=1..32 recurrence trained strictly on Split::Train kmosoti/barb-experiences within <=200.00 CU. Require sequential P0->P1->P2->P3->P4->P5 gates: zero overlap, 6-way Holm p<0.05 vs native B1-B6 + B0 across N=1,024 Custodian worlds, calibrated P3 k=1..32 monotone + non-inferiority, X-17 (192+384) > Jaccard/Dice, SansIO-Bench-48 free-form pass, M_peak<=3,072 MiB, RSS<=3,584 MiB, 0 B retained VRAM, and verified Active assignments: 0.",
     "evidence": [
       "experiments/X-45/result.md",
@@ -1233,53 +1233,59 @@
       "experiments/X-46/result.md",
       "experiments/X-46b/protocol.md",
       "experiments/X-46b/result.md",
-      "experiments/X-47/protocol.md"
+      "experiments/X-47/protocol.md",
+      "experiments/X-47/result.md",
+      "knowledge/records/wave7_x47_v5_closeout_and_x50_revamp.json"
     ],
-    "next_action": "Study X-46b complete (G1-G10 passed at 0.00 CU); Study X-47 unlocked in state=ready (barb d0363e03a06e, /data/tmp/colab-bins/barb-train-ubuntu2404 sha256=d452f1f1...). Launch <=200.00 CU A100-SXM4-80GB Colab training only upon explicit operator authorization."
-  },
-  {
-    "study": "X-48",
-    "prerequisites": [
-      "X-47"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "fedora-blade / Dell G15 (<= 3,072 MiB VRAM, 0 B retained) on physically separated /data/violet/x48-staging/ candidate inputs",
-    "acceptance": "External generalization (experiments/X-48/protocol.md): A0-A5 on clean ARC-AGI-2 (116 eval clean, 4 X-29 exposed separated) and ARC-AGI-1 (396 eval clean, 4 VSA-exposed + 8 TRM-flagged separated) plus HLE-a/b (~2,150 text-only vs ~350 multimodal out_of_modality_scope) once cais/hle gated access is granted.",
-    "evidence": [
-      "experiments/X-48/protocol.md"
-    ],
-    "next_action": "Waiting on X-47 nomination and HF user approval for cais/hle gated dataset before scoring HLE-a/b alongside ARC-AGI-1/2 (staged manifest /data/violet/x48-staging/arc/manifest.json and /data/violet/x48-staging/hle_staging_receipt.json)."
-  },
-  {
-    "study": "X-49",
-    "prerequisites": [
-      "X-47"
-    ],
-    "owner": "Sol",
-    "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Colab cloud pretraining + fedora-blade / Dell G15 RTX 3050 Ti deployment (<=3,072 MiB hard app VRAM cap, 0 B retained)",
-    "acceptance": "Q-B.A.R.B. (Q-JEPA) research vector (experiments/X-49/protocol.md, ../barb/docs/RESEARCH_VECTOR_Q_BARB.md): six-arm matched-parameter/budget/compute comparison (A: deterministic JEPA, B: classical mixture, C: JEPA+TRM B.A.R.B. V0.2, D: real MPS O(n d chi^2), E: complex MPS interference, F: full Q-B.A.R.B.) across unseen dependency graphs, resource allocation, Nomos/FabricO11y infra transitions, and Rust program repair; discard quantum-inspired machinery if Arms B or C match or beat D/E/F.",
-    "evidence": [
-      "experiments/X-49/protocol.md"
-    ],
-    "next_action": "Waiting on X-47 completion; open Astra PI design review to specify the real-valued MPS bond parameterization and Arm A-F benchmark suite before funding."
+    "next_action": "Retire shallow Layer-0 SoftPrefix-only conversational steering while retaining v5 (kmosoti/barb:checkpoints/x47-optc-v5/final, 354730d6...) as C0a control and keeping Custodian1024 untouched; execute revamped Study X-50 (state=ready: Phase-0 0-CU Stateful JEPA Brain + C0b no-JEPA brutal baseline, then Colab Gen-3 Cross-Attn vs BD3-LM/DLLM-JEPA translator bakeoff).",
+    "outcome": "CLOSED AS NOT_PROMOTED (SUPERSEDED AFTER V5 CAUSAL MULTI-TURN AUDIT; CUSTODIAN1024 PRESERVED UNSPENT) across barb mskusykt 8978b923 and violet (6.629 CU Colab L4 total on v5, Active assignments: 0, Usage rate: 0.00/hr, balance 1431.92 CU; /data/violet/x47-runs/train-v5/train_receipt.json sha256=543929fe...). Chunked F32 host analytical CE (chunk_toks=64 in qwen_bridge_vocab.rs) + zero-init SoftPrefix gate + conversational replay resolved v4's Burn 0.22.1 BF16 151,936-vocab fusion corruption and non-ASCII collapse (22/22 fluent chats across real/zero/shuffled, 0 errors, Blade m_peak=1,768.0 MiB <= 3,072 MiB, pool+Q4=2,408.0 MiB, 0 B k=1..32 KV growth, 0 MiB retained delta, AnchorAudit agree=1.0000 rms=0.0233, monA drop=0). On structured public_h46a_6, real (tanh(gate)=0.0350) caught 3/3 UNSAT contradictions vs 1/3 zero (step=384 prefix_5way real32=0.1411 vs zero=2.2888, shuf_pos=1.1801, real1=1.1218). On open multi-turn engineering chat (real_conversations_v1, 22 turns), real yielded 0/6 scenario wins over shuffled/zero (conv_sanity 0.9600 vs 0.9576) due to 4 verified wiring gaps: unwired Gen-3 GatedWorkspaceCrossAttn, stateless cross-turn W_K/Titans (revision()==0 in barb-infer), eval_chat bypassing EnergyHead+Metron, and single-turn Phase-2 views."
   },
   {
     "study": "X-50",
     "prerequisites": [
+      "X-46b",
       "X-47"
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "waiting",
-    "work_window": "Colab training (<= 178.00 CU total cap; <= 33.00 CU Stage-1 kill-switch gates) + fedora-blade / Dell G15 local eval (<= 3,072 MiB VRAM, 0 B retained)",
-    "acceptance": "JEPA-native decoder replacement thesis (experiments/X-50/protocol.md, ../barb/docs/THESIS_JEPA_NATIVE_DECODER_PATHS_2026.md): staged Colab comparison against Path 0 (v5) of Path A (DLLM-JEPA + BD3-LM cross-attended block diffusion, A1<=15 CU / A2<=60 CU), Path B (Gen-3 multi-layer GatedWorkspaceCrossAttn + JEPA->Metron plan-first verbalizer, B1<=12 CU / B2<=45 CU), and Path C (CALM K=4 continuous chunk autoencoder + energy world model, C1<=6 CU >=99.5% round-trip gate / C2<=40 CU); explicitly rejects LCM/SONAR; require beating Path 0 (real > shuffled > zero) on real_conversations_v1 plus structured H46a/Custodian1024/SansIO-Bench-48 within <= 3,072 MiB VRAM and 0 B retained VRAM.",
+    "state": "ready",
+    "work_window": "Phase 0 local 0.00 CU (fedora-blade RTX 3060) -> Phase 1 staged Colab translator bakeoff (<= 33.00 CU Stage-1 gates; <= 123.00 CU total cap, Active assignments: 0) + local eval (<= 3,072 MiB VRAM, 0 B retained)",
+    "acceptance": "Revamped Stage-1 Stateful JEPA Brain & Library-Translator Bakeoff (experiments/X-50/protocol.md, ../barb/docs/THESIS_JEPA_NATIVE_DECODER_PATHS_2026.md): (1) Phase 0 (0.00 CU): wire persistent cross-turn W_K + live TitansFastMemory commits (revision()>0), unify eval_chat with EnergyHead + Metron (Z3/Varisat/rustc) pre-render routing, build Split::Train multi-turn stateful/tool views (overlap_audit==0, X-17 + MixSIGReg + TRM spectral bounds), and score C0a (v5) + C0b (no-JEPA <=3B Q4 + Metron brutal baseline & equal-compute k=1 search); (2) Phase 1 Colab bakeoff comparing Arm T1 (multi-layer Gen-3 GatedWorkspaceCrossAttn Q4 AR translator, T1a<=12 CU / T1b<=40 CU) vs Arm T2 (DLLM-JEPA + BD3-LM cross-attended bidirectional block-diffusion translator from staged open-dcoder-0.5B, T2a<=15 CU / T2b<=50 CU) + optional Probe T3 (CALM K=4 AE >=99.5% round-trip gate <=6 CU); require beating BOTH C0a and C0b plus real>shuffled>zero on Stateful Multi-Turn Confirm, Custodian1024 (N=1,024), X-17, and SansIO-Bench-48 within <=3,072 MiB VRAM and 0 B retained.",
     "evidence": [
+      "experiments/X-47/result.md",
       "experiments/X-50/protocol.md"
     ],
-    "next_action": "Queued after v5 confirmation (`<= 33.00 CU` Stage-1 gates): execute Stage C1 (<=6 CU K=4 AE gate) and Stage B1 (<=12 CU Gen-3 cross-attn) before Stage A1 (<=15 CU BD3-LM block diffusion) and lock Stage-2 funding to passing Stage-1 winners."
+    "next_action": "Execute X-50 Phase 0 at 0.00 CU on fedora-blade first (persistent cross-turn W_K + TitansFastMemory commits + EnergyHead/Metron chat routing + C0b no-JEPA <=3B Q4 + Metron brutal baseline), then launch Stage-1 Colab translator gates T1a (<=12 CU Gen-3 Cross-Attn) and T2a (<=15 CU BD3-LM/DLLM-JEPA block diffusion) upon operator authorization."
+  },
+  {
+    "study": "X-49",
+    "prerequisites": [
+      "X-50"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "Colab cloud training + fedora-blade / Dell G15 RTX 3050 Ti deployment (<=3,072 MiB hard app VRAM cap, 0 B retained)",
+    "acceptance": "Revamped Stage-2 Q-B.A.R.B. / UWM-JEPA Real-Valued MPS Multi-Hypothesis Belief State (experiments/X-49/protocol.md, ../barb/docs/RESEARCH_VECTOR_Q_BARB.md) layered onto the X-50 winning Stateful JEPA + Translator: matched-parameter/budget/compute comparison (A: k=1 deterministic, B: classical probabilistic mixture kill-switch, C: X-50 deterministic k=32 winner, D/F: real-valued O(n d chi^2) MPS belief state + TRM, conditional E: complex phase interference only if D/F beats B & C) across partially observable multi-turn troubleshooting, ambiguous user intent clarification, Nomos/FabricO11y infra transitions, and Rust repair within <=3,072 MiB VRAM; discard MPS machinery if Arm B or Arm C matches or beats D/F.",
+    "evidence": [
+      "experiments/X-49/protocol.md"
+    ],
+    "next_action": "Waiting on Study X-50 promotion to lock the deterministic Stateful JEPA + Translator backbone (Arm C) before testing real-valued MPS multi-hypothesis belief tracking (Arms D/F vs Arm B classical mixture)."
+  },
+  {
+    "study": "X-48",
+    "prerequisites": [
+      "X-50",
+      "X-49"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "waiting",
+    "work_window": "fedora-blade / Dell G15 (<= 3,072 MiB VRAM, 0 B retained, 0.00 CU) on physically separated /data/violet/x48-staging/ candidate inputs",
+    "acceptance": "Revamped Stage-3 Capstone External & Stateful Generalization (experiments/X-48/protocol.md): score promoted X-50 Stateful JEPA + Translator (A3-A5, including Metron GridDsl/Z3/rustc) and conditional X-49 MPS arm (A6) against A0, A1, and A1b (C0b no-JEPA <=3B Q4 + Metron brutal baseline) across clean ARC-AGI-2 (116 clean, 4 exposed separated), clean ARC-AGI-1 (396 clean, 4+8 exposed separated), staged text-only HLE (2,158 = 513 MCQ + 1,645 exactMatch, 342 multimodal quarantined), and Held-Out Stateful Multi-Turn Conversation & Tool Suite (N>=64) under 0700 grader separation and overlap_audit == 0.",
+    "evidence": [
+      "experiments/X-48/protocol.md"
+    ],
+    "next_action": "Waiting on X-50 and X-49 completion (ARC-AGI-1/2 and 2,158 text-only cais/hle items are already staged in /data/violet/x48-staging/ with overlap_audit == 0; stage disjoint N>=64 stateful_chat candidate/0700-grader split prior to final scoring)."
   }
 ]
