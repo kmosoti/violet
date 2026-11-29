@@ -14,6 +14,9 @@ use cases::{CLARIFY, CORRECTION, PROSE, RECALL};
 fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
+fn is_git_revision(revision: &str) -> bool {
+    revision.len() == 40 && revision.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
 fn variant(kind: &str, turns: Vec<String>) -> Value {
     json!({"kind":kind,"turns":turns})
 }
@@ -93,6 +96,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let metron_revision = args.next().ok_or(
         "usage: x50-semantic-cases OUTPUT-DIR METRON-AGENT SOURCE-REVISION METRON-REVISION",
     )?;
+    if !is_git_revision(&revision) || !is_git_revision(&metron_revision) {
+        return Err(
+            "source revisions must be exactly 40 hexadecimal Git object ID characters".into(),
+        );
+    }
     let metron_rustc = env::var("METRON_TURN_RUSTC")?;
     if out.exists() && fs::read_dir(&out)?.next().is_some() {
         return Err("refusing to overwrite a nonempty freeze directory".into());
