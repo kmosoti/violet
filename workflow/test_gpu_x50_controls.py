@@ -229,7 +229,7 @@ class ControlsAdmissionTest(unittest.TestCase):
             "phase0_receipt": self.pin(phase0), "base_manifest": self.pin(self.manifest),
             "frozen": self.pin(frozen), "binary": self.pin(renderer), "adapter": self.pin(adapter),
             "checkpoint_manifest": self.pin(checkpoint),
-            "donor": {name: self.pin(model_paths[f"qwen_{name}"]) for name in ("weights", "tokenizer", "config")},
+            "donor": {name: self.pin(model_paths[f"qwen_{name}"]) for name in ("weights", "tokenizer", "config", "generation_config")},
         }
 
         def configure():

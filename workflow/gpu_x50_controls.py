@@ -289,6 +289,7 @@ OPENDCODER_PINS = {
     "weights": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e",
     "tokenizer": "4f3ead5ffbb2abfb9e51757b104af5174f59c994ff3b2ca715d344dc66ee1f4e",
     "config": "fcd627396dda21d8f93425a6c18f1be20cd6bfe219f5e939fd33ba8357d7a1d9",
+    "generation_config": "c269052c80cbb710726e30ad35c24172486bd1be17c64681a2230cafc5057119",
 }
 
 
@@ -339,9 +340,10 @@ def verify_translator(config, arm, stage_root, root, manifest, base):
         "weights": donor_root / "model.safetensors",
         "tokenizer": donor_root / "tokenizer.json",
         "config": donor_root / "config.json",
+        "generation_config": donor_root / "generation_config.json",
     }
     if not isinstance(config["donor"], dict) or set(config["donor"]) != set(donor_files):
-        raise ValueError("X-50 translator donor requires exactly weights, tokenizer, and config pins")
+        raise ValueError("X-50 translator donor requires weights, tokenizer, model config, and generation config pins")
     donor_pins = {name: pinned_path(config["donor"][name], path) for name, path in donor_files.items()}
     if config["arm"] == "t1":
         k32_files = {pin["path"]: pin["sha256"] for pin in [k32["tokenizer"], *k32["auxiliary_files"]]}

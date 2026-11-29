@@ -210,7 +210,7 @@ pub fn translator_score(inputs: &Path, expected_sha: &str, out: &Path) -> Result
             rates,
             criteria,
             warm_p95_us: p95,
-            comparisons: comparisons,
+            comparisons,
         },
     )?;
     println!("decision_sha256={hash} eligible={eligible}");

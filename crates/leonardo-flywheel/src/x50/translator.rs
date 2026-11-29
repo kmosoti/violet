@@ -24,6 +24,7 @@ pub(super) struct Donor {
     weights: Pin,
     tokenizer: Pin,
     config: Pin,
+    generation_config: Pin,
 }
 
 #[derive(Deserialize)]
@@ -89,6 +90,7 @@ impl Registration {
             &registration.donor.weights,
             &registration.donor.tokenizer,
             &registration.donor.config,
+            &registration.donor.generation_config,
         ] {
             candidate_path(&pin.path)?;
             pin.verify()?;
@@ -161,7 +163,8 @@ impl Registration {
         ensure!(
             self.donor.config.path == dir.join("config.json")
                 && self.donor.tokenizer.path == dir.join("tokenizer.json")
-                && self.donor.weights.path == dir.join("model.safetensors"),
+                && self.donor.weights.path == dir.join("model.safetensors")
+                && self.donor.generation_config.path == dir.join("generation_config.json"),
             "translator donor must pin canonical model files"
         );
         let name = match self.arm {
@@ -170,6 +173,7 @@ impl Registration {
                     &self.donor.config,
                     &self.donor.tokenizer,
                     &self.donor.weights,
+                    &self.donor.generation_config,
                 ] {
                     ensure!(
                         std::iter::once(&engine.tokenizer)
@@ -188,7 +192,9 @@ impl Registration {
                         && self.donor.tokenizer.sha256
                             == "4f3ead5ffbb2abfb9e51757b104af5174f59c994ff3b2ca715d344dc66ee1f4e"
                         && self.donor.config.sha256
-                            == "fcd627396dda21d8f93425a6c18f1be20cd6bfe219f5e939fd33ba8357d7a1d9",
+                            == "fcd627396dda21d8f93425a6c18f1be20cd6bfe219f5e939fd33ba8357d7a1d9"
+                        && self.donor.generation_config.sha256
+                            == "c269052c80cbb710726e30ad35c24172486bd1be17c64681a2230cafc5057119",
                     "T2 donor must use the pinned Open-dCoder snapshot"
                 );
                 "t2"
@@ -211,6 +217,7 @@ impl Registration {
             self.donor.weights.clone(),
             self.donor.config.clone(),
             self.donor.tokenizer.clone(),
+            self.donor.generation_config.clone(),
         ]);
         m.engines.insert(self.arm, engine);
         Ok(())
