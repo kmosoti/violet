@@ -1253,7 +1253,8 @@
     "acceptance": "Revamped Stage-1 Stateful JEPA Brain & Library-Translator Bakeoff (experiments/X-50/protocol.md, ../barb/docs/THESIS_JEPA_NATIVE_DECODER_PATHS_2026.md): (1) Phase 0 (0.00 CU): wire persistent cross-turn W_K + live TitansFastMemory commits (revision()>0), unify eval_chat with EnergyHead + Metron (Z3/Varisat/rustc) pre-render routing, build Split::Train multi-turn stateful/tool views (overlap_audit==0, X-17 + MixSIGReg + TRM spectral bounds), and score C0a (v5) + C0b (no-JEPA <=3B Q4 + Metron brutal baseline & equal-compute k=1 search); (2) Phase 1 Colab bakeoff comparing Arm T1 (multi-layer Gen-3 GatedWorkspaceCrossAttn Q4 AR translator, T1a<=12 CU / T1b<=40 CU) vs Arm T2 (DLLM-JEPA + BD3-LM cross-attended bidirectional block-diffusion translator from staged open-dcoder-0.5B, T2a<=15 CU / T2b<=50 CU) + optional Probe T3 (CALM K=4 AE >=99.5% round-trip gate <=6 CU); require beating BOTH C0a and C0b plus real>shuffled>zero on Stateful Multi-Turn Confirm, Custodian1024 (N=1,024), X-17, and SansIO-Bench-48 within <=3,072 MiB VRAM and 0 B retained.",
     "evidence": [
       "experiments/X-47/result.md",
-      "experiments/X-50/protocol.md"
+      "experiments/X-50/protocol.md",
+      "experiments/X-50/phase0-controls.md"
     ],
     "next_action": "Execute X-50 Phase 0 at 0.00 CU on fedora-blade first (persistent cross-turn W_K + TitansFastMemory commits + EnergyHead/Metron chat routing + C0b no-JEPA <=3B Q4 + Metron brutal baseline), then launch Stage-1 Colab translator gates T1a (<=12 CU Gen-3 Cross-Attn) and T2a (<=15 CU BD3-LM/DLLM-JEPA block diffusion) upon operator authorization."
   },

@@ -1,6 +1,8 @@
 //! CLI entry point for pure-Rust Study X-37 (`leonardo-flywheel`).
 #![forbid(unsafe_code)]
 
+mod cli_x50;
+
 use std::path::PathBuf;
 
 use anyhow::{Result, bail};
@@ -18,6 +20,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Calibrate, freeze, run, and independently score Study X-50 Phase 0.
+    #[command(subcommand)]
+    X50(cli_x50::X50Cmd),
     /// Execute one preregistered GPU slot (`x45-study-*`, `x44-study-*`, `x44-screen-*`, etc.).
     RunSlot { slot: String, out_dir: PathBuf },
     /// Run pure-Rust Candle CUDA LoRA training directly on a verified train_flywheel.json.
@@ -152,6 +157,7 @@ enum Cmd {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.cmd {
+        Cmd::X50(cmd) => cli_x50::execute(cmd),
         Cmd::RunSlot { slot, out_dir } => leonardo_flywheel::runner::run_slot(&slot, &out_dir),
         Cmd::TrainLora {
             flywheel,

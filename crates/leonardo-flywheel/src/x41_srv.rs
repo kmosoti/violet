@@ -109,14 +109,18 @@ pub fn complete_custom(
     messages: &[Value],
     params: &GenParams<'_>,
 ) -> ChatReply {
+    complete_with_timeout(srv, messages, params, Duration::from_secs(params.timeout_secs))
+}
+
+pub(crate) fn complete_with_timeout(
+    srv: &mut MistralServer,
+    messages: &[Value],
+    params: &GenParams<'_>,
+    timeout: Duration,
+) -> ChatReply {
     let payload = build_payload(srv.served_model(), srv.constrained_style(), messages, params);
     let t0 = Instant::now();
-    let res = http_post_json(
-        srv.port(),
-        "/v1/chat/completions",
-        &payload,
-        Duration::from_secs(params.timeout_secs),
-    );
+    let res = http_post_json(srv.port(), "/v1/chat/completions", &payload, timeout);
     let lat_ms = t0.elapsed().as_secs_f64() * 1000.0;
     srv.update_peaks();
     parse_http_chat_reply(res, lat_ms)

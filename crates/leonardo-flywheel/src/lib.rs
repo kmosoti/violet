@@ -40,6 +40,7 @@ mod x47_eval_p4;
 pub mod x47_eval_types;
 pub mod x47_few_shot;
 pub mod x47_gate_sim;
+pub mod x50;
 
 #[cfg(test)]
 mod tests;

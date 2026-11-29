@@ -35,7 +35,7 @@ Before allocating `1 CU` on Google Colab, implement and qualify four shared subs
    - Preserve `X-17` 1-bit operator near-miss contrast (`<` vs `<=`, `&&` vs `||`) alongside anisotropic / `MixSIGReg` covariance regularization (preventing isotropic `SIGReg` from smoothing discrete SAT/UNSAT boundaries) and spectral/Lipschitz norm bounds on `TRM` (`k=1..32`, `arXiv:2611.31513`).
 4. **`P0.4` — Two Mandatory `0.00 CU` Controls (Including the Orthogonal "Brutal Baseline"):**
    - **`C0a` (`v5` Layer-0 `SoftPrefix` Baseline):** Frozen `kmosoti/barb:checkpoints/x47-optc-v5/final` (`1,768.0 MiB` VRAM).
-   - **`C0b` (No-JEPA "Brutal Baseline" + Equal-Compute `k=1` Search):** Compact `<= 3B` Q4 library model (`Qwen2.5-Coder-1.5B/3B` Q4) wired to the **exact same `Metron` (`Z3`/`Varisat`/`rustc`) tool loop with zero JEPA**, plus an equal-wall-clock `k=1` best-of-$N$ verifier-reranked control against `k=32` latent refinement. **Every promoted JEPA arm must beat `C0b`, not just `C0a`.**
+   - **`C0b` (No-JEPA "Brutal Baseline" + Equal-Compute `k=1` Search):** Staged `Qwen2.5-Coder-1.5B-Instruct` `Q4_K_M` library model wired to the **exact same `Metron` (`Z3`/`Varisat`/`rustc`) tool loop with zero JEPA**, The separate stateful comparison pits equal-wall-clock `k=1` best-of-$N$ verifier-reranked search against `k=32` latent refinement. [Phase 0 controls and custody](phase0-controls.md). **Every promoted JEPA arm must beat `C0b`, not just `C0a`.**
 
 ---
 
@@ -70,7 +70,7 @@ Every arm is scored offline under identical prompt/tool envelopes (`<= 3,072 MiB
 
 1. **Gate `G1` — Stateful Multi-Turn Conversation, Contradiction & Tool Suite:**
    - Evaluates `real_conversations_v1.json` (`22` turns) plus a new disjoint **Stateful Multi-Turn Dev/Confirm Suite** (`>= 32` dev / `>= 64` confirm episodes covering cross-turn constraint updates, English-prose contradiction refusal, `Titans` recall after distractor turns, calibrated clarification on missing premises, and `Metron` tool calls).
-   - Requires paired `real > shuffled` and `real > zero` (`p < 0.05`), `k=32 >= k=1` non-inferiority/gain over equal-compute `k=1` search, **and** paired superiority over both `C0a` (`v5`) and `C0b` (no-JEPA `<= 3B` Q4 + `Metron`).
+   - Phase 0 reports paired Dev and task-level SansIO pass rates, effects, and confidence intervals. Promotion and non-inferiority require a separately preregistered comparison family and margin before confirmatory scoring.
 2. **Gate `G2` — Sealed Formal & Executable Rust Suites (`Custodian1024` + `SansIO-Bench-48` + `X-17`):**
-   - Unlocks the preserved `N = 1,024` `Custodian1024` holdout (`6`-way Holm-adjusted McNemar `p < 0.05` vs native `B1–B6` + `B0`), `X-17` (`192 + 384` 1-bit operator near-miss > Jaccard/Dice), and `SansIO-Bench-48` (`48` offline `rustc`-verified pure-Rust tasks).
+   - Unlocks the preserved `N = 1,024` `Custodian1024` holdout (seven McNemar comparisons against `B0` through `B6`, with one Holm family at adjusted `p < 0.05`), `X-17` (`192 + 384` 1-bit operator near-miss > Jaccard/Dice), and `SansIO-Bench-48` (`48` offline `rustc`-verified pure-Rust tasks).
 3. **Promotion to Stage 2 (`X-49`):** The winning Stateful JEPA + Translator (`T1` or `T2`) becomes the locked deterministic backbone (`Arm C`) for **Study `X-49`** (`Q-B.A.R.B.` Real-Valued MPS Multi-Hypothesis Belief Tracking).
