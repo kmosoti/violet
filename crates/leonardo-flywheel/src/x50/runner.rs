@@ -13,11 +13,11 @@ use crate::sys_metrics::{sha256_bytes, sha256_file};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Frozen {
-    schema: String,
-    manifest_sha256: String,
-    calibration_sha256: String,
-    candidates_sha256: String,
-    wall_ms: u64,
+    pub(super) schema: String,
+    pub(super) manifest_sha256: String,
+    pub(super) calibration_sha256: String,
+    pub(super) candidates_sha256: String,
+    pub(super) wall_ms: u64,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -133,16 +133,41 @@ pub fn freeze(manifest: &Path, calibration: &Path, out: &Path) -> Result<()> {
 }
 
 pub fn run(manifest: &Path, frozen: &Path, expected_sha: &str, arm: Arm, out: &Path) -> Result<()> {
-    ensure!(!out.exists(), "prediction output already exists");
+    ensure!(
+        Arm::ALL.contains(&arm),
+        "use translator-run for a trained arm"
+    );
+    let f = load_frozen(manifest, frozen, expected_sha)?;
+    let m = load_manifest(manifest)?;
+    predict(&m, &f, expected_sha, &f.manifest_sha256, arm, out)
+}
+
+pub(super) fn load_frozen(manifest: &Path, frozen: &Path, expected_sha: &str) -> Result<Frozen> {
     verify_sha(frozen, expected_sha)?;
     let f: Frozen = read(frozen)?;
     verify_sha(manifest, &f.manifest_sha256)?;
-    let m = load_manifest(manifest)?;
     ensure!(
-        f.schema == "violet-x50-freeze-v1"
-            && f.candidates_sha256 == m.candidates.sha256
-            && (1..=MAX_WALL_MS).contains(&f.wall_ms),
+        f.schema == "violet-x50-freeze-v1" && (1..=MAX_WALL_MS).contains(&f.wall_ms),
         "invalid frozen budget receipt"
+    );
+    Ok(f)
+}
+
+pub(super) const PREDICTIONS_SCHEMA: &str = "violet-x50-predictions-v1";
+pub(super) const TRANSLATOR_PREDICTIONS_SCHEMA: &str = "violet-x50-translator-predictions-v1";
+
+pub(super) fn predict(
+    m: &Manifest,
+    f: &Frozen,
+    expected_sha: &str,
+    manifest_sha256: &str,
+    arm: Arm,
+    out: &Path,
+) -> Result<()> {
+    ensure!(!out.exists(), "prediction output already exists");
+    ensure!(
+        f.candidates_sha256 == m.candidates.sha256,
+        "candidate cohort differs from frozen budget"
     );
     let cohort: Cohort = m.candidates.read()?;
     cohort.validate(false)?;
@@ -157,7 +182,7 @@ pub fn run(manifest: &Path, frozen: &Path, expected_sha: &str, arm: Arm, out: &P
             continue;
         }
         let mut episode_error = worker
-            .prepare(arm, ep, &m, out, warm, f.wall_ms)
+            .prepare(arm, ep, m, out, warm, f.wall_ms)
             .err()
             .map(|e| e.to_string());
         for (index, turn) in ep.turns.iter().enumerate() {
@@ -170,7 +195,7 @@ pub fn run(manifest: &Path, frozen: &Path, expected_sha: &str, arm: Arm, out: &P
             ))?);
             let start = Instant::now();
             let max_duration = Duration::from_millis(f.wall_ms);
-            let request = turn_request(arm, ep, index, &m, f.wall_ms);
+            let request = turn_request(arm, ep, index, m, f.wall_ms);
             let mut response = None;
             let error = if let Some(error) = &episode_error {
                 Some(error.clone())
@@ -178,7 +203,7 @@ pub fn run(manifest: &Path, frozen: &Path, expected_sha: &str, arm: Arm, out: &P
                 let result = worker
                     .turn(&request, start + max_duration)
                     .and_then(|reply| {
-                        validate_reply(&reply, index, &m)?;
+                        validate_reply(&reply, index, m)?;
                         ensure!(start.elapsed() <= max_duration, "turn deadline exceeded");
                         Ok(reply)
                     });
@@ -208,11 +233,16 @@ pub fn run(manifest: &Path, frozen: &Path, expected_sha: &str, arm: Arm, out: &P
     let hash = publish(
         out,
         &Predictions {
-            schema: "violet-x50-predictions-v1".into(),
+            schema: if Arm::ALL.contains(&arm) {
+                PREDICTIONS_SCHEMA
+            } else {
+                TRANSLATOR_PREDICTIONS_SCHEMA
+            }
+            .into(),
             arm,
             frozen_sha256: expected_sha.into(),
-            manifest_sha256: f.manifest_sha256,
-            candidates_sha256: f.candidates_sha256,
+            manifest_sha256: manifest_sha256.into(),
+            candidates_sha256: f.candidates_sha256.clone(),
             rows,
         },
     )?;
@@ -220,7 +250,7 @@ pub fn run(manifest: &Path, frozen: &Path, expected_sha: &str, arm: Arm, out: &P
     Ok(())
 }
 
-fn load_manifest(path: &Path) -> Result<Manifest> {
+pub(super) fn load_manifest(path: &Path) -> Result<Manifest> {
     super::types::candidate_path(path)?;
     let meta = fs::metadata(path)?;
     ensure!(meta.len() <= 1 << 20, "X-50 manifest exceeds 1 MiB");

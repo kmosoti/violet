@@ -134,11 +134,14 @@ impl C0b {
                 let index = usize::from(draft.slot)
                     .checked_sub(1)
                     .context("invalid candidate slot")?;
-                let proposal = menus
-                    .get(index)
-                    .context("selected candidate outside the menu")?;
-                let reply = self.verify(revision, proposal, &mut trace, deadline)?;
-                trace["selected_index"] = json!(index);
+                let (reply, verified_trace) = self.verify(
+                    revision,
+                    &menus,
+                    index,
+                    request["tool_calls"].as_u64().unwrap_or(0),
+                    deadline,
+                )?;
+                trace = verified_trace;
                 reply
             }
             _ => "Please provide a formal domain or a supported task interface.".into(),
@@ -165,10 +168,45 @@ impl C0b {
     fn verify(
         &self,
         turn_revision: u64,
-        proposal: &Value,
-        trace: &mut Value,
+        menu: &[Value],
+        index: usize,
+        tool_budget: u64,
         deadline: Instant,
-    ) -> Result<String> {
+    ) -> Result<(String, Value)> {
+        let proposal = menu
+            .get(index)
+            .context("selected candidate outside the menu")?;
+        let receipt = self.receipt(turn_revision, proposal, deadline)?;
+        let outcome = &receipt["outcome"];
+        let repair = (tool_budget >= 2)
+            .then(|| repair_candidate(menu, outcome))
+            .flatten();
+        if let Some(repair_index) = repair {
+            let repair = &menu[repair_index];
+            let repair_receipt = self.receipt(turn_revision, repair, deadline)?;
+            let mut answer = format_verified(repair, &repair_receipt["outcome"])?;
+            if outcome["witness"]["cycle"] == true {
+                answer = format!("The opposing lock orders permit a deadlock cycle. {answer}");
+            }
+            return Ok((
+                answer,
+                json!({
+                    "tool_calls":2,"route":"verify","proposal":repair,"receipt":repair_receipt,
+                    "selected_index":repair_index,"initial_receipt":receipt,"initial_index":index
+                }),
+            ));
+        }
+        let answer = format_verified(proposal, outcome)?;
+        Ok((
+            answer,
+            json!({
+                "tool_calls":1,"route":"verify","proposal":proposal,"receipt":receipt,"selected_index":index
+            }),
+        ))
+    }
+
+    fn receipt(&self, turn_revision: u64, proposal: &Value, deadline: Instant) -> Result<Value> {
+        ensure!(Instant::now() < deadline, "C0b verifier budget exhausted");
         let proposal_json = serde_json::to_string(proposal)?;
         let proposal_digest = sha256_bytes(proposal_json.as_bytes());
         let request = json!({"session_id":self.session,"turn_revision":turn_revision,
@@ -183,41 +221,101 @@ impl C0b {
                 && receipt["outcome"]["kind"] == proposal["kind"],
             "C0b verifier receipt does not bind to proposal and turn"
         );
-        let answer = match proposal["kind"].as_str() {
-            Some("h46a") if receipt["outcome"]["equivalent_to_spec"] == true => {
-                match receipt["outcome"]["verdict"].as_str() {
-                    Some("sat") => "Metron found the grounded specification satisfiable.".into(),
-                    Some("unsat" | "contradiction") => {
-                        "Metron found the grounded specification unsatisfiable.".into()
-                    }
-                    _ => anyhow::bail!("invalid H46a verdict"),
-                }
-            }
-            Some("h46a") => match receipt["outcome"]["verdict"].as_str() {
-                Some("sat") => "Metron found the submitted formula satisfiable.".into(),
-                Some("unsat") => "Metron found the submitted formula unsatisfiable.".into(),
-                Some("contradiction") => {
-                    "Metron found a contradiction in the submitted formula.".into()
-                }
+        Ok(receipt)
+    }
+}
+
+fn repair_candidate(menu: &[Value], outcome: &Value) -> Option<usize> {
+    let required = outcome["witness"]["required"].as_array()?;
+    if outcome["kind"] != "rust"
+        || outcome["task"] != LOCK_TASK
+        || outcome["passed"] != false
+        || required.len() != 2
+    {
+        return None;
+    }
+    menu.iter().position(|proposal| {
+        proposal["kind"] == "rust"
+            && proposal["task"] == LOCK_TASK
+            && proposal["assign_session"].as_array() == Some(required)
+            && proposal["evict_expired"].as_array() == Some(required)
+    })
+}
+
+fn format_verified(proposal: &Value, outcome: &Value) -> Result<String> {
+    match proposal["kind"].as_str() {
+        Some("h46a") => {
+            let scope = if outcome["equivalent_to_spec"] == true {
+                "the grounded specification"
+            } else {
+                "the submitted constraints"
+            };
+            let mut reply = match outcome["verdict"].as_str() {
+                Some("sat") => format!("Metron found {scope} satisfiable."),
+                Some("unsat" | "contradiction") => format!("Metron found {scope} unsatisfiable."),
                 _ => anyhow::bail!("invalid H46a verdict"),
-            },
-            Some("rust") => {
-                ensure!(
-                    receipt["outcome"]["task"] == LOCK_TASK,
-                    "wrong verified Rust task"
-                );
-                match receipt["outcome"]["passed"].as_bool() {
-                    Some(true) => format!(
-                        "Metron accepted the registered lock-order check. assign_session uses {}; evict_expired uses {}.",
-                        proposal["assign_session"], proposal["evict_expired"]
-                    ),
-                    Some(false) => "Metron rejected the proposed lock order.".into(),
-                    None => anyhow::bail!("missing Rust verdict"),
-                }
+            };
+            if let Some(core) = outcome["conflict_core"].as_array() {
+                let groups = core
+                    .iter()
+                    .map(|id| {
+                        let id = id
+                            .as_u64()
+                            .and_then(|id| id.checked_add(1))
+                            .context("invalid conflict group")?;
+                        Ok(format!("R{id}"))
+                    })
+                    .collect::<Result<Vec<_>>>()?;
+                ensure!(!groups.is_empty(), "empty checked conflict");
+                reply.push_str(&format!(
+                    " The minimal conflicting rules are {}. Removing any one makes that subset satisfiable.",
+                    groups.join(", ")
+                ));
             }
-            _ => anyhow::bail!("unsupported verifier result"),
-        };
-        *trace = json!({"tool_calls":1,"route":"verify","proposal":proposal,"receipt":receipt});
-        Ok(answer)
+            Ok(reply)
+        }
+        Some("rust") => {
+            ensure!(outcome["task"] == LOCK_TASK, "wrong verified Rust task");
+            match outcome["passed"].as_bool() {
+                Some(true) => {
+                    let order = proposal["assign_session"].as_array().context("invalid checked lock order")?;
+                    ensure!(order.len() == 2, "invalid checked lock order length");
+                    Ok(format!(
+                        "Metron accepted the registered lock-order check. Acquire {} before {} in both assign_session and evict_expired.",
+                        order[0].as_str().context("invalid first lock")?,
+                        order[1].as_str().context("invalid second lock")?,
+                    ))
+                }
+                Some(false) if outcome["witness"]["cycle"] == true => {
+                    Ok("Metron rejected the proposed lock order because the opposing acquisition orders permit a deadlock cycle.".into())
+                }
+                Some(false) => Ok("Metron rejected the proposed lock order.".into()),
+                None => anyhow::bail!("missing Rust verdict"),
+            }
+        }
+        _ => anyhow::bail!("unsupported verifier result"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repair_is_the_registered_menu_candidate_and_conflict_is_checker_bound() {
+        let rejected = json!({"kind":"rust","task":LOCK_TASK,
+            "assign_session":["sessions","state"],"evict_expired":["state","sessions"]});
+        let repaired = json!({"kind":"rust","task":LOCK_TASK,
+            "assign_session":["state","sessions"],"evict_expired":["state","sessions"]});
+        let receipt = json!({"kind":"rust","task":LOCK_TASK,"passed":false,
+            "witness":{"required":["state","sessions"],"cycle":true}});
+        assert_eq!(repair_candidate(&[rejected, repaired], &receipt), Some(1));
+        let reply = format_verified(
+            &json!({"kind":"h46a"}),
+            &json!({"verdict":"unsat","conflict_core":[0,2]}),
+        )
+        .unwrap();
+        assert!(reply.contains("R1, R3"));
+        assert!(reply.contains("Removing any one"));
     }
 }

@@ -200,6 +200,63 @@ class ControlsAdmissionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "omits, duplicates, or reorders"):
             controls.verify_output(request["gpu"])
 
+    def test_translator_reuses_frozen_envelope_and_checks_checkpoint_provenance(self):
+        frozen, _ = self.freeze()
+        runner = self.root / "bin/leonardo-flywheel-launch"
+        renderer = self.root / "bin/barb-infer-launch"
+        for path in (runner, renderer):
+            self.write(path, "fixture ELF")
+            path.chmod(0o700)
+        phase0 = self.root / "verification/phase0-qualified.json"
+        self.write(phase0, {"schema": "violet-x50-phase0-local-v1", "status": "qualified",
+                            "cu_spent": 0, "controls": {"frozen_sha256": gpu.digest(frozen)}})
+        stage = self.root / "translators/pilot-t1"
+        adapter = stage / "adapters.safetensors"
+        checkpoint = stage / "manifest.json"
+        self.write(adapter, "trained T1 fixture")
+        model_paths = gpu.x50_model_files()
+        checkpoint_data = {
+            "schema": "barb.x50.adapter-checkpoint.v1", "arm": "t1", "global_step": 12,
+            "adapters_sha256": gpu.digest(adapter), "brain_sha256": gpu.digest(model_paths["v5_weights"]),
+            "donor_sha256": gpu.digest(model_paths["qwen_weights"]),
+            "donor_tokenizer_sha256": gpu.digest(model_paths["qwen_tokenizer"]),
+        }
+        self.write(checkpoint, checkpoint_data)
+        registration = stage / "registration.json"
+        translator = {
+            "schema": "violet-x50-translator-v1", "arm": "t1", "stage": "pilot",
+            "revisions": self.config["revisions"], "rubric_sha256": "a" * 64,
+            "phase0_receipt": self.pin(phase0), "base_manifest": self.pin(self.manifest),
+            "frozen": self.pin(frozen), "binary": self.pin(renderer), "adapter": self.pin(adapter),
+            "checkpoint_manifest": self.pin(checkpoint),
+            "donor": {name: self.pin(model_paths[f"qwen_{name}"]) for name in ("weights", "tokenizer", "config")},
+        }
+
+        def configure():
+            self.write(registration, translator)
+            pin = gpu.digest(registration)
+            self.write(self.registration, {
+                "schema": "violet-x50-blade-translator-v1", "runner_sha256": gpu.digest(runner),
+                "libdevice_sha256": gpu.digest(self.libdevice), "base_manifest_sha256": gpu.digest(self.manifest),
+                "registration_sha256": pin, "frozen": self.profile["frozen"],
+            })
+            output = stage / "runs/wrong-dev/predictions.json"
+            command = [str(runner), "x50", "translator-run", "--registration", str(registration),
+                       "--registration-sha", pin, "--arm", "t1-wrong-episode", "--out", str(output)]
+            return self.record | dict(command=command, gpu=self.hardware.copy())
+
+        request = configure()
+        self.admit(request)
+        self.assertEqual(request["gpu"]["x50_checkpoint_sha256"], gpu.digest(checkpoint))
+        self.assertEqual(request["gpu"]["x50_frozen_sha256"], gpu.digest(frozen))
+        self.assertEqual(request["gpu"]["x50_prediction_keys_sha256"], controls.row_keys_pin([("dev", 0), ("dev", 1)]))
+        with self.assertRaisesRegex(ValueError, "invalid X-50 translator registration"):
+            self.admit(request | {"command": [*request["command"][:8], "t2", *request["command"][9:]]})
+        self.write(checkpoint, checkpoint_data | {"brain_sha256": "f" * 64})
+        translator["checkpoint_manifest"] = self.pin(checkpoint)
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            self.admit(configure())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,6 +7,11 @@ use serde::{Deserialize, Serialize};
 use super::cohort::{Cohort, Suite};
 use super::runner::Predictions;
 use super::types::{Arm, publish, read, verify_sha};
+pub use translator_score::translator_score;
+
+mod translator_score;
+mod translator_worker;
+
 use crate::sys_metrics::{Rng64, sha256_bytes, sha256_file};
 
 #[derive(Deserialize)]

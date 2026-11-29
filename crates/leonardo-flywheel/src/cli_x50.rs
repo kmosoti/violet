@@ -3,7 +3,9 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::Subcommand;
 
-use leonardo_flywheel::x50::{Arm, calibrate, freeze, public_probe, run, score, stage};
+use leonardo_flywheel::x50::{
+    Arm, calibrate, freeze, public_probe, run, score, stage, translator_run, translator_score,
+};
 
 #[derive(Subcommand)]
 pub enum X50Cmd {
@@ -58,6 +60,26 @@ pub enum X50Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Run one registered translator and state variant under the Phase 0 compute envelope.
+    TranslatorRun {
+        #[arg(long)]
+        registration: PathBuf,
+        #[arg(long)]
+        registration_sha: String,
+        #[arg(long, value_enum)]
+        arm: Arm,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Evaluate the preregistered Colab funding screen on independently graded Blade outputs.
+    TranslatorScore {
+        #[arg(long)]
+        inputs: PathBuf,
+        #[arg(long)]
+        expected_sha: String,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Join independent grades to frozen outputs and summarize paired effects.
     Score {
         #[arg(long)]
@@ -96,6 +118,17 @@ pub fn execute(cmd: X50Cmd) -> Result<()> {
             arm,
             out,
         } => run(&manifest, &frozen, &expected_sha, arm, &out),
+        X50Cmd::TranslatorRun {
+            registration,
+            registration_sha,
+            arm,
+            out,
+        } => translator_run(&registration, &registration_sha, arm, &out),
+        X50Cmd::TranslatorScore {
+            inputs,
+            expected_sha,
+            out,
+        } => translator_score(&inputs, &expected_sha, &out),
         X50Cmd::Score {
             inputs,
             expected_sha,

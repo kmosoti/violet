@@ -212,8 +212,8 @@ pub fn request_for_prompt(
         "search": arm == Arm::K1Search,
     });
     let component = match arm {
-        Arm::Zero => Some("zero"),
-        Arm::WrongEpisode => Some("both"),
+        Arm::Zero | Arm::T1Zero | Arm::T2Zero => Some("zero"),
+        Arm::WrongEpisode | Arm::T1WrongEpisode | Arm::T2WrongEpisode => Some("both"),
         Arm::WrongWorkspace => Some("workspace"),
         Arm::WrongTitans => Some("titans"),
         _ => None,

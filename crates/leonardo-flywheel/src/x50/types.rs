@@ -24,6 +24,12 @@ pub enum Arm {
     WrongEpisode,
     WrongWorkspace,
     WrongTitans,
+    T1,
+    T1WrongEpisode,
+    T1Zero,
+    T2,
+    T2WrongEpisode,
+    T2Zero,
 }
 
 impl Arm {
@@ -42,6 +48,8 @@ impl Arm {
     pub fn engine_arm(self) -> Self {
         match self {
             Self::Zero | Self::WrongEpisode | Self::WrongWorkspace | Self::WrongTitans => Self::K32,
+            Self::T1WrongEpisode | Self::T1Zero => Self::T1,
+            Self::T2WrongEpisode | Self::T2Zero => Self::T2,
             arm => arm,
         }
     }
@@ -49,7 +57,11 @@ impl Arm {
     pub fn wrong_episode(self) -> bool {
         matches!(
             self,
-            Self::WrongEpisode | Self::WrongWorkspace | Self::WrongTitans
+            Self::WrongEpisode
+                | Self::WrongWorkspace
+                | Self::WrongTitans
+                | Self::T1WrongEpisode
+                | Self::T2WrongEpisode
         )
     }
 }
