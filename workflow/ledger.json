@@ -1324,7 +1324,12 @@
     "state": "in_progress",
     "work_window": "Colab Train-only calibration up to 10 CU under a 200 CU campaign cap. Local inference and G15 qualification use a 3,072 MiB peak application VRAM target.",
     "acceptance": "Compare a donor-trained conversational JEPA to matched action-history and supervised dialogue controls on fresh held-out semantic pairs. Verify recorded outcomes, Metron commitment authority, and G15 end-to-end latency and memory separately.",
-    "evidence": ["experiments/X-52/protocol.md"],
-    "next_action": "Complete pinned ABCD Train export and run the bounded Colab calibration before nominating a candidate for held-out scoring."
+    "evidence": [
+      "experiments/X-52/protocol.md",
+      "experiments/X-52/calibration.md",
+      "experiments/X-52/calibration.json"
+    ],
+    "outcome": "The Train-only calibration fit both arms on 117 logged actions from 32 ABCD conversations and recovered both verified checkpoints. Colab teardown was verified. Both checkpoints produced eight CPU forecasts on the G15 from prefix-only inputs.",
+    "next_action": "Freeze a source-grounded held-out pair set and establish matched controls before selecting a larger candidate."
   }
 ]
