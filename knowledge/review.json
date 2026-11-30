@@ -2664,6 +2664,24 @@
       "scope": "Action-conditioned BARB compared with an explicit local policy, with history controls and paired complete-episode scoring.",
       "caveat": "This bounded domain uses six discrete local features, a fixed target embedding and one small training run. Eight independent Confirm families determine the interval.",
       "year": 2026
+    },
+    {
+      "id": "V-X52-CALIBRATION",
+      "title": "X-52 conversational JEPA Train-only calibration",
+      "url": "experiments/X-52/calibration.json",
+      "kind": "local experiment receipt",
+      "scope": "ABCD donor fit, checkpoint recovery, and G15 CPU smoke.",
+      "caveat": "Train-only operational calibration.",
+      "year": 2026
+    },
+    {
+      "id": "V-X53-DONOR-REPLAY",
+      "title": "X-53 BARB and Rohobaum donor replay",
+      "url": "experiments/X-53/evidence.json",
+      "kind": "local experiment receipt",
+      "scope": "Two SGD role fits, grounded Metron replay, controls, and G15 CPU qualification.",
+      "caveat": "Outcome-enriched Dev panel. Sealed Test remains unopened.",
+      "year": 2026
     }
   ],
   "findings": [
@@ -5386,9 +5404,20 @@
         "V-X51-HOLARCHY-RESULT",
         "V-X51-HOLARCHY-PROTOCOL"
       ]
+    },
+    {
+      "id": "F-195",
+      "as_of": "2026-11-29",
+      "basis": "X-53 evidence receipt and paired SGD replay controls.",
+      "statement": "On the frozen SGD Dev panel, BARB text reached 87.6% balanced accuracy on logged call outcomes. Rohobaum text predicted active at both horizons throughout the panel. Metron verified all handoffs and the G15 CPU smoke retained no additional GPU memory.",
+      "limitation": "Dev deliberately retains rare labels. Rohobaum metadata performance can be explained by anchor turn. BARB has 10 scored third-call cases.",
+      "subjects": ["X-53"],
+      "sources": ["V-X53-DONOR-REPLAY"]
     }
   ],
   "pinned_receipts": {
+    "experiments/X-52/calibration.json": "aa7277adc3c694b0c489190ea442eadee79a7669481c2641fb2165cc0cd25dbc",
+    "experiments/X-53/evidence.json": "e2375767219c3b47a4088a5300c079bf71375ec41fa3dc270f5dc1f8f54f5b93",
     "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-arbitration-result.json": "254e4d86a8620372dfa3b9d77fe51aa8eca587a7201ad82fc90ec203807b0adb",
     "experiments/reasoning-expedition/constraint-grounding/temporal/cleanup-transfer-result.json": "0f78cde48c400645589cb74e722eb37b3e585b6fedfeba5afd759fd607e6a8f6",
     "experiments/reasoning-expedition/constraint-grounding/temporal/composition-fresh-result.json": "8a7aefbb65063fe3d42b07555c483e625b6ba0f849cb5f7e437d8f42fb910b75",
@@ -6509,6 +6538,46 @@
         "V-X51-HOLARCHY-PROTOCOL",
         "V-X51-HOLARCHY-RESULT"
       ]
+    },
+    {
+      "experiment": {
+        "id": "X-52",
+        "family": "Action-conditioned conversational JEPA",
+        "question": "Can a frozen dialogue encoder and a future-state predictor be fitted and run within the local inference envelope?",
+        "baseline": "Action and dialogue history metadata.",
+        "treatment": "A 64-dimensional target predictor reads the encoded dialogue prefix.",
+        "controls": "Use the same logged actions and target representations for both arms.",
+        "metrics": "Fit completion, artifact integrity, inference timing and resident memory.",
+        "decision_gate": "Complete Train calibration before held-out semantic comparisons.",
+        "falsifier": "Fit failure or unusable local inference precludes calibration.",
+        "device": "Colab fit and G15 CPU inference.",
+        "phase": "Train-only calibration",
+        "dependencies": "X-51",
+        "priority": "Wave 7",
+        "status": "in_progress"
+      },
+      "origin": "experiments/X-52/protocol.md",
+      "sources": ["V-X52-CALIBRATION"]
+    },
+    {
+      "experiment": {
+        "id": "X-53",
+        "family": "Separate holon forecasts over SGD replay",
+        "question": "Can BARB and Rohobaum forecast their separate observed targets across a verified Metron handoff?",
+        "baseline": "Matched metadata, Train majority and time-matched persistence.",
+        "treatment": "Separate dialogue-conditioned BARB call-result and Rohobaum user-frame predictors.",
+        "controls": "Use identical logged observations, fixed Train-derived readouts and shared outcome denominators.",
+        "metrics": "Per-horizon coverage, confusion counts, balanced accuracy and paired raw accuracy differences.",
+        "decision_gate": "Verify both Colab fits, trace-grounded replay and local inference before considering sealed confirmation.",
+        "falsifier": "An invalid handoff, contaminated input, or failed fit invalidates the corresponding qualification.",
+        "device": "Separate Colab L4 sessions, Fedora CPU Dev replay and G15 CPU qualification.",
+        "phase": "Train fit and Dev replay pilot",
+        "dependencies": "X-52",
+        "priority": "Wave 7",
+        "status": "pilot_verified"
+      },
+      "origin": "experiments/X-53/protocol.md",
+      "sources": ["V-X53-DONOR-REPLAY"]
     }
   ],
   "decisions": [

@@ -1339,12 +1339,15 @@
     ],
     "owner": "Sol",
     "model": "gpt-6.2-sol",
-    "state": "in_progress",
+    "state": "pilot_verified",
     "work_window": "Separate Colab sessions for BARB and Rohobaum within the 200 CU campaign ceiling. Fedora CPU held development and G15 CPU qualification.",
     "acceptance": "Train distinct roles and verify Metron-grounded handoffs on fixed donor records. Compare factual forecasts with metadata-only and class-prevalence controls.",
     "evidence": [
-      "experiments/X-53/protocol.md"
+      "experiments/X-53/protocol.md",
+      "experiments/X-53/result.md",
+      "experiments/X-53/evidence.json"
     ],
-    "next_action": "Complete the two capped role fits and execute the frozen donor replay."
+    "outcome": "Separate Colab fits and Metron-grounded replay passed. BARB text scored 87.6% balanced accuracy on the current call. Rohobaum text matched the Train-majority and persistence controls at both horizons. G15 CPU qualification passed. Sealed Test remains unopened.",
+    "next_action": "Retain the qualified replay. Investigate Rohobaum’s constant text forecasts and establish a held-out comparison for a revised candidate before opening sealed Test."
   }
 ]
