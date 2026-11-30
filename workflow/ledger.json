@@ -1331,5 +1331,20 @@
     ],
     "outcome": "The Train-only calibration fit both arms on 117 logged actions from 32 ABCD conversations and recovered both verified checkpoints. Colab teardown was verified. Both checkpoints produced eight CPU forecasts on the G15 from prefix-only inputs.",
     "next_action": "Freeze a source-grounded held-out pair set and establish matched controls before selecting a larger candidate."
+  },
+  {
+    "study": "X-53",
+    "prerequisites": [
+      "X-52"
+    ],
+    "owner": "Sol",
+    "model": "gpt-6.2-sol",
+    "state": "in_progress",
+    "work_window": "Separate Colab sessions for BARB and Rohobaum within the 200 CU campaign ceiling. Fedora CPU held development and G15 CPU qualification.",
+    "acceptance": "Train distinct roles and verify Metron-grounded handoffs on fixed donor records. Compare factual forecasts with metadata-only and class-prevalence controls.",
+    "evidence": [
+      "experiments/X-53/protocol.md"
+    ],
+    "next_action": "Complete the two capped role fits and execute the frozen donor replay."
   }
 ]
