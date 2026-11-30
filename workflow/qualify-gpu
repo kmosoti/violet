@@ -49,7 +49,7 @@ def parity(out, toolkit, gate, builds, binary_root):
                             "--build-receipt", manifest, "--toolkit", toolkit, "--", binary],
                            stdout=stream, check=True)
     with (out / "comparison.json").open("xb") as stream:
-        subprocess.run([CPU, "--receipt", out / "comparison-worker.json", "--", "cargo", "+1.100.0",
+        subprocess.run([CPU, "--receipt", out / "comparison-worker.json", "--", "cargo", "+1.100.1",
                         "run", "--quiet", "--locked", "--offline", "--manifest-path",
                         ROOT / "experiments/X-01/reference/Cargo.toml", "--", "compare",
                         out / "burn/candidate.json", out / "candle/candidate.json"], stdout=stream, check=True)

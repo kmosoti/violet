@@ -41,8 +41,8 @@ Run these local checks before spending Colab CU or local Blade GPU slots:
    ```bash
    workflow/run-cpu -- python3 -B knowledge/build.py
    workflow/run-cpu -- python3 -B knowledge/build.py --check
-   cargo +1.100.0 run --locked --offline -p xtask -- atlas
-   cargo +1.100.0 run --locked --offline -p xtask -- verify-boundaries
-   cargo +1.100.0 test --offline -p xtask --test kb_audit_cwd
+   cargo +1.100.1 run --locked --offline -p xtask -- atlas
+   cargo +1.100.1 run --locked --offline -p xtask -- verify-boundaries
+   cargo +1.100.1 test --offline -p xtask --test kb_audit_cwd
    ```
 4. Never overwrite `/data/violet/atlas/index.html` with legacy `workflow/kb atlas`, and never push unless the user asks.

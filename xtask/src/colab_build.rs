@@ -190,9 +190,13 @@ fn id_u(flag: &str) -> Result<u32, String> {
 }
 
 fn resolve_toolchain_rel(rustup_home: &Path) -> Result<String, String> {
-    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
-    let out = Command::new(&rustc).args(["--print", "sysroot"]).output().map_err(|e| e.to_string())?;
-    if !out.status.success() { return Err(format!("`{rustc} --print sysroot` failed")); }
+    let out = Command::new("rustup")
+        .args(["run", "1.100.1", "rustc", "--print", "sysroot"])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err("could not resolve the Rust 1.100.1 Colab build sysroot".into());
+    }
     let sysroot = PathBuf::from(String::from_utf8_lossy(&out.stdout).trim());
     let canon_r = rustup_home.canonicalize().unwrap_or_else(|_| rustup_home.to_path_buf());
     let canon_s = sysroot.canonicalize().unwrap_or(sysroot);

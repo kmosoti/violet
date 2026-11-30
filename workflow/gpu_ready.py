@@ -20,7 +20,7 @@ def prepare_probe(toolkit, cache, cpu):
     nvcc = toolkit / "bin/nvcc"
     cargo_home = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo"))
     rustup = shutil.which("rustup") or cargo_home / "bin/rustup"
-    rust = [rustup, "run", "1.100.0"]
+    rust = [rustup, "run", "1.100.1"]
     compiler = subprocess.check_output([*rust, "rustc", "-vV"], cwd=gpu.PROBE, text=True, timeout=10)
     fingerprint = sha256(json.dumps(
         [compiler, gpu.digest(nvcc), *(gpu.digest(gpu.PROBE / path) for path in inputs)]
