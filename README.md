@@ -18,3 +18,7 @@ Violet studies which reasoning and program-construction methods improve correctn
 The workstation allocation is up to **4 GB VRAM and 16 GB aggregate system RAM**, with one low-priority worker and no CPU quota. A current-boot qualification binds GPU use to the measured operating cap. FabricO11y records terminal outcomes and evidence digests. Candidate executions and grading run locally.
 
 In the earlier five-seed transition-world campaign, the lookup-table planner led latent planning by 13.05 percentage points and grammar repair led masked editing by 13.34 points under the one-millisecond deadline. Those controls carry forward. The new protocol reserves fresh task families for confirmatory comparisons. [Independent reproduction](experiments/model-comparisons/runs/capacity-matched-heldout-v1/verification.md)
+
+## License
+
+Copyright 2026 Kennedy Mosoti. Licensed under the [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE)).

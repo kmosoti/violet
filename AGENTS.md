@@ -1,6 +1,6 @@
 # Working on Violet
 
-Use Jujutsu (`jj`) in this colocated Git checkout (private remote `kmosoti/violet`). Keep fixture, candidate, and evidence changes identifiable under a named study bookmark, starting from `jj status` and the [study ledger](workflow/ledger.json).
+Use Jujutsu (`jj`) in this colocated Git checkout (public remote `kmosoti/violet`). Keep fixture, candidate, and evidence changes identifiable under a named study bookmark, starting from `jj status` and the [study ledger](workflow/ledger.json).
 
 ## Authority, Team & Custody
 
